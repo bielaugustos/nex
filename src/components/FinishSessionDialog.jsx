@@ -1,0 +1,69 @@
+import React from 'react';
+import { Check, ArrowCounterClockwise, Star } from '@phosphor-icons/react';
+
+export default function FinishSessionDialog({
+  elapsed,
+  goal,
+  title,
+  onTitleChange,
+  notes,
+  onNotesChange,
+  rating,
+  onRatingChange,
+  onSave,
+  onDiscard,
+}) {
+  return (
+    <>
+      <h2>Registrar sessão</h2>
+      <p>Tempo realizado: {Math.max(1, Math.round(elapsed / 60))} min · {goal}</p>
+      <label>
+        Título
+        <input
+          value={title}
+          onChange={(e) => onTitleChange(e.target.value)}
+          placeholder="O que você realizou?"
+        />
+      </label>
+      <label>
+        Reflexão
+        <textarea
+          value={notes}
+          onChange={(e) => onNotesChange(e.target.value)}
+          placeholder="Como foi sua concentração?"
+        />
+      </label>
+      <fieldset className="rating">
+        <legend>Avaliação</legend>
+        <div className="rating-options">
+          {[1, 2, 3, 4, 5].map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={value === rating ? 'rating-option selected' : 'rating-option'}
+              onClick={() => onRatingChange(value)}
+              aria-label={`${value} de 5`}
+              aria-pressed={value === rating}
+            >
+              <Star
+                className="rating-icon"
+                size={20}
+                weight={value <= rating ? 'fill' : 'regular'}
+                aria-hidden="true"
+              />
+              <span>{value}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <div className="session-actions">
+        <button className="primary focus-settings-save" onClick={onSave}>
+          <Check size={17} /> Salvar em Notas
+        </button>
+        <button className="secondary focus-settings-save" onClick={onDiscard}>
+          <ArrowCounterClockwise size={16} /> Descartar Sessão
+        </button>
+      </div>
+    </>
+  );
+}
