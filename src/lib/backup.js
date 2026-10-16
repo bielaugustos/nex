@@ -6,6 +6,9 @@ export const BACKUP_KEYS = [
   'saved',
   'sound',
   'focus-timer',
+  'focus-cycle',
+  'cycle-history',
+  'custom-routines',
   'focus-goals',
   'focus-modes',
 ];
@@ -38,10 +41,10 @@ export function validateBackup(backup) {
 
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
-    if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'focus-goals', 'focus-modes'].includes(key) && !Array.isArray(value)) {
+    if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
-    if (['sound', 'focus-timer'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+    if (['sound', 'focus-timer', 'focus-cycle'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error(`Formato inválido para ${key}`);
     }
   }

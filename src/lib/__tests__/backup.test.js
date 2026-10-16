@@ -62,6 +62,52 @@ describe('backup NEXO', () => {
     });
   });
 
+  it('aceita rotinas personalizadas como lista', () => {
+    expect(validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: {
+        'custom-routines': [{
+          id: 'routine-1',
+          name: 'Minha rotina',
+          focusMinutes: 30,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          focusCount: 3,
+        }],
+      },
+    })).toEqual({
+      'custom-routines': [{
+        id: 'routine-1',
+        name: 'Minha rotina',
+        focusMinutes: 30,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        focusCount: 3,
+      }],
+    });
+    });
+
+    it('aceita histórico de ciclos como lista', () => {
+      expect(validateBackup({
+        app: 'nexo',
+        version: 1,
+        data: {
+          'cycle-history': [{
+            id: 'break-1',
+            type: 'break',
+            status: 'completed',
+          }],
+        },
+      })).toEqual({
+        'cycle-history': [{
+          id: 'break-1',
+          type: 'break',
+          status: 'completed',
+        }],
+      });
+    });
+
   it('remove somente os dados do NEXO', () => {
     const store = makeStore({
       nexo_sessions: '[]',
