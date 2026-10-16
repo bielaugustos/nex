@@ -8,6 +8,12 @@ function formatSessionDate(timestamp) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)} • ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
+function formatDuration(session) {
+  if (session.actualSeconds == null) return `${session.minutes} min`;
+  const seconds = Math.max(0, Math.round(Number(session.actualSeconds)));
+  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
+}
+
 export default function SessionHistorySummary({ sessions, goals }) {
   const [isHidden, setIsHidden] = React.useState(false);
   const recentSessions = [...sessions]
@@ -31,7 +37,7 @@ export default function SessionHistorySummary({ sessions, goals }) {
           </button>
         </div>
       </div>
-      <div className={`session-history-content${isHidden ? ' is-hidden' : ''}`}>
+      <div className={`session-history-content${isHidden ? ' is-fully-hidden' : ''}`}>
         {recentSessions.length === 0 ? (
           <p className="session-history-empty">Suas sessões concluídas aparecerão aqui.</p>
         ) : (
@@ -47,14 +53,12 @@ export default function SessionHistorySummary({ sessions, goals }) {
                     {session.category} <i aria-hidden="true">•</i> {formatSessionDate(session.timestamp)}
                   </span>
                 </div>
-                <b>{session.minutes} min</b>
+                <b>{formatDuration(session)}</b>
               </div>
             ))}
           </div>
         )}
-        <div className={`session-history-glass${isHidden ? ' is-visible' : ''}`} aria-hidden={!isHidden}>
-          <span>Histórico oculto</span>
-        </div>
+        <div className={`session-history-glass${isHidden ? ' is-visible' : ''}`} aria-hidden="true" />
       </div>
     </section>
   );

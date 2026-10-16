@@ -1,0 +1,65 @@
+import React from 'react';
+import { CloudArrowUp, DownloadSimple, UploadSimple, Sparkle } from '@phosphor-icons/react';
+import { buildBackup, restoreBackup } from '../lib/backup.js';
+
+export default function DataManagement() {
+  const [message, setMessage] = React.useState('');
+  const fileRef = React.useRef(null);
+
+  const exportData = () => {
+    try {
+      const content = JSON.stringify(buildBackup(), null, 2);
+      const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `nexo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage('Backup exportado.');
+    } catch (error) {
+      setMessage(`Não foi possível exportar: ${error.message}`);
+    }
+  };
+
+  const importData = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const backup = JSON.parse(await file.text());
+      if (!window.confirm('Importar backup? Os dados presentes no arquivo substituirão os registros correspondentes neste dispositivo. Faça uma exportação antes de continuar.')) return;
+      restoreBackup(backup);
+      window.location.reload();
+    } catch (error) {
+      setMessage(`Falha ao importar: ${error.message}`);
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  return (
+    <section className="diary-data-management" aria-label="Gerenciamento de dados">
+      <div className="diary-data-heading">
+        <div className="diary-data-icon" aria-hidden="true">
+          <CloudArrowUp size={22} weight="duotone" />
+        </div>
+        <div>
+          <span className="diary-data-eyebrow">PRIVACIDADE E CONTROLE</span>
+          <h3>Seus dados</h3>
+        </div>
+        <Sparkle className="diary-data-sparkle" size={17} weight="fill" aria-hidden="true" />
+      </div>
+      <p className="diary-data-description">Tudo fica salvo neste navegador. Faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
+      <div className="session-actions">
+        <button type="button" className="secondary diary-data-button diary-data-export" onClick={exportData}>
+          <DownloadSimple size={17} /> Exportar JSON
+        </button>
+        <button type="button" className="secondary diary-data-button" onClick={() => fileRef.current?.click()}>
+          <UploadSimple size={17} /> Importar JSON
+        </button>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
+      </div>
+      {message && <p className="diary-data-status" role="status">{message}</p>}
+    </section>
+  );
+}

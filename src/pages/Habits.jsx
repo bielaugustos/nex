@@ -4,6 +4,7 @@ import RuleCard from '../components/RuleCard';
 import TemplateCard from '../components/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
+import DataManagement from '../components/DataManagement.jsx';
 import { useNexo } from '../store/NexoContext';
 
 const categories = ['Todas', 'Programação', 'Escrita', 'Estudo', 'Design'];
@@ -111,6 +112,8 @@ export default function Habits() {
         As regras são simulações locais. Integrações com dispositivos e Spotify
         serão adicionadas em etapas futuras.
       </p>
+
+      <DataManagement />
 
       <Modal open={modal === 'rule'} title="Nova regra" onClose={handleClose} variant="drawer">
         <RuleFormDialog

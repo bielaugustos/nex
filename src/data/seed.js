@@ -8,32 +8,31 @@ export const templates = [
   { name: 'Pausa para Café', description: 'Timer de 5min após 50min de foco.' },
 ];
 
-const now = Date.now();
 export const initialSessions = [
   {
     id: 3,
-    timestamp: now - 24 * 60 * 60 * 1000,
+    timestamp: Date.now() - 24 * 60 * 60 * 1000,
     title: 'Estudar JavaScript',
     category: 'Estudo',
-    note: 'Consegui compreender o exercício, mas me distraí no início. Amanhã quero revisar os conceitos antes de começar.',
+    note: 'Consegui compreender o exercício, mas me distraí no início.',
     minutes: 25,
     rating: 4,
   },
   {
     id: 1,
-    timestamp: now - 2 * 60 * 60 * 1000,
+    timestamp: Date.now() - 2 * 60 * 60 * 1000,
     title: 'Refatoração do Módulo de Auth',
     category: 'Programação',
-    note: 'Senti um foco profundo após 15min. A playlist de Lofi ajudou a bloquear o ruído do escritório.',
+    note: 'Senti um foco profundo após 15min.',
     minutes: 40,
     rating: 4,
   },
   {
     id: 2,
-    timestamp: now - 14 * 60 * 60 * 1000,
+    timestamp: Date.now() - 14 * 60 * 60 * 1000,
     title: 'Specs do Produto v2',
     category: 'Escrita',
-    note: 'Um pouco de fricção ao começar. Fiz 2 pausas curtas, mas finalizei a lógica principal.',
+    note: 'Finalize a lógica principal.',
     minutes: 25,
     rating: 4,
   },

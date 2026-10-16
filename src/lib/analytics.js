@@ -1,8 +1,13 @@
+export const sessionMinutes = (session) =>
+  Number.isFinite(session.actualSeconds) && session.actualSeconds >= 0
+    ? session.actualSeconds / 60
+    : (Number(session.minutes) || 0);
+
 export function hoursToday(sessions) {
   const today = new Date().toDateString();
   const total = sessions
     .filter((s) => new Date(s.timestamp).toDateString() === today)
-    .reduce((sum, s) => sum + s.minutes, 0);
+    .reduce((sum, s) => sum + sessionMinutes(s), 0);
   return total / 60;
 }
 
@@ -12,7 +17,7 @@ export function hoursThisWeek(sessions) {
   weekAgo.setDate(now.getDate() - 7);
   const total = sessions
     .filter((s) => s.timestamp >= weekAgo.getTime())
-    .reduce((sum, s) => sum + s.minutes, 0);
+    .reduce((sum, s) => sum + sessionMinutes(s), 0);
   return total / 60;
 }
 
@@ -24,7 +29,7 @@ export function hoursLastWeek(sessions) {
   twoWeeksAgo.setDate(now.getDate() - 14);
   const total = sessions
     .filter((s) => s.timestamp >= twoWeeksAgo.getTime() && s.timestamp < weekStart.getTime())
-    .reduce((sum, s) => sum + s.minutes, 0);
+    .reduce((sum, s) => sum + sessionMinutes(s), 0);
   return total / 60;
 }
 
@@ -53,7 +58,7 @@ export function dailyBars(sessions, maxHours = 8) {
           s.timestamp < dayEnd.getTime() &&
           s.timestamp <= nowTimestamp
       )
-      .reduce((sum, s) => sum + s.minutes, 0);
+      .reduce((sum, s) => sum + sessionMinutes(s), 0);
     const hours = total / 60;
     bars.push(Math.max(10, Math.round((hours / maxHours) * 100)));
   }

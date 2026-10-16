@@ -15,11 +15,13 @@ export default function FinishSessionDialog({
   onSave,
   onDiscard,
 }) {
+  const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
+
   return (
     <>
       <h2>Registrar sessão</h2>
       <p className="finish-session-summary">
-        <span>{Math.max(1, Math.round(elapsed / 60))} min realizados</span>
+        <span>{Math.floor(seconds / 60)}m {String(seconds % 60).padStart(2, '0')}s realizados</span>
         <span aria-hidden="true">·</span>
         <strong style={{ '--session-goal-color': goalColor }}>{goal || 'Sem objetivo'}</strong>
         <span aria-hidden="true">·</span>
@@ -49,14 +51,14 @@ export default function FinishSessionDialog({
               key={value}
               type="button"
               className={value === rating ? 'rating-option selected' : 'rating-option'}
-              onClick={() => onRatingChange(value)}
+              onClick={() => onRatingChange(value === rating ? null : value)}
               aria-label={`${value} de 5`}
               aria-pressed={value === rating}
             >
               <Star
                 className="rating-icon"
                 size={20}
-                weight={value <= rating ? 'fill' : 'regular'}
+                weight={rating != null && value <= rating ? 'fill' : 'regular'}
                 aria-hidden="true"
               />
               <span>{value}</span>

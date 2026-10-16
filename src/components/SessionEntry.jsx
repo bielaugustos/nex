@@ -8,8 +8,17 @@ function formatDate(timestamp) {
   });
 }
 
+function formatDuration(session) {
+  if (session.actualSeconds == null) return `${session.minutes} minutos`;
+  const seconds = Math.max(0, Math.round(Number(session.actualSeconds)));
+  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
+}
+
 export default function SessionEntry({ session, categoryColor, onEdit, onDelete }) {
-  const rating = Math.min(5, Math.max(1, session.rating || 3));
+  const numericRating = Number(session.rating);
+  const rating = Number.isInteger(numericRating) && numericRating >= 1 && numericRating <= 5
+    ? numericRating
+    : null;
 
   return (
     <div className="entry" key={session.id}>
@@ -21,26 +30,28 @@ export default function SessionEntry({ session, categoryColor, onEdit, onDelete 
           {session.category}
         </span>
         <div className="entry-actions">
-          <button type="button" onClick={() => onEdit(session)} aria-label={`Editar ${session.title}`} title="Editar sessão">
-            <PencilSimple size={14} />
+          <button className="entry-action-edit" type="button" onClick={() => onEdit(session)} aria-label={`Editar ${session.title}`} title="Editar sessão">
+            <PencilSimple size={17} aria-hidden="true" />
+            <span>Editar</span>
           </button>
-          <button type="button" onClick={() => onDelete(session.id)} aria-label={`Excluir ${session.title}`} title="Excluir sessão">
-            <Trash size={14} />
+          <button className="entry-action-delete" type="button" onClick={() => onDelete(session.id)} aria-label={`Excluir ${session.title}`} title="Excluir sessão">
+            <Trash size={17} aria-hidden="true" />
+            <span>Excluir</span>
           </button>
         </div>
       </div>
       <div className="entry-title">
         <b>{session.title}</b>
       </div>
-      <p>&ldquo;{session.note}&rdquo;</p>
-      <div className="entry-rating" aria-label={`Avaliação: ${rating} de 5`}>
+      {session.note ? <p>&ldquo;{session.note}&rdquo;</p> : null}
+      {rating != null && <div className="entry-rating" aria-label={`Avaliação: ${rating} de 5`}>
         {Array.from({ length: 5 }, (_, index) => (
           <Star key={index} size={14} weight={index < rating ? 'fill' : 'regular'} />
         ))}
         <span>{rating}/5</span>
-      </div>
+      </div>}
       <div className="entry-completion">
-        <span>Concluída · {session.minutes} minutos</span>
+        <span>Concluída · {formatDuration(session)}</span>
         <span>{formatDate(session.timestamp)}</span>
       </div>
     </div>

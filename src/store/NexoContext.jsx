@@ -1,4 +1,5 @@
 import React from 'react';
+import { settleTimer, pauseTimer, startTimer, normalizeDuration } from '../lib/focusClock';
 import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
 import { useStored } from '../hooks/useStored';
 import { ambientSounds, createCustomSound } from '../models/sound';
@@ -22,9 +23,9 @@ const initialFocusTimer = {
 };
 
 export function NexoProvider({ children }) {
-  const [rules, setRules] = useStored('rules', initialRules);
-  const [sessions, setSessions] = useStored('sessions', initialSessions);
-  const [jobs, setJobs] = useStored('jobs', initialJobs);
+  const [rules, setRules] = useStored('rules', []);
+  const [sessions, setSessions] = useStored('sessions', []);
+  const [jobs, setJobs] = useStored('jobs', []);
   const [saved, setSaved] = useStored('saved', []);
   const [sound, setSound] = useStored('sound', initialSound);
   const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
@@ -33,69 +34,45 @@ export function NexoProvider({ children }) {
   React.useEffect(() => {
     if (!focusTimer.running || !focusTimer.endAt) return undefined;
 
-    const updateTimer = () => {
-      const remaining = Math.max(0, Math.ceil((focusTimer.endAt - Date.now()) / 1000));
-      const elapsed = Math.max(0, focusTimer.totalDuration - remaining);
-
-      if (remaining === 0) {
-        setFocusTimer((timer) => ({
-          ...timer,
-          seconds: 0,
-          elapsed: timer.totalDuration,
-          running: false,
-          paused: false,
-          endAt: null,
-          totalDuration: timer.totalDuration,
-          finished: true,
-        }));
-        return;
-      }
-
-      setFocusTimer((timer) => ({
-        ...timer,
-        seconds: remaining,
-        elapsed: Math.max(timer.elapsed, elapsed),
-      }));
-    };
-
-    updateTimer();
-    const interval = setInterval(updateTimer, 250);
+    const interval = setInterval(() => {
+      setFocusTimer((current) => {
+        if (!current.running) return current;
+        const next = settleTimer(current);
+        if (!next.finished && Math.ceil(next.seconds) === Math.ceil(current.seconds)) return current;
+        return next;
+      });
+    }, 200);
     return () => clearInterval(interval);
   }, [focusTimer.running, focusTimer.endAt]);
 
-  const startFocusTimer = () => {
-    setFocusTimer((timer) => ({
-      ...timer,
-      running: true,
-      paused: false,
-      finished: false,
-      totalDuration: timer.seconds + timer.elapsed,
-      endAt: Date.now() + timer.seconds * 1000,
-    }));
-  };
-
-  const pauseFocusTimer = () => {
-    setFocusTimer((timer) => ({
-      ...timer,
-      running: false,
-      paused: true,
-      endAt: null,
-    }));
-  };
+  const startFocusTimer = (selection) => setFocusTimer((timer) => {
+    const next = startTimer(timer);
+    if (next === timer || timer.elapsed > 0 || timer.paused) return next;
+    return { ...next, selection: selection || null };
+  });
+  const pauseFocusTimer = () => setFocusTimer((timer) => pauseTimer(timer));
 
   const resetFocusTimer = (seconds = 1500) => {
     setFocusTimer({
       ...initialFocusTimer,
-      seconds,
-      totalDuration: seconds,
+      seconds: normalizeDuration(seconds),
+      totalDuration: normalizeDuration(seconds),
     });
   };
 
   const setFocusTimerDuration = (seconds) => {
     setFocusTimer((timer) => (
-      timer.running
+      timer.running || timer.paused || timer.finished
         ? timer
-        : { ...timer, seconds, elapsed: 0, paused: false, finished: false, endAt: null, totalDuration: seconds }
+        : {
+          ...timer,
+          seconds: normalizeDuration(seconds),
+          elapsed: 0,
+          paused: false,
+          finished: false,
+          endAt: null,
+          totalDuration: normalizeDuration(seconds),
+        }
     ));
   };
 

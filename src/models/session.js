@@ -9,7 +9,10 @@ export function createSession(data) {
     allowedCategories = [],
     note = '',
     minutes = 1,
-    rating = 3,
+    rating = null,
+    actualSeconds,
+    focusName = null,
+    focusId = null,
   } = data;
 
   if (!title || typeof title !== 'string') {
@@ -25,8 +28,18 @@ export function createSession(data) {
     title: title.trim(),
     category,
     note: note.trim(),
-    minutes: Math.max(1, Math.round(minutes)),
-    rating: Math.min(5, Math.max(1, Math.round(Number(rating) || 3))),
+    minutes: Number.isFinite(Number(actualSeconds)) && Number(actualSeconds) >= 0
+      ? Number((Number(actualSeconds) / 60).toFixed(4))
+      : Math.max(1, Math.round(minutes)),
+    ...(Number.isFinite(Number(actualSeconds)) && actualSeconds != null && Number(actualSeconds) >= 0
+      ? { actualSeconds: Math.round(Number(actualSeconds) * 1000) / 1000 } : {}),
+    ...(focusName ? { focusName } : {}),
+    ...(focusId != null ? { focusId } : {}),
+    rating: rating === null || rating === undefined || rating === ''
+      ? null
+      : (Number.isInteger(Number(rating)) && Number(rating) >= 1 && Number(rating) <= 5
+        ? Number(rating)
+        : null),
   };
 }
 

@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { startTimer, pauseTimer, settleTimer } from './focusClock';
+
+const idle = {
+  seconds: 60,
+  elapsed: 0,
+  totalDuration: 60,
+  running: false,
+  paused: false,
+  finished: false,
+  endAt: null,
+};
+
+describe('focus clock', () => {
+  it('pauses without counting time away', () => {
+    const started = startTimer(idle, 100000);
+    const paused = pauseTimer(started, 112500);
+    expect(paused.seconds).toBe(47.5);
+
+    const resumed = startTimer(paused, 900000);
+    expect(settleTimer(resumed, 910000).seconds).toBe(37.5);
+  });
+
+  it('finishes once and does not restart completed timer', () => {
+    const finished = settleTimer(startTimer(idle, 100000), 160001);
+    expect(finished.finished).toBe(true);
+    expect(finished.seconds).toBe(0);
+    expect(startTimer(finished, 200000)).toEqual(finished);
+  });
+
+  it('reconciles a running session after a reload', () => {
+    const stored = JSON.parse(JSON.stringify(startTimer(idle, 100000)));
+    expect(settleTimer(stored, 130000).seconds).toBe(30);
+  });
+});

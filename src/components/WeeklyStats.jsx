@@ -1,7 +1,10 @@
 import React from 'react';
 import { ChartLineUp } from '@phosphor-icons/react';
 
-export default function WeeklyStats({ hours, trend, bars, activity = [] }) {
+export default function WeeklyStats({ seconds = 0, trend, bars, activity = [] }) {
+  const totalSeconds = Math.max(0, Math.round(seconds));
+  const formattedDuration = `${Math.floor(totalSeconds / 3600)}h ${Math.floor((totalSeconds % 3600) / 60)}m ${String(totalSeconds % 60).padStart(2, '0')}s`;
+
   return (
     <div className="weekly">
       <div className="weekly-head">
@@ -9,7 +12,7 @@ export default function WeeklyStats({ hours, trend, bars, activity = [] }) {
         <ChartLineUp size={18} />
       </div>
       <div className="weekly-number">
-        {hours.toFixed(1)} <small>h</small>
+        {formattedDuration}
         {trend && <em>{trend}</em>}
       </div>
       <div className="bars">
