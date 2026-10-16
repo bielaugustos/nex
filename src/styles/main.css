@@ -10,6 +10,7 @@
   --color-surface-card: #252526;
   --color-accent: #ff7015;
   --color-accent-light: #ff7015;
+  --color-danger: #ef4444;
   --color-accent-bg: #1e1e1e;
   --color-border: #3a3a3a;
   --color-border-strong: #4a4a4a;
@@ -27,6 +28,8 @@
 }
 
 *{box-sizing:border-box}html,body,#root{font-family:var(--font-family)}body{margin:0;background:var(--color-bg)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;outline:none}button:disabled{opacity:.5;cursor:not-allowed}
+
+input::placeholder,textarea::placeholder{font-weight:400}
 
 .shell{max-width:430px;margin:auto;min-height:100dvh;background:var(--color-bg);position:relative}
 
@@ -103,6 +106,8 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .template small{font-size:10px;color:var(--color-text-secondary);line-height:1.45}
 
 .hint{color:var(--color-text-tertiary);font-size:11px;line-height:1.5;margin-top:24px}
+
+.rule-trigger-hint{color:var(--color-text-tertiary);font-size:10px;line-height:1.45;margin:-6px 0 14px}
 
 .habits-summary-card{background:var(--color-surface-card);border:0;border-radius:22px;padding:18px 16px 20px;margin-bottom:28px;box-shadow:none}
 
@@ -577,7 +582,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .dialog label{display:block;font-size:13px;font-weight:700;margin:15px 0}
 
-.dialog input,.dialog textarea,.dialog select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #f6dac1;border-radius:12px;outline:0;background:var(--color-surface);color:var(--color-text)}
+.dialog input,.dialog textarea,.dialog select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #f6dac1;border-radius:12px;outline:0;background:var(--color-surface);color:var(--color-text);font-weight:400}
 .dialog input::placeholder,.dialog textarea::placeholder{font-weight:400}
 .dialog select{appearance:none;cursor:pointer;font-size:12px;font-weight:700}
 
@@ -706,13 +711,14 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-next-break strong{color:var(--color-accent)}
 .cycle-reset-button{margin:0;padding:8px;border:1px solid var(--color-border);border-radius:10px;color:var(--color-text-secondary);font-size:10px}
 .cycle-reset-button:hover{border-color:var(--color-accent);color:var(--color-text)}
-.cycle-break-start{margin-top:12px;border-radius:12px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:11px}
+.cycle-break-start{width:min(100%,300px);margin:16px auto 0;min-height:52px;padding:14px 18px;border:3px solid var(--color-border-strong);border-radius:22px;background:var(--color-text-dark);color:#fff;font-size:11px}
+.cycle-break-start:hover{border-color:var(--color-accent);background:#303033;color:#fff}
 .cycle-break-message{max-width:calc(100% - 44px);margin:8px auto 0;color:var(--color-text-secondary);font-size:10px;line-height:1.5;text-align:center}
-.cycle-break-panel{width:min(100%,390px);margin:12px auto 0;padding:12px 14px;background:var(--color-surface);border:1px solid var(--color-accent);border-radius:16px;color:var(--color-text-secondary);font-size:10px}
+.cycle-break-panel{width:min(100%,390px);margin:16px auto 0;padding:16px;background:var(--color-surface);border:1px solid var(--color-border-strong);border-radius:20px;color:var(--color-text-secondary);font-size:10px}
 .cycle-break-panel p{margin:0;line-height:1.45}
-.cycle-break-actions{display:flex;flex-direction:column;gap:5px;margin-top:10px}
-.cycle-break-actions .secondary{margin:0;min-height:30px;padding:6px 5px;border:1px solid var(--color-border-strong);border-radius:9px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:9px}
-.cycle-break-actions .secondary:hover{border-color:var(--color-accent);color:var(--color-text)}
+.cycle-break-actions{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.cycle-break-actions .cycle-break-control{width:min(100%,300px);min-height:52px;margin:0 auto;padding:10px 18px;border:3px solid var(--color-border-strong);border-radius:18px;background:var(--color-text-dark);color:#fff;font-size:11px;text-align:center;align-items:center;justify-content:center}
+.cycle-break-actions .cycle-break-control:hover{border-color:var(--focus-action-color,var(--color-accent));background:#303033;color:#fff}
 
 .toast{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);max-width:390px;width:90%;background:var(--color-text-dark);color:#fff;padding:14px;border-radius:12px;z-index:15;display:flex;justify-content:space-between;font-size:12px}
 

@@ -6,7 +6,7 @@ export const RADIAL_TIMER_PRESETS = [5, 15, 25, 45, 60].map((minutes) => ({
 }));
 
 const RING_COLORS = [
-  '#ef4444',
+  'var(--color-danger)',
   '#f97316',
   '#eab308',
   '#22c55e',
