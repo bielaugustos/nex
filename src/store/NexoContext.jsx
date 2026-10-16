@@ -214,10 +214,7 @@ export function NexoProvider({ children }) {
   const recordCycleEvent = (event) => {
     const normalized = createCycleEvent(event);
     setStoredCycleHistory((previous) => appendCycleEvent(previous, normalized));
-<<<<<<< HEAD
-=======
     return normalized;
->>>>>>> feat/rules
   };
   const currentRoutineName = cycle.routine?.name
     || cycle.routine?.label
@@ -241,11 +238,7 @@ export function NexoProvider({ children }) {
   const endBreak = (reason = 'interrupted') => {
     if (cycle.phase !== 'break') return;
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
-<<<<<<< HEAD
-    recordCycleEvent({
-=======
     const event = createCycleEvent({
->>>>>>> feat/rules
       id: `break:${focusTimer.sessionId || focusTimer.endAt || focusTimer.totalDuration}`,
       type: 'break',
       status: reason === 'completed' ? 'completed' : 'interrupted',
@@ -254,11 +247,8 @@ export function NexoProvider({ children }) {
       routineName: currentRoutineName,
       routineId: cycle.preset || null,
     });
-<<<<<<< HEAD
-=======
     recordCycleEvent(event);
     dispatchCycleRuleEvent(event, [...cycleHistory, event]);
->>>>>>> feat/rules
     setCycle((previous) => ({ ...previous, phase: 'focus' }));
     setFocusTimer({ ...initialFocusTimer });
   };
@@ -269,15 +259,9 @@ export function NexoProvider({ children }) {
   const deleteRule = (id) =>
     setRules((a) => a.filter((r) => r.id !== id));
 
-<<<<<<< HEAD
-  const addRule = (name, description, category, trigger, action, afterMinutes) =>
-    setRules((a) => [...a, createRule({
-      name, description, category, trigger, action, afterMinutes,
-=======
   const addRule = (name, description, category, trigger, action, afterMinutes, afterFocuses) =>
     setRules((a) => [...a, createRule({
       name, description, category, trigger, action, afterMinutes, afterFocuses,
->>>>>>> feat/rules
     })]);
 
   const editRule = (id, changes) =>
@@ -302,15 +286,12 @@ export function NexoProvider({ children }) {
 
     setRuleEvents((previous) => appendRuleEvents(previous, entries));
   };
-<<<<<<< HEAD
-=======
   const dispatchCycleRuleEvent = (event, history = cycleHistory) => {
     if (event.status !== 'completed') return;
     const entries = cycleRuleEntries(rules, history)
       .filter((entry) => entry.id.startsWith(`${event.id}:`));
     if (entries.length) setRuleEvents((previous) => appendRuleEvents(previous, entries));
   };
->>>>>>> feat/rules
   // Avalia o tempo efetivo persistido, nunca o tempo de relógio enquanto pausado.
   // IDs por sessão/regra impedem reenvio em ticks posteriores e após recarga.
   React.useEffect(() => {
@@ -351,11 +332,7 @@ export function NexoProvider({ children }) {
     setSessions((previous) => [session, ...previous]);
     const actualSeconds = Number(session.actualSeconds);
     if (cycle.enabled && actualSeconds > 0) {
-<<<<<<< HEAD
-      recordCycleEvent({
-=======
       const event = createCycleEvent({
->>>>>>> feat/rules
         id: `focus:${session.id}`,
         type: 'focus',
         status: 'completed',
@@ -367,11 +344,8 @@ export function NexoProvider({ children }) {
         routineId: cycle.preset || null,
         timestamp: session.timestamp,
       });
-<<<<<<< HEAD
-=======
       recordCycleEvent(event);
       dispatchCycleRuleEvent(event, [...cycleHistory, event]);
->>>>>>> feat/rules
     }
   };
 

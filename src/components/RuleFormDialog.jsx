@@ -2,13 +2,8 @@ import React from 'react';
 import { Check, Plus } from '@phosphor-icons/react';
 
 export default function RuleFormDialog({
-<<<<<<< HEAD
-  name, description, category, categories, trigger, action, afterMinutes, isEditing = false, onNameChange,
-  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onAfterMinutesChange, onSave, onClose,
-=======
   name, description, category, categories, trigger, action, afterMinutes, afterFocuses, isEditing = false, onNameChange,
   onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onAfterMinutesChange, onAfterFocusesChange, onSave, onClose,
->>>>>>> feat/rules
 }) {
   return (
     <>
@@ -37,11 +32,8 @@ export default function RuleFormDialog({
           <option value="focus_start">Ao iniciar o foco</option>
           <option value="focus_end">Ao concluir o foco</option>
           <option value="focus_elapsed">Após tempo de foco</option>
-<<<<<<< HEAD
-=======
           <option value="cycle_focus_count">A cada número de focos registrados</option>
           <option value="break_end">Ao concluir um descanso</option>
->>>>>>> feat/rules
           <option value="manual">Manual</option>
         </select>
       </label>
@@ -51,8 +43,6 @@ export default function RuleFormDialog({
           <input type="number" min="1" max="480" step="1" value={afterMinutes} onChange={(e) => onAfterMinutesChange(e.target.value)} />
         </label>
       )}
-<<<<<<< HEAD
-=======
       {trigger === 'cycle_focus_count' && (
         <label>
           Número de focos (1 a 12)
@@ -66,7 +56,6 @@ export default function RuleFormDialog({
           />
         </label>
       )}
->>>>>>> feat/rules
       <label>
         Ação
         <select value={action} onChange={(e) => onActionChange(e.target.value)}>
@@ -84,17 +73,11 @@ export default function RuleFormDialog({
       </label>
       <button
         className="primary focus-settings-save"
-<<<<<<< HEAD
-        disabled={!name.trim() || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))}
-        onClick={() => {
-          onSave(name, description, category, trigger, action, afterMinutes);
-=======
         disabled={!name.trim()
           || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
           || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
         onClick={() => {
           onSave(name, description, category, trigger, action, afterMinutes, afterFocuses);
->>>>>>> feat/rules
           onClose();
         }}
       >

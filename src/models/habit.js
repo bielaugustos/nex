@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-export const RULE_TRIGGERS = ['manual', 'focus_start', 'focus_end', 'focus_elapsed'];
-=======
 export const RULE_TRIGGERS = [
   'manual',
   'focus_start',
@@ -9,7 +6,6 @@ export const RULE_TRIGGERS = [
   'cycle_focus_count',
   'break_end',
 ];
->>>>>>> feat/rules
 export const RULE_ACTIONS = ['reminder', 'checklist'];
 
 export function createRule(data) {
@@ -23,10 +19,7 @@ export function createRule(data) {
     trigger = 'focus_start',
     action = 'reminder',
     afterMinutes = 25,
-<<<<<<< HEAD
-=======
     afterFocuses = 1,
->>>>>>> feat/rules
   } = data;
 
   if (typeof name !== 'string' || !name.trim()) {
@@ -37,8 +30,6 @@ export function createRule(data) {
   if (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480)) {
     throw new Error('Tempo do gatilho deve estar entre 1 e 480 minutos');
   }
-<<<<<<< HEAD
-=======
   if (trigger === 'cycle_focus_count' && (
     !Number.isInteger(Number(afterFocuses))
     || Number(afterFocuses) < 1
@@ -46,7 +37,6 @@ export function createRule(data) {
   )) {
     throw new Error('A quantidade de focos deve estar entre 1 e 12');
   }
->>>>>>> feat/rules
 
   return {
     id: id ?? (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`),
@@ -58,10 +48,7 @@ export function createRule(data) {
     trigger,
     action,
     afterMinutes: trigger === 'focus_elapsed' ? Number(afterMinutes) : null,
-<<<<<<< HEAD
-=======
     afterFocuses: trigger === 'cycle_focus_count' ? Number(afterFocuses) : null,
->>>>>>> feat/rules
   };
 }
 
@@ -105,26 +92,19 @@ export function getActiveRules(rules) {
 }
 
 export function matchingRules(rules, event) {
-<<<<<<< HEAD
-  if (!event || !['focus_start', 'focus_end', 'focus_elapsed'].includes(event.type)) return [];
-=======
   if (!event || !RULE_TRIGGERS.includes(event.type) || event.type === 'manual') return [];
 
   const isCycleTrigger = event.type === 'cycle_focus_count' || event.type === 'break_end';
->>>>>>> feat/rules
 
   return rules.filter((rule) => (
     rule.enabled
     && rule.trigger === event.type
     && (event.type !== 'focus_elapsed' || (Number.isFinite(event.elapsedSeconds) && event.elapsedSeconds >= Number(rule.afterMinutes) * 60))
-<<<<<<< HEAD
-=======
     && (event.type !== 'cycle_focus_count' || (
       event.completedFocusCount >= Number(rule.afterFocuses)
       && event.completedFocusCount % Number(rule.afterFocuses) === 0
     ))
     && (!isCycleTrigger || rule.category === 'Todas')
->>>>>>> feat/rules
     && (!rule.category || rule.category === 'Todas' || rule.category === event.category)
   ));
 }

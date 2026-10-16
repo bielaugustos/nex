@@ -29,25 +29,12 @@ export default function Habits() {
   const [ruleTrigger, setRuleTrigger] = useState('focus_start');
   const [ruleAction, setRuleAction] = useState('reminder');
   const [afterMinutes, setAfterMinutes] = useState('25');
-<<<<<<< HEAD
-=======
   const [afterFocuses, setAfterFocuses] = useState('1');
->>>>>>> feat/rules
   const [editingRuleId, setEditingRuleId] = useState(null);
   const categories = ['Todas', ...defaultCategories, ...customGoals
     .map((goal) => goal.name)
     .filter((name) => name && !defaultCategories.includes(name))];
 
-<<<<<<< HEAD
-  const handleSave = (name, description, ruleCategory, trigger, action, minutes) => {
-    if (editingRuleId !== null) {
-      editRule(editingRuleId, {
-        name, description, category: ruleCategory, trigger, action, afterMinutes: Number(minutes),
-      });
-      setNotice('Regra atualizada');
-    } else {
-      addRule(name, description, ruleCategory, trigger, action, Number(minutes));
-=======
   const handleSave = (name, description, ruleCategory, trigger, action, minutes, focuses) => {
     if (editingRuleId !== null) {
       editRule(editingRuleId, {
@@ -70,7 +57,6 @@ export default function Habits() {
         Number(minutes),
         Number(focuses),
       );
->>>>>>> feat/rules
       setNotice('Regra criada');
     }
   };
@@ -83,10 +69,7 @@ export default function Habits() {
     setRuleTrigger('focus_start');
     setRuleAction('reminder');
     setAfterMinutes('25');
-<<<<<<< HEAD
-=======
     setAfterFocuses('1');
->>>>>>> feat/rules
     setEditingRuleId(null);
   };
 
@@ -97,24 +80,17 @@ export default function Habits() {
 
   const handleEditRule = (rule) => {
     setEditingRuleId(rule.id);
-<<<<<<< HEAD
-    setRuleCategory(rule.category || 'Programação');
-=======
     setRuleCategory(
       rule.trigger === 'cycle_focus_count' || rule.trigger === 'break_end'
         ? 'Todas'
         : rule.category || 'Programação',
     );
->>>>>>> feat/rules
     setRuleName(rule.name);
     setRuleDescription(rule.description || '');
     setRuleTrigger(rule.trigger || 'focus_start');
     setRuleAction(rule.action || 'reminder');
     setAfterMinutes(String(rule.afterMinutes ?? 25));
-<<<<<<< HEAD
-=======
     setAfterFocuses(String(rule.afterFocuses ?? 1));
->>>>>>> feat/rules
     setModal('rule');
   };
 
@@ -195,9 +171,6 @@ export default function Habits() {
             <div className="rule-info">
               <b>{event.ruleName}</b>
               <p>
-<<<<<<< HEAD
-                {event.eventType === 'focus_start' ? 'Início do foco' : event.eventType === 'focus_elapsed' ? 'Tempo de foco atingido' : 'Conclusão do foco'}
-=======
                 {event.eventType === 'focus_start'
                   ? 'Início do foco'
                   : event.eventType === 'focus_elapsed'
@@ -207,7 +180,6 @@ export default function Habits() {
                       : event.eventType === 'break_end'
                         ? 'Descanso concluído'
                         : 'Conclusão do foco'}
->>>>>>> feat/rules
                 {' · '}
                 {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
               </p>
@@ -250,13 +222,9 @@ export default function Habits() {
           trigger={ruleTrigger}
           action={ruleAction}
           afterMinutes={afterMinutes}
-<<<<<<< HEAD
-          onAfterMinutesChange={setAfterMinutes}
-=======
           afterFocuses={afterFocuses}
           onAfterMinutesChange={setAfterMinutes}
           onAfterFocusesChange={setAfterFocuses}
->>>>>>> feat/rules
           isEditing={editingRuleId !== null}
           onNameChange={setRuleName}
           onDescriptionChange={setRuleDescription}
