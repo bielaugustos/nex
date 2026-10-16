@@ -1,0 +1,141 @@
+import React from 'react';
+import { cycleHistorySummary } from '../lib/cycleHistory.js';
+import WeeklyStats from '../components/WeeklyStats';
+import SessionEntry from '../components/SessionEntry';
+import Modal from '../components/Modal';
+import EditSessionDialog from '../components/EditSessionDialog';
+import { useStored } from '../hooks/useStored';
+import { useNexo } from '../store/NexoContext.jsx';
+import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
+
+const defaultCategoryColors = {
+  Programação: '#f97316',
+  Escrita: '#ec4899',
+  Estudo: '#3b82f6',
+  Design: '#8b5cf6',
+};
+
+export default function Diary() {
+  const { sessions, updateSession, deleteSession, cycleHistory } = useNexo();
+  const cycleSummary = cycleHistorySummary(cycleHistory);
+  const [customGoals] = useStored('focus-goals', []);
+  const [editingSession, setEditingSession] = React.useState(null);
+  const [editTitle, setEditTitle] = React.useState('');
+  const [editNotes, setEditNotes] = React.useState('');
+  const [editRating, setEditRating] = React.useState(null);
+
+  const openEdit = (session) => {
+    setEditingSession(session);
+    setEditTitle(session.title);
+    setEditNotes(session.note);
+    setEditRating(session.rating ?? null);
+  };
+
+  const closeEdit = () => setEditingSession(null);
+
+  const saveEdit = () => {
+    if (!editingSession || !editTitle.trim()) return;
+    updateSession(editingSession.id, {
+      title: editTitle.trim(),
+      note: editNotes.trim(),
+      rating: editRating,
+    });
+    closeEdit();
+  };
+
+  const confirmDelete = (sessionId) => {
+    const session = sessions.find((item) => item.id === sessionId);
+    if (!session || !window.confirm(`Excluir a sessão "${session.title}"?`)) return;
+    deleteSession(sessionId);
+  };
+
+  const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const weeklySeconds = Math.round(sessions
+    .filter((session) => session.timestamp >= weeklyCutoff)
+    .reduce((total, session) => total + sessionMinutes(session) * 60, 0));
+  const bars = dailyBars(sessions, 8);
+  const activity = dailyBarActivity(sessions);
+  const evaluatedSessions = sessions.filter((session) => (
+    session.rating != null
+    && Number.isInteger(Number(session.rating))
+    && Number(session.rating) >= 1
+    && Number(session.rating) <= 5
+  ));
+  const averageRating = evaluatedSessions.length
+    ? evaluatedSessions.reduce((total, session) => total + Number(session.rating), 0) / evaluatedSessions.length
+    : 0;
+  const ratingSummary = evaluatedSessions.length
+    ? `${Math.round((averageRating / 5) * 100)}%`
+    : '—';
+  const categoryColors = {
+    ...defaultCategoryColors,
+    ...Object.fromEntries(customGoals.map((item) => [item.name, item.color])),
+  };
+
+  return (
+    <>
+      <WeeklyStats
+        seconds={weeklySeconds}
+        trend={ratingSummary}
+        bars={bars}
+        activity={activity}
+      />
+
+      <section className="diary-summary" aria-label="Resumo das sessões">
+        <div className="diary-summary-item">
+          <span>Sessões</span>
+          <strong>{sessions.length}</strong>
+          <small>{evaluatedSessions.length} avaliadas</small>
+        </div>
+        <div className="diary-summary-item">
+          <span>Atenção média</span>
+          <strong>{averageRating.toFixed(1)}/5</strong>
+          <small>Autoavaliação</small>
+        </div>
+      </section>
+
+      <section aria-label="Histórico de ciclos e descansos" className="diary-summary" style={{ display: 'block' }}>
+        <h3>HISTÓRICO DE CICLOS</h3>
+        <p>{cycleSummary.focusCount} focos registrados · {cycleSummary.completedBreaks} descansos concluídos · {cycleSummary.interruptedBreaks} interrompidos</p>
+        <p>Tempo de descanso: {Math.floor(cycleSummary.breakSeconds / 60)}m {cycleSummary.breakSeconds % 60}s (não conta como produtividade)</p>
+        {cycleHistory.length === 0 ? <p>Nenhum ciclo registrado ainda.</p> : (
+          <ol style={{ paddingLeft: 20 }}>
+            {cycleHistory.slice(0, 20).map(event => (
+              <li key={event.id}>
+                {event.type === 'break' ? 'Descanso' : 'Foco'} · {event.status === 'completed' ? 'Concluído' : 'Interrompido'} · {Math.floor(event.actualSeconds / 60)}m {event.actualSeconds % 60}s · {event.routineName} · {new Date(event.timestamp).toLocaleString('pt-BR')}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <h3 className="recent-title">SESSÕES RECENTES</h3>
+      <div className="timeline">
+        {sessions.map((s) => (
+          <SessionEntry
+            key={s.id}
+            session={s}
+            categoryColor={categoryColors[s.category]}
+            onEdit={openEdit}
+            onDelete={confirmDelete}
+          />
+        ))}
+      </div>
+      <Modal open={Boolean(editingSession)} onClose={closeEdit} variant="drawer">
+        {editingSession && (
+          <EditSessionDialog
+            session={editingSession}
+            goalColor={categoryColors[editingSession.category] || '#ff7015'}
+            mode={editingSession.focusName}
+            title={editTitle}
+            onTitleChange={setEditTitle}
+            notes={editNotes}
+            onNotesChange={setEditNotes}
+            rating={editRating}
+            onRatingChange={setEditRating}
+            onSave={saveEdit}
+          />
+        )}
+      </Modal>
+    </>
+  );
+}
