@@ -1,0 +1,61 @@
+import React from 'react';
+import { Clock, Eye, EyeSlash } from '@phosphor-icons/react';
+
+function formatSessionDate(timestamp) {
+  const date = new Date(timestamp);
+  const pad = (value) => String(value).padStart(2, '0');
+
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)} • ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+export default function SessionHistorySummary({ sessions, goals }) {
+  const [isHidden, setIsHidden] = React.useState(false);
+  const recentSessions = [...sessions]
+    .sort((a, b) => b.timestamp - a.timestamp)
+    .slice(0, 3);
+
+  return (
+    <section className="session-history-summary" aria-label="Histórico recente de sessões">
+      <div className="session-history-head">
+        <h3>HISTÓRICO RECENTE</h3>
+        <div className="session-history-actions">
+          <Clock size={15} aria-hidden="true" />
+          <button
+            type="button"
+            className="session-history-toggle"
+            onClick={() => setIsHidden((hidden) => !hidden)}
+            aria-label={isHidden ? 'Mostrar histórico recente' : 'Ocultar histórico recente'}
+            title={isHidden ? 'Mostrar histórico' : 'Ocultar histórico'}
+          >
+            {isHidden ? <Eye size={15} /> : <EyeSlash size={15} />}
+          </button>
+        </div>
+      </div>
+      <div className={`session-history-content${isHidden ? ' is-hidden' : ''}`}>
+        {recentSessions.length === 0 ? (
+          <p className="session-history-empty">Suas sessões concluídas aparecerão aqui.</p>
+        ) : (
+          <div className="session-history-list">
+            {recentSessions.map((session) => (
+              <div className="session-history-item" key={session.id}>
+                <div className="session-history-copy">
+                  <strong>{session.title}</strong>
+                  <span
+                    className="session-history-meta"
+                    style={{ '--session-goal-color': goals.find((goal) => goal.name === session.category)?.color || 'var(--color-accent)' }}
+                  >
+                    {session.category} <i aria-hidden="true">•</i> {formatSessionDate(session.timestamp)}
+                  </span>
+                </div>
+                <b>{session.minutes} min</b>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className={`session-history-glass${isHidden ? ' is-visible' : ''}`} aria-hidden={!isHidden}>
+          <span>Histórico oculto</span>
+        </div>
+      </div>
+    </section>
+  );
+}

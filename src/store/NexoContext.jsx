@@ -11,13 +11,97 @@ const initialSound = {
   customSounds: [],
 };
 
+const initialFocusTimer = {
+  seconds: 1500,
+  elapsed: 0,
+  running: false,
+  paused: false,
+  endAt: null,
+  totalDuration: 1500,
+  finished: false,
+};
+
 export function NexoProvider({ children }) {
   const [rules, setRules] = useStored('rules', initialRules);
   const [sessions, setSessions] = useStored('sessions', initialSessions);
   const [jobs, setJobs] = useStored('jobs', initialJobs);
   const [saved, setSaved] = useStored('saved', []);
   const [sound, setSound] = useStored('sound', initialSound);
+  const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
   const [notice, setNotice] = React.useState('');
+
+  React.useEffect(() => {
+    if (!focusTimer.running || !focusTimer.endAt) return undefined;
+
+    const updateTimer = () => {
+      const remaining = Math.max(0, Math.ceil((focusTimer.endAt - Date.now()) / 1000));
+      const elapsed = Math.max(0, focusTimer.totalDuration - remaining);
+
+      if (remaining === 0) {
+        setFocusTimer((timer) => ({
+          ...timer,
+          seconds: 0,
+          elapsed: timer.totalDuration,
+          running: false,
+          paused: false,
+          endAt: null,
+          totalDuration: timer.totalDuration,
+          finished: true,
+        }));
+        return;
+      }
+
+      setFocusTimer((timer) => ({
+        ...timer,
+        seconds: remaining,
+        elapsed: Math.max(timer.elapsed, elapsed),
+      }));
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 250);
+    return () => clearInterval(interval);
+  }, [focusTimer.running, focusTimer.endAt]);
+
+  const startFocusTimer = () => {
+    setFocusTimer((timer) => ({
+      ...timer,
+      running: true,
+      paused: false,
+      finished: false,
+      totalDuration: timer.seconds + timer.elapsed,
+      endAt: Date.now() + timer.seconds * 1000,
+    }));
+  };
+
+  const pauseFocusTimer = () => {
+    setFocusTimer((timer) => ({
+      ...timer,
+      running: false,
+      paused: true,
+      endAt: null,
+    }));
+  };
+
+  const resetFocusTimer = (seconds = 1500) => {
+    setFocusTimer({
+      ...initialFocusTimer,
+      seconds,
+      totalDuration: seconds,
+    });
+  };
+
+  const setFocusTimerDuration = (seconds) => {
+    setFocusTimer((timer) => (
+      timer.running
+        ? timer
+        : { ...timer, seconds, elapsed: 0, paused: false, finished: false, endAt: null, totalDuration: seconds }
+    ));
+  };
+
+  const acknowledgeFocusTimerFinish = () => {
+    setFocusTimer((timer) => ({ ...timer, finished: false }));
+  };
 
   const toggleRule = (id) =>
     setRules((a) => a.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r)));
@@ -80,6 +164,12 @@ export function NexoProvider({ children }) {
     setSoundVolume,
     addCustomSound,
     ambientSounds,
+    focusTimer,
+    startFocusTimer,
+    pauseFocusTimer,
+    resetFocusTimer,
+    setFocusTimerDuration,
+    acknowledgeFocusTimerFinish,
     notice,
     setNotice,
   };

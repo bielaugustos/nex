@@ -1,0 +1,146 @@
+import React, { useEffect, useMemo, useState } from 'react';
+
+export const RADIAL_TIMER_PRESETS = [5, 15, 25, 45, 60].map((minutes) => ({
+  label: `${minutes} min`,
+  seconds: minutes * 60,
+}));
+
+const RING_COLORS = [
+  '#ef4444',
+  '#f97316',
+  '#eab308',
+  '#22c55e',
+  '#06b6d4',
+  '#3b82f6',
+  '#8b5cf6',
+  '#ec4899',
+];
+
+const RING_COUNT = 8;
+const DEFAULT_DURATION = 25 * 60;
+
+export function clamp(value, min = 0, max = 1) {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function calculateRingProgress(elapsedSeconds, totalSeconds, index) {
+  const segmentDuration = totalSeconds / RING_COUNT;
+  return clamp((elapsedSeconds - index * segmentDuration) / segmentDuration);
+}
+
+function formatTime(seconds) {
+  const safeSeconds = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const remainingSeconds = safeSeconds % 60;
+
+  if (hours > 0) {
+    return [hours, minutes, remainingSeconds]
+      .map((value) => String(value).padStart(2, '0'))
+      .join(':');
+  }
+
+  return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+}
+
+export default function RadialFocusTimer({
+  seconds,
+  totalDuration = DEFAULT_DURATION,
+  elapsed = 0,
+  endAt = null,
+  running = false,
+  paused = false,
+  completed = false,
+}) {
+  const safeTotal = Math.max(1, Number(totalDuration) || DEFAULT_DURATION);
+  const safeSeconds = Math.max(0, Math.min(safeTotal, Number(seconds) || 0));
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!running || !endAt) return undefined;
+
+    let frame;
+    const update = () => {
+      setNow(Date.now());
+      frame = requestAnimationFrame(update);
+    };
+
+    frame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frame);
+  }, [endAt, running]);
+
+  const visualRemaining = running && endAt
+    ? Math.max(0, (endAt - now) / 1000)
+    : safeSeconds;
+  const visualElapsed = running && endAt
+    ? safeTotal - visualRemaining
+    : Math.max(0, Math.min(safeTotal, Number(elapsed) || 0));
+  const status = completed || safeSeconds === 0 && elapsed > 0
+    ? 'Concluído'
+    : running
+      ? 'Em foco'
+      : paused
+        ? 'Pausado'
+        : 'Pronto';
+
+  const rings = useMemo(() => RING_COLORS.map((color, index) => {
+    const radius = 145 - index * 18;
+    const circumference = 2 * Math.PI * radius;
+    const progress = calculateRingProgress(visualElapsed, safeTotal, index);
+
+    return {
+      color,
+      radius,
+      circumference,
+      dashOffset: circumference * (1 - progress),
+      progress,
+    };
+  }), [safeTotal, visualElapsed]);
+
+  return (
+    <div className="timer-wrap">
+      <div className="radial-focus-timer">
+        <svg
+          className="radial-focus-timer-svg"
+          viewBox="0 0 320 320"
+          role="img"
+          aria-label={`Temporizador ${formatTime(visualRemaining)}. Estado: ${status}.`}
+        >
+          <circle
+            className="radial-focus-timer-background"
+            cx="160"
+            cy="160"
+            r="145"
+            fill="none"
+            stroke="#3a3a3a"
+            strokeWidth="10"
+          />
+          {rings.map((ring, index) => {
+            if (ring.progress === 0) return null;
+
+            const isComplete = ring.progress >= 1;
+            return (
+              <circle
+                className={`radial-focus-timer-progress${isComplete ? ' is-complete' : ''}`}
+                key={RING_COLORS[index]}
+                cx="160"
+                cy="160"
+                r={ring.radius}
+                fill="none"
+                stroke={ring.color}
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={ring.circumference}
+                strokeDashoffset={isComplete ? 0 : ring.dashOffset}
+              />
+            );
+          })}
+        </svg>
+        <div className="radial-focus-timer-content">
+          <strong>{formatTime(visualRemaining)}</strong>
+          <span>{status}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -4,6 +4,8 @@ import { Check, ArrowCounterClockwise, Star } from '@phosphor-icons/react';
 export default function FinishSessionDialog({
   elapsed,
   goal,
+  goalColor,
+  mode,
   title,
   onTitleChange,
   notes,
@@ -16,7 +18,13 @@ export default function FinishSessionDialog({
   return (
     <>
       <h2>Registrar sessão</h2>
-      <p>Tempo realizado: {Math.max(1, Math.round(elapsed / 60))} min · {goal}</p>
+      <p className="finish-session-summary">
+        <span>{Math.max(1, Math.round(elapsed / 60))} min realizados</span>
+        <span aria-hidden="true">·</span>
+        <strong style={{ '--session-goal-color': goalColor }}>{goal || 'Sem objetivo'}</strong>
+        <span aria-hidden="true">·</span>
+        <span>Modo {mode || 'Foco profundo'}</span>
+      </p>
       <label>
         Título
         <input

@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Pause, Play, NotePencil } from '@phosphor-icons/react';
 import StatCard from '../components/StatCard';
 import ModeSelector from '../components/ModeSelector';
-import Timer from '../components/Timer';
+import RadialFocusTimer from '../components/RadialFocusTimer';
 import GoalSelector from '../components/GoalSelector';
 import SoundSettings from '../components/SoundSettings';
 import Modal from '../components/Modal';
@@ -11,6 +11,7 @@ import NewFocusDialog from '../components/NewFocusDialog';
 import FocusSettingsDialog from '../components/FocusSettingsDialog';
 import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
+import SessionHistorySummary from '../components/SessionHistorySummary';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { hoursToday, currentStreak } from '../lib/analytics.js';
@@ -27,13 +28,18 @@ const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 
 export default function Focus({ onNotice }) {
-  const { sessions, saveSession } = useNexo();
+  const {
+    sessions,
+    saveSession,
+    focusTimer,
+    startFocusTimer,
+    pauseFocusTimer,
+    resetFocusTimer,
+    setFocusTimerDuration,
+    acknowledgeFocusTimerFinish,
+  } = useNexo();
   const [goal, setGoal] = useState('Programação');
   const [mode, setMode] = useState('Foco profundo');
-  const [seconds, setSeconds] = useState(1500);
-  const [running, setRunning] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
   const [modal, setModal] = useState('');
   const [sessionTitle, setSessionTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -47,58 +53,52 @@ export default function Focus({ onNotice }) {
   const [newGoalName, setNewGoalName] = useState('');
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
 
-  const interval = useRef(null);
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
   const durations = { ...modeDurations, ...Object.fromEntries(customModes.map((item) => [item.name, item.duration])) };
   const colors = Object.fromEntries(customModes.map((item) => [item.name, item.color]));
   const icons = Object.fromEntries(customModes.map((item) => [item.name, item.icon]));
+  const selectedGoal = allGoals.find((item) => item.name === goal);
+  const focusActionColor = mode === 'Leve'
+    ? '#22c55e'
+    : mode === 'Estudo'
+      ? '#3b82f6'
+      : colors[mode] || '#ff7015';
 
   const todayHours = useMemo(() => hoursToday(sessions), [sessions]);
   const streak = useMemo(() => currentStreak(sessions), [sessions]);
+  const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
 
   useEffect(() => {
-    if (!running) return;
-    interval.current = setInterval(() => {
-      setSeconds((s) => Math.max(0, s - 1));
-      setElapsed((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(interval.current);
-  }, [running]);
-
-  useEffect(() => {
-    if (seconds === 0 && running) {
-      setRunning(false);
-      setPaused(false);
+    if (focusTimer.finished) {
       setModal('finish');
+      acknowledgeFocusTimerFinish();
     }
-  }, [seconds, running]);
+  }, [focusTimer.finished, acknowledgeFocusTimerFinish]);
 
   const handleModeChange = (m) => {
     setMode(m);
-    if (!running) {
-      setSeconds(durations[m] || 1500);
+    if (!focusTimer.running) {
+      setFocusTimerDuration(durations[m] || 1500);
     }
   };
 
   const handleToggle = () => {
-    if (running) {
-      setRunning(false);
-      setPaused(true);
-    } else if (paused) {
-      setRunning(true);
-      setPaused(false);
+    if (focusTimer.running) {
+      pauseFocusTimer();
     } else {
-      setRunning(true);
+      startFocusTimer();
       if (!mode) setMode('Foco profundo');
     }
   };
 
+  const openFinishDialog = () => {
+    if (focusTimer.running) pauseFocusTimer();
+    setModal('finish');
+  };
+
   const restart = () => {
-    setRunning(false);
-    setPaused(false);
-    setElapsed(0);
-    setSeconds(durations[mode] || 1500);
+    resetFocusTimer(durations[mode] || 1500);
   };
 
   const createFocus = () => {
@@ -110,7 +110,7 @@ export default function Focus({ onNotice }) {
     };
     setCustomModes((items) => [...items, customMode]);
     setMode(trimmedName);
-    setSeconds(duration * 60);
+    setFocusTimerDuration(duration * 60);
     setNewFocusName('');
     setNewFocusDuration(25);
     setNewFocusColor('#8b5cf6');
@@ -130,7 +130,7 @@ export default function Focus({ onNotice }) {
   };
 
   const complete = () => {
-    const minutes = Math.max(1, Math.round(elapsed / 60));
+    const minutes = Math.max(1, Math.round(focusTimer.elapsed / 60));
     const session = createSession({
       timestamp: Date.now(),
       title: sessionTitle || (goal ? `Sessão de ${goal}` : 'Nova sessão'),
@@ -141,10 +141,7 @@ export default function Focus({ onNotice }) {
       rating,
     });
     saveSession(session);
-    setRunning(false);
-    setPaused(false);
-    setSeconds(1500);
-    setElapsed(0);
+    resetFocusTimer(1500);
     setModal('');
     setNotes('');
     setSessionTitle('');
@@ -154,85 +151,104 @@ export default function Focus({ onNotice }) {
 
   const discard = () => {
     setModal('');
-    setRunning(false);
-    setPaused(false);
-    setElapsed(0);
-    setSeconds(1500);
+    resetFocusTimer(1500);
     setRating(3);
   };
 
   return (
     <>
-      <div className="stats">
-        <StatCard label="Hoje" value={todayHours.toFixed(1)} unit=" h" />
-        <StatCard label="Sequência" value={streak} unit=" dias" />
-      </div>
-
-      <Timer seconds={seconds} mode={mode || 'Foco profundo'} duration={durations[mode]} color={colors[mode]} />
+      <RadialFocusTimer
+        seconds={focusTimer.seconds}
+        totalDuration={focusTimer.totalDuration}
+        elapsed={focusTimer.elapsed}
+        endAt={focusTimer.endAt}
+        running={focusTimer.running}
+        paused={focusTimer.paused}
+        completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
+      />
 
       <button
         className="primary start"
+        style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
         onClick={handleToggle}
       >
-        {running ? (
+        {focusTimer.running ? (
           <React.Fragment>
-            <span className="start-icon"><Pause size={19} /></span> Pausar Sessão
+            Pausar Sessão <span className="start-icon"><Pause size={19} /></span>
           </React.Fragment>
-        ) : paused ? (
+        ) : focusTimer.paused ? (
           <React.Fragment>
-            <span className="start-icon"><Play size={19} /></span> Retomar Sessão
+            Retomar Sessão <span className="start-icon"><Play size={19} /></span>
           </React.Fragment>
         ) : (
           <React.Fragment>
-            <span className="start-icon"><Play size={19} /></span> Iniciar Sessão
+            Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
           </React.Fragment>
         )}
       </button>
 
-      {paused && (
-        <>
-          <button className="primary start register-session" onClick={() => setModal('finish')}>
-            <span className="start-icon"><NotePencil size={19} /></span>
-            Registrar sessão
-          </button>
-          <button className="link-center" onClick={restart}>
-            Reiniciar sessão
-          </button>
-        </>
-      )}
-
-      <div className="focus-modes">
-        <ModeSelector
-          modes={allModes}
-          mode={mode}
-          onModeChange={handleModeChange}
-          onNewMode={() => setModal('new-focus')}
-          onManageModes={() => setModal('focus-settings')}
-          modeColors={colors}
-          modeIcons={icons}
-        />
-      </div>
-
-      <GoalSelector
-        goals={allGoals}
-        goal={goal}
-        onSelect={setGoal}
-        onNewGoal={() => setModal('new-goal')}
-        onManageGoals={() => setModal('goal-settings')}
-      />
-
-      <SoundSettings />
-
-      {elapsed > 0 && !running && !paused && (
-        <button className="link-center" onClick={() => setModal('finish')}>
-          Finalizar e registrar sessão
+      {(focusTimer.running || focusTimer.paused) && (
+        <button
+          className="primary start register-session"
+          style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
+          onClick={openFinishDialog}
+        >
+          Registrar sessão <span className="start-icon"><NotePencil size={19} /></span>
         </button>
       )}
 
+      {isSessionActive && (
+        <button className="link-center" onClick={restart}>
+          Reiniciar sessão
+        </button>
+      )}
+
+      <div
+        className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
+        aria-hidden={isSessionActive}
+      >
+        <div className="focus-modes">
+          <ModeSelector
+            modes={allModes}
+            mode={mode}
+            onModeChange={handleModeChange}
+            onNewMode={() => setModal('new-focus')}
+            onManageModes={() => setModal('focus-settings')}
+            modeColors={colors}
+            modeIcons={icons}
+          />
+        </div>
+
+        <GoalSelector
+          goals={allGoals}
+          goal={goal}
+          onSelect={setGoal}
+          onNewGoal={() => setModal('new-goal')}
+          onManageGoals={() => setModal('goal-settings')}
+        />
+
+        <SessionHistorySummary sessions={sessions} goals={allGoals} />
+
+        <div className="stats">
+          <StatCard label="Hoje" value={todayHours.toFixed(1)} unit=" h" />
+          <StatCard label="Sequência" value={streak} unit=" dias" />
+        </div>
+
+        <SoundSettings />
+
+        {focusTimer.elapsed > 0 && !focusTimer.running && !focusTimer.paused && (
+          <button className="link-center" onClick={() => setModal('finish')}>
+            Finalizar e registrar sessão
+          </button>
+        )}
+      </div>
+
       <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer">
         <FinishSessionDialog
-          elapsed={elapsed}
+          elapsed={focusTimer.elapsed}
           goal={goal}
+          goalColor={selectedGoal?.color || '#ff7015'}
+          mode={mode || 'Foco profundo'}
           title={sessionTitle}
           onTitleChange={setSessionTitle}
           notes={notes}
@@ -265,10 +281,10 @@ export default function Focus({ onNotice }) {
             const renamedMode = previousMode && updatedModes.find((item) => item.id === previousMode.id);
             if (renamedMode && renamedMode.name !== mode) {
               setMode(renamedMode.name);
-              setSeconds(renamedMode.duration);
+              setFocusTimerDuration(renamedMode.duration);
             } else if (mode && !updatedModes.some((item) => item.name === mode) && !modes.includes(mode)) {
               setMode('Foco profundo');
-              setSeconds(modeDurations['Foco profundo']);
+              setFocusTimerDuration(modeDurations['Foco profundo']);
             }
           }}
           onClose={() => setModal('')}

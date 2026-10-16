@@ -5,4 +5,7 @@ export const focusColors = [
   { name: 'Rosa', value: '#ec4899' },
   { name: 'Amarelo', value: '#eab308' },
   { name: 'Ciano', value: '#06b6d4' },
+  { name: 'Verde', value: '#22c55e' },
+  { name: 'Azul', value: '#3b82f6' },
+  { name: 'Índigo', value: '#6366f1' },
 ];

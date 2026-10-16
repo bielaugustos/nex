@@ -49,7 +49,7 @@ export default function EditSessionDialog({
           ))}
         </div>
       </fieldset>
-      <button className="primary" onClick={onSave} disabled={!title.trim()}>
+      <button className="primary focus-settings-save" onClick={onSave} disabled={!title.trim()}>
         <Check size={17} /> Salvar alterações
       </button>
     </>
