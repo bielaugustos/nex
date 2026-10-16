@@ -42,6 +42,28 @@ describe('createRule', () => {
     expect(rule.action).toBe('checklist');
   });
 
+  it('valida gatilhos condicionais de ciclos', () => {
+    expect(createRule({
+      name: 'A cada dois focos',
+      category: 'Todas',
+      trigger: 'cycle_focus_count',
+      afterFocuses: 2,
+    })).toMatchObject({
+      trigger: 'cycle_focus_count',
+      afterFocuses: 2,
+    });
+    expect(createRule({
+      name: 'Descanso concluído',
+      category: 'Todas',
+      trigger: 'break_end',
+    }).trigger).toBe('break_end');
+    expect(() => createRule({
+      name: 'Inválida',
+      trigger: 'cycle_focus_count',
+      afterFocuses: 13,
+    })).toThrow('1 e 12');
+  });
+
   it('rejeita gatilho ou ação desconhecidos', () => {
     expect(() => createRule({ name: 'teste', trigger: 'device_control' })).toThrow('Gatilho inválido');
     expect(() => createRule({ name: 'teste', action: 'external_app' })).toThrow('Ação inválida');
@@ -167,6 +189,45 @@ describe('getActiveRules', () => {
       expect(matchingRules([
         { id: 1, name: 'Antiga', enabled: true, category: 'Estudo' },
       ], { type: 'focus_start', category: 'Estudo' })).toEqual([]);
+    });
+
+    it('dispara a cada N focos concluídos e exige a categoria Todas', () => {
+      const rules = [
+        createRule({
+          id: 'all',
+          name: 'A cada dois',
+          category: 'Todas',
+          trigger: 'cycle_focus_count',
+          afterFocuses: 2,
+        }),
+        createRule({
+          id: 'specific',
+          name: 'Categoria específica',
+          category: 'Estudo',
+          trigger: 'cycle_focus_count',
+          afterFocuses: 2,
+        }),
+      ];
+
+      expect(matchingRules(rules, {
+        type: 'cycle_focus_count',
+        category: 'Todas',
+        completedFocusCount: 1,
+      })).toEqual([]);
+      expect(matchingRules(rules, {
+        type: 'cycle_focus_count',
+        category: 'Todas',
+        completedFocusCount: 2,
+      }).map((rule) => rule.id)).toEqual(['all']);
+    });
+
+    it('dispara ao concluir descanso somente para regras Todas', () => {
+      const rules = [
+        createRule({ id: 'all', name: 'Descanso', category: 'Todas', trigger: 'break_end' }),
+        createRule({ id: 'specific', name: 'Estudo', category: 'Estudo', trigger: 'break_end' }),
+      ];
+      expect(matchingRules(rules, { type: 'break_end', category: 'Todas' }).map((rule) => rule.id))
+        .toEqual(['all']);
     });
   });
 });

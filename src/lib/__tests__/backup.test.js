@@ -21,13 +21,16 @@ describe('backup NEXO', () => {
     const original = makeStore({
       nexo_sessions: JSON.stringify([{ id: 1, rating: null }]),
       'nexo_rule-events': JSON.stringify([{ id: 'event-1', status: 'shown' }]),
+      'nexo_cycle-history': JSON.stringify([{ id: 'focus-1', type: 'focus', status: 'completed' }]),
     });
     const backup = buildBackup(original);
     expect(backup.data['rule-events']).toEqual([{ id: 'event-1', status: 'shown' }]);
+    expect(backup.data['cycle-history']).toEqual([{ id: 'focus-1', type: 'focus', status: 'completed' }]);
     const target = makeStore();
     restoreBackup(backup, target);
     expect(JSON.parse(target.getItem('nexo_sessions'))[0].rating).toBeNull();
     expect(JSON.parse(target.getItem('nexo_rule-events'))[0].id).toBe('event-1');
+    expect(JSON.parse(target.getItem('nexo_cycle-history'))[0].id).toBe('focus-1');
   });
 
   it('rejeita arquivos não reconhecidos sem escrever', () => {

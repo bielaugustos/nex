@@ -21,6 +21,13 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
               ? 'Ao concluir o foco'
               : rule.trigger === 'focus_elapsed'
                 ? `Após ${rule.afterMinutes} min de foco`
+<<<<<<< HEAD
+=======
+                : rule.trigger === 'cycle_focus_count'
+                  ? `A cada ${rule.afterFocuses} focos registrados`
+                  : rule.trigger === 'break_end'
+                    ? 'Ao concluir um descanso'
+>>>>>>> feat/rules
                 : rule.trigger === 'manual'
                 ? 'Manual'
                 : 'Regra antiga: sem gatilho'}
