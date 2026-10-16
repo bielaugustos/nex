@@ -21,13 +21,16 @@ describe('backup NEXO', () => {
     const original = makeStore({
       nexo_sessions: JSON.stringify([{ id: 1, rating: null }]),
       'nexo_rule-events': JSON.stringify([{ id: 'event-1', status: 'shown' }]),
+      'nexo_cycle-history': JSON.stringify([{ id: 'focus-1', type: 'focus', status: 'completed' }]),
     });
     const backup = buildBackup(original);
     expect(backup.data['rule-events']).toEqual([{ id: 'event-1', status: 'shown' }]);
+    expect(backup.data['cycle-history']).toEqual([{ id: 'focus-1', type: 'focus', status: 'completed' }]);
     const target = makeStore();
     restoreBackup(backup, target);
     expect(JSON.parse(target.getItem('nexo_sessions'))[0].rating).toBeNull();
     expect(JSON.parse(target.getItem('nexo_rule-events'))[0].id).toBe('event-1');
+    expect(JSON.parse(target.getItem('nexo_cycle-history'))[0].id).toBe('focus-1');
   });
 
   it('rejeita arquivos não reconhecidos sem escrever', () => {
@@ -47,6 +50,66 @@ describe('backup NEXO', () => {
       data: { 'rule-events': {} },
     })).toThrow();
   });
+
+  it('aceita histórico de regras e modos de foco como listas', () => {
+    expect(validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: {
+        'rule-events': [{ id: 'event-1' }],
+        'focus-modes': [{ id: 'mode-1' }],
+      },
+    })).toEqual({
+      'rule-events': [{ id: 'event-1' }],
+      'focus-modes': [{ id: 'mode-1' }],
+    });
+  });
+
+  it('aceita rotinas personalizadas como lista', () => {
+    expect(validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: {
+        'custom-routines': [{
+          id: 'routine-1',
+          name: 'Minha rotina',
+          focusMinutes: 30,
+          shortBreakMinutes: 5,
+          longBreakMinutes: 15,
+          focusCount: 3,
+        }],
+      },
+    })).toEqual({
+      'custom-routines': [{
+        id: 'routine-1',
+        name: 'Minha rotina',
+        focusMinutes: 30,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        focusCount: 3,
+      }],
+    });
+    });
+
+    it('aceita histórico de ciclos como lista', () => {
+      expect(validateBackup({
+        app: 'nexo',
+        version: 1,
+        data: {
+          'cycle-history': [{
+            id: 'break-1',
+            type: 'break',
+            status: 'completed',
+          }],
+        },
+      })).toEqual({
+        'cycle-history': [{
+          id: 'break-1',
+          type: 'break',
+          status: 'completed',
+        }],
+      });
+    });
 
   it('remove somente os dados do NEXO', () => {
     const store = makeStore({

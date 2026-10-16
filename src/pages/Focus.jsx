@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Pause, Play, NotePencil } from '@phosphor-icons/react';
+import { CaretDown, Pause, Play, NotePencil } from '@phosphor-icons/react';
 import StatCard from '../components/StatCard';
 import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
@@ -12,9 +12,13 @@ import FocusSettingsDialog from '../components/FocusSettingsDialog';
 import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
+import CycleStepper from '../components/CycleStepper';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { currentStreak, sessionMinutes } from '../lib/analytics.js';
+import {
+  nextCycleAfterFocus, normalizeNamedRoutine, plannedBreakMinutes, ROUTINE_PRESETS,
+} from '../lib/focusCycle.js';
 import { useNexo } from '../store/NexoContext.jsx';
 
 const defaultGoals = [
@@ -27,22 +31,68 @@ const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 
+function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
+  const pendingRule = pendingRules[0];
+  if (!pendingRule) return null;
+
+  const ruleColor = goals.find((item) => item.name === pendingRule.category)?.color || '#ff7015';
+
+  return (
+    <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
+      <span className="rule-prompt-kicker">
+        AVISO 1 DE {pendingRules.length} · {pendingRule.category || 'OBJETIVO'}
+      </span>
+      <strong>{pendingRule.ruleName}</strong>
+      <p>{pendingRule.message}</p>
+      <div className="rule-prompt-actions">
+        {pendingRule.action === 'checklist' && (
+          <button
+            type="button"
+            className="primary"
+            style={{ '--rule-action-color': ruleColor }}
+            onClick={() => acknowledgeRule(pendingRule.id, true)}
+          >
+            Concluído
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
+          Dispensar
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export default function Focus({ onNotice }) {
   const {
     sessions,
     saveSession,
     focusTimer,
+    cycle,
+    configureCycle,
+    beginBreak,
+    endBreak,
+    resetRoutineProgress,
+    customRoutines,
+    saveCustomRoutine,
+    deleteCustomRoutine,
+    duplicateCustomRoutine,
     startFocusTimer,
     pauseFocusTimer,
     resetFocusTimer,
     setFocusTimerDuration,
     acknowledgeFocusTimerFinish,
-    pendingRule,
+    pendingRules,
     dispatchRuleEvent,
     acknowledgeRule,
   } = useNexo();
   const [goal, setGoal] = useState('Programação');
+  const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
+  const timerFocusRef = useRef(null);
+  const plannedBreakRef = useRef(null);
+  const cycleControlsRef = useRef(null);
+  const wasBreakRef = useRef(false);
   const [mode, setMode] = useState('Foco profundo');
   const [modal, setModal] = useState('');
   const [sessionTitle, setSessionTitle] = useState('');
@@ -56,6 +106,10 @@ export default function Focus({ onNotice }) {
   const [newFocusIcon, setNewFocusIcon] = useState('target');
   const [newGoalName, setNewGoalName] = useState('');
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
+  const [editingRoutine, setEditingRoutine] = useState(null);
+  const [routineError, setRoutineError] = useState('');
+  const [cycleExpanded, setCycleExpanded] = useState(false);
+  const routine = cycle.routine || ROUTINE_PRESETS.classic;
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
@@ -82,12 +136,40 @@ export default function Focus({ onNotice }) {
   }, [sessions]);
   const streak = useMemo(() => currentStreak(sessions), [sessions]);
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
+  const cycleIsCollapsed = isSessionActive && !cycleExpanded;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
-  const pendingRuleColor = allGoals.find((item) => item.name === pendingRule?.category)?.color || '#ff7015';
+
+  useEffect(() => {
+    if (!focusTimer.running || !timerFocusRef.current) return;
+    timerFocusRef.current.focus({ preventScroll: true });
+    timerFocusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [focusTimer.running]);
+
+  useEffect(() => {
+    if (isSessionActive) setCycleExpanded(false);
+  }, [isSessionActive]);
+
+  useEffect(() => {
+    if (cycle.pendingBreak && !isSessionActive && !isBreak && plannedBreakRef.current) {
+      plannedBreakRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [cycle.pendingBreak, isSessionActive, isBreak]);
+
+  useEffect(() => {
+    if (wasBreakRef.current && !isBreak && cycleControlsRef.current) {
+      cycleControlsRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    wasBreakRef.current = isBreak;
+  }, [isBreak]);
 
   useEffect(() => {
     if (focusTimer.finished && !completionHandled.current) {
       completionHandled.current = true;
+      if (isBreak) {
+        endBreak('completed');
+        onNotice('Descanso concluído. Inicie o próximo foco quando quiser.');
+        return;
+      }
       setModal('finish');
       const selection = focusTimer.selection;
       dispatchRuleEvent({
@@ -98,7 +180,7 @@ export default function Focus({ onNotice }) {
       acknowledgeFocusTimerFinish();
     }
     if (!focusTimer.finished && focusTimer.elapsed === 0) completionHandled.current = false;
-  }, [focusTimer.finished, acknowledgeFocusTimerFinish]);
+  }, [focusTimer.finished, acknowledgeFocusTimerFinish, endBreak, isBreak, onNotice, dispatchRuleEvent, goal]);
 
   const handleModeChange = (m) => {
     if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
@@ -109,6 +191,11 @@ export default function Focus({ onNotice }) {
   };
 
   const handleToggle = () => {
+    if (isBreak) {
+      if (focusTimer.running) pauseFocusTimer();
+      else startFocusTimer();
+      return;
+    }
     if (focusTimer.running) {
       pauseFocusTimer();
     } else {
@@ -129,12 +216,30 @@ export default function Focus({ onNotice }) {
   };
 
   const openFinishDialog = () => {
+    if (isBreak) {
+      endBreak();
+      return;
+    }
     if (focusTimer.running) pauseFocusTimer();
     setModal('finish');
   };
 
   const restart = () => {
+    if (isBreak) {
+      endBreak();
+      return;
+    }
     resetFocusTimer(durations[mode] || 1500);
+  };
+
+  const endFocusCycle = () => {
+    endBreak();
+    configureCycle({ enabled: false, completedFocus: 0, pendingBreak: false });
+  };
+
+  const startPlannedBreak = () => {
+    beginBreak();
+    startFocusTimer();
   };
 
   const createFocus = () => {
@@ -180,6 +285,9 @@ export default function Focus({ onNotice }) {
       rating,
     });
     saveSession(session);
+    if (cycle.enabled && actualSeconds > 0) {
+      configureCycle(nextCycleAfterFocus(cycle, actualSeconds));
+    }
     resetFocusTimer(durations[mode] || 1500);
     setModal('');
     setNotes('');
@@ -196,59 +304,53 @@ export default function Focus({ onNotice }) {
 
   return (
     <>
-      {pendingRule && (
-        <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
-          <span className="rule-prompt-kicker">HÁBITO EM FOCO</span>
-          <strong>{pendingRule.ruleName}</strong>
-          <p>{pendingRule.message}</p>
-          <div className="rule-prompt-actions">
-            {pendingRule.action === 'checklist' && (
-              <button
-                type="button"
-                className="primary"
-                style={{ '--rule-action-color': pendingRuleColor }}
-                onClick={() => acknowledgeRule(pendingRule.id, true)}
-              >
-                Concluído
-              </button>
-            )}
-            <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
-              Dispensar
-            </button>
-          </div>
-        </section>
+      {modal !== 'finish' && !isBreak && (
+        <PendingRulePrompt
+          pendingRules={pendingRules}
+          goals={allGoals}
+          acknowledgeRule={acknowledgeRule}
+        />
       )}
-      <RadialFocusTimer
-        seconds={focusTimer.seconds}
-        totalDuration={focusTimer.totalDuration}
-        elapsed={focusTimer.elapsed}
-        endAt={focusTimer.endAt}
-        running={focusTimer.running}
-        paused={focusTimer.paused}
-        completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
-      />
-
-      <button
-        className="primary start"
-        style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
-        onClick={handleToggle}
+      <div
+        ref={timerFocusRef}
+        className={`focus-timer-focus${isSessionActive ? ' is-active' : ''}`}
+        tabIndex={-1}
+        aria-label="Temporizador de foco"
       >
-        {focusTimer.running ? (
-          <React.Fragment>
-            Pausar Sessão <span className="start-icon"><Pause size={19} /></span>
-          </React.Fragment>
-        ) : focusTimer.paused ? (
-          <React.Fragment>
-            Retomar Sessão <span className="start-icon"><Play size={19} /></span>
-          </React.Fragment>
-        ) : (
-          <React.Fragment>
-            Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
-          </React.Fragment>
-        )}
-      </button>
+        <RadialFocusTimer
+          seconds={focusTimer.seconds}
+          totalDuration={focusTimer.totalDuration}
+          elapsed={focusTimer.elapsed}
+          endAt={focusTimer.endAt}
+          running={focusTimer.running}
+          paused={focusTimer.paused}
+          completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
+        />
+      </div>
 
-      {(focusTimer.running || focusTimer.paused) && (
+      <div className="focus-start-row">
+        <button
+          className="primary start"
+          style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
+          onClick={handleToggle}
+        >
+          {focusTimer.running ? (
+            <React.Fragment>
+              {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
+            </React.Fragment>
+          ) : focusTimer.paused ? (
+            <React.Fragment>
+              {isBreak ? 'Retomar descanso' : 'Retomar Sessão'} <span className="start-icon"><Play size={19} /></span>
+            </React.Fragment>
+          ) : (
+            <React.Fragment>
+              Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
+            </React.Fragment>
+          )}
+        </button>
+      </div>
+
+      {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
           className="primary start register-session"
           style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
@@ -258,10 +360,334 @@ export default function Focus({ onNotice }) {
         </button>
       )}
 
-      {isSessionActive && (
+      {isSessionActive && !isBreak && (
         <button className="link-center" onClick={restart}>
           Reiniciar sessão
         </button>
+      )}
+
+      {(!isSessionActive || cycle.enabled) && !(isBreak && isSessionActive) && (
+        <section
+          ref={cycleControlsRef}
+          className={`cycle-controls${cycleIsCollapsed ? ' is-collapsed' : ''}${isBreak ? ' is-break' : ''}`}
+          aria-label="Ciclos"
+        >
+        <div className="cycle-controls-toggle">
+          <span>Ciclos</span>
+          <div className="cycle-controls-actions">
+            {isSessionActive && !isBreak ? (
+              <button
+                type="button"
+                className="cycle-dropdown-toggle"
+                aria-label={cycleIsCollapsed ? 'Expandir ciclos' : 'Recolher ciclos'}
+                aria-expanded={!cycleIsCollapsed}
+                onClick={() => setCycleExpanded((expanded) => !expanded)}
+              >
+                <CaretDown size={17} weight="bold" />
+              </button>
+            ) : !isSessionActive ? (
+              <label className="cycle-toggle-label">
+                <input
+                  className="cycle-toggle-input"
+                  type="checkbox"
+                  checked={cycle.enabled}
+                  disabled={isBreak}
+                  onChange={(event) => {
+                    const enabled = event.target.checked;
+                    configureCycle({
+                      enabled,
+                      ...(enabled
+                        ? {
+                          routine,
+                          preset: cycle.preset || 'classic',
+                        }
+                        : {}),
+                    });
+                    if (enabled) {
+                      setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
+                    }
+                  }}
+                />
+                <span className="cycle-toggle" aria-hidden="true">
+                  <span />
+                </span>
+              </label>
+            ) : null}
+          </div>
+        </div>
+        {cycle.enabled && !isBreak && (
+          <div className="cycle-controls-content">
+            <label className="cycle-model-field">
+              Modelo de rotina
+              <select
+                disabled={isSessionActive || cycle.pendingBreak}
+                value={cycle.preset || 'classic'}
+                onChange={(event) => {
+                  const preset = event.target.value;
+                  const chosen = preset.startsWith('custom:')
+                    ? customRoutines.find((item) => item.id === preset.slice(7))
+                    : ROUTINE_PRESETS[preset];
+                  if (!chosen) return;
+                  configureCycle({
+                    preset,
+                    routine: chosen,
+                    completedFocus: 0,
+                    pendingBreak: false,
+                  });
+                  setFocusTimerDuration(chosen.focusMinutes * 60);
+                }}
+              >
+                <option value="classic">Clássica · 25 / 5 / 15 (4 focos)</option>
+                <option value="extended">Profunda · 50 / 10 / 20 (3 focos)</option>
+                {customRoutines.map((item) => (
+                  <option key={item.id} value={`custom:${item.id}`}>
+                    {item.name} · {item.focusMinutes} / {item.shortBreakMinutes} / {item.longBreakMinutes} ({item.focusCount} focos)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="cycle-routine-actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={isSessionActive || cycle.pendingBreak}
+                onClick={() => {
+                  setRoutineError('');
+                  setEditingRoutine({
+                    name: '',
+                    focusMinutes: 25,
+                    shortBreakMinutes: 5,
+                    longBreakMinutes: 15,
+                    focusCount: 4,
+                  });
+                }}
+              >
+                Nova rotina
+              </button>
+              {cycle.preset?.startsWith('custom:') && (
+                <>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={isSessionActive || cycle.pendingBreak}
+                    onClick={() => {
+                      setRoutineError('');
+                      setEditingRoutine(customRoutines.find((item) => item.id === cycle.preset.slice(7)) || null);
+                    }}
+                  >
+                    Editar rotina
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={isSessionActive || cycle.pendingBreak}
+                    onClick={() => {
+                      if (window.confirm('Excluir esta rotina personalizada?')) {
+                        deleteCustomRoutine(cycle.preset.slice(7));
+                      }
+                    }}
+                  >
+                    Excluir rotina
+                  </button>
+                </>
+              )}
+            </div>
+            <section className="cycle-routine-library" aria-label="Biblioteca de rotinas">
+              <div className="cycle-routine-library-heading">
+                <strong>Biblioteca de rotinas</strong>
+                <span>{customRoutines.length}</span>
+              </div>
+              {customRoutines.length === 0 ? (
+                <p className="cycle-routine-empty">Você ainda não criou rotinas personalizadas.</p>
+              ) : (
+                <div className="cycle-routine-list">
+                  {customRoutines.map((item) => (
+                    <article className="cycle-routine-card" key={item.id}>
+                      <div className="cycle-routine-card-heading">
+                        <strong>{item.name}</strong>
+                        {cycle.preset === `custom:${item.id}` && <span>Em uso</span>}
+                      </div>
+                      <p>
+                        {item.focusMinutes} min foco · {item.shortBreakMinutes} min pausa curta ·{' '}
+                        {item.longBreakMinutes} min pausa longa · {item.focusCount} focos
+                      </p>
+                      <div className="cycle-routine-card-actions">
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={isSessionActive || cycle.pendingBreak}
+                          onClick={() => {
+                            configureCycle({
+                              preset: `custom:${item.id}`,
+                              routine: item,
+                              completedFocus: 0,
+                              pendingBreak: false,
+                            });
+                            setFocusTimerDuration(item.focusMinutes * 60);
+                          }}
+                        >
+                          Usar
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={isSessionActive || cycle.pendingBreak}
+                          onClick={() => {
+                            setRoutineError('');
+                            setEditingRoutine({ ...item });
+                          }}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={isSessionActive || cycle.pendingBreak}
+                          onClick={() => {
+                            try {
+                              duplicateCustomRoutine(item.id);
+                              setRoutineError('');
+                            } catch (error) {
+                              setRoutineError(error.message);
+                            }
+                          }}
+                        >
+                          Duplicar
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={isSessionActive || cycle.pendingBreak}
+                          onClick={() => {
+                            if (window.confirm(`Excluir a rotina "${item.name}"?`)) {
+                              deleteCustomRoutine(item.id);
+                            }
+                          }}
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {routineError && !editingRoutine && (
+                <p className="cycle-routine-error" role="alert">{routineError}</p>
+              )}
+            </section>
+            {editingRoutine && (
+              <form
+                className="cycle-routine-form"
+                aria-label="Editor de rotina"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  try {
+                    const normalized = normalizeNamedRoutine(editingRoutine);
+                    const saved = saveCustomRoutine({ ...normalized, id: editingRoutine.id });
+                    if (cycle.preset === `custom:${saved.id}`) {
+                      configureCycle({ routine: saved, completedFocus: 0, pendingBreak: false });
+                      setFocusTimerDuration(saved.focusMinutes * 60);
+                    } else if (!editingRoutine.id) {
+                      configureCycle({
+                        preset: `custom:${saved.id}`,
+                        routine: saved,
+                        completedFocus: 0,
+                        pendingBreak: false,
+                      });
+                      setFocusTimerDuration(saved.focusMinutes * 60);
+                    }
+                    setEditingRoutine(null);
+                    setRoutineError('');
+                  } catch (error) {
+                    setRoutineError(error.message);
+                  }
+                }}
+              >
+                <label>
+                  Nome
+                  <input
+                    required
+                    maxLength={60}
+                    value={editingRoutine.name}
+                    onChange={(event) => setEditingRoutine((current) => ({ ...current, name: event.target.value }))}
+                  />
+                </label>
+                {[
+                  ['focusMinutes', 'Foco (minutos)', 1, 480],
+                  ['shortBreakMinutes', 'Descanso curto (minutos; 0 = sem pausa)', 0, 60],
+                  ['longBreakMinutes', 'Descanso longo (minutos; 0 = sem pausa)', 0, 60],
+                  ['focusCount', 'Focos por sequência', 1, 12],
+                ].map(([key, label, min, max]) => (
+                  <label key={key}>
+                    {label}
+                    <input
+                      type="number"
+                      required
+                      min={min}
+                      max={max}
+                      step="1"
+                      value={editingRoutine[key]}
+                      onChange={(event) => setEditingRoutine((current) => ({
+                        ...current,
+                        [key]: event.target.value,
+                      }))}
+                    />
+                  </label>
+                ))}
+                {routineError && <p className="cycle-routine-error" role="alert">{routineError}</p>}
+                <div className="cycle-routine-form-actions">
+                  <button type="submit" className="primary">Salvar rotina</button>
+                  <button type="button" className="secondary" onClick={() => setEditingRoutine(null)}>
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            )}
+            <CycleStepper
+              value={routine.focusCount}
+              completed={cycle.completedFocus || 0}
+              dots={routine.focusCount}
+              disabled={isSessionActive || cycle.pendingBreak}
+            />
+            {cycle.pendingBreak && !isSessionActive && (
+              <p className="cycle-next-break">
+                Próximo descanso: <strong>{plannedBreakMinutes(cycle)} min</strong>
+              </p>
+            )}
+            {!isSessionActive && !cycle.pendingBreak && (cycle.completedFocus || 0) > 0 && (
+              <button type="button" className="secondary cycle-reset-button" onClick={resetRoutineProgress}>
+                Reiniciar contagem da rotina
+              </button>
+            )}
+          </div>
+        )}
+        {isBreak && <p className="cycle-break-message">Descanso em andamento. Você decide quando iniciar o próximo foco.</p>}
+        </section>
+      )}
+
+      {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
+        <button
+          ref={plannedBreakRef}
+          type="button"
+          className="secondary cycle-break-start"
+          onClick={startPlannedBreak}
+        >
+          Iniciar descanso planejado
+        </button>
+      )}
+
+      {isBreak && (
+        <section className="cycle-break-panel" aria-label="Controles do descanso">
+          <p>Descanso em andamento.</p>
+          <div className="cycle-break-actions">
+            <button type="button" className="secondary" onClick={endBreak}>
+              Parar descanso
+            </button>
+            <button type="button" className="secondary" onClick={endFocusCycle}>
+              Encerrar ciclo
+            </button>
+          </div>
+        </section>
       )}
 
       <div
@@ -305,6 +731,11 @@ export default function Focus({ onNotice }) {
       </div>
 
       <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer">
+        <PendingRulePrompt
+          pendingRules={pendingRules}
+          goals={allGoals}
+          acknowledgeRule={acknowledgeRule}
+        />
         <FinishSessionDialog
           elapsed={focusTimer.elapsed}
           goal={activeGoal}

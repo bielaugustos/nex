@@ -1,13 +1,13 @@
 import React from 'react';
-import { Plus } from '@phosphor-icons/react';
+import { Check, Plus } from '@phosphor-icons/react';
 
 export default function RuleFormDialog({
-  name, description, category, categories, trigger, action, onNameChange,
-  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onSave, onClose,
+  name, description, category, categories, trigger, action, afterMinutes, afterFocuses, isEditing = false, onNameChange,
+  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onAfterMinutesChange, onAfterFocusesChange, onSave, onClose,
 }) {
   return (
     <>
-      <h2>Nova regra</h2>
+      <h2>{isEditing ? 'Editar regra' : 'Nova regra'}</h2>
       <label>
         Nome da regra
         <input
@@ -18,7 +18,11 @@ export default function RuleFormDialog({
       </label>
       <label>
         Categoria
-        <select value={category} onChange={(e) => onCategoryChange(e.target.value)}>
+        <select
+          value={category}
+          disabled={trigger === 'cycle_focus_count' || trigger === 'break_end'}
+          onChange={(e) => onCategoryChange(e.target.value)}
+        >
           {categories.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
@@ -27,9 +31,31 @@ export default function RuleFormDialog({
         <select value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
           <option value="focus_start">Ao iniciar o foco</option>
           <option value="focus_end">Ao concluir o foco</option>
+          <option value="focus_elapsed">Após tempo de foco</option>
+          <option value="cycle_focus_count">A cada número de focos registrados</option>
+          <option value="break_end">Ao concluir um descanso</option>
           <option value="manual">Manual</option>
         </select>
       </label>
+      {trigger === 'focus_elapsed' && (
+        <label>
+          Minutos de foco efetivo (1 a 480)
+          <input type="number" min="1" max="480" step="1" value={afterMinutes} onChange={(e) => onAfterMinutesChange(e.target.value)} />
+        </label>
+      )}
+      {trigger === 'cycle_focus_count' && (
+        <label>
+          Número de focos (1 a 12)
+          <input
+            type="number"
+            min="1"
+            max="12"
+            step="1"
+            value={afterFocuses}
+            onChange={(e) => onAfterFocusesChange(e.target.value)}
+          />
+        </label>
+      )}
       <label>
         Ação
         <select value={action} onChange={(e) => onActionChange(e.target.value)}>
@@ -47,13 +73,16 @@ export default function RuleFormDialog({
       </label>
       <button
         className="primary focus-settings-save"
-        disabled={!name.trim()}
+        disabled={!name.trim()
+          || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
+          || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
         onClick={() => {
-          onSave(name, description, category, trigger, action);
+          onSave(name, description, category, trigger, action, afterMinutes, afterFocuses);
           onClose();
         }}
       >
-        <Plus size={17} /> Criar regra
+        {isEditing ? <Check size={17} /> : <Plus size={17} />}
+        {isEditing ? 'Salvar alterações' : 'Criar regra'}
       </button>
     </>
   );

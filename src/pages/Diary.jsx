@@ -1,4 +1,5 @@
 import React from 'react';
+import { CaretDown } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import SessionEntry from '../components/SessionEntry';
 import Modal from '../components/Modal';
@@ -6,6 +7,7 @@ import EditSessionDialog from '../components/EditSessionDialog';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
+import { cycleHistorySummary } from '../lib/cycleHistory.js';
 
 const defaultCategoryColors = {
   Programação: '#f97316',
@@ -15,12 +17,16 @@ const defaultCategoryColors = {
 };
 
 export default function Diary() {
-  const { sessions, updateSession, deleteSession } = useNexo();
+  const {
+    sessions, updateSession, deleteSession, cycleHistory,
+  } = useNexo();
+  const cycleSummary = cycleHistorySummary(cycleHistory);
   const [customGoals] = useStored('focus-goals', []);
   const [editingSession, setEditingSession] = React.useState(null);
   const [editTitle, setEditTitle] = React.useState('');
   const [editNotes, setEditNotes] = React.useState('');
   const [editRating, setEditRating] = React.useState(null);
+  const [showAllCycleHistory, setShowAllCycleHistory] = React.useState(false);
 
   const openEdit = (session) => {
     setEditingSession(session);
@@ -69,6 +75,7 @@ export default function Diary() {
     ...defaultCategoryColors,
     ...Object.fromEntries(customGoals.map((item) => [item.name, item.color])),
   };
+  const visibleCycleHistory = cycleHistory.slice(0, showAllCycleHistory ? 20 : 3);
 
   return (
     <>
@@ -90,6 +97,52 @@ export default function Diary() {
           <strong>{averageRating.toFixed(1)}/5</strong>
           <small>Autoavaliação</small>
         </div>
+      </section>
+
+      <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
+        <div className="cycle-history-heading">
+          <h3>HISTÓRICO DE CICLOS</h3>
+          <span>{cycleHistory.length}</span>
+        </div>
+        <div className="cycle-history-totals">
+          <p><strong>{cycleSummary.focusCount}</strong> focos registrados</p>
+          <p><strong>{cycleSummary.completedBreaks}</strong> descansos concluídos</p>
+          <p><strong>{cycleSummary.interruptedBreaks}</strong> descansos interrompidos</p>
+          <p>
+            <strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong>
+            {' '}de descanso
+          </p>
+        </div>
+        {cycleHistory.length === 0 ? (
+          <p className="cycle-history-empty">Nenhum ciclo registrado ainda.</p>
+        ) : (
+          <ol className="cycle-history-list">
+            {visibleCycleHistory.map((event) => (
+              <li key={event.id}>
+                <strong>{event.routineName}</strong>
+                <span>{event.status === 'completed' ? 'Concluído' : 'Interrompido'}</span>
+                <time dateTime={new Date(event.timestamp).toISOString()}>
+                  {new Date(event.timestamp).toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                  })}
+                </time>
+                <span className="cycle-history-duration">{Math.floor(event.actualSeconds / 60)}m</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {cycleHistory.length > 3 && (
+          <button
+            type="button"
+            className={`cycle-history-toggle${showAllCycleHistory ? ' is-expanded' : ''}`}
+            aria-expanded={showAllCycleHistory}
+            onClick={() => setShowAllCycleHistory((expanded) => !expanded)}
+          >
+            {showAllCycleHistory ? 'Mostrar menos' : 'Ver mais ciclos'}
+            <CaretDown size={15} weight="bold" />
+          </button>
+        )}
       </section>
 
       <h3 className="recent-title">SESSÕES RECENTES</h3>
