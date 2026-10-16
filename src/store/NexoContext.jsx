@@ -1,4 +1,5 @@
 import React from 'react';
+import { createRule, matchingRules } from '../models/habit.js';
 import { settleTimer, pauseTimer, startTimer, normalizeDuration } from '../lib/focusClock';
 import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
 import { useStored } from '../hooks/useStored';
@@ -30,6 +31,9 @@ export function NexoProvider({ children }) {
   const [sound, setSound] = useStored('sound', initialSound);
   const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
   const [notice, setNotice] = React.useState('');
+  const [ruleEvents, setRuleEvents] = useStored('rule-events', []);
+  const [pendingRules, setPendingRules] = React.useState([]);
+  const pendingRule = pendingRules[0] || null;
 
   React.useEffect(() => {
     if (!focusTimer.running || !focusTimer.endAt) return undefined;
@@ -86,10 +90,45 @@ export function NexoProvider({ children }) {
   const deleteRule = (id) =>
     setRules((a) => a.filter((r) => r.id !== id));
 
-  const addRule = (name, description, category) =>
-    setRules((a) => [...a, {
-      id: Date.now(), name, description, category, enabled: true, icon: 'bell',
-    }]);
+  const addRule = (name, description, category, trigger, action) =>
+    setRules((a) => [...a, createRule({
+      name, description, category, trigger, action,
+    })]);
+
+  const dispatchRuleEvent = (event) => {
+    const matches = matchingRules(rules, event);
+    if (!matches.length) return;
+
+    const entries = matches.map((rule) => ({
+      id: `${event.id}:${rule.id}`,
+      ruleId: rule.id,
+      ruleName: rule.name,
+      eventType: event.type,
+      category: event.category,
+      action: rule.action,
+      message: rule.description || rule.name,
+      status: 'shown',
+      createdAt: Date.now(),
+    }));
+
+    setRuleEvents((previous) => {
+      const ids = new Set(previous.map((item) => item.id));
+      return [...entries.filter((item) => !ids.has(item.id)), ...previous].slice(0, 300);
+    });
+    setPendingRules((previous) => [
+      ...previous,
+      ...entries.filter((entry) => !previous.some((item) => item.id === entry.id)),
+    ]);
+  };
+
+  const acknowledgeRule = (id, confirmed = false) => {
+    setRuleEvents((previous) => previous.map((item) => (
+      item.id === id
+        ? { ...item, status: confirmed ? 'confirmed' : 'dismissed' }
+        : item
+    )));
+    setPendingRules((previous) => previous.filter((item) => item.id !== id));
+  };
 
   const toggleSaved = (id) =>
     setSaved((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
@@ -136,6 +175,10 @@ export function NexoProvider({ children }) {
     toggleRule,
     deleteRule,
     addRule,
+    ruleEvents,
+    pendingRule,
+    dispatchRuleEvent,
+    acknowledgeRule,
     sound,
     setSoundSelected,
     setSoundVolume,

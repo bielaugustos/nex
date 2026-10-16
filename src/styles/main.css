@@ -58,6 +58,32 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .rule-info p{font-size:10px;color:var(--color-text-tertiary);line-height:1.45;margin:5px 0 0}
 
+.rule-info small{display:block;font-size:9px;color:var(--color-text-secondary);line-height:1.4;margin-top:8px}
+
+.rule-prompt{margin:0 0 28px;padding:18px 18px 16px;background:linear-gradient(145deg,#2b2929 0%,var(--color-surface-card) 72%);border:0;border-radius:22px}
+
+.rule-prompt-kicker{display:block;margin-bottom:8px;color:#ffad78;font-size:9px;font-weight:800;letter-spacing:1.2px}
+
+.rule-prompt strong{display:block;font-size:15px;line-height:1.25;color:var(--color-text)}
+
+.rule-prompt p{margin:8px 0 18px;font-size:11px;line-height:1.55;color:#bdb9be}
+
+.rule-prompt-actions{display:flex;gap:10px}
+
+.rule-prompt-actions button{width:auto;min-height:44px;flex:1;padding:11px 14px;border-radius:13px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
+
+.rule-prompt-actions button:hover{transform:translateY(-1px)}
+
+.rule-prompt-actions button:active{transform:translateY(0) scale(.98)}
+
+.rule-prompt-actions .primary{background:var(--color-text-dark);color:var(--rule-action-color,var(--color-accent));border:3px solid var(--rule-action-color,var(--color-accent));box-shadow:none}
+
+.rule-prompt-actions .primary:hover{background:var(--rule-action-color,var(--color-accent));color:var(--color-surface-card)}
+
+.rule-prompt-actions .secondary{margin:0;background:#333236;border:0;color:#ded9de}
+
+.rule-prompt-actions .secondary:hover{background:#3d3a40;border-color:#77717b;color:var(--color-text)}
+
 .switch{width:37px;height:21px;border-radius:20px;background:#e0e2e7;padding:3px;flex-shrink:0}
 
 .switch span{display:block;width:15px;height:15px;background:var(--color-surface-card);border-radius:50%;transition:transform .2s}
@@ -383,9 +409,13 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .diary-data-management .diary-data-export{border-color:#ff701599;background:#ff70151c;color:#ffb078}
 
+.diary-data-management .diary-data-delete{color:#fca5a5}
+
 .diary-data-management .diary-data-demo{background:transparent;color:#9d989f}
 
 .diary-data-management .session-actions .secondary:hover{border-color:var(--color-accent);background:#ff70152b;color:#ffd0ae}
+
+.diary-data-management .session-actions .diary-data-delete:hover{border-color:#f87171;background:#7f1d1d;color:#fecaca}
 
 .diary-data-management .diary-data-status{position:relative;z-index:1;margin:14px 0 0;color:var(--color-accent)}
 

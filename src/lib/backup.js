@@ -1,5 +1,6 @@
 export const BACKUP_KEYS = [
   'rules',
+  'rule-events',
   'sessions',
   'jobs',
   'saved',
@@ -37,7 +38,7 @@ export function validateBackup(backup) {
 
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
-    if (['rules', 'sessions', 'jobs', 'saved', 'focus-goals', 'focus-modes'].includes(key) && !Array.isArray(value)) {
+    if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'focus-goals', 'focus-modes'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (['sound', 'focus-timer'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
@@ -62,4 +63,13 @@ export function restoreBackup(backup, store = localStorage) {
     }
     throw error;
   }
+}
+
+export function clearNexoData(store = localStorage) {
+  const keys = [];
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key?.startsWith('nexo_')) keys.push(key);
+  }
+  keys.forEach((key) => store.removeItem(key));
 }

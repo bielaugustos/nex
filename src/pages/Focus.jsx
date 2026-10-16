@@ -14,7 +14,7 @@ import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
-import { hoursToday, currentStreak } from '../lib/analytics.js';
+import { currentStreak, sessionMinutes } from '../lib/analytics.js';
 import { useNexo } from '../store/NexoContext.jsx';
 
 const defaultGoals = [
@@ -37,6 +37,9 @@ export default function Focus({ onNotice }) {
     resetFocusTimer,
     setFocusTimerDuration,
     acknowledgeFocusTimerFinish,
+    pendingRule,
+    dispatchRuleEvent,
+    acknowledgeRule,
   } = useNexo();
   const [goal, setGoal] = useState('Programação');
   const completionHandled = useRef(false);
@@ -68,15 +71,30 @@ export default function Focus({ onNotice }) {
       ? '#3b82f6'
       : colors[activeMode] || '#ff7015';
 
-  const todayHours = useMemo(() => hoursToday(sessions), [sessions]);
+  const weeklyAttention = useMemo(() => {
+    const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const totalMinutes = sessions
+      .filter((session) => session.timestamp >= weeklyCutoff)
+      .reduce((total, session) => total + sessionMinutes(session), 0);
+    const minutes = Math.floor(totalMinutes);
+    if (minutes <= 60) return `${minutes}m`;
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  }, [sessions]);
   const streak = useMemo(() => currentStreak(sessions), [sessions]);
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
+  const pendingRuleColor = allGoals.find((item) => item.name === pendingRule?.category)?.color || '#ff7015';
 
   useEffect(() => {
     if (focusTimer.finished && !completionHandled.current) {
       completionHandled.current = true;
       setModal('finish');
+      const selection = focusTimer.selection;
+      dispatchRuleEvent({
+        id: `end:${focusTimer.endAt ?? focusTimer.totalDuration}:${selection?.focusId ?? selection?.focusName ?? 'focus'}`,
+        type: 'focus_end',
+        category: selection?.category || goal,
+      });
       acknowledgeFocusTimerFinish();
     }
     if (!focusTimer.finished && focusTimer.elapsed === 0) completionHandled.current = false;
@@ -94,6 +112,13 @@ export default function Focus({ onNotice }) {
     if (focusTimer.running) {
       pauseFocusTimer();
     } else {
+      if (!focusTimer.paused && !focusTimer.finished && focusTimer.elapsed === 0) {
+        dispatchRuleEvent({
+          id: `start:${Date.now()}`,
+          type: 'focus_start',
+          category: goal,
+        });
+      }
       startFocusTimer({
         focusName: mode,
         focusId: customModes.find((item) => item.name === mode)?.id ?? null,
@@ -171,6 +196,28 @@ export default function Focus({ onNotice }) {
 
   return (
     <>
+      {pendingRule && (
+        <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
+          <span className="rule-prompt-kicker">HÁBITO EM FOCO</span>
+          <strong>{pendingRule.ruleName}</strong>
+          <p>{pendingRule.message}</p>
+          <div className="rule-prompt-actions">
+            {pendingRule.action === 'checklist' && (
+              <button
+                type="button"
+                className="primary"
+                style={{ '--rule-action-color': pendingRuleColor }}
+                onClick={() => acknowledgeRule(pendingRule.id, true)}
+              >
+                Concluído
+              </button>
+            )}
+            <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
+              Dispensar
+            </button>
+          </div>
+        </section>
+      )}
       <RadialFocusTimer
         seconds={focusTimer.seconds}
         totalDuration={focusTimer.totalDuration}
@@ -244,7 +291,7 @@ export default function Focus({ onNotice }) {
         <SessionHistorySummary sessions={sessions} goals={allGoals} />
 
         <div className="stats">
-          <StatCard label="Hoje" value={todayHours.toFixed(1)} unit=" h" />
+          <StatCard label="Hoje" value={weeklyAttention} />
           <StatCard label="Sequência" value={streak} unit=" dias" />
         </div>
 

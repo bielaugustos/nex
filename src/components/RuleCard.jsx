@@ -12,6 +12,17 @@ export default function RuleCard({ rule, onToggle, onDelete }) {
       <div className="rule-info">
         <b>{rule.name}</b>
         <p>{rule.description}</p>
+        <small>
+          {rule.trigger === 'focus_start'
+            ? 'Ao iniciar o foco'
+            : rule.trigger === 'focus_end'
+              ? 'Ao concluir o foco'
+              : rule.trigger === 'manual'
+                ? 'Manual'
+                : 'Regra antiga: sem gatilho'}
+          {' · '}
+          {rule.action === 'checklist' ? 'Confirmação' : 'Lembrete'}
+        </small>
       </div>
       <div className="rule-actions">
         <Toggle

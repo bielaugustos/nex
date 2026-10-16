@@ -5,9 +5,10 @@ import TemplateCard from '../components/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
+import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
-const categories = ['Todas', 'Programação', 'Escrita', 'Estudo', 'Design'];
+const defaultCategories = ['Programação', 'Escrita', 'Estudo', 'Design'];
 const ruleExamples = [
   { category: 'Programação', trigger: 'Ao iniciar uma sessão de foco', action: 'Ativar Não Perturbe e abrir o editor.' },
   { category: 'Escrita', trigger: 'Quando o objetivo for Escrita', action: 'Tocar uma playlist sem letras.' },
@@ -16,15 +17,21 @@ const ruleExamples = [
 ];
 
 export default function Habits() {
-  const { rules, templates, toggleRule, deleteRule, addRule, setNotice } = useNexo();
+  const { rules, templates, toggleRule, deleteRule, addRule, setNotice, ruleEvents } = useNexo();
+  const [customGoals] = useStored('focus-goals', []);
   const [modal, setModal] = useState('');
   const [category, setCategory] = useState('Todas');
   const [ruleCategory, setRuleCategory] = useState('Programação');
   const [ruleName, setRuleName] = useState('');
   const [ruleDescription, setRuleDescription] = useState('');
+  const [ruleTrigger, setRuleTrigger] = useState('focus_start');
+  const [ruleAction, setRuleAction] = useState('reminder');
+  const categories = ['Todas', ...defaultCategories, ...customGoals
+    .map((goal) => goal.name)
+    .filter((name) => name && !defaultCategories.includes(name))];
 
-  const handleSave = (name, description, ruleCategory) => {
-    addRule(name, description, ruleCategory);
+  const handleSave = (name, description, ruleCategory, trigger, action) => {
+    addRule(name, description, ruleCategory, trigger, action);
     setNotice('Regra criada');
   };
 
@@ -33,6 +40,8 @@ export default function Habits() {
     setRuleCategory('Programação');
     setRuleName('');
     setRuleDescription('');
+    setRuleTrigger('focus_start');
+    setRuleAction('reminder');
   };
 
   const handleTemplateSelect = (template) => {
@@ -90,6 +99,24 @@ export default function Habits() {
         ))}
       </div>
 
+      <h3 className="models-title">ATIVIDADE RECENTE</h3>
+      <div className="rules">
+        {ruleEvents.length === 0 ? (
+          <p className="hint">Nenhum lembrete disparado ainda.</p>
+        ) : ruleEvents.slice(0, 5).map((event) => (
+          <article className="rule" key={event.id}>
+            <div className="rule-info">
+              <b>{event.ruleName}</b>
+              <p>
+                {event.eventType === 'focus_start' ? 'Início do foco' : 'Conclusão do foco'}
+                {' · '}
+                {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
+              </p>
+            </div>
+          </article>
+        ))}
+      </div>
+
       <h3 className="models-title">EXEMPLOS DE GATILHOS E AÇÕES</h3>
       <div className="rule-examples">
         {visibleExamples.map((example) => (
@@ -120,9 +147,14 @@ export default function Habits() {
           name={ruleName}
           description={ruleDescription}
           category={ruleCategory}
+          categories={categories.filter((item) => item !== 'Todas')}
+          trigger={ruleTrigger}
+          action={ruleAction}
           onNameChange={setRuleName}
           onDescriptionChange={setRuleDescription}
           onCategoryChange={setRuleCategory}
+          onTriggerChange={setRuleTrigger}
+          onActionChange={setRuleAction}
           onSave={handleSave}
           onClose={handleClose}
         />

@@ -1,10 +1,9 @@
 import React from 'react';
-import { Plus, X } from '@phosphor-icons/react';
-
-const categories = ['Programação', 'Escrita', 'Estudo', 'Design'];
+import { Plus } from '@phosphor-icons/react';
 
 export default function RuleFormDialog({
-  name, description, category, onNameChange, onDescriptionChange, onCategoryChange, onSave, onClose,
+  name, description, category, categories, trigger, action, onNameChange,
+  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onSave, onClose,
 }) {
   return (
     <>
@@ -24,6 +23,21 @@ export default function RuleFormDialog({
         </select>
       </label>
       <label>
+        Gatilho
+        <select value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
+          <option value="focus_start">Ao iniciar o foco</option>
+          <option value="focus_end">Ao concluir o foco</option>
+          <option value="manual">Manual</option>
+        </select>
+      </label>
+      <label>
+        Ação
+        <select value={action} onChange={(e) => onActionChange(e.target.value)}>
+          <option value="reminder">Lembrete</option>
+          <option value="checklist">Confirmação</option>
+        </select>
+      </label>
+      <label>
         Descrição / condição
         <textarea
           value={description}
@@ -35,7 +49,7 @@ export default function RuleFormDialog({
         className="primary focus-settings-save"
         disabled={!name.trim()}
         onClick={() => {
-          onSave(name, description, category);
+          onSave(name, description, category, trigger, action);
           onClose();
         }}
       >

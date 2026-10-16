@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { buildBackup, restoreBackup, validateBackup } from '../backup.js';
+import {
+  buildBackup, clearNexoData, restoreBackup, validateBackup,
+} from '../backup.js';
 
 const makeStore = (entries = {}) => {
   const map = new Map(Object.entries(entries));
   return {
+    get length() {
+      return map.size;
+    },
     getItem: (key) => map.get(key) ?? null,
+    key: (index) => [...map.keys()][index] ?? null,
     setItem: (key, value) => map.set(key, value),
     removeItem: (key) => map.delete(key),
   };
@@ -12,11 +18,16 @@ const makeStore = (entries = {}) => {
 
 describe('backup NEXO', () => {
   it('exporta e importa dados compatíveis', () => {
-    const original = makeStore({ nexo_sessions: JSON.stringify([{ id: 1, rating: null }]) });
+    const original = makeStore({
+      nexo_sessions: JSON.stringify([{ id: 1, rating: null }]),
+      'nexo_rule-events': JSON.stringify([{ id: 'event-1', status: 'shown' }]),
+    });
     const backup = buildBackup(original);
+    expect(backup.data['rule-events']).toEqual([{ id: 'event-1', status: 'shown' }]);
     const target = makeStore();
     restoreBackup(backup, target);
     expect(JSON.parse(target.getItem('nexo_sessions'))[0].rating).toBeNull();
+    expect(JSON.parse(target.getItem('nexo_rule-events'))[0].id).toBe('event-1');
   });
 
   it('rejeita arquivos não reconhecidos sem escrever', () => {
@@ -27,5 +38,27 @@ describe('backup NEXO', () => {
 
   it('rejeita estruturas erradas', () => {
     expect(() => validateBackup({ app: 'nexo', version: 1, data: { sessions: {} } })).toThrow();
+  });
+
+  it('rejeita histórico de regras em formato inválido', () => {
+    expect(() => validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: { 'rule-events': {} },
+    })).toThrow();
+  });
+
+  it('remove somente os dados do NEXO', () => {
+    const store = makeStore({
+      nexo_sessions: '[]',
+      nexo_rules: '[]',
+      outra_aplicacao: 'preservar',
+    });
+
+    clearNexoData(store);
+
+    expect(store.getItem('nexo_sessions')).toBeNull();
+    expect(store.getItem('nexo_rules')).toBeNull();
+    expect(store.getItem('outra_aplicacao')).toBe('preservar');
   });
 });

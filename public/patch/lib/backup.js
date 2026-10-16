@@ -1,0 +1,44 @@
+// Backup versionado. Não inclui tokens, senhas ou chaves externas.
+export const BACKUP_KEYS = [
+  'rules', 'rule-events', 'sessions', 'jobs', 'saved', 'sound',
+  'focus-timer', 'focus-goals', 'focus-modes',
+];
+export function buildBackup(store = localStorage) {
+  const data = {};
+  for (const key of BACKUP_KEYS) {
+    const raw = store.getItem('nexo_' + key);
+    if (raw !== null) data[key] = JSON.parse(raw);
+  }
+  return { app: 'nexo', version: 1, exportedAt: new Date().toISOString(), data };
+}
+export function validateBackup(backup) {
+  if (!backup || backup.app !== 'nexo' || backup.version !== 1 ||
+      !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) {
+    throw new Error('Arquivo de backup NEXO inválido ou incompatível.');
+  }
+  for (const [key, value] of Object.entries(backup.data)) {
+    if (!BACKUP_KEYS.includes(key)) throw new Error('Chave desconhecida: ' + key);
+    if (['rules','sessions','jobs','saved','focus-goals','custom-focuses'].includes(key) && !Array.isArray(value)) {
+      throw new Error('Formato inválido para ' + key);
+    }
+    if (['sound','focus-timer'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+      throw new Error('Formato inválido para ' + key);
+    }
+  }
+  return backup.data;
+}
+export function restoreBackup(backup, store = localStorage) {
+  const data = validateBackup(backup);
+  // Valida e serializa antes de qualquer escrita.
+  const entries = Object.entries(data).map(([key, value]) => ['nexo_' + key, JSON.stringify(value)]);
+  const previous = entries.map(([key]) => [key, store.getItem(key)]);
+  try {
+    for (const [key, value] of entries) store.setItem(key, value);
+  } catch (error) {
+    for (const [key, value] of previous) {
+      if (value === null) store.removeItem(key);
+      else store.setItem(key, value);
+    }
+    throw error;
+  }
+}

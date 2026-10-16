@@ -1,6 +1,8 @@
 import React from 'react';
-import { CloudArrowUp, DownloadSimple, UploadSimple, Sparkle } from '@phosphor-icons/react';
-import { buildBackup, restoreBackup } from '../lib/backup.js';
+import {
+  CloudArrowUp, DownloadSimple, Trash, UploadSimple, Sparkle,
+} from '@phosphor-icons/react';
+import { buildBackup, clearNexoData, restoreBackup } from '../lib/backup.js';
 
 export default function DataManagement() {
   const [message, setMessage] = React.useState('');
@@ -37,6 +39,17 @@ export default function DataManagement() {
     }
   };
 
+  const deleteAllData = () => {
+    if (!window.confirm('Excluir todos os dados do NEXO? Esta ação não pode ser desfeita. Faça um backup antes de continuar.')) return;
+
+    try {
+      clearNexoData();
+      window.location.reload();
+    } catch (error) {
+      setMessage(`Não foi possível excluir os dados: ${error.message}`);
+    }
+  };
+
   return (
     <section className="diary-data-management" aria-label="Gerenciamento de dados">
       <div className="diary-data-heading">
@@ -56,6 +69,9 @@ export default function DataManagement() {
         </button>
         <button type="button" className="secondary diary-data-button" onClick={() => fileRef.current?.click()}>
           <UploadSimple size={17} /> Importar JSON
+        </button>
+        <button type="button" className="secondary diary-data-button diary-data-delete" onClick={deleteAllData}>
+          <Trash size={17} /> Excluir todos os dados
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
       </div>

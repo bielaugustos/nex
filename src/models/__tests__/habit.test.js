@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createRule, toggleRule, getActiveRules } from '../habit.js';
+import {
+  createRule, toggleRule, getActiveRules, matchingRules,
+} from '../habit.js';
 
 describe('createRule', () => {
   it('cria uma regra válida com defaults', () => {
@@ -22,6 +24,21 @@ describe('createRule', () => {
   it('preserva icon "music" quando válido', () => {
     const rule = createRule({ name: 'teste', icon: 'music' });
     expect(rule.icon).toBe('music');
+  });
+
+  it('define gatilho e ação explícitos', () => {
+    const rule = createRule({
+      name: 'Pausa',
+      trigger: 'focus_end',
+      action: 'checklist',
+    });
+    expect(rule.trigger).toBe('focus_end');
+    expect(rule.action).toBe('checklist');
+  });
+
+  it('rejeita gatilho ou ação desconhecidos', () => {
+    expect(() => createRule({ name: 'teste', trigger: 'device_control' })).toThrow('Gatilho inválido');
+    expect(() => createRule({ name: 'teste', action: 'external_app' })).toThrow('Ação inválida');
   });
 });
 
@@ -50,5 +67,24 @@ describe('getActiveRules', () => {
       { id: 2, enabled: false },
     ];
     expect(getActiveRules(rules)).toHaveLength(1);
+  });
+
+  describe('matchingRules', () => {
+    it('filtra por gatilho, categoria e ativação', () => {
+      const rules = [
+        createRule({ name: 'Estudo', category: 'Estudo', trigger: 'focus_start' }),
+        createRule({ name: 'Escrita', category: 'Escrita', trigger: 'focus_start' }),
+        createRule({ name: 'Conclusão', category: 'Estudo', trigger: 'focus_end' }),
+        createRule({ name: 'Inativa', category: 'Estudo', trigger: 'focus_start', enabled: false }),
+      ];
+      expect(matchingRules(rules, { type: 'focus_start', category: 'Estudo' }).map((rule) => rule.name))
+        .toEqual(['Estudo']);
+    });
+
+    it('não executa regra legada sem gatilho', () => {
+      expect(matchingRules([
+        { id: 1, name: 'Antiga', enabled: true, category: 'Estudo' },
+      ], { type: 'focus_start', category: 'Estudo' })).toEqual([]);
+    });
   });
 });
