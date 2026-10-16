@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createRule, toggleRule, getActiveRules, matchingRules,
+  appendRuleEvents,
+  createRule,
+  getActiveRules,
+  getPendingRuleEvents,
+  matchingRules,
+  toggleRule,
+  updateRule,
 } from '../habit.js';
 
 describe('createRule', () => {
@@ -57,6 +63,82 @@ describe('toggleRule', () => {
     const toggled = toggleRule(rules, 2);
     expect(toggled[0].enabled).toBe(true);
     expect(toggled[1].enabled).toBe(true);
+  });
+});
+
+describe('updateRule', () => {
+  it('atualiza os campos sem alterar o ID nem o estado de ativação', () => {
+    const original = createRule({
+      id: 'regra-1',
+      name: 'Nome antigo',
+      category: 'Estudo',
+      enabled: false,
+      trigger: 'focus_start',
+      action: 'reminder',
+    });
+
+    const [updated] = updateRule([original], 'regra-1', {
+      name: 'Nome novo',
+      category: 'Escrita',
+      description: 'Nova descrição',
+      trigger: 'focus_end',
+      action: 'checklist',
+      id: 'outro-id',
+      enabled: true,
+    });
+
+    expect(updated).toMatchObject({
+      id: 'regra-1',
+      name: 'Nome novo',
+      category: 'Escrita',
+      description: 'Nova descrição',
+      trigger: 'focus_end',
+      action: 'checklist',
+      enabled: false,
+    });
+  });
+});
+
+describe('appendRuleEvents', () => {
+  it('não duplica IDs e limita o histórico a 300 eventos', () => {
+    const previous = Array.from({ length: 300 }, (_, index) => ({
+      id: `event-${index}`,
+    }));
+
+    const result = appendRuleEvents(previous, [
+      { id: 'event-new' },
+      { id: 'event-new' },
+      { id: 'event-0' },
+    ]);
+
+    expect(result).toHaveLength(300);
+    expect(result[0].id).toBe('event-new');
+    expect(result.filter((event) => event.id === 'event-new')).toHaveLength(1);
+    expect(result.filter((event) => event.id === 'event-0')).toHaveLength(1);
+  });
+});
+
+describe('getPendingRuleEvents', () => {
+  it('recupera avisos exibidos do histórico em ordem de criação', () => {
+    const history = [
+      { id: 'mais-recente', status: 'shown', createdAt: 300 },
+      { id: 'dispensado', status: 'dismissed', createdAt: 100 },
+      { id: 'mais-antigo', status: 'shown', createdAt: 100 },
+      { id: 'confirmado', status: 'confirmed', createdAt: 200 },
+    ];
+
+    expect(getPendingRuleEvents(history).map((event) => event.id))
+      .toEqual(['mais-antigo', 'mais-recente']);
+  });
+
+  it('preserva a ordem das regras disparadas no mesmo evento', () => {
+    const history = [
+      { id: 'evento:regra-1', status: 'shown', createdAt: 100 },
+      { id: 'evento:regra-2', status: 'shown', createdAt: 100 },
+    ];
+
+    expect(getPendingRuleEvents(history).map((event) => event.id))
+      .toEqual(['evento:regra-1', 'evento:regra-2']);
   });
 });
 

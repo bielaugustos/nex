@@ -17,7 +17,9 @@ const ruleExamples = [
 ];
 
 export default function Habits() {
-  const { rules, templates, toggleRule, deleteRule, addRule, setNotice, ruleEvents } = useNexo();
+  const {
+    rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
+  } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
   const [modal, setModal] = useState('');
   const [category, setCategory] = useState('Todas');
@@ -26,13 +28,22 @@ export default function Habits() {
   const [ruleDescription, setRuleDescription] = useState('');
   const [ruleTrigger, setRuleTrigger] = useState('focus_start');
   const [ruleAction, setRuleAction] = useState('reminder');
+  const [afterMinutes, setAfterMinutes] = useState('25');
+  const [editingRuleId, setEditingRuleId] = useState(null);
   const categories = ['Todas', ...defaultCategories, ...customGoals
     .map((goal) => goal.name)
     .filter((name) => name && !defaultCategories.includes(name))];
 
-  const handleSave = (name, description, ruleCategory, trigger, action) => {
-    addRule(name, description, ruleCategory, trigger, action);
-    setNotice('Regra criada');
+  const handleSave = (name, description, ruleCategory, trigger, action, minutes) => {
+    if (editingRuleId !== null) {
+      editRule(editingRuleId, {
+        name, description, category: ruleCategory, trigger, action, afterMinutes: Number(minutes),
+      });
+      setNotice('Regra atualizada');
+    } else {
+      addRule(name, description, ruleCategory, trigger, action, Number(minutes));
+      setNotice('Regra criada');
+    }
   };
 
   const handleClose = () => {
@@ -42,9 +53,34 @@ export default function Habits() {
     setRuleDescription('');
     setRuleTrigger('focus_start');
     setRuleAction('reminder');
+    setAfterMinutes('25');
+    setEditingRuleId(null);
+  };
+
+  const handleNewRule = () => {
+    handleClose();
+    setModal('rule');
+  };
+
+  const handleEditRule = (rule) => {
+    setEditingRuleId(rule.id);
+    setRuleCategory(rule.category || 'Programação');
+    setRuleName(rule.name);
+    setRuleDescription(rule.description || '');
+    setRuleTrigger(rule.trigger || 'focus_start');
+    setRuleAction(rule.action || 'reminder');
+    setAfterMinutes(String(rule.afterMinutes ?? 25));
+    setModal('rule');
+  };
+
+  const handleDeleteRule = (id) => {
+    const rule = rules.find((item) => item.id === id);
+    if (!rule || !window.confirm(`Excluir a regra "${rule.name}"?`)) return;
+    deleteRule(id);
   };
 
   const handleTemplateSelect = (template) => {
+    handleClose();
     setRuleName(template.name);
     setRuleDescription(template.description);
     setModal('rule');
@@ -61,7 +97,7 @@ export default function Habits() {
     <>
       <div className="section-head">
         <h3>REGRAS ATIVAS</h3>
-        <button className="text-action" onClick={() => setModal('rule')}>
+        <button className="text-action" onClick={handleNewRule}>
           + Nova Regra
         </button>
       </div>
@@ -95,7 +131,13 @@ export default function Habits() {
 
       <div className="rules">
         {visibleRules.map((r) => (
-          <RuleCard key={r.id} rule={r} onToggle={toggleRule} onDelete={deleteRule} />
+          <RuleCard
+            key={r.id}
+            rule={r}
+            onToggle={toggleRule}
+            onEdit={handleEditRule}
+            onDelete={handleDeleteRule}
+          />
         ))}
       </div>
 
@@ -108,7 +150,7 @@ export default function Habits() {
             <div className="rule-info">
               <b>{event.ruleName}</b>
               <p>
-                {event.eventType === 'focus_start' ? 'Início do foco' : 'Conclusão do foco'}
+                {event.eventType === 'focus_start' ? 'Início do foco' : event.eventType === 'focus_elapsed' ? 'Tempo de foco atingido' : 'Conclusão do foco'}
                 {' · '}
                 {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
               </p>
@@ -142,7 +184,7 @@ export default function Habits() {
 
       <DataManagement />
 
-      <Modal open={modal === 'rule'} title="Nova regra" onClose={handleClose} variant="drawer">
+      <Modal open={modal === 'rule'} onClose={handleClose} variant="drawer">
         <RuleFormDialog
           name={ruleName}
           description={ruleDescription}
@@ -150,6 +192,9 @@ export default function Habits() {
           categories={categories.filter((item) => item !== 'Todas')}
           trigger={ruleTrigger}
           action={ruleAction}
+          afterMinutes={afterMinutes}
+          onAfterMinutesChange={setAfterMinutes}
+          isEditing={editingRuleId !== null}
           onNameChange={setRuleName}
           onDescriptionChange={setRuleDescription}
           onCategoryChange={setRuleCategory}

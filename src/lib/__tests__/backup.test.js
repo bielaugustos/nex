@@ -48,6 +48,20 @@ describe('backup NEXO', () => {
     })).toThrow();
   });
 
+  it('aceita histórico de regras e modos de foco como listas', () => {
+    expect(validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: {
+        'rule-events': [{ id: 'event-1' }],
+        'focus-modes': [{ id: 'mode-1' }],
+      },
+    })).toEqual({
+      'rule-events': [{ id: 'event-1' }],
+      'focus-modes': [{ id: 'mode-1' }],
+    });
+  });
+
   it('remove somente os dados do NEXO', () => {
     const store = makeStore({
       nexo_sessions: '[]',

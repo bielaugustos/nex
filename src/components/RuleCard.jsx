@@ -1,9 +1,11 @@
 import React from 'react';
-import { MusicNoteSimple, BellSlash, Trash } from '@phosphor-icons/react';
+import {
+  MusicNoteSimple, BellSlash, PencilSimple, Trash,
+} from '@phosphor-icons/react';
 import IconTile from './IconTile';
 import Toggle from './Toggle';
 
-export default function RuleCard({ rule, onToggle, onDelete }) {
+export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
   return (
     <div className="rule" key={rule.id}>
       <IconTile>
@@ -17,7 +19,9 @@ export default function RuleCard({ rule, onToggle, onDelete }) {
             ? 'Ao iniciar o foco'
             : rule.trigger === 'focus_end'
               ? 'Ao concluir o foco'
-              : rule.trigger === 'manual'
+              : rule.trigger === 'focus_elapsed'
+                ? `Após ${rule.afterMinutes} min de foco`
+                : rule.trigger === 'manual'
                 ? 'Manual'
                 : 'Regra antiga: sem gatilho'}
           {' · '}
@@ -30,15 +34,28 @@ export default function RuleCard({ rule, onToggle, onDelete }) {
           onChange={() => onToggle(rule.id)}
           label={`Alternar ${rule.name}`}
         />
-        <button
-          className="delete-rule"
-          type="button"
-          onClick={() => onDelete(rule.id)}
-          aria-label={`Excluir ${rule.name}`}
-          title="Excluir regra"
-        >
-          <Trash size={16} />
-        </button>
+        <div className="entry-actions rule-entry-actions">
+          <button
+            className="entry-action-edit"
+            type="button"
+            onClick={() => onEdit(rule)}
+            aria-label={`Editar ${rule.name}`}
+            title="Editar regra"
+          >
+            <PencilSimple size={17} aria-hidden="true" />
+            <span>Editar</span>
+          </button>
+          <button
+            className="entry-action-delete"
+            type="button"
+            onClick={() => onDelete(rule.id)}
+            aria-label={`Excluir ${rule.name}`}
+            title="Excluir regra"
+          >
+            <Trash size={17} aria-hidden="true" />
+            <span>Excluir</span>
+          </button>
+        </div>
       </div>
     </div>
   );

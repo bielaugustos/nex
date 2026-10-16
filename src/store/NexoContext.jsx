@@ -1,5 +1,7 @@
 import React from 'react';
-import { createRule, matchingRules } from '../models/habit.js';
+import {
+  appendRuleEvents, createRule, getPendingRuleEvents, matchingRules, updateRule,
+} from '../models/habit.js';
 import { settleTimer, pauseTimer, startTimer, normalizeDuration } from '../lib/focusClock';
 import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
 import { useStored } from '../hooks/useStored';
@@ -32,7 +34,7 @@ export function NexoProvider({ children }) {
   const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
   const [notice, setNotice] = React.useState('');
   const [ruleEvents, setRuleEvents] = useStored('rule-events', []);
-  const [pendingRules, setPendingRules] = React.useState([]);
+  const pendingRules = getPendingRuleEvents(ruleEvents);
   const pendingRule = pendingRules[0] || null;
 
   React.useEffect(() => {
@@ -52,7 +54,7 @@ export function NexoProvider({ children }) {
   const startFocusTimer = (selection) => setFocusTimer((timer) => {
     const next = startTimer(timer);
     if (next === timer || timer.elapsed > 0 || timer.paused) return next;
-    return { ...next, selection: selection || null };
+    return { ...next, selection: selection || null, sessionId: selection?.sessionId || (globalThis.crypto?.randomUUID?.() || `${Date.now()}`) };
   });
   const pauseFocusTimer = () => setFocusTimer((timer) => pauseTimer(timer));
 
@@ -90,15 +92,19 @@ export function NexoProvider({ children }) {
   const deleteRule = (id) =>
     setRules((a) => a.filter((r) => r.id !== id));
 
-  const addRule = (name, description, category, trigger, action) =>
+  const addRule = (name, description, category, trigger, action, afterMinutes) =>
     setRules((a) => [...a, createRule({
-      name, description, category, trigger, action,
+      name, description, category, trigger, action, afterMinutes,
     })]);
+
+  const editRule = (id, changes) =>
+    setRules((previous) => updateRule(previous, id, changes));
 
   const dispatchRuleEvent = (event) => {
     const matches = matchingRules(rules, event);
     if (!matches.length) return;
 
+    const createdAt = Date.now();
     const entries = matches.map((rule) => ({
       id: `${event.id}:${rule.id}`,
       ruleId: rule.id,
@@ -108,18 +114,35 @@ export function NexoProvider({ children }) {
       action: rule.action,
       message: rule.description || rule.name,
       status: 'shown',
-      createdAt: Date.now(),
+      createdAt,
     }));
 
-    setRuleEvents((previous) => {
-      const ids = new Set(previous.map((item) => item.id));
-      return [...entries.filter((item) => !ids.has(item.id)), ...previous].slice(0, 300);
-    });
-    setPendingRules((previous) => [
-      ...previous,
-      ...entries.filter((entry) => !previous.some((item) => item.id === entry.id)),
-    ]);
+    setRuleEvents((previous) => appendRuleEvents(previous, entries));
   };
+  // Avalia o tempo efetivo persistido, nunca o tempo de relógio enquanto pausado.
+  // IDs por sessão/regra impedem reenvio em ticks posteriores e após recarga.
+  React.useEffect(() => {
+    const sessionId = focusTimer.sessionId;
+    if (!sessionId || (!focusTimer.running && !focusTimer.paused && !focusTimer.finished)) return;
+    const selection = focusTimer.selection;
+    const elapsedSeconds = Number(focusTimer.elapsed) || 0;
+    const matches = matchingRules(rules, {
+      type: 'focus_elapsed', category: selection?.category, elapsedSeconds,
+    });
+    if (!matches.length) return;
+    const createdAt = Date.now();
+    const entries = matches.map((rule) => ({
+      id: `elapsed:${sessionId}:${rule.id}`,
+      ruleId: rule.id, ruleName: rule.name,
+      eventType: 'focus_elapsed', category: selection?.category,
+      action: rule.action, message: rule.description || rule.name,
+      status: 'shown', createdAt,
+    }));
+    setRuleEvents(previous => {
+      if (entries.every(entry => previous.some(item => item.id === entry.id))) return previous;
+      return appendRuleEvents(previous, entries);
+    });
+  }, [focusTimer.elapsed, focusTimer.running, focusTimer.paused, focusTimer.finished, focusTimer.sessionId, focusTimer.selection?.category, rules]);
 
   const acknowledgeRule = (id, confirmed = false) => {
     setRuleEvents((previous) => previous.map((item) => (
@@ -127,7 +150,6 @@ export function NexoProvider({ children }) {
         ? { ...item, status: confirmed ? 'confirmed' : 'dismissed' }
         : item
     )));
-    setPendingRules((previous) => previous.filter((item) => item.id !== id));
   };
 
   const toggleSaved = (id) =>
@@ -175,7 +197,9 @@ export function NexoProvider({ children }) {
     toggleRule,
     deleteRule,
     addRule,
+    editRule,
     ruleEvents,
+    pendingRules,
     pendingRule,
     dispatchRuleEvent,
     acknowledgeRule,

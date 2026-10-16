@@ -48,9 +48,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .rule-actions{display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex-shrink:0}
 
-.delete-rule{width:30px;height:30px;border-radius:10px;background:transparent;color:var(--color-text-secondary);display:grid;place-items:center}
-
-.delete-rule:hover{background:#3a2020;color:#ff6b6b}
+.rule-entry-actions{margin:0}
 
 .rule-info{flex:1;min-width:0}
 
@@ -192,6 +190,14 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .timer-wrap{display:flex;justify-content:center;margin:65px 0 55px}
 
+.focus-timer-focus{border-radius:50%;outline:none;scroll-margin-block:24px}
+
+.focus-timer-focus:focus-visible{outline:2px solid var(--color-accent);outline-offset:8px}
+
+.focus-timer-focus .radial-focus-timer{transition:transform .4s ease,filter .4s ease}
+
+.focus-timer-focus.is-active .radial-focus-timer{transform:scale(1.035)}
+
 .radial-focus-timer{width:min(320px,78vw);min-width:220px;aspect-ratio:1;position:relative;display:grid;place-items:center}
 
 .focus-immersive-content{max-height:1800px;opacity:1;overflow:visible;transform:translateY(0);visibility:visible;transition:max-height .55s ease,opacity .35s ease,transform .55s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
@@ -214,6 +220,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 @media(prefers-reduced-motion:reduce){
   .radial-focus-timer-progress{transition:none}
+  .focus-timer-focus .radial-focus-timer{transition:none}
 }
 
 .center{text-align:center}
@@ -469,7 +476,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .search-box input{background:transparent;border:0;outline:0;min-width:0;width:100%;padding:3px;color:var(--color-text-secondary);font-size:12px}
 
-.search-box input::placeholder{background:transparent;color:var(--color-text-secondary);font-size:10px;opacity:1}
+.search-box input::placeholder{background:transparent;color:var(--color-text-secondary);font-size:10px;font-weight:400;opacity:1}
 
 .search-row{display:flex;gap:12px;margin-top:12px}
 
@@ -554,6 +561,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .dialog label{display:block;font-size:13px;font-weight:700;margin:15px 0}
 
 .dialog input,.dialog textarea,.dialog select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #f6dac1;border-radius:12px;outline:0;background:var(--color-surface);color:var(--color-text)}
+.dialog input::placeholder,.dialog textarea::placeholder{font-weight:400}
 .dialog select{appearance:none;cursor:pointer;font-size:12px;font-weight:700}
 
 .dialog textarea{min-height:95px;resize:vertical}

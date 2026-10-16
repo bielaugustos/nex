@@ -27,6 +27,38 @@ const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 
+function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
+  const pendingRule = pendingRules[0];
+  if (!pendingRule) return null;
+
+  const ruleColor = goals.find((item) => item.name === pendingRule.category)?.color || '#ff7015';
+
+  return (
+    <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
+      <span className="rule-prompt-kicker">
+        AVISO 1 DE {pendingRules.length} · {pendingRule.category || 'OBJETIVO'}
+      </span>
+      <strong>{pendingRule.ruleName}</strong>
+      <p>{pendingRule.message}</p>
+      <div className="rule-prompt-actions">
+        {pendingRule.action === 'checklist' && (
+          <button
+            type="button"
+            className="primary"
+            style={{ '--rule-action-color': ruleColor }}
+            onClick={() => acknowledgeRule(pendingRule.id, true)}
+          >
+            Concluído
+          </button>
+        )}
+        <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
+          Dispensar
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export default function Focus({ onNotice }) {
   const {
     sessions,
@@ -37,12 +69,13 @@ export default function Focus({ onNotice }) {
     resetFocusTimer,
     setFocusTimerDuration,
     acknowledgeFocusTimerFinish,
-    pendingRule,
+    pendingRules,
     dispatchRuleEvent,
     acknowledgeRule,
   } = useNexo();
   const [goal, setGoal] = useState('Programação');
   const completionHandled = useRef(false);
+  const timerFocusRef = useRef(null);
   const [mode, setMode] = useState('Foco profundo');
   const [modal, setModal] = useState('');
   const [sessionTitle, setSessionTitle] = useState('');
@@ -83,7 +116,12 @@ export default function Focus({ onNotice }) {
   const streak = useMemo(() => currentStreak(sessions), [sessions]);
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
-  const pendingRuleColor = allGoals.find((item) => item.name === pendingRule?.category)?.color || '#ff7015';
+
+  useEffect(() => {
+    if (!focusTimer.running || !timerFocusRef.current) return;
+    timerFocusRef.current.focus({ preventScroll: true });
+    timerFocusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [focusTimer.running]);
 
   useEffect(() => {
     if (focusTimer.finished && !completionHandled.current) {
@@ -196,37 +234,29 @@ export default function Focus({ onNotice }) {
 
   return (
     <>
-      {pendingRule && (
-        <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
-          <span className="rule-prompt-kicker">HÁBITO EM FOCO</span>
-          <strong>{pendingRule.ruleName}</strong>
-          <p>{pendingRule.message}</p>
-          <div className="rule-prompt-actions">
-            {pendingRule.action === 'checklist' && (
-              <button
-                type="button"
-                className="primary"
-                style={{ '--rule-action-color': pendingRuleColor }}
-                onClick={() => acknowledgeRule(pendingRule.id, true)}
-              >
-                Concluído
-              </button>
-            )}
-            <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
-              Dispensar
-            </button>
-          </div>
-        </section>
+      {modal !== 'finish' && (
+        <PendingRulePrompt
+          pendingRules={pendingRules}
+          goals={allGoals}
+          acknowledgeRule={acknowledgeRule}
+        />
       )}
-      <RadialFocusTimer
-        seconds={focusTimer.seconds}
-        totalDuration={focusTimer.totalDuration}
-        elapsed={focusTimer.elapsed}
-        endAt={focusTimer.endAt}
-        running={focusTimer.running}
-        paused={focusTimer.paused}
-        completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
-      />
+      <div
+        ref={timerFocusRef}
+        className={`focus-timer-focus${isSessionActive ? ' is-active' : ''}`}
+        tabIndex={-1}
+        aria-label="Temporizador de foco"
+      >
+        <RadialFocusTimer
+          seconds={focusTimer.seconds}
+          totalDuration={focusTimer.totalDuration}
+          elapsed={focusTimer.elapsed}
+          endAt={focusTimer.endAt}
+          running={focusTimer.running}
+          paused={focusTimer.paused}
+          completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
+        />
+      </div>
 
       <button
         className="primary start"
@@ -305,6 +335,11 @@ export default function Focus({ onNotice }) {
       </div>
 
       <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer">
+        <PendingRulePrompt
+          pendingRules={pendingRules}
+          goals={allGoals}
+          acknowledgeRule={acknowledgeRule}
+        />
         <FinishSessionDialog
           elapsed={focusTimer.elapsed}
           goal={activeGoal}

@@ -1,13 +1,13 @@
 import React from 'react';
-import { Plus } from '@phosphor-icons/react';
+import { Check, Plus } from '@phosphor-icons/react';
 
 export default function RuleFormDialog({
-  name, description, category, categories, trigger, action, onNameChange,
-  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onSave, onClose,
+  name, description, category, categories, trigger, action, afterMinutes, isEditing = false, onNameChange,
+  onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onAfterMinutesChange, onSave, onClose,
 }) {
   return (
     <>
-      <h2>Nova regra</h2>
+      <h2>{isEditing ? 'Editar regra' : 'Nova regra'}</h2>
       <label>
         Nome da regra
         <input
@@ -27,9 +27,16 @@ export default function RuleFormDialog({
         <select value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
           <option value="focus_start">Ao iniciar o foco</option>
           <option value="focus_end">Ao concluir o foco</option>
+          <option value="focus_elapsed">Após tempo de foco</option>
           <option value="manual">Manual</option>
         </select>
       </label>
+      {trigger === 'focus_elapsed' && (
+        <label>
+          Minutos de foco efetivo (1 a 480)
+          <input type="number" min="1" max="480" step="1" value={afterMinutes} onChange={(e) => onAfterMinutesChange(e.target.value)} />
+        </label>
+      )}
       <label>
         Ação
         <select value={action} onChange={(e) => onActionChange(e.target.value)}>
@@ -47,13 +54,14 @@ export default function RuleFormDialog({
       </label>
       <button
         className="primary focus-settings-save"
-        disabled={!name.trim()}
+        disabled={!name.trim() || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))}
         onClick={() => {
-          onSave(name, description, category, trigger, action);
+          onSave(name, description, category, trigger, action, afterMinutes);
           onClose();
         }}
       >
-        <Plus size={17} /> Criar regra
+        {isEditing ? <Check size={17} /> : <Plus size={17} />}
+        {isEditing ? 'Salvar alterações' : 'Criar regra'}
       </button>
     </>
   );
