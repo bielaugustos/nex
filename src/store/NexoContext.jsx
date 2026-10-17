@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  appendRuleEvents, createRule, getPendingRuleEvents, matchingRules, updateRule,
+  appendRuleEvents, createRule, cycleRuleEntries, getPendingRuleEvents, matchingRules, updateRule,
 } from '../models/habit.js';
 import { settleTimer, pauseTimer, startTimer, normalizeDuration } from '../lib/focusClock';
 import {
@@ -29,53 +29,6 @@ const initialFocusTimer = {
   totalDuration: 1500,
   finished: false,
 };
-
-function cycleRuleEntries(rules, history) {
-  const orderedHistory = [...history].reverse();
-  let completedFocusCount = 0;
-  const entries = [];
-
-  orderedHistory.forEach((event) => {
-    if (event.status !== 'completed') return;
-    if (event.type === 'focus') {
-      completedFocusCount += 1;
-      const matches = matchingRules(rules, {
-        type: 'cycle_focus_count',
-        category: 'Todas',
-        completedFocusCount,
-      });
-      entries.push(...matches.map((rule) => ({
-        id: `${event.id}:${rule.id}`,
-        ruleId: rule.id,
-        ruleName: rule.name,
-        eventType: 'cycle_focus_count',
-        category: 'Todas',
-        action: rule.action,
-        message: rule.description || rule.name,
-        status: 'shown',
-        createdAt: event.timestamp,
-      })));
-    } else if (event.type === 'break') {
-      const matches = matchingRules(rules, {
-        type: 'break_end',
-        category: 'Todas',
-      });
-      entries.push(...matches.map((rule) => ({
-        id: `${event.id}:${rule.id}`,
-        ruleId: rule.id,
-        ruleName: rule.name,
-        eventType: 'break_end',
-        category: 'Todas',
-        action: rule.action,
-        message: rule.description || rule.name,
-        status: 'shown',
-        createdAt: event.timestamp,
-      })));
-    }
-  });
-
-  return entries;
-}
 
 export function NexoProvider({ children }) {
   const [rules, setRules] = useStored('rules', []);
@@ -248,7 +201,6 @@ export function NexoProvider({ children }) {
       routineId: cycle.preset || null,
     });
     recordCycleEvent(event);
-    dispatchCycleRuleEvent(event, [...cycleHistory, event]);
     setCycle((previous) => ({ ...previous, phase: 'focus' }));
     setFocusTimer({ ...initialFocusTimer });
   };
@@ -285,12 +237,6 @@ export function NexoProvider({ children }) {
     }));
 
     setRuleEvents((previous) => appendRuleEvents(previous, entries));
-  };
-  const dispatchCycleRuleEvent = (event, history = cycleHistory) => {
-    if (event.status !== 'completed') return;
-    const entries = cycleRuleEntries(rules, history)
-      .filter((entry) => entry.id.startsWith(`${event.id}:`));
-    if (entries.length) setRuleEvents((previous) => appendRuleEvents(previous, entries));
   };
   // Avalia o tempo efetivo persistido, nunca o tempo de relógio enquanto pausado.
   // IDs por sessão/regra impedem reenvio em ticks posteriores e após recarga.
@@ -345,7 +291,6 @@ export function NexoProvider({ children }) {
         timestamp: session.timestamp,
       });
       recordCycleEvent(event);
-      dispatchCycleRuleEvent(event, [...cycleHistory, event]);
     }
   };
 
@@ -393,7 +338,6 @@ export function NexoProvider({ children }) {
     pendingRules,
     pendingRule,
     dispatchRuleEvent,
-    dispatchCycleRuleEvent,
     acknowledgeRule,
     sound,
     setSoundSelected,

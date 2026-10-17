@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   appendRuleEvents,
+  cycleRuleEntries,
   createRule,
   getActiveRules,
   getPendingRuleEvents,
@@ -228,6 +229,61 @@ describe('getActiveRules', () => {
       ];
       expect(matchingRules(rules, { type: 'break_end', category: 'Todas' }).map((rule) => rule.id))
         .toEqual(['all']);
+    });
+
+    describe('cycleRuleEntries', () => {
+      it('considera apenas eventos concluídos e identifica cada alerta por evento e regra', () => {
+        const rule = createRule({
+          id: 'rule-1',
+          name: 'A cada dois focos',
+          category: 'Todas',
+          trigger: 'cycle_focus_count',
+          afterFocuses: 2,
+        });
+
+        const entries = cycleRuleEntries([rule], [
+          { id: 'focus-2', type: 'focus', status: 'completed', routineId: 'classic', timestamp: 200 },
+          { id: 'focus-interrupted', type: 'focus', status: 'interrupted', routineId: 'classic', timestamp: 150 },
+          { id: 'focus-1', type: 'focus', status: 'completed', routineId: 'classic', timestamp: 100 },
+        ]);
+
+        expect(entries).toHaveLength(1);
+        expect(entries[0]).toMatchObject({
+          id: 'focus-2:rule-1',
+          eventType: 'cycle_focus_count',
+          status: 'shown',
+        });
+      });
+
+      it('mantém a contagem de focos separada por rotina', () => {
+        const rule = createRule({
+          id: 'rule-1',
+          name: 'A cada dois focos',
+          category: 'Todas',
+          trigger: 'cycle_focus_count',
+          afterFocuses: 2,
+        });
+
+        expect(cycleRuleEntries([rule], [
+          { id: 'classic-2', type: 'focus', status: 'completed', routineId: 'classic' },
+          { id: 'other-1', type: 'focus', status: 'completed', routineId: 'other' },
+          { id: 'classic-1', type: 'focus', status: 'completed', routineId: 'classic' },
+        ])).toHaveLength(1);
+      });
+
+      it('dispara o gatilho de descanso somente para descansos concluídos', () => {
+        const rule = createRule({
+          id: 'rule-1',
+          name: 'Descanso concluído',
+          category: 'Todas',
+          trigger: 'break_end',
+        });
+
+        expect(cycleRuleEntries([rule], [
+          { id: 'break-interrupted', type: 'break', status: 'interrupted', timestamp: 200 },
+          { id: 'break-completed', type: 'break', status: 'completed', timestamp: 100 },
+        ]).map((entry) => entry.id)).toEqual(['break-completed:rule-1']);
+      });
     });
   });
 });

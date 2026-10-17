@@ -108,3 +108,46 @@ export function matchingRules(rules, event) {
     && (!rule.category || rule.category === 'Todas' || rule.category === event.category)
   ));
 }
+
+export function cycleRuleEntries(rules, history) {
+  const counters = new Map();
+  const entries = [];
+
+  [...history].reverse().forEach((event) => {
+    if (!event || event.status !== 'completed') return;
+
+    const routineKey = event.routineId || 'default';
+    let type;
+    let completedFocusCount = counters.get(routineKey) || 0;
+
+    if (event.type === 'focus') {
+      completedFocusCount += 1;
+      counters.set(routineKey, completedFocusCount);
+      type = 'cycle_focus_count';
+    } else if (event.type === 'break') {
+      type = 'break_end';
+    } else {
+      return;
+    }
+
+    const matches = matchingRules(rules, {
+      type,
+      category: 'Todas',
+      completedFocusCount,
+    });
+
+    entries.push(...matches.map((rule) => ({
+      id: `${event.id}:${rule.id}`,
+      ruleId: rule.id,
+      ruleName: rule.name,
+      eventType: type,
+      category: 'Todas',
+      action: rule.action,
+      message: rule.description || rule.name,
+      status: 'shown',
+      createdAt: event.timestamp,
+    })));
+  });
+
+  return entries;
+}
