@@ -13,6 +13,7 @@ export function createSession(data) {
     actualSeconds,
     focusName = null,
     focusId = null,
+    planItemId = null,
   } = data;
 
   if (!title || typeof title !== 'string') {
@@ -35,6 +36,7 @@ export function createSession(data) {
       ? { actualSeconds: Math.round(Number(actualSeconds) * 1000) / 1000 } : {}),
     ...(focusName ? { focusName } : {}),
     ...(focusId != null ? { focusId } : {}),
+    ...(planItemId ? { planItemId } : {}),
     rating: rating === null || rating === undefined || rating === ''
       ? null
       : (Number.isInteger(Number(rating)) && Number(rating) >= 1 && Number(rating) <= 5

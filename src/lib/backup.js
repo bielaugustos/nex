@@ -11,6 +11,7 @@ export const BACKUP_KEYS = [
   'custom-routines',
   'focus-goals',
   'focus-modes',
+  'plan-items',
 ];
 
 export function buildBackup(store = localStorage) {
@@ -41,7 +42,7 @@ export function validateBackup(backup) {
 
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
-    if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes'].includes(key) && !Array.isArray(value)) {
+    if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes', 'plan-items'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (['sound', 'focus-timer', 'focus-cycle'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {

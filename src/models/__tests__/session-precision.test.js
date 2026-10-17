@@ -25,4 +25,12 @@ describe('precisão e vínculo das sessões', () => {
   it('aceita sessões com menos de um segundo', () => {
     expect(createSession({ title: 'Curta', actualSeconds: 0.5 }).actualSeconds).toBe(0.5);
   });
+
+  it('preserva o vínculo opcional com uma atividade planejada', () => {
+    expect(createSession({
+      title: 'Planejada',
+      planItemId: 'plan-1',
+    }).planItemId).toBe('plan-1');
+    expect(createSession({ title: 'Sem planejamento' })).not.toHaveProperty('planItemId');
+  });
 });

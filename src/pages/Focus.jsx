@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { CaretDown, Pause, Play, NotePencil } from '@phosphor-icons/react';
 import StatCard from '../components/StatCard';
+import FocusPlanner from '../components/FocusPlanner.jsx';
 import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
 import GoalSelector from '../components/GoalSelector';
@@ -87,6 +88,8 @@ export default function Focus({ onNotice }) {
     acknowledgeRule,
   } = useNexo();
   const [goal, setGoal] = useState('Programação');
+  const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [selectedPlanId, setSelectedPlanId] = useState(null);
   const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
   const timerFocusRef = useRef(null);
@@ -210,6 +213,9 @@ export default function Focus({ onNotice }) {
         focusName: mode,
         focusId: customModes.find((item) => item.name === mode)?.id ?? null,
         category: goal || 'Programação',
+        planItemId: planItems.some((item) => item.id === selectedPlanId && !item.completed)
+          ? selectedPlanId
+          : null,
       });
       if (!mode) setMode('Foco profundo');
     }
@@ -283,6 +289,7 @@ export default function Focus({ onNotice }) {
       allowedCategories: customGoals.map((item) => item.name),
       note: notes || '',
       rating,
+      planItemId: selection?.planItemId || null,
     });
     saveSession(session);
     if (cycle.enabled && actualSeconds > 0) {
@@ -608,6 +615,7 @@ export default function Focus({ onNotice }) {
                   <input
                     required
                     maxLength={60}
+                    placeholder="Ex.: Rotina de estudos"
                     value={editingRoutine.name}
                     onChange={(event) => setEditingRoutine((current) => ({ ...current, name: event.target.value }))}
                   />
@@ -636,7 +644,7 @@ export default function Focus({ onNotice }) {
                 ))}
                 {routineError && <p className="cycle-routine-error" role="alert">{routineError}</p>}
                 <div className="cycle-routine-form-actions">
-                  <button type="submit" className="primary">Salvar rotina</button>
+                  <button type="submit" className="mode-action-button">Salvar rotina</button>
                   <button type="button" className="secondary" onClick={() => setEditingRoutine(null)}>
                     Cancelar
                   </button>
@@ -694,6 +702,14 @@ export default function Focus({ onNotice }) {
         className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
         aria-hidden={isSessionActive}
       >
+        <FocusPlanner
+          items={planItems}
+          setItems={setPlanItems}
+          sessions={sessions}
+          selectedId={selectedPlanId}
+          setSelectedId={setSelectedPlanId}
+          disabled={isSessionActive || isBreak}
+        />
         <div className="focus-modes">
           <ModeSelector
             modes={allModes}

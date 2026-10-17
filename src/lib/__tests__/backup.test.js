@@ -91,6 +91,32 @@ describe('backup NEXO', () => {
     });
     });
 
+    it('aceita atividades planejadas como lista', () => {
+      expect(validateBackup({
+        app: 'nexo',
+        version: 1,
+        data: {
+          'plan-items': [{
+            id: 'plan-1',
+            title: 'Estudar React',
+            date: '2026-10-17',
+            targetMinutes: 40,
+            priority: 'alta',
+            completed: false,
+          }],
+        },
+      })).toEqual({
+        'plan-items': [{
+          id: 'plan-1',
+          title: 'Estudar React',
+          date: '2026-10-17',
+          targetMinutes: 40,
+          priority: 'alta',
+          completed: false,
+        }],
+      });
+    });
+
     it('aceita histórico de ciclos como lista', () => {
       expect(validateBackup({
         app: 'nexo',
