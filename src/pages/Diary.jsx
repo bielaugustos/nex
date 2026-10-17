@@ -2,6 +2,8 @@ import React from 'react';
 import { CaretDown } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
+import ReportExport from '../components/ReportExport.jsx';
+import '../styles/diaryWorkspace.css';
 import DiaryNotes from '../components/DiaryNotes.jsx';
 import DiaryCalendar from '../components/DiaryCalendar.jsx';
 import AttentionConsistency from '../components/AttentionConsistency.jsx';
@@ -28,6 +30,7 @@ export default function Diary() {
   const cycleSummary = cycleHistorySummary(cycleHistory);
   const [customGoals] = useStored('focus-goals', []);
   const [diaryEntries, setDiaryEntries] = useStored('diary-entries', []);
+  const [view, setView] = React.useState('registros');
   const [editingSession, setEditingSession] = React.useState(null);
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
   const diaryNotesRef = React.useRef(null);
@@ -88,122 +91,162 @@ export default function Diary() {
 
   return (
     <>
-      <WeeklyStats
-        seconds={weeklySeconds}
-        trend={ratingSummary}
-        bars={bars}
-        activity={activity}
-      />
-
-      <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
-
-      <AttentionConsistency sessions={sessions} />
-
-      <PeriodReviews sessions={sessions} />
-
-      <DiaryNotes
-        entries={diaryEntries}
-        setEntries={setDiaryEntries}
-        editingEntry={editingDiaryEntry}
-        onEditingChange={setEditingDiaryEntry}
-        sectionRef={diaryNotesRef}
-        onSaved={() => {
-          requestAnimationFrame(() => {
-            diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }}
-      />
-
-      <DiaryCalendar
-        sessions={sessions}
-        entries={diaryEntries}
-        sectionRef={diaryCalendarRef}
-        onEditNote={(entry) => {
-          if (!entry) return;
-          setEditingDiaryEntry(entry);
-          requestAnimationFrame(() => {
-            diaryNotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }}
-        onDeleteNote={(entry) => {
-          if (!entry) return;
-          if (!window.confirm(`Excluir a anotação "${entry.title}"?`)) return;
-          setDiaryEntries((previous) => previous.filter((item) => item.id !== entry.id));
-          if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
-        }}
-      />
-
-      <section className="diary-summary" aria-label="Resumo das sessões">
-        <div className="diary-summary-item">
-          <span>Sessões</span>
-          <strong>{sessions.length}</strong>
-          <small>{evaluatedSessions.length} avaliadas</small>
+      <header className="diary-workspace-header">
+        <div>
+          <span className="diary-workspace-eyebrow">MEU DIÁRIO</span>
+          <h2>Seu espaço, no seu ritmo.</h2>
+          <p>Registre momentos, acompanhe sua evolução e planeje o próximo passo.</p>
         </div>
-        <div className="diary-summary-item">
-          <span>Atenção média</span>
-          <strong>{averageRating.toFixed(1)}/5</strong>
-          <small>Autoavaliação</small>
-        </div>
-      </section>
-
-      <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
-        <div className="cycle-history-heading">
-          <h3>HISTÓRICO DE CICLOS</h3>
-          <span>{cycleHistory.length}</span>
-        </div>
-        <div className="cycle-history-totals">
-          <p><strong>{cycleSummary.focusCount}</strong> focos registrados</p>
-          <p><strong>{cycleSummary.completedBreaks}</strong> descansos concluídos</p>
-          <p><strong>{cycleSummary.interruptedBreaks}</strong> descansos interrompidos</p>
-          <p>
-            <strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong>
-            {' '}de descanso
-          </p>
-        </div>
-        {cycleHistory.length === 0 ? (
-          <p className="cycle-history-empty">Nenhum ciclo registrado ainda.</p>
-        ) : (
-          <ol className="cycle-history-list">
-            {visibleCycleHistory.map((event) => (
-              <li key={event.id}>
-                <strong>{event.routineName}</strong>
-                <span>{event.status === 'completed' ? 'Concluído' : 'Interrompido'}</span>
-                <time dateTime={new Date(event.timestamp).toISOString()}>
-                  {new Date(event.timestamp).toLocaleDateString('pt-BR', {
-                    day: '2-digit',
-                    month: '2-digit',
-                  })}
-                </time>
-                <span className="cycle-history-duration">{Math.floor(event.actualSeconds / 60)}m</span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {cycleHistory.length > 3 && (
+      </header>
+      <nav className="diary-workspace-tabs" aria-label="Visualizações do Diário">
+        {[
+          ['registros', 'Registros'],
+          ['analises', 'Análises'],
+          ['revisoes', 'Revisões'],
+        ].map(([key, label]) => (
           <button
+            key={key}
             type="button"
-            className={`cycle-history-toggle${showAllCycleHistory ? ' is-expanded' : ''}`}
-            aria-expanded={showAllCycleHistory}
-            onClick={() => setShowAllCycleHistory((expanded) => !expanded)}
+            className={view === key ? 'is-active' : ''}
+            aria-current={view === key ? 'page' : undefined}
+            onClick={() => setView(key)}
           >
-            {showAllCycleHistory ? 'Mostrar menos' : 'Ver mais ciclos'}
-            <CaretDown size={15} weight="bold" />
+            {label}
           </button>
-        )}
-      </section>
-
-      <h3 className="recent-title">SESSÕES RECENTES</h3>
-      <div className="timeline">
-        {sessions.map((s) => (
-          <SessionEntry
-            key={s.id}
-            session={s}
-            categoryColor={categoryColors[s.category]}
-            onEdit={openEdit}
-            onDelete={confirmDelete}
-          />
         ))}
-      </div>
+      </nav>
+
+      {view === 'registros' && (
+        <div className="diary-workspace-content" id="diary-registros">
+          <p className="diary-workspace-intro">Suas anotações e sessões organizadas por dia.</p>
+          <DiaryNotes
+            entries={diaryEntries}
+            setEntries={setDiaryEntries}
+            editingEntry={editingDiaryEntry}
+            onEditingChange={setEditingDiaryEntry}
+            sectionRef={diaryNotesRef}
+            onSaved={() => {
+              requestAnimationFrame(() => {
+                diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            }}
+          />
+          <DiaryCalendar
+            sessions={sessions}
+            entries={diaryEntries}
+            sectionRef={diaryCalendarRef}
+            onEditNote={(entry) => {
+              if (!entry) return;
+              setEditingDiaryEntry(entry);
+              requestAnimationFrame(() => {
+                diaryNotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+            }}
+            onDeleteNote={(entry) => {
+              if (!entry) return;
+              if (!window.confirm(`Excluir a anotação "${entry.title}"?`)) return;
+              setDiaryEntries((previous) => previous.filter((item) => item.id !== entry.id));
+              if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
+            }}
+          />
+          <details className="diary-workspace-details">
+            <summary>Ver todas as sessões recentes</summary>
+            <h3 className="recent-title">SESSÕES RECENTES</h3>
+            <div className="timeline">
+              {sessions.map((session) => (
+                <SessionEntry
+                  key={session.id}
+                  session={session}
+                  categoryColor={categoryColors[session.category]}
+                  onEdit={openEdit}
+                  onDelete={confirmDelete}
+                />
+              ))}
+            </div>
+          </details>
+        </div>
+      )}
+
+      {view === 'analises' && (
+        <div className="diary-workspace-content" id="diary-analises">
+          <p className="diary-workspace-intro">Indicadores para entender seus padrões, sem sobrecarregar a rotina.</p>
+          <WeeklyStats seconds={weeklySeconds} trend={ratingSummary} bars={bars} activity={activity} />
+          <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
+          <AttentionConsistency sessions={sessions} />
+          <details className="diary-workspace-details">
+            <summary>Mais indicadores de sessões</summary>
+            <section className="diary-summary" aria-label="Resumo das sessões">
+              <div className="diary-summary-item">
+                <span>Sessões</span>
+                <strong>{sessions.length}</strong>
+                <small>{evaluatedSessions.length} avaliadas</small>
+              </div>
+              <div className="diary-summary-item">
+                <span>Atenção média</span>
+                <strong>{averageRating.toFixed(1)}/5</strong>
+                <small>Autoavaliação</small>
+              </div>
+            </section>
+          </details>
+          <details className="diary-workspace-details">
+            <summary>Histórico de ciclos e descansos</summary>
+            <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
+              <div className="cycle-history-heading">
+                <h3>HISTÓRICO DE CICLOS</h3>
+                <span>{cycleHistory.length}</span>
+              </div>
+              <div className="cycle-history-totals">
+                <p><strong>{cycleSummary.focusCount}</strong> focos registrados</p>
+                <p><strong>{cycleSummary.completedBreaks}</strong> descansos concluídos</p>
+                <p><strong>{cycleSummary.interruptedBreaks}</strong> descansos interrompidos</p>
+                <p><strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong> de descanso</p>
+              </div>
+              {cycleHistory.length === 0 ? (
+                <p className="cycle-history-empty">Nenhum ciclo registrado ainda.</p>
+              ) : (
+                <ol className="cycle-history-list">
+                  {visibleCycleHistory.map((event) => (
+                    <li key={event.id}>
+                      <strong>{event.routineName}</strong>
+                      <span>{event.status === 'completed' ? 'Concluído' : 'Interrompido'}</span>
+                      <time dateTime={new Date(event.timestamp).toISOString()}>
+                        {new Date(event.timestamp).toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: '2-digit',
+                        })}
+                      </time>
+                      <span className="cycle-history-duration">{Math.floor(event.actualSeconds / 60)}m</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {cycleHistory.length > 3 && (
+                <button
+                  type="button"
+                  className={`cycle-history-toggle${showAllCycleHistory ? ' is-expanded' : ''}`}
+                  aria-expanded={showAllCycleHistory}
+                  onClick={() => setShowAllCycleHistory((expanded) => !expanded)}
+                >
+                  {showAllCycleHistory ? 'Mostrar menos' : 'Ver mais ciclos'}
+                  <CaretDown size={15} weight="bold" />
+                </button>
+              )}
+            </section>
+          </details>
+        </div>
+      )}
+
+      {view === 'revisoes' && (
+        <div className="diary-workspace-content" id="diary-revisoes">
+          <p className="diary-workspace-intro">Reflita sobre o período e exporte seus resultados quando precisar.</p>
+          <PeriodReviews sessions={sessions} />
+          <details className="diary-workspace-details">
+            <summary>Exportar relatório (CSV ou PDF)</summary>
+            <ReportExport sessions={sessions} />
+          </details>
+        </div>
+      )}
+
       <Modal open={Boolean(editingSession)} onClose={closeEdit} variant="drawer">
         {editingSession && (
           <EditSessionDialog

@@ -5,7 +5,6 @@ import TemplateCard from '../components/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
-import ReportExport from '../components/ReportExport.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
@@ -19,7 +18,7 @@ const ruleExamples = [
 
 export default function Habits() {
   const {
-    rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents, sessions,
+    rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
   const [modal, setModal] = useState('');
@@ -213,8 +212,6 @@ export default function Habits() {
       </p>
 
       <DataManagement />
-
-      <ReportExport sessions={sessions} />
 
       <Modal open={modal === 'rule'} onClose={handleClose} variant="drawer">
         <RuleFormDialog
