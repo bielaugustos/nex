@@ -22,7 +22,7 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
               : rule.trigger === 'focus_elapsed'
                 ? `Após ${rule.afterMinutes} min de foco`
                 : rule.trigger === 'cycle_focus_count'
-                  ? `A cada ${rule.afterFocuses} focos registrados`
+                  ? `A cada ${rule.afterFocuses} focos registrados · somente em ciclos ativos`
                   : rule.trigger === 'break_end'
                     ? 'Ao concluir um descanso'
                 : rule.trigger === 'manual'

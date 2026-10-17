@@ -669,7 +669,7 @@ export default function Focus({ onNotice }) {
         <button
           ref={plannedBreakRef}
           type="button"
-          className="secondary cycle-break-start"
+          className="primary cycle-break-start"
           onClick={startPlannedBreak}
         >
           Iniciar descanso planejado
@@ -680,10 +680,10 @@ export default function Focus({ onNotice }) {
         <section className="cycle-break-panel" aria-label="Controles do descanso">
           <p>Descanso em andamento.</p>
           <div className="cycle-break-actions">
-            <button type="button" className="secondary" onClick={endBreak}>
+            <button type="button" className="primary start cycle-break-control" onClick={endBreak}>
               Parar descanso
             </button>
-            <button type="button" className="secondary" onClick={endFocusCycle}>
+            <button type="button" className="primary start cycle-break-control" onClick={endFocusCycle}>
               Encerrar ciclo
             </button>
           </div>

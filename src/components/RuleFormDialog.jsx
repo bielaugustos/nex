@@ -37,6 +37,11 @@ export default function RuleFormDialog({
           <option value="manual">Manual</option>
         </select>
       </label>
+      {(trigger === 'cycle_focus_count' || trigger === 'break_end') && (
+        <p className="rule-trigger-hint">
+          Disponível somente para modelos de rotina/ciclos ativos. A regra considera apenas eventos concluídos no histórico.
+        </p>
+      )}
       {trigger === 'focus_elapsed' && (
         <label>
           Minutos de foco efetivo (1 a 480)
