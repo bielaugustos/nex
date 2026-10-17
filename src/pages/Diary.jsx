@@ -1,6 +1,11 @@
 import React from 'react';
 import { CaretDown } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
+import ProductivityReport from '../components/ProductivityReport.jsx';
+import DiaryNotes from '../components/DiaryNotes.jsx';
+import DiaryCalendar from '../components/DiaryCalendar.jsx';
+import AttentionConsistency from '../components/AttentionConsistency.jsx';
+import PeriodReviews from '../components/PeriodReviews.jsx';
 import SessionEntry from '../components/SessionEntry';
 import Modal from '../components/Modal';
 import EditSessionDialog from '../components/EditSessionDialog';
@@ -22,7 +27,11 @@ export default function Diary() {
   } = useNexo();
   const cycleSummary = cycleHistorySummary(cycleHistory);
   const [customGoals] = useStored('focus-goals', []);
+  const [diaryEntries, setDiaryEntries] = useStored('diary-entries', []);
   const [editingSession, setEditingSession] = React.useState(null);
+  const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
+  const diaryNotesRef = React.useRef(null);
+  const diaryCalendarRef = React.useRef(null);
   const [editTitle, setEditTitle] = React.useState('');
   const [editNotes, setEditNotes] = React.useState('');
   const [editRating, setEditRating] = React.useState(null);
@@ -84,6 +93,44 @@ export default function Diary() {
         trend={ratingSummary}
         bars={bars}
         activity={activity}
+      />
+
+      <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
+
+      <AttentionConsistency sessions={sessions} />
+
+      <PeriodReviews sessions={sessions} />
+
+      <DiaryNotes
+        entries={diaryEntries}
+        setEntries={setDiaryEntries}
+        editingEntry={editingDiaryEntry}
+        onEditingChange={setEditingDiaryEntry}
+        sectionRef={diaryNotesRef}
+        onSaved={() => {
+          requestAnimationFrame(() => {
+            diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }}
+      />
+
+      <DiaryCalendar
+        sessions={sessions}
+        entries={diaryEntries}
+        sectionRef={diaryCalendarRef}
+        onEditNote={(entry) => {
+          if (!entry) return;
+          setEditingDiaryEntry(entry);
+          requestAnimationFrame(() => {
+            diaryNotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }}
+        onDeleteNote={(entry) => {
+          if (!entry) return;
+          if (!window.confirm(`Excluir a anotação "${entry.title}"?`)) return;
+          setDiaryEntries((previous) => previous.filter((item) => item.id !== entry.id));
+          if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
+        }}
       />
 
       <section className="diary-summary" aria-label="Resumo das sessões">

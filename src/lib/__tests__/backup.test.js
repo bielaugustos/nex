@@ -117,6 +117,30 @@ describe('backup NEXO', () => {
       });
     });
 
+    it('aceita entradas do Diário como lista', () => {
+      expect(validateBackup({
+        app: 'nexo',
+        version: 1,
+        data: {
+          'diary-entries': [{
+            id: 'entry-1',
+            title: 'Ideia',
+            body: 'Texto',
+            createdAt: 100,
+            updatedAt: 100,
+          }],
+        },
+      })).toEqual({
+        'diary-entries': [{
+          id: 'entry-1',
+          title: 'Ideia',
+          body: 'Texto',
+          createdAt: 100,
+          updatedAt: 100,
+        }],
+      });
+    });
+
     it('aceita histórico de ciclos como lista', () => {
       expect(validateBackup({
         app: 'nexo',
