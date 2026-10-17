@@ -5,6 +5,7 @@ export const BACKUP_KEYS = [
   'jobs',
   'saved',
   'sound',
+  'focus-environment',
   'focus-timer',
   'focus-cycle',
   'cycle-history',
@@ -45,7 +46,7 @@ export function validateBackup(backup) {
     if (['rules', 'rule-events', 'sessions', 'jobs', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes', 'plan-items'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
-    if (['sound', 'focus-timer', 'focus-cycle'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+    if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error(`Formato inválido para ${key}`);
     }
   }

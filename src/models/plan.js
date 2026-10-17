@@ -99,3 +99,39 @@ export function summarizePlan(items, sessions, today = localDate()) {
     ) / 60),
   };
 }
+
+export function planTimeMetrics(item, sessions) {
+  const targetSeconds = Math.max(0, Number(item?.targetMinutes || 0) * 60);
+  const recordedSeconds = (Array.isArray(sessions) ? sessions : [])
+    .filter((session) => session?.planItemId === item?.id)
+    .reduce((total, session) => {
+      const actual = session.actualSeconds == null
+        ? Number(session.minutes || 0) * 60
+        : Number(session.actualSeconds);
+      return total + (Number.isFinite(actual) && actual > 0 ? actual : 0);
+    }, 0);
+  const remainingSeconds = Math.max(0, targetSeconds - recordedSeconds);
+  const extraSeconds = Math.max(0, recordedSeconds - targetSeconds);
+  const rawPercent = targetSeconds > 0 ? (recordedSeconds / targetSeconds) * 100 : 0;
+
+  return {
+    targetSeconds,
+    recordedSeconds,
+    remainingSeconds,
+    extraSeconds,
+    percent: Math.min(100, Math.round(rawPercent)),
+    rawPercent: Math.round(rawPercent),
+    reached: targetSeconds > 0 && recordedSeconds >= targetSeconds,
+  };
+}
+
+export function summarizeTimeGoals(items, sessions) {
+  const metrics = items.map((item) => planTimeMetrics(item, sessions));
+  return {
+    plannedSeconds: metrics.reduce((sum, metric) => sum + metric.targetSeconds, 0),
+    recordedSeconds: metrics.reduce((sum, metric) => sum + metric.recordedSeconds, 0),
+    remainingSeconds: metrics.reduce((sum, metric) => sum + metric.remainingSeconds, 0),
+    reachedCount: metrics.filter((metric) => metric.reached).length,
+    totalCount: metrics.length,
+  };
+}

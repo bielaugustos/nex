@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import {
-  ArrowCounterClockwise, Check, PencilSimple, Plus, Target, Trash, X,
+  ArrowCounterClockwise, CaretDown, Check, PencilSimple, Plus, Target, Trash, X,
 } from '@phosphor-icons/react';
 import {
-  createPlanItem, filterAndSortPlan, localDate, planProgress, summarizePlan, weekDates,
+  createPlanItem, filterAndSortPlan, localDate, planTimeMetrics, summarizePlan,
+  summarizeTimeGoals, weekDates,
 } from '../models/plan.js';
 
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
@@ -22,9 +23,12 @@ export default function FocusPlanner({
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const plannerRef = React.useRef(null);
   const days = view === 'week' ? weekDates(date) : [date];
   const periodItems = items.filter((item) => days.includes(item.date));
   const summary = summarizePlan(periodItems, sessions);
+  const timeGoals = summarizeTimeGoals(periodItems, sessions);
   const visible = filterAndSortPlan(periodItems, {
     status: statusFilter,
     priority: priorityFilter,
@@ -98,11 +102,31 @@ export default function FocusPlanner({
     setItems((previous) => previous.filter((current) => current.id !== item.id));
   };
 
+  const toggleExpanded = () => {
+    setExpanded((visible) => !visible);
+    requestAnimationFrame(() => {
+      plannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   return (
-    <section className="nexo-planner" aria-label="Planejamento diário e semanal">
+    <section
+      ref={plannerRef}
+      className={`nexo-planner${expanded ? '' : ' is-collapsed'}`}
+      aria-label="Planejamento diário e semanal"
+    >
       <div className="nexo-planner-heading">
         <h2>Planejamento</h2>
         <span>{periodItems.length} atividade(s)</span>
+        <button
+          type="button"
+          className="nexo-planner-toggle"
+          aria-label={expanded ? 'Recolher planejamento' : 'Expandir planejamento'}
+          aria-expanded={expanded}
+          onClick={toggleExpanded}
+        >
+          <CaretDown size={17} weight="bold" />
+        </button>
       </div>
 
       <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
@@ -111,6 +135,16 @@ export default function FocusPlanner({
         <span><strong>{summary.overdue}</strong> atrasadas</span>
         <span><strong>{summary.recordedMinutes}</strong> min registrados</span>
       </div>
+
+      <div className="nexo-planner-time-summary" aria-label="Metas de tempo do período">
+        <span><strong>{Math.floor(timeGoals.plannedSeconds / 60)}</strong> min planejados</span>
+        <span><strong>{Math.floor(timeGoals.recordedSeconds / 60)}</strong> min realizados</span>
+        <span><strong>{Math.ceil(timeGoals.remainingSeconds / 60)}</strong> min restantes</span>
+        <span><strong>{timeGoals.reachedCount}/{timeGoals.totalCount}</strong> metas atingidas</span>
+      </div>
+      <p className="nexo-planner-muted">
+        O progresso usa apenas sessões registradas. Atingir a meta de tempo não conclui a atividade automaticamente.
+      </p>
 
       <div className="nexo-planner-filters">
         <button
@@ -212,7 +246,7 @@ export default function FocusPlanner({
       ) : (
         <div className="nexo-planner-items">
           {visible.map((item) => {
-            const progress = planProgress(item, sessions);
+            const progress = planTimeMetrics(item, sessions);
             const isSelected = selectedId === item.id;
             const isLinkedActive = disabled && isSelected;
             const status = item.completed
@@ -296,14 +330,17 @@ export default function FocusPlanner({
                       className={`nexo-planner-progress${item.completed ? ' is-completed' : ''}`}
                       role="progressbar"
                       aria-label={`Progresso de ${item.title}${item.completed ? ' concluída' : ''}`}
-                      aria-valuenow={item.completed ? 100 : progress.percent}
+                      aria-valuenow={progress.percent}
                       aria-valuemin="0"
                       aria-valuemax="100"
                     >
-                      <span style={{ width: `${item.completed ? 100 : progress.percent}%` }} />
+                      <span style={{ width: `${progress.percent}%` }} />
                     </div>
                     <small>
-                      {Math.floor(progress.seconds / 60)} / {item.targetMinutes} min · {status}
+                      {Math.floor(progress.recordedSeconds / 60)} / {item.targetMinutes} min ·{' '}
+                      {progress.reached
+                        ? `Meta atingida${progress.extraSeconds ? ` (+${Math.floor(progress.extraSeconds / 60)} min)` : ''}`
+                        : `Faltam ${Math.ceil(progress.remainingSeconds / 60)} min`} · {status}
                     </small>
                     <div className="nexo-planner-actions">
                       <button

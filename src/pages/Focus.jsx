@@ -5,7 +5,7 @@ import FocusPlanner from '../components/FocusPlanner.jsx';
 import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
 import GoalSelector from '../components/GoalSelector';
-import SoundSettings from '../components/SoundSettings';
+import FocusEnvironment from '../components/FocusEnvironment.jsx';
 import Modal from '../components/Modal';
 import FinishSessionDialog from '../components/FinishSessionDialog';
 import NewFocusDialog from '../components/NewFocusDialog';
@@ -139,8 +139,14 @@ export default function Focus({ onNotice }) {
   }, [sessions]);
   const streak = useMemo(() => currentStreak(sessions), [sessions]);
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
-  const cycleIsCollapsed = isSessionActive && !cycleExpanded;
+  const cycleIsCollapsed = !cycleExpanded;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
+  const toggleCycleExpanded = () => {
+    setCycleExpanded((expanded) => !expanded);
+    requestAnimationFrame(() => {
+      cycleControlsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   useEffect(() => {
     if (!focusTimer.running || !timerFocusRef.current) return;
@@ -380,19 +386,26 @@ export default function Focus({ onNotice }) {
           aria-label="Ciclos"
         >
         <div className="cycle-controls-toggle">
-          <span>Ciclos</span>
+          <span>
+            Ciclos
+            {cycle.enabled
+              ? ` · ${routine.name || routine.label || 'Rotina'} · ${cycle.completedFocus || 0}/${routine.focusCount}`
+              : ' · Desativados'}
+          </span>
           <div className="cycle-controls-actions">
-            {isSessionActive && !isBreak ? (
+            {!isBreak && (
               <button
                 type="button"
                 className="cycle-dropdown-toggle"
-                aria-label={cycleIsCollapsed ? 'Expandir ciclos' : 'Recolher ciclos'}
+                aria-label={cycleIsCollapsed ? 'Expandir configurações de ciclos' : 'Recolher configurações de ciclos'}
                 aria-expanded={!cycleIsCollapsed}
-                onClick={() => setCycleExpanded((expanded) => !expanded)}
+                aria-controls="nexo-cycle-details"
+                onClick={toggleCycleExpanded}
               >
                 <CaretDown size={17} weight="bold" />
               </button>
-            ) : !isSessionActive ? (
+            )}
+            {!isSessionActive ? (
               <label className="cycle-toggle-label">
                 <input
                   className="cycle-toggle-input"
@@ -423,7 +436,12 @@ export default function Focus({ onNotice }) {
           </div>
         </div>
         {cycle.enabled && !isBreak && (
-          <div className="cycle-controls-content">
+          <div
+            id="nexo-cycle-details"
+            className="cycle-controls-content"
+            aria-hidden={cycleIsCollapsed}
+            inert={cycleIsCollapsed ? true : undefined}
+          >
             <label className="cycle-model-field">
               Modelo de rotina
               <select
@@ -698,10 +716,7 @@ export default function Focus({ onNotice }) {
         </section>
       )}
 
-      <div
-        className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
-        aria-hidden={isSessionActive}
-      >
+      <div hidden={isSessionActive}>
         <FocusPlanner
           items={planItems}
           setItems={setPlanItems}
@@ -710,6 +725,12 @@ export default function Focus({ onNotice }) {
           setSelectedId={setSelectedPlanId}
           disabled={isSessionActive || isBreak}
         />
+      </div>
+
+      <div
+        className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
+        aria-hidden={isSessionActive}
+      >
         <div className="focus-modes">
           <ModeSelector
             modes={allModes}
@@ -737,13 +758,15 @@ export default function Focus({ onNotice }) {
           <StatCard label="Sequência" value={streak} unit=" dias" />
         </div>
 
-        <SoundSettings />
-
         {focusTimer.elapsed > 0 && !focusTimer.running && !focusTimer.paused && (
           <button className="link-center" onClick={() => setModal('finish')}>
             Finalizar e registrar sessão
           </button>
         )}
+      </div>
+
+      <div hidden={isSessionActive}>
+        <FocusEnvironment running={focusTimer.running} isBreak={isBreak} />
       </div>
 
       <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Eye, EyeSlash } from '@phosphor-icons/react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 
 function formatSessionDate(timestamp) {
   const date = new Date(timestamp);
@@ -21,11 +21,10 @@ export default function SessionHistorySummary({ sessions, goals }) {
     .slice(0, 3);
 
   return (
-    <section className="session-history-summary" aria-label="Histórico recente de sessões">
-      <div className="session-history-head">
+    <section className="session-history-section" aria-label="Histórico recente de sessões">
+      <div className="session-history-section-head">
         <h3>HISTÓRICO RECENTE</h3>
         <div className="session-history-actions">
-          <Clock size={15} aria-hidden="true" />
           <button
             type="button"
             className="session-history-toggle"
@@ -37,28 +36,30 @@ export default function SessionHistorySummary({ sessions, goals }) {
           </button>
         </div>
       </div>
-      <div className={`session-history-content${isHidden ? ' is-fully-hidden' : ''}`}>
-        {recentSessions.length === 0 ? (
-          <p className="session-history-empty">Suas sessões concluídas aparecerão aqui.</p>
-        ) : (
-          <div className="session-history-list">
-            {recentSessions.map((session) => (
-              <div className="session-history-item" key={session.id}>
-                <div className="session-history-copy">
-                  <strong>{session.title}</strong>
-                  <span
-                    className="session-history-meta"
-                    style={{ '--session-goal-color': goals.find((goal) => goal.name === session.category)?.color || 'var(--color-accent)' }}
-                  >
-                    {session.category} <i aria-hidden="true">•</i> {formatSessionDate(session.timestamp)}
-                  </span>
+      <div className="session-history-summary">
+        <div className={`session-history-content${isHidden ? ' is-fully-hidden' : ''}`}>
+          {recentSessions.length === 0 ? (
+            <p className="session-history-empty">Suas sessões concluídas aparecerão aqui.</p>
+          ) : (
+            <div className="session-history-list">
+              {recentSessions.map((session) => (
+                <div className="session-history-item" key={session.id}>
+                  <div className="session-history-copy">
+                    <strong>{session.title}</strong>
+                    <span
+                      className="session-history-meta"
+                      style={{ '--session-goal-color': goals.find((goal) => goal.name === session.category)?.color || 'var(--color-accent)' }}
+                    >
+                      {session.category} <i aria-hidden="true">•</i> {formatSessionDate(session.timestamp)}
+                    </span>
+                  </div>
+                  <b>{formatDuration(session)}</b>
                 </div>
-                <b>{formatDuration(session)}</b>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className={`session-history-glass${isHidden ? ' is-visible' : ''}`} aria-hidden="true" />
+              ))}
+            </div>
+          )}
+          <div className={`session-history-glass${isHidden ? ' is-visible' : ''}`} aria-hidden="true" />
+        </div>
       </div>
     </section>
   );
