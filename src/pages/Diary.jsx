@@ -1,5 +1,5 @@
 import React from 'react';
-import { CaretDown } from '@phosphor-icons/react';
+import { CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
 import ReportExport from '../components/ReportExport.jsx';
@@ -35,10 +35,28 @@ export default function Diary() {
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
   const diaryNotesRef = React.useRef(null);
   const diaryCalendarRef = React.useRef(null);
+  const [notesScrollRequest, setNotesScrollRequest] = React.useState(0);
+  const [calendarScrollRequest, setCalendarScrollRequest] = React.useState(0);
   const [editTitle, setEditTitle] = React.useState('');
   const [editNotes, setEditNotes] = React.useState('');
   const [editRating, setEditRating] = React.useState(null);
   const [showAllCycleHistory, setShowAllCycleHistory] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!notesScrollRequest) return undefined;
+    const frame = requestAnimationFrame(() => {
+      diaryNotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [notesScrollRequest]);
+
+  React.useEffect(() => {
+    if (!calendarScrollRequest) return undefined;
+    const frame = requestAnimationFrame(() => {
+      diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [calendarScrollRequest]);
 
   const openEdit = (session) => {
     setEditingSession(session);
@@ -126,9 +144,10 @@ export default function Diary() {
             onEditingChange={setEditingDiaryEntry}
             sectionRef={diaryNotesRef}
             onSaved={() => {
-              requestAnimationFrame(() => {
-                diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
+              setCalendarScrollRequest((request) => request + 1);
+            }}
+            onEditingCancelled={() => {
+              setCalendarScrollRequest((request) => request + 1);
             }}
           />
           <DiaryCalendar
@@ -138,9 +157,7 @@ export default function Diary() {
             onEditNote={(entry) => {
               if (!entry) return;
               setEditingDiaryEntry(entry);
-              requestAnimationFrame(() => {
-                diaryNotesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
+              setNotesScrollRequest((request) => request + 1);
             }}
             onDeleteNote={(entry) => {
               if (!entry) return;
@@ -181,6 +198,9 @@ export default function Diary() {
                 <strong>{sessions.length}</strong>
                 <small>{evaluatedSessions.length} avaliadas</small>
               </div>
+              <span className="diary-summary-separator" aria-hidden="true">
+                <DotsThreeVertical size={18} weight="bold" />
+              </span>
               <div className="diary-summary-item">
                 <span>Atenção média</span>
                 <strong>{averageRating.toFixed(1)}/5</strong>

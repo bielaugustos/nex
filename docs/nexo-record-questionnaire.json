@@ -1,0 +1,305 @@
+{
+  "app": "nexo",
+  "version": 1,
+  "purpose": "Catálogo de registros persistidos e perguntas para documentar o que cada registro faz. O campo answer deve receber a entrada do usuário.",
+  "answer_policy": {
+    "empty_value": null,
+    "instruction": "Preencha answer com a resposta do usuário. Não coloque segredos, tokens ou credenciais neste arquivo.",
+    "record_id_rule": "Use o id do registro quando existir. Para estados singleton, use o valor indicado em singleton_id."
+  },
+  "storage_namespace": "nexo_",
+  "collections": [
+    {
+      "storage_key": "rules",
+      "table": "nexo_rules",
+      "record_kind": "array",
+      "id_strategy": "UUID quando criado no navegador; registros seed antigos podem usar número.",
+      "question": "O que esta regra faz e em quais situações deve ser acionada?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador estável da regra.",
+        "name": "Nome exibido para a regra.",
+        "description": "Mensagem ou instrução apresentada ao usuário.",
+        "enabled": "Indica se a regra está ativa.",
+        "icon": "Ícone da regra: bell ou music.",
+        "category": "Objetivo/categoria associada, ou Todas.",
+        "trigger": "Gatilho: manual, focus_start, focus_end, focus_elapsed, cycle_focus_count ou break_end.",
+        "action": "Ação: reminder ou checklist.",
+        "afterMinutes": "Minutos para o gatilho focus_elapsed; nulo nos demais gatilhos.",
+        "afterFocuses": "Quantidade de focos para cycle_focus_count; nulo nos demais gatilhos."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "rule-events",
+      "table": "nexo_rule_events",
+      "record_kind": "array",
+      "id_strategy": "event_id composto pelo evento de origem e rule_id; eventos são únicos e limitados a 300 no cliente.",
+      "question": "Qual lembrete ou checklist foi gerado, e ele foi confirmado ou dispensado?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador único do evento.",
+        "ruleId": "Regra que gerou o evento.",
+        "ruleName": "Nome da regra no momento da geração.",
+        "eventType": "Tipo de evento que acionou a regra.",
+        "category": "Categoria do evento.",
+        "action": "Ação exibida.",
+        "message": "Mensagem apresentada.",
+        "status": "shown, confirmed ou dismissed.",
+        "createdAt": "Timestamp de criação em milissegundos."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "sessions",
+      "table": "nexo_sessions",
+      "record_kind": "array",
+      "id_strategy": "id fornecido pela sessão; por padrão usa timestamp.",
+      "question": "O que foi realizado nesta sessão de foco e qual foi a percepção do usuário?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador da sessão.",
+        "timestamp": "Data/hora da sessão em milissegundos.",
+        "title": "Título da atividade realizada.",
+        "category": "Programação, Escrita, Estudo, Design ou categoria permitida.",
+        "note": "Reflexão opcional da sessão.",
+        "minutes": "Duração efetiva ou duração arredondada em minutos.",
+        "actualSeconds": "Duração efetiva precisa em segundos.",
+        "rating": "Avaliação opcional de 1 a 5.",
+        "focusName": "Nome do modo de foco.",
+        "focusId": "Identificador do modo personalizado.",
+        "planItemId": "Atividade planejada relacionada."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "jobs",
+      "table": "nexo_jobs",
+      "record_kind": "array",
+      "id_strategy": "Número/timestamp em registros seed; preserve o id recebido.",
+      "question": "Que oportunidade profissional este registro representa e por que ela é relevante?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador da vaga.",
+        "title": "Título da vaga.",
+        "company": "Empresa.",
+        "salary": "Faixa ou descrição salarial.",
+        "type": "Tempo Integral, Tempo Parcial, Contrato ou Freelance.",
+        "location": "Localização ou Remoto.",
+        "category": "Logística, Operações, Tecnologia, Design ou Marketing.",
+        "verified": "Indica se a vaga foi verificada."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "saved",
+      "table": "nexo_saved_jobs",
+      "record_kind": "array",
+      "id_strategy": "Cada item é o id de uma vaga salva.",
+      "question": "Por que o usuário salvou esta vaga e qual deve ser o próximo passo?",
+      "answer": null,
+      "fields": {
+        "jobId": "Identificador da vaga salva."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "sound",
+      "table": "nexo_sound_settings",
+      "record_kind": "singleton",
+      "singleton_id": "default",
+      "question": "Como o ambiente sonoro deve apoiar o foco do usuário?",
+      "answer": null,
+      "fields": {
+        "selected": "Id do som selecionado.",
+        "volume": "Volume de 0 a 100.",
+        "customSounds": "Lista de sons personalizados com id, name e icon."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "focus-environment",
+      "table": "nexo_focus_environment",
+      "record_kind": "singleton",
+      "singleton_id": "default",
+      "question": "Quais elementos do ambiente de foco devem permanecer configurados?",
+      "answer": null,
+      "fields": {
+        "Any": "Configuração do ambiente persistida pelo componente FocusEnvironment."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "focus-timer",
+      "table": "nexo_focus_timer",
+      "record_kind": "singleton",
+      "singleton_id": "default",
+      "question": "Qual é o estado atual do cronômetro e como a sessão deve continuar após recarregar?",
+      "answer": null,
+      "fields": {
+        "seconds": "Segundos restantes.",
+        "elapsed": "Segundos efetivamente transcorridos.",
+        "running": "Indica se está rodando.",
+        "paused": "Indica se está pausado.",
+        "endAt": "Timestamp absoluto de término, quando aplicável.",
+        "totalDuration": "Duração total em segundos.",
+        "finished": "Indica se terminou.",
+        "sessionId": "Identificador da sessão em andamento.",
+        "selection": "Modo, objetivo e demais dados selecionados.",
+        "phase": "Fase do ciclo, quando aplicável."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "focus-cycle",
+      "table": "nexo_focus_cycle",
+      "record_kind": "singleton",
+      "singleton_id": "default",
+      "question": "Como a rotina de focos e descansos deve organizar a próxima sessão?",
+      "answer": null,
+      "fields": {
+        "enabled": "Indica se o ciclo está ativo.",
+        "breakMinutes": "Duração do descanso.",
+        "phase": "focus ou break.",
+        "completedFocus": "Quantidade de focos concluídos.",
+        "pendingBreak": "Indica se existe descanso pendente.",
+        "routine": "Objeto com focusMinutes, shortBreakMinutes, longBreakMinutes e focusCount.",
+        "preset": "Preset ou rotina personalizada selecionada."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "cycle-history",
+      "table": "nexo_cycle_history",
+      "record_kind": "array",
+      "id_strategy": "focus:<session_id> ou break:<timer_id>, único por evento.",
+      "question": "O que aconteceu neste foco ou descanso e ele foi concluído ou interrompido?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador do evento de ciclo.",
+        "type": "focus ou break.",
+        "status": "completed ou interrupted.",
+        "actualSeconds": "Tempo efetivo.",
+        "plannedSeconds": "Tempo planejado.",
+        "routineName": "Nome da rotina.",
+        "routineId": "Identificador da rotina/preset.",
+        "timestamp": "Data/hora em milissegundos."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "custom-routines",
+      "table": "nexo_custom_routines",
+      "record_kind": "array",
+      "id_strategy": "UUID ou identificador gerado pelo navegador.",
+      "question": "Como esta rotina personalizada deve estruturar os ciclos de foco e descanso?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador da rotina.",
+        "name": "Nome da rotina.",
+        "focusMinutes": "Duração do foco, de 1 a 480.",
+        "shortBreakMinutes": "Descanso curto, de 0 a 60.",
+        "longBreakMinutes": "Descanso longo, de 0 a 60.",
+        "focusCount": "Focos antes do descanso longo, de 1 a 12."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "focus-goals",
+      "table": "nexo_focus_goals",
+      "record_kind": "array",
+      "id_strategy": "O nome identifica o objetivo no cliente.",
+      "question": "Qual objetivo representa esta categoria e como ela deve ser visualmente identificada?",
+      "answer": null,
+      "fields": {
+        "name": "Nome do objetivo.",
+        "color": "Cor hexadecimal do objetivo."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "focus-modes",
+      "table": "nexo_focus_modes",
+      "record_kind": "array",
+      "id_strategy": "Id gerado pelo navegador.",
+      "question": "Que tipo de foco este modo oferece e quando o usuário deve escolhê-lo?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador do modo.",
+        "name": "Nome do modo.",
+        "duration": "Duração em segundos ou minutos conforme o componente.",
+        "color": "Cor do modo.",
+        "icon": "Ícone do modo."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "plan-items",
+      "table": "nexo_plan_items",
+      "record_kind": "array",
+      "id_strategy": "UUID ou identificador gerado pelo navegador.",
+      "question": "Qual resultado o usuário pretende alcançar nesta atividade planejada?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador da atividade.",
+        "title": "Título da atividade.",
+        "date": "Data local no formato YYYY-MM-DD.",
+        "targetMinutes": "Meta de 1 a 480 minutos.",
+        "priority": "alta, media ou baixa.",
+        "completed": "Indica se foi concluída.",
+        "createdAt": "Timestamp de criação."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "diary-entries",
+      "table": "nexo_diary_entries",
+      "record_kind": "array",
+      "id_strategy": "UUID ou timestamp aleatório.",
+      "question": "O que esta anotação registra e por que ela deve ser preservada?",
+      "answer": null,
+      "fields": {
+        "id": "Identificador da anotação.",
+        "title": "Título de 1 a 120 caracteres.",
+        "body": "Texto de 1 a 10000 caracteres.",
+        "createdAt": "Timestamp de criação.",
+        "updatedAt": "Timestamp da última alteração."
+      },
+      "records": []
+    },
+    {
+      "storage_key": "period-reviews",
+      "table": "nexo_period_reviews",
+      "record_kind": "array",
+      "id_strategy": "key composta por tipo e início do período.",
+      "question": "O que funcionou, quais foram as dificuldades, o que foi aprendido e quais são as próximas prioridades?",
+      "answer": null,
+      "fields": {
+        "key": "Chave do período, por exemplo week:2026-10-12.",
+        "type": "week ou month.",
+        "periodStart": "Início do período em milissegundos.",
+        "worked": "O que funcionou bem.",
+        "challenges": "Dificuldades.",
+        "learned": "Aprendizados.",
+        "nextPriorities": "Próximas prioridades.",
+        "updatedAt": "Timestamp da atualização."
+      },
+      "records": []
+    }
+  ],
+  "runtime_records": {
+    "instruction": "Ao exportar dados reais do dispositivo, copie cada item da chave correspondente para records e preencha record_id com seu identificador.",
+    "example": {
+      "record_id": "entry-1",
+      "question": "O que esta anotação registra e por que ela deve ser preservada?",
+      "answer": "Resposta digitada pelo usuário",
+      "data": {
+        "id": "entry-1",
+        "title": "Exemplo",
+        "body": "Registro de exemplo",
+        "createdAt": 0,
+        "updatedAt": 0
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ export default function DiaryNotes({
   editingEntry = null,
   onEditingChange,
   onSaved,
+  onEditingCancelled,
   sectionRef,
 }) {
   const [editingId, setEditingId] = React.useState(null);
@@ -47,6 +48,12 @@ export default function DiaryNotes({
     } catch (cause) {
       setError(cause.message);
     }
+  };
+
+  const cancelEditing = () => {
+    setExpanded(false);
+    reset();
+    onEditingCancelled?.();
   };
 
   return (
@@ -95,7 +102,7 @@ export default function DiaryNotes({
               {editingId ? 'Salvar alterações' : 'Salvar anotação'}
             </button>
             {editingId && (
-              <button type="button" className="secondary" onClick={reset}>
+              <button type="button" className="secondary" onClick={cancelEditing}>
                 Cancelar edição
               </button>
             )}

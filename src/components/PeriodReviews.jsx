@@ -19,6 +19,7 @@ export default function PeriodReviews({ sessions }) {
   const [expanded, setExpanded] = React.useState(false);
   const [draft, setDraft] = React.useState(blank);
   const [error, setError] = React.useState('');
+  const sectionRef = React.useRef(null);
   const period = reviewPeriod(type, offset);
   const metrics = reviewMetrics(sessions, plans, period);
   const existing = reviews.find((item) => item.key === period.key);
@@ -28,12 +29,19 @@ export default function PeriodReviews({ sessions }) {
     setError('');
   }, [period.key, existing?.updatedAt]);
 
+  const scrollToReview = () => {
+    requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const save = (event) => {
     event.preventDefault();
     try {
       setReviews((previous) => saveReview(previous, period, draft));
       setError('');
       setExpanded(false);
+      scrollToReview();
     } catch (cause) {
       setError(cause.message);
     }
@@ -43,16 +51,24 @@ export default function PeriodReviews({ sessions }) {
     if (!window.confirm('Excluir esta revisão? As sessões e atividades serão preservadas.')) return;
     setReviews((previous) => previous.filter((item) => item.key !== period.key));
     setExpanded(false);
+    scrollToReview();
   };
 
   const changeType = (value) => {
     setType(value);
     setOffset(0);
     setExpanded(false);
+    scrollToReview();
+  };
+
+  const changeOffset = (nextOffset) => {
+    setOffset(nextOffset);
+    setExpanded(false);
+    scrollToReview();
   };
 
   return (
-    <section className="period-reviews" aria-label="Revisões periódicas">
+    <section ref={sectionRef} className="period-reviews" aria-label="Revisões periódicas">
       <div className="period-reviews-head">
         <div>
           <h3>REVISÕES</h3>
@@ -72,8 +88,7 @@ export default function PeriodReviews({ sessions }) {
           className="secondary"
           aria-label="Período anterior"
           onClick={() => {
-            setOffset((value) => Math.max(-240, value - 1));
-            setExpanded(false);
+            changeOffset(Math.max(-240, offset - 1));
           }}
         >
           ‹
@@ -85,8 +100,7 @@ export default function PeriodReviews({ sessions }) {
           aria-label="Próximo período"
           disabled={offset === 0}
           onClick={() => {
-            setOffset((value) => Math.min(0, value + 1));
-            setExpanded(false);
+            changeOffset(Math.min(0, offset + 1));
           }}
         >
           ›
@@ -125,12 +139,18 @@ export default function PeriodReviews({ sessions }) {
           {error && <p role="alert">{error}</p>}
           <div className="period-reviews-actions">
             <button type="submit" className="primary">Salvar revisão</button>
-            <button type="button" className="secondary" onClick={() => setExpanded(false)}>Cancelar</button>
+            <button type="button" className="secondary" onClick={() => {
+              setExpanded(false);
+              scrollToReview();
+            }}>Cancelar</button>
           </div>
         </form>
       ) : (
         <div className="period-reviews-actions">
-          <button type="button" className="secondary" onClick={() => setExpanded(true)}>
+          <button type="button" className="secondary" onClick={() => {
+            setExpanded(true);
+            scrollToReview();
+          }}>
             {existing ? 'Editar revisão' : 'Escrever revisão'}
           </button>
           {existing && <button type="button" className="secondary" onClick={remove}>Excluir revisão</button>}
