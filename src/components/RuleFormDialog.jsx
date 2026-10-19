@@ -11,6 +11,7 @@ export default function RuleFormDialog({
       <label>
         Nome da regra
         <input
+          className="rule-form-input"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
           placeholder="Ex.: Modo Zen"
@@ -19,6 +20,7 @@ export default function RuleFormDialog({
       <label>
         Categoria
         <select
+          className="rule-form-select"
           value={category}
           disabled={trigger === 'cycle_focus_count' || trigger === 'break_end'}
           onChange={(e) => onCategoryChange(e.target.value)}
@@ -28,7 +30,7 @@ export default function RuleFormDialog({
       </label>
       <label>
         Gatilho
-        <select value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
+        <select className="rule-form-select" value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
           <option value="focus_start">Ao iniciar o foco</option>
           <option value="focus_end">Ao concluir o foco</option>
           <option value="focus_elapsed">Após tempo de foco</option>
@@ -63,7 +65,7 @@ export default function RuleFormDialog({
       )}
       <label>
         Ação
-        <select value={action} onChange={(e) => onActionChange(e.target.value)}>
+        <select className="rule-form-select" value={action} onChange={(e) => onActionChange(e.target.value)}>
           <option value="reminder">Lembrete</option>
           <option value="checklist">Confirmação</option>
         </select>

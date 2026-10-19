@@ -25,4 +25,4 @@
 .diary-calendar-timeline time{color:var(--color-text-secondary);font-size:10px}
 .diary-calendar-timeline li p{grid-column:1/-1;margin:4px 0 0;color:var(--color-text-secondary);font-size:11px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .diary-calendar-entry-actions{grid-column:1/-1;justify-content:flex-end;margin-top:4px}
-.diary-calendar-entry-actions button,.diary-calendar-entry-actions button:hover{background:var(--color-surface-alt)}
+.diary-calendar-entry-actions button,.diary-calendar-entry-actions button:hover{background:var(--color-bg);border-color:var(--color-border)}
