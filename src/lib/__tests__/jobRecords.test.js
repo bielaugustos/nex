@@ -53,6 +53,18 @@ describe('cadastro de oportunidades', () => {
     expect(jobs).toHaveLength(2);
   });
 
+  it('filtra por origem própria ou compartilhada', () => {
+    const jobs = [
+      createJob(data, 1, 'manual-1'),
+      createJob({ ...data, source: 'community' }, 2, 'community-1'),
+    ];
+    expect(filterJobs(jobs, { source: 'manual' }).map((job) => job.id)).toEqual(['manual-1']);
+    expect(filterJobs(jobs, { source: 'community' }).map((job) => job.id)).toEqual(['community-1']);
+    expect(filterJobs(jobs, { source: 'Todas' })).toHaveLength(2);
+    expect(filterJobs(jobs, { source: 'community', category: 'Tecnologia' })).toHaveLength(1);
+    expect(filterJobs(jobs, { source: '', category: '' })).toHaveLength(2);
+  });
+
   it('não inclui exemplos nos filtros de situação da candidatura', () => {
     const jobs = [
       { ...createJob({ ...data, source: 'community' }, 1, 'tracked'), status: 'Entrevista' },

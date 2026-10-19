@@ -570,6 +570,12 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .search-box input::placeholder{background:transparent;color:var(--color-text-secondary);font-size:10px;font-weight:400;opacity:1}
 
+.nexo-job-search-actions{display:flex;align-items:stretch;gap:8px;min-width:0}
+
+.nexo-job-search-actions button{flex:1;min-height:46px;padding:10px 12px;border-radius:12px;font-size:10px;font-weight:800;white-space:nowrap}
+
+.nexo-job-search-action{background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text)}
+
 .search-row{display:flex;gap:12px;margin-top:12px}
 
 .search-row .search-box{flex:1}

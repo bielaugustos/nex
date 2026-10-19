@@ -33,7 +33,7 @@ const initialFocusTimer = {
 export function NexoProvider({ children }) {
   const [rules, setRules] = useStored('rules', []);
   const [sessions, setSessions] = useStored('sessions', []);
-  const [jobs, setJobs] = useStored('jobs', []);
+  const [jobs, setJobs] = useStored('jobs', initialJobs);
   const [saved, setSaved] = useStored('saved', []);
   const [sound, setSound] = useStored('sound', initialSound);
   const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
@@ -55,6 +55,16 @@ export function NexoProvider({ children }) {
   );
   const pendingRules = getPendingRuleEvents(ruleEvents);
   const pendingRule = pendingRules[0] || null;
+
+  React.useEffect(() => {
+    setJobs((current) => {
+      if (!Array.isArray(current)) return initialJobs;
+      const missingCommunityJobs = initialJobs.filter((seed) => (
+        seed.source === 'community' && !current.some((job) => job.id === seed.id)
+      ));
+      return missingCommunityJobs.length ? [...current, ...missingCommunityJobs] : current;
+    });
+  }, [setJobs]);
 
   React.useEffect(() => {
     const entries = cycleRuleEntries(rules, cycleHistory);

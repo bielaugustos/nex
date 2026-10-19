@@ -112,7 +112,7 @@ function ProfessionalProfile({ profile, onSave }) {
 
   return (
     <section className="nexo-professional-profile nexo-career-agent" aria-label="Agente de perfil profissional">
-      <div className="nexo-career-head">
+      <div className={`nexo-career-head${ready ? ' is-ready' : ''}`}>
         <div>
           <span className="nexo-career-eyebrow">PERFIL PROFISSIONAL</span>
           <h3>{ready ? (normalized.headline || normalized.onboarding.role || 'Sua fase profissional') : 'Descubra sua fase profissional'}</h3>
@@ -544,9 +544,12 @@ export default function Jobs() {
     'professional-profile',
     normalizeProfessionalProfile({}),
   );
-  const [query, setQuery] = React.useState('');
-  const [location, setLocation] = React.useState('');
-  const [category, setCategory] = React.useState('Todas');
+  const [storedCustomCategories, setCustomCategories] = useStored('job-categories', []);
+  const customCategories = Array.isArray(storedCustomCategories)
+    ? storedCustomCategories.filter((item) => typeof item === 'string' && item.trim())
+    : [];
+  const [category, setCategory] = React.useState('');
+  const [source, setSource] = React.useState('');
   const [status, setStatus] = React.useState('Todas');
   const [editor, setEditor] = React.useState(null);
   const [expanded, setExpanded] = React.useState(null);
@@ -555,7 +558,12 @@ export default function Jobs() {
   const journey = careerJourney(professionalProfile);
   const portalReady = canAccessJobPortal(professionalProfile);
   const profile = normalizeProfessionalProfile(professionalProfile);
-  const filtered = filterJobs(jobs, { query, location, category, status });
+  const hasJobFilter = Boolean(source || category);
+  const filtered = hasJobFilter ? filterJobs(jobs, { category, source, status }) : [];
+  const hasTrackedJobs = jobs.some((job) => (
+    isManualJob(job)
+    || (isCommunityJob(job) && Array.isArray(job.applicationEvents) && job.applicationEvents.length > 0)
+  ));
   const pipeline = pipelineCounts(jobs.filter(isApplicationRecord));
 
   React.useEffect(() => {
@@ -574,6 +582,19 @@ export default function Jobs() {
     setExpanded(null);
   };
 
+  const openCommunityJobs = () => {
+    setSource('community');
+    setCategory('Todas');
+    setStatus('Todas');
+    setShowAll(false);
+    requestAnimationFrame(() => {
+      document.getElementById('nexo-opportunities')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
+
   const save = (values) => {
     if (editor?.mode === 'edit') {
       setJobs((current) => current.map((job) => (
@@ -585,6 +606,35 @@ export default function Jobs() {
       setNotice('Oportunidade cadastrada localmente.');
     }
     setEditor(null);
+  };
+
+  const addJobCategory = (category) => {
+    setCustomCategories((current) => {
+      const categories = Array.isArray(current) ? current : [];
+      return (
+        categories.includes(category) || categories.length >= 3 ? categories : [...categories, category]
+      );
+    });
+  };
+
+  const renameJobCategory = (currentName, nextName) => {
+    setCustomCategories((current) => (
+      Array.isArray(current)
+        ? current.map((category) => (category === currentName ? nextName : category))
+        : current
+    ));
+    setJobs((current) => current.map((job) => (
+      job.category === currentName ? { ...job, category: nextName, updatedAt: Date.now() } : job
+    )));
+  };
+
+  const deleteJobCategory = (category) => {
+    setCustomCategories((current) => (
+      Array.isArray(current) ? current.filter((item) => item !== category) : current
+    ));
+    setJobs((current) => current.map((job) => (
+      job.category === category ? { ...job, category: 'Outros', updatedAt: Date.now() } : job
+    )));
   };
 
   const remove = (job) => {
@@ -675,45 +725,42 @@ export default function Jobs() {
       {portalReady && (
         <>
           <JobSearch
-            query={query}
-            onQueryChange={setQuery}
-            location={location}
-            onLocationChange={setLocation}
             onRegisterJob={openNew}
-            onManageGoals={() => document.getElementById('nexo-job-pipeline')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            filters={['Todas', ...JOB_CATEGORIES]}
-            activeFilter={category}
-            onFilterChange={setCategory}
+            onManageGoals={openCommunityJobs}
+            sourceFilters={[
+              { label: 'Todas', value: 'Todas' },
+              { label: 'Minhas vagas', value: 'manual' },
+              { label: 'Vagas da comunidade', value: 'community' },
+            ]}
+            categoryFilters={['Todas', ...JOB_CATEGORIES, ...customCategories]}
+            activeSource={source}
+            activeCategory={category}
+            onSourceFilterChange={(value) => setSource((current) => (current === value ? '' : value))}
+            onCategoryFilterChange={(value) => setCategory((current) => (current === value ? '' : value))}
           />
-          <section className="nexo-job-pipeline" id="nexo-job-pipeline" aria-label="Resumo de candidaturas">
-            <h3>ACOMPANHAMENTO</h3>
-            <div className="nexo-job-pipeline-grid">
-              {pipeline.map(({ stage, count }) => (
-                <button
-                  type="button"
-                  key={stage}
-                  aria-pressed={status === stage}
-                  onClick={() => {
-                    setStatus((current) => (current === stage ? 'Todas' : stage));
-                    setShowAll(true);
-                  }}
-                >
-                  <strong>{count}</strong>
-                  <span>{stage}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <div className="nexo-jobs-toolbar">
-            <label className="nexo-jobs-status">
-              Situação
-              <select value={status} onChange={(event) => setStatus(event.target.value)}>
-                <option>Todas</option>
-                {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
-              </select>
-            </label>
-            <button type="button" onClick={openNew}>+ Nova vaga</button>
-          </div>
+          {hasTrackedJobs && (
+            <>
+              <section className="nexo-job-pipeline" id="nexo-job-pipeline" aria-label="Resumo de candidaturas">
+                <h3>ACOMPANHAMENTO</h3>
+                <div className="nexo-job-pipeline-grid">
+                  {pipeline.map(({ stage, count }) => (
+                    <button
+                      type="button"
+                      key={stage}
+                      aria-pressed={status === stage}
+                      onClick={() => {
+                        setStatus((current) => (current === stage ? 'Todas' : stage));
+                        setShowAll(true);
+                      }}
+                    >
+                      <strong>{count}</strong>
+                      <span>{stage}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
           <Modal open={Boolean(editor)} onClose={() => setEditor(null)} variant="drawer">
             {editor && (
               <JobEditor
@@ -721,11 +768,24 @@ export default function Jobs() {
                 job={editor.job}
                 onSave={save}
                 onCancel={() => setEditor(null)}
+                customCategories={customCategories}
+                onAddCategory={addJobCategory}
+                onRenameCategory={renameJobCategory}
+                onDeleteCategory={deleteJobCategory}
               />
             )}
           </Modal>
-          <div className="section-head jobs-head">
+          <div className="section-head jobs-head" id="nexo-opportunities">
             <h3>OPORTUNIDADES ({filtered.length})</h3>
+            {hasTrackedJobs && (
+              <label className="nexo-jobs-status">
+                Situação
+                <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                  <option>Todas</option>
+                  {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
+                </select>
+              </label>
+            )}
             {filtered.length > 3 && (
               <button className="text-action" type="button" onClick={() => setShowAll((value) => !value)}>
                 {showAll ? 'Ver menos' : 'Ver todas'}
@@ -733,7 +793,9 @@ export default function Jobs() {
             )}
           </div>
           <div className="nexo-jobs-list">
-            {filtered.length === 0 ? (
+            {!hasJobFilter ? (
+              <div className="nexo-jobs-empty">Aguardando seleção do filtro de vagas</div>
+            ) : filtered.length === 0 ? (
               <div className="nexo-jobs-empty">Nenhuma vaga encontrada. Cadastre uma oportunidade ou ajuste os filtros.</div>
             ) : filtered.slice(0, showAll ? undefined : 3).map((job) => (
               <article

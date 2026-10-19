@@ -401,7 +401,7 @@ export function validateJob(input) {
     company,
     source: JOB_SOURCES.includes(input.source) ? input.source : 'manual',
     location: clean(input.location),
-    category: JOB_CATEGORIES.includes(input.category) ? input.category : 'Outros',
+    category: clean(input.category).slice(0, 80) || 'Outros',
     modality: JOB_MODALITIES.includes(input.modality) ? input.modality : 'Não informado',
     salary: clean(input.salary),
     type: clean(input.type),
@@ -457,7 +457,9 @@ export function jobLabel(job) {
 
 export function filterJobs(
   jobs,
-  { query = '', location = '', category = 'Todas', status = 'Todas' } = {},
+  {
+    query = '', location = '', category = 'Todas', source = 'Todas', status = 'Todas',
+  } = {},
 ) {
   const q = clean(query).toLocaleLowerCase('pt-BR');
   const l = clean(location).toLocaleLowerCase('pt-BR');
@@ -466,7 +468,8 @@ export function filterJobs(
     const place = [job.location, job.modality].join(' ').toLocaleLowerCase('pt-BR');
     return text.includes(q)
       && place.includes(l)
-      && (category === 'Todas' || job.category === category)
+      && (!source || source === 'Todas' || job.source === source)
+      && (!category || category === 'Todas' || job.category === category)
       && (status === 'Todas' || (isApplicationRecord(job) && (job.status || 'Interesse') === status));
   });
 }
