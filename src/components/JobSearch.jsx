@@ -1,62 +1,54 @@
-import React, { useState } from 'react';
-import { MagnifyingGlass, MapPin, SlidersHorizontal } from '@phosphor-icons/react';
-
-export default function JobSearch({ query, onQueryChange, location, onLocationChange, onRegisterJob, onManageGoals, filters, activeFilter, onFilterChange }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
+export default function JobSearch({
+  onRegisterJob,
+  onManageGoals,
+  sourceFilters,
+  categoryFilters,
+  activeSource,
+  activeCategory,
+  onSourceFilterChange,
+  onCategoryFilterChange,
+}) {
   return (
     <>
-      <div className="search-box">
-        <MagnifyingGlass size={18} />
-        <input
-          aria-label="Buscar vagas"
-          placeholder="Cargo, empresa ou palavra-chave"
-          value={query}
-          onChange={(e) => onQueryChange(e.target.value)}
-        />
+      <div className="nexo-job-search-actions">
+        <button type="button" className="nexo-job-search-action" onClick={onRegisterJob}>
+          Cadastrar vaga
+        </button>
+        <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
+          Acompanhar vagas da comunidade
+        </button>
       </div>
-      <div className="search-row">
-        <div className="search-box">
-          <MapPin size={18} />
-          <input
-            aria-label="Localização"
-            placeholder="Localização ou 'Remoto'"
-            value={location}
-            onChange={(e) => onLocationChange(e.target.value)}
-          />
-        </div>
-        <div className="jobs-menu">
-          <button
-            className={'filter-btn ' + (menuOpen ? 'selected' : '')}
-            aria-label="Abrir menu de vagas"
-            aria-expanded={menuOpen}
-            title="Abrir menu de vagas"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <SlidersHorizontal size={18} />
-          </button>
-          {menuOpen && (
-            <div className="jobs-menu-list">
-              <button type="button" onClick={() => { onRegisterJob(); setMenuOpen(false); }}>
-                Cadastrar nova vaga
+      <div className="job-filters">
+        <div className="nexo-job-filter-group" aria-label="Filtrar por origem">
+          <span className="nexo-job-filter-label">ORIGEM</span>
+          <div className="chips">
+            {sourceFilters.map((filter) => (
+              <button
+                key={filter.value}
+                className={`chip${activeSource === filter.value ? ' selected' : ''}`}
+                type="button"
+                onClick={() => onSourceFilterChange(filter.value)}
+              >
+                {filter.label}
               </button>
-              <button type="button" onClick={() => { onManageGoals(); setMenuOpen(false); }}>
-                Acompanhar gerenciamento e metas
-              </button>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
-      </div>
-      <div className="chips job-filters">
-        {filters.map((f) => (
-          <button
-            key={f}
-            className={'chip ' + (activeFilter === f ? 'dark' : '')}
-            onClick={() => onFilterChange(f)}
-          >
-            {f}
-          </button>
-        ))}
+        <div className="nexo-job-filter-group" aria-label="Filtrar por área">
+          <span className="nexo-job-filter-label">ÁREA</span>
+          <div className="chips">
+            {categoryFilters.map((filter) => (
+              <button
+                key={filter}
+                className={`chip${activeCategory === filter ? ' selected' : ''}`}
+                type="button"
+                onClick={() => onCategoryFilterChange(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { FloppyDisk, Plus, Trash } from '@phosphor-icons/react';
 import { JOB_CATEGORIES, JOB_MODALITIES, JOB_STATUSES, validateJob } from '../lib/jobRecords.js';
 
 const EMPTY = {
@@ -12,15 +13,58 @@ const EMPTY = {
   url: '',
   description: '',
   notes: '',
-  status: 'Interesse',
+  status: 'Disponível',
   source: 'manual',
 };
 
-export default function JobEditor({ job, onSave, onCancel }) {
+export default function JobEditor({
+  job, onSave, onCancel, customCategories = [], onAddCategory, onRenameCategory, onDeleteCategory,
+}) {
   const [draft, setDraft] = React.useState(() => ({ ...EMPTY, ...job }));
+  const [newCategory, setNewCategory] = React.useState('');
+  const [categoryEdits, setCategoryEdits] = React.useState(() => (
+    Object.fromEntries(customCategories.map((category) => [category, category]))
+  ));
   const [error, setError] = React.useState('');
+  const categoryOptions = [...JOB_CATEGORIES, ...customCategories];
+  React.useEffect(() => {
+    setCategoryEdits(Object.fromEntries(customCategories.map((category) => [category, category])));
+  }, [customCategories]);
   const change = (key) => (event) => {
     setDraft((previous) => ({ ...previous, [key]: event.target.value }));
+    setError('');
+  };
+  const addCategory = () => {
+    const category = newCategory.trim();
+    if (!category) return setError('Informe o nome da nova área.');
+    if (customCategories.length >= 3) return setError('Você pode criar no máximo 3 áreas novas.');
+    if (categoryOptions.some((item) => item.toLocaleLowerCase('pt-BR') === category.toLocaleLowerCase('pt-BR'))) {
+      return setError('Essa área já existe.');
+    }
+    onAddCategory(category);
+    setDraft((previous) => ({ ...previous, category }));
+    setNewCategory('');
+    return setError('');
+  };
+  const renameCategory = (category) => {
+    const nextCategory = (categoryEdits[category] || '').trim();
+    if (!nextCategory) return setError('Informe o novo nome da área.');
+    if (nextCategory.toLocaleLowerCase('pt-BR') === category.toLocaleLowerCase('pt-BR')) return;
+    if (categoryOptions.some((item) => item !== category
+      && item.toLocaleLowerCase('pt-BR') === nextCategory.toLocaleLowerCase('pt-BR'))) {
+      return setError('Essa área já existe.');
+    }
+    onRenameCategory(category, nextCategory);
+    setDraft((previous) => (
+      previous.category === category ? { ...previous, category: nextCategory } : previous
+    ));
+    return setError('');
+  };
+  const deleteCategory = (category) => {
+    onDeleteCategory(category);
+    setDraft((previous) => (
+      previous.category === category ? { ...previous, category: 'Outros' } : previous
+    ));
     setError('');
   };
   const submit = (event) => {
@@ -50,7 +94,7 @@ export default function JobEditor({ job, onSave, onCancel }) {
       <div className="nexo-job-editor-grid">
         <label>Área
           <select value={draft.category} onChange={change('category')}>
-            {JOB_CATEGORIES.map((item) => <option key={item}>{item}</option>)}
+            {categoryOptions.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label>Modalidade
@@ -59,6 +103,67 @@ export default function JobEditor({ job, onSave, onCancel }) {
           </select>
         </label>
       </div>
+      <div className="nexo-job-category-add">
+        <div className="nexo-job-category-field">
+          <label htmlFor="new-job-category">Adicionar área</label>
+          <input
+            id="new-job-category"
+            maxLength={80}
+            value={newCategory}
+            onChange={(event) => {
+              setNewCategory(event.target.value);
+              setError('');
+            }}
+            placeholder="Ex.: Marketing"
+            disabled={customCategories.length >= 3}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={addCategory}
+          disabled={customCategories.length >= 3}
+          aria-label="Adicionar área"
+          title="Adicionar área"
+        >
+          <Plus size={16} aria-hidden="true" />
+        </button>
+      </div>
+      {customCategories.length > 0 && (
+        <div className="nexo-job-category-edits">
+          <span>Editar áreas personalizadas</span>
+          {customCategories.map((category) => (
+            <div className="nexo-job-category-edit" key={category}>
+              <input
+                aria-label={`Novo nome para ${category}`}
+                maxLength={80}
+                value={categoryEdits[category] || ''}
+                onChange={(event) => {
+                  setCategoryEdits((current) => ({ ...current, [category]: event.target.value }));
+                  setError('');
+                }}
+              />
+              <button
+                type="button"
+                className="nexo-job-category-save"
+                onClick={() => renameCategory(category)}
+                aria-label={`Salvar novo nome de ${category}`}
+                title="Salvar nome da área"
+              >
+                <FloppyDisk size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="nexo-job-category-delete"
+                onClick={() => deleteCategory(category)}
+                aria-label={`Excluir área ${category}`}
+                title="Excluir área"
+              >
+                <Trash size={16} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="nexo-job-editor-grid">
         <label>Remuneração (opcional)
           <input maxLength={80} value={draft.salary} onChange={change('salary')} placeholder="Ex.: R$ 3.000" />
@@ -73,14 +178,6 @@ export default function JobEditor({ job, onSave, onCancel }) {
       <label>Descrição
         <textarea rows={3} maxLength={3000} value={draft.description} onChange={change('description')} placeholder="Requisitos e responsabilidades" />
       </label>
-      {!job && (
-        <label>Origem do registro
-          <select value={draft.source} onChange={change('source')}>
-            <option value="manual">Criada por mim</option>
-            <option value="community">Compartilhada por outra pessoa</option>
-          </select>
-        </label>
-      )}
       <label>Situação
         <select value={draft.status} onChange={change('status')}>
           {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
