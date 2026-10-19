@@ -540,11 +540,11 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .entry-meta .entry-actions{margin-top:0}
 
-.entry-actions button{width:32px;height:32px;border-radius:9px;background:var(--color-surface-alt);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;gap:5px}
+.entry-actions button{width:32px;height:32px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-bg);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;gap:5px}
 
 .entry-actions button span{display:none;font-size:10px;font-weight:800}
 
-.entry-actions button:hover{background:var(--color-surface-alt);color:var(--color-accent)}
+.entry-actions button:hover{background:var(--color-bg);color:var(--color-accent)}
 
 .entry-action-delete:hover{color:#ef4444!important}
 
@@ -656,6 +656,8 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .dialog input::placeholder,.dialog textarea::placeholder{font-weight:400}
 
 .dialog select{appearance:none;cursor:pointer;font-size:12px;font-weight:700}
+.dialog .rule-form-input,.dialog .rule-form-select{font-size:12px!important;font-weight:400}
+.dialog .rule-form-select{height:45px;min-height:45px;box-sizing:border-box}
 
 .dialog textarea{min-height:95px;resize:vertical}
 

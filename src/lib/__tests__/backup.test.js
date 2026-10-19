@@ -63,9 +63,22 @@ describe('backup NEXO', () => {
       'rule-events': [{ id: 'event-1' }],
       'focus-modes': [{ id: 'mode-1' }],
     });
-  });
 
-  it('aceita rotinas personalizadas como lista', () => {
+    });
+
+    it('aceita perfil profissional como objeto', () => {
+      expect(validateBackup({
+        app: 'nexo',
+        version: 1,
+        data: {
+          'professional-profile': { name: 'Ana', skills: 'React' },
+        },
+      })).toEqual({
+        'professional-profile': { name: 'Ana', skills: 'React' },
+      });
+    });
+
+    it('aceita rotinas personalizadas como lista', () => {
     expect(validateBackup({
       app: 'nexo',
       version: 1,
