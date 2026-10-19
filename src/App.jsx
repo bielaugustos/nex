@@ -26,7 +26,11 @@ export default function App() {
       <div className="content">
         <Page onNotice={setNotice} />
       </div>
-      <Toast notice={notice} onDismiss={() => setNotice('')} />
+      <Toast
+        notice={notice}
+        duration={tab === 'Vagas' ? 5000 : 4000}
+        onDismiss={() => setNotice('')}
+      />
     </main>
   );
 }

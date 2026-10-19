@@ -1,4 +1,9 @@
+import React from 'react';
+import { MagnifyingGlass, MapPin, X } from '@phosphor-icons/react';
+
 export default function JobSearch({
+  search = '',
+  onSearchChange,
   onRegisterJob,
   onManageGoals,
   sourceFilters,
@@ -8,6 +13,13 @@ export default function JobSearch({
   onSourceFilterChange,
   onCategoryFilterChange,
 }) {
+  const [locationMode, setLocationMode] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = setInterval(() => setLocationMode((current) => !current), 4800);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <>
       <div className="nexo-job-search-actions">
@@ -17,6 +29,44 @@ export default function JobSearch({
         <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
           Acompanhar vagas da comunidade
         </button>
+      </div>
+      <div className="nexo-job-text-filters" role="search" aria-label="Pesquisar oportunidades">
+        <label className="nexo-job-search-field">
+          <span className={`nexo-job-search-icon${locationMode ? ' is-location' : ''}`} aria-hidden="true">
+            <MagnifyingGlass size={16} />
+            <MapPin size={16} />
+          </span>
+          <span className="nexo-job-search-input-wrap">
+            <input
+              type="text"
+              value={search}
+              onChange={(event) => onSearchChange?.(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                requestAnimationFrame(() => {
+                  document.getElementById('nexo-opportunities')?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                });
+              }}
+              placeholder="buscar cargo, empresa, palavra-chave ou cidade"
+              aria-label="Buscar oportunidades por cargo, empresa, descrição, localização ou modalidade"
+            />
+            {search && (
+              <button
+                type="button"
+                className="nexo-job-search-clear"
+                onClick={() => onSearchChange?.('')}
+                aria-label="Limpar busca"
+                title="Limpar busca"
+              >
+                <X size={15} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </span>
+        </label>
       </div>
       <div className="job-filters">
         <div className="nexo-job-filter-group" aria-label="Filtrar por origem">

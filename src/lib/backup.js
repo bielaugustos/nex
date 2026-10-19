@@ -23,8 +23,15 @@ export function buildBackup(store = localStorage) {
   const data = {};
   for (const key of BACKUP_KEYS) {
     const raw = store.getItem(`nexo_${key}`);
-    if (raw !== null) data[key] = JSON.parse(raw);
+    if (raw !== null) {
+      try {
+        data[key] = JSON.parse(raw);
+      } catch {
+        throw new Error(`Dados locais inválidos em ${key}. Nenhum backup foi exportado.`);
+      }
+    }
   }
+  validateBackup({ app: 'nexo', version: 1, data });
   return {
     app: 'nexo',
     version: 1,
@@ -45,6 +52,10 @@ export function validateBackup(backup) {
     throw new Error('Arquivo de backup NEXO inválido ou incompatível.');
   }
 
+  if (JSON.stringify(backup).length > 5_000_000) {
+    throw new Error('Backup muito grande (limite: 5 MB de texto JSON).');
+  }
+
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
     if (['rules', 'rule-events', 'sessions', 'jobs', 'job-categories', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes', 'plan-items', 'diary-entries', 'period-reviews'].includes(key) && !Array.isArray(value)) {
@@ -62,13 +73,27 @@ export function restoreBackup(backup, store = localStorage) {
   const data = validateBackup(backup);
   const entries = Object.entries(data).map(([key, value]) => [`nexo_${key}`, JSON.stringify(value)]);
   const previous = entries.map(([key]) => [key, store.getItem(key)]);
+  if (entries.some(([, value]) => typeof value !== 'string')) {
+    throw new Error('Backup contém valores não serializáveis.');
+  }
 
   try {
     for (const [key, value] of entries) store.setItem(key, value);
   } catch (error) {
+    let rollbackFailed = false;
     for (const [key, value] of previous) {
-      if (value === null) store.removeItem(key);
-      else store.setItem(key, value);
+      try {
+        if (value === null) store.removeItem(key);
+        else store.setItem(key, value);
+      } catch {
+        rollbackFailed = true;
+      }
+    }
+    if (rollbackFailed) {
+      throw new Error(
+        'Falha na importação e na recuperação dos dados anteriores. Não recarregue a página; exporte seus dados antes de continuar.',
+        { cause: error },
+      );
     }
     throw error;
   }
@@ -76,9 +101,24 @@ export function restoreBackup(backup, store = localStorage) {
 
 export function clearNexoData(store = localStorage) {
   const keys = [];
+  const jobsKey = 'nexo_jobs';
+  const rawJobs = store.getItem(jobsKey);
+  let communityJobs = [];
+  if (rawJobs !== null) {
+    try {
+      const parsedJobs = JSON.parse(rawJobs);
+      if (Array.isArray(parsedJobs)) {
+        communityJobs = parsedJobs.filter((job) => job?.source === 'community');
+      }
+    } catch {
+      communityJobs = [];
+    }
+  }
+
   for (let index = 0; index < store.length; index += 1) {
     const key = store.key(index);
     if (key?.startsWith('nexo_')) keys.push(key);
   }
   keys.forEach((key) => store.removeItem(key));
+  store.setItem(jobsKey, JSON.stringify(communityJobs));
 }

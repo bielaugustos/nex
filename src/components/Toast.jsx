@@ -1,13 +1,19 @@
 import React, { useEffect } from 'react';
 import { X } from '@phosphor-icons/react';
 
-export default function Toast({ notice, onDismiss }) {
+export default function Toast({ notice, onDismiss, duration = 4000 }) {
+  const dismissRef = React.useRef(onDismiss);
+
+  useEffect(() => {
+    dismissRef.current = onDismiss;
+  }, [onDismiss]);
+
   useEffect(() => {
     if (!notice) return undefined;
 
-    const timeout = setTimeout(onDismiss, 4000);
+    const timeout = setTimeout(() => dismissRef.current(), duration);
     return () => clearTimeout(timeout);
-  }, [notice, onDismiss]);
+  }, [notice, duration]);
 
   if (!notice) return null;
   return (

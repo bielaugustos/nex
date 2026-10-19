@@ -16,7 +16,7 @@ export default function JobCompatibility({ profile, job }) {
             <h4>Compatibilidade com o perfil</h4>
           </div>
         </div>
-        <span className="nexo-compatibility-local">Local</span>
+        <span className="nexo-compatibility-local">Banco da comunidade</span>
       </div>
       {!result.available ? (
         <p>{result.reason}</p>
@@ -26,7 +26,7 @@ export default function JobCompatibility({ profile, job }) {
         <>
           <p>
             <strong>{result.matched.length} de {result.total}</strong>
-            {' '}requisitos identificados ({result.percent}%).
+            {' '}{result.mode === 'keywords' ? 'palavras-chave do currículo encontradas' : 'requisitos identificados'} ({result.percent}%).
           </p>
           <div
             className="nexo-compatibility-bar"
@@ -46,7 +46,7 @@ export default function JobCompatibility({ profile, job }) {
               </ul>
             </div>
           )}
-          {result.missing.length > 0 && (
+          {result.mode !== 'keywords' && result.missing.length > 0 && (
             <div className="nexo-compatibility-group">
               <b><WarningCircle size={15} weight="fill" aria-hidden="true" /> Não identificados — conferir</b>
               <ul>
@@ -55,8 +55,8 @@ export default function JobCompatibility({ profile, job }) {
             </div>
           )}
           <p className="nexo-compatibility-note">
-            Comparação textual das informações declaradas no perfil e dos requisitos registrados. Não mede sua capacidade real,
-            não elimina vagas e não envia candidaturas.
+            Comparação textual do currículo cadastrado com os requisitos e palavras-chave disponíveis na vaga. Não mede sua capacidade real,
+            não elimina vagas e não envia candidaturas; serve apenas como um detalhe inicial de triagem antes do acompanhamento.
           </p>
         </>
       )}

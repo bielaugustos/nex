@@ -11,6 +11,7 @@ import { appendCycleEvent, createCycleEvent, normalizeCycleHistory } from '../li
 import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
 import { useStored } from '../hooks/useStored';
 import { ambientSounds, createCustomSound } from '../models/sound';
+import { normalizeJobSource } from '../lib/jobRecords.js';
 
 const NexoContext = React.createContext(null);
 
@@ -59,10 +60,19 @@ export function NexoProvider({ children }) {
   React.useEffect(() => {
     setJobs((current) => {
       if (!Array.isArray(current)) return initialJobs;
+      const normalized = current.map((job) => {
+        const normalizedJob = normalizeJobSource(job);
+        const seed = initialJobs.find((item) => item.id === normalizedJob?.id);
+        if (!seed || normalizedJob.source !== 'community') return normalizedJob;
+        return {
+          ...normalizedJob,
+          url: normalizedJob.url || seed.url,
+        };
+      });
       const missingCommunityJobs = initialJobs.filter((seed) => (
         seed.source === 'community' && !current.some((job) => job.id === seed.id)
       ));
-      return missingCommunityJobs.length ? [...current, ...missingCommunityJobs] : current;
+      return missingCommunityJobs.length ? [...normalized, ...missingCommunityJobs] : normalized;
     });
   }, [setJobs]);
 
