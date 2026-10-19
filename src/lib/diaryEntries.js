@@ -4,7 +4,7 @@ const MAX_BODY = 10000;
 export function createDiaryEntry(
   input,
   now = Date.now(),
-  id = globalThis.crypto?.randomUUID?.() || `${now}-${Math.random().toString(36).slice(2)}`,
+  id,
 ) {
   const title = String(input?.title ?? '').trim();
   const body = String(input?.body ?? '').trim();
@@ -15,7 +15,20 @@ export function createDiaryEntry(
     throw new Error('Anotação deve conter entre 1 e 10000 caracteres.');
   }
   if (!Number.isFinite(now)) throw new Error('Data inválida.');
-  return { id, title, body, createdAt: now, updatedAt: now };
+  return {
+    id: id === undefined ? createDiaryEntryId(now) : id,
+    title,
+    body,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function createDiaryEntryId(now) {
+  const cryptoApi = typeof globalThis === 'undefined' ? null : globalThis.crypto;
+  return cryptoApi && typeof cryptoApi.randomUUID === 'function'
+    ? cryptoApi.randomUUID()
+    : `${now}-${Math.random().toString(36).slice(2)}`;
 }
 
 export function updateDiaryEntry(entries, id, changes, now = Date.now()) {

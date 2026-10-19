@@ -14,6 +14,21 @@ describe('entradas do Diário', () => {
     expect(() => createDiaryEntry({ title: 'Título', body: '' })).toThrow();
   });
 
+  it('cria entradas sem depender de globalThis no Safari legado', () => {
+    const root = globalThis;
+    const descriptor = Object.getOwnPropertyDescriptor(root, 'globalThis');
+    delete root.globalThis;
+    let entry;
+
+    try {
+      entry = createDiaryEntry({ title: 'Ideia', body: 'Texto' }, 100);
+    } finally {
+      Object.defineProperty(root, 'globalThis', descriptor);
+    }
+
+    expect(entry.id).toMatch(/^100-/);
+  });
+
   it('atualiza apenas a entrada solicitada', () => {
     const entries = [
       createDiaryEntry({ title: 'A', body: 'Um' }, 100, 'a'),
