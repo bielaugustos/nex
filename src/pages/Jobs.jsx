@@ -19,6 +19,8 @@ import {
   compareProfileToJob, discoverJobs, explainJobRelevance, rankJobsForProfile,
 } from '../lib/jobMatching.js';
 import CareerProfileWizard from '../components/CareerProfileWizard.jsx';
+import JobPreferences from '../components/JobPreferences.jsx';
+import { normalizeJobPreferences } from '../lib/jobPreferences.js';
 import CareerApplicationPreparation from '../components/CareerApplicationPreparation.jsx';
 import '../styles/jobPortal.css';
 
@@ -27,6 +29,14 @@ export default function Jobs() {
   const [professionalProfile, setProfessionalProfile] = useStored(
     'professional-profile',
     normalizeProfessionalProfile({}),
+  );
+  const [storedJobPreferences, setJobPreferences] = useStored(
+    'job-preferences',
+    normalizeJobPreferences(),
+  );
+  const preferences = React.useMemo(
+    () => normalizeJobPreferences(storedJobPreferences),
+    [storedJobPreferences],
   );
   const [storedCustomCategories, setCustomCategories] = useStored('job-categories', []);
   const customCategories = Array.isArray(storedCustomCategories)
@@ -45,20 +55,18 @@ export default function Jobs() {
   const journey = careerJourney(professionalProfile);
   const portalReady = canAccessJobPortal(professionalProfile);
   const profile = normalizeProfessionalProfile(professionalProfile);
-  const filtered = rankJobsForProfile(
-    filterJobs(jobs, { search, category, source, status }),
-    profile,
-  );
+  const filtered = rankJobsForProfile(filterJobs(jobs, {
+    search, category, source, status,
+  }), profile);
   const recommendations = React.useMemo(
-    () => discoverJobs(jobs, profile),
-    [jobs, professionalProfile],
+    () => discoverJobs(jobs, profile, preferences),
+    [jobs, profile, preferences],
   );
-  const displayedJobs = recommendedOnly
-    ? filtered.filter((job) => {
-      const relevance = explainJobRelevance(profile, job);
-      return relevance.eligible && relevance.score > 0;
-    })
-    : filtered;
+  const displayedJobs = React.useMemo(() => {
+    if (!recommendedOnly) return filtered;
+    const ranks = new Map(recommendations.map((entry, index) => [entry.job, index]));
+    return filtered.filter((job) => ranks.has(job)).sort((a, b) => ranks.get(a) - ranks.get(b));
+  }, [filtered, recommendedOnly, recommendations]);
   const hasTrackedJobs = jobs.some(isApplicationRecord);
   const pipeline = pipelineCounts(jobs.filter(isApplicationRecord));
 
@@ -266,25 +274,22 @@ export default function Jobs() {
             activeCategory={category}
             onSourceFilterChange={(value) => { setSource(value); setStatus('Todas'); setShowAll(false); }}
             onCategoryFilterChange={(value) => { setCategory(value); setShowAll(false); }}
-          />
-          <section className="nexo-discovery" aria-label="Descoberta personalizada">
-            <div>
-              <strong>Para o seu perfil</strong>
-              <p>{!profile.compatibilityConsent
-                ? 'Ative a comparação no perfil para receber sugestões locais.'
-                : `${recommendations.length} oportunidade(s) com sinais de afinidade no dispositivo.`}</p>
-            </div>
-            <button
-              type="button"
-              aria-pressed={recommendedOnly}
-              disabled={!profile.compatibilityConsent}
-              onClick={() => {
-                setRecommendedOnly((current) => !current);
-                setShowAll(false);
+          >
+            <JobPreferences
+              value={preferences}
+              onChange={(next) => {
+                setJobPreferences(next);
+                setNotice('Preferências salvas localmente.');
               }}
-            >
-              {recommendedOnly ? 'Mostrar todas' : 'Ver sugestões'}
-            </button>
+            />
+          </JobSearch>
+          <section className="nexo-future-feature" aria-label="Feature planejada">
+            <span>NOVIDADE PLANEJADA</span>
+            <strong>Conexões externas e candidatura automática</strong>
+            <p>
+              O aplicativo ainda não se conecta a plataformas externas nem envia candidaturas.
+              Essa evolução será implementada em uma etapa futura, com controle explícito do usuário.
+            </p>
           </section>
           {hasTrackedJobs && (
             <>
@@ -353,6 +358,25 @@ export default function Jobs() {
               </button>
             )}
           </div>
+          <section className="nexo-discovery" aria-label="Descoberta personalizada">
+            <div>
+              <strong>Para o seu perfil</strong>
+              <p>{!profile.compatibilityConsent
+                ? 'Ative a comparação no perfil para receber sugestões locais.'
+                : `${recommendations.length} oportunidade(s) com sinais de afinidade no dispositivo.`}</p>
+            </div>
+            <button
+              type="button"
+              aria-pressed={recommendedOnly}
+              disabled={!profile.compatibilityConsent}
+              onClick={() => {
+                setRecommendedOnly((current) => !current);
+                setShowAll(false);
+              }}
+            >
+              {recommendedOnly ? 'Mostrar todas' : 'Ver sugestões'}
+            </button>
+          </section>
           <div className="nexo-jobs-list">
             {displayedJobs.length === 0 ? (
               <div className="nexo-jobs-empty">
@@ -398,11 +422,11 @@ export default function Jobs() {
                     </span>
                   );
                 })()}
-                {profile.compatibilityConsent && explainJobRelevance(profile, job).score > 0 && (
+                {profile.compatibilityConsent && explainJobRelevance(profile, job, preferences).score > 0 && (
                   <div className="nexo-discovery-reasons" aria-label="Por que esta vaga aparece como sugestão">
                     <strong>Por que pode interessar?</strong>
                     <ul>
-                      {explainJobRelevance(profile, job).reasons.map((reason) => (
+                      {explainJobRelevance(profile, job, preferences).reasons.map((reason) => (
                         <li key={reason.type}>{reason.label}</li>
                       ))}
                     </ul>

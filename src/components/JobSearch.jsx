@@ -12,6 +12,7 @@ export default function JobSearch({
   activeCategory,
   onSourceFilterChange,
   onCategoryFilterChange,
+  children,
 }) {
   const [locationMode, setLocationMode] = React.useState(false);
 
@@ -68,6 +69,7 @@ export default function JobSearch({
           </span>
         </label>
       </div>
+      {children}
       <div className="job-filters">
         <div className="nexo-job-filter-group" aria-label="Filtrar por origem">
           <span className="nexo-job-filter-label">ORIGEM</span>
