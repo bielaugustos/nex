@@ -16,6 +16,7 @@ export default function DataManagement() {
       link.href = url;
       link.download = `nexo-backup-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
+      link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage('Backup exportado.');
     } catch (error) {
@@ -28,6 +29,7 @@ export default function DataManagement() {
     if (!file) return;
 
     try {
+      if (file.size > 5_000_000) throw new Error('Arquivo muito grande (limite: 5 MB).');
       const backup = JSON.parse(await file.text());
       if (!window.confirm('Importar backup? Os dados presentes no arquivo substituirão os registros correspondentes neste dispositivo. Faça uma exportação antes de continuar.')) return;
       restoreBackup(backup);
@@ -40,7 +42,7 @@ export default function DataManagement() {
   };
 
   const deleteAllData = () => {
-    if (!window.confirm('Excluir todos os dados do NEXO? Esta ação não pode ser desfeita. Faça um backup antes de continuar.')) return;
+    if (!window.confirm('Excluir todos os dados pessoais do NEXO? Vagas da comunidade compartilhadas pelo banco local serão preservadas. Esta ação não pode ser desfeita. Faça um backup antes de continuar.')) return;
 
     try {
       clearNexoData();
@@ -71,7 +73,7 @@ export default function DataManagement() {
           <UploadSimple size={17} /> Importar JSON
         </button>
         <button type="button" className="secondary diary-data-button diary-data-delete" onClick={deleteAllData}>
-          <Trash size={17} /> Excluir todos os dados
+          <Trash size={17} /> Excluir dados pessoais
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
       </div>

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createJob, editJob, filterJobs, normalizePreparation, savePreparation, setPreparationReviewed,
+  archiveJob, createJob, editJob, filterJobs, normalizePreparation, savePreparation, setPreparationReviewed,
   normalizeProfessionalProfile, profileResumeText, validateJob, validateProfessionalProfile,
   branchSteps, generateCareerSummary, independentActionPlan, normalizeCareerDetails,
   careerJourney, resumeRequirements, canAccessJobPortal,
-  isApplicationRecord, isCommunityJob, isTrackableJob, jobLabel,
+  isApplicationRecord, isCommunityJob, isCommunityVisible, isTrackableJob, jobLabel, normalizeJobSource,
+  publishJobToCommunity, setCommunityVisibility,
 } from '../jobRecords.js';
 
 describe('cadastro de oportunidades', () => {
@@ -34,13 +35,46 @@ describe('cadastro de oportunidades', () => {
     expect(updated.updatedAt).toBe(200);
   });
 
+  it('cria vaga sem depender de globalThis no Safari legado', () => {
+    const root = globalThis;
+    const descriptor = Object.getOwnPropertyDescriptor(root, 'globalThis');
+    delete root.globalThis;
+    let job;
+
+    try {
+      job = createJob(data, 100);
+    } finally {
+      Object.defineProperty(root, 'globalThis', descriptor);
+    }
+
+    expect(job.id).toMatch(/^100-/);
+  });
+
+  it('alterna a visualização comunitária sem trocar a origem ou o id', () => {
+    const job = createJob(data, 100, 'publish-1');
+    const published = publishJobToCommunity(job, 200);
+    const hidden = setCommunityVisibility(published, false, 300);
+
+    expect(published.id).toBe(job.id);
+    expect(published.source).toBe('manual');
+    expect(isCommunityVisible(published)).toBe(true);
+    expect(published.publishedAt).toBe(200);
+    expect(hidden.communityVisible).toBe(false);
+    expect(isCommunityVisible(hidden)).toBe(false);
+    expect(() => setCommunityVisibility({ ...job, source: 'community' }, true, 300)).toThrow();
+    expect(() => setCommunityVisibility({ ...job, status: 'Encerrada' }, true, 300)).toThrow(
+      'Vagas encerradas não podem ser compartilhadas na comunidade.',
+    );
+  });
+
   it('diferencia oportunidades próprias, compartilhadas e exemplos', () => {
     const shared = createJob({ ...data, source: 'community' }, 100, 'shared-1');
     const example = { ...data, source: 'seed', id: 'example-1' };
     expect(isCommunityJob(shared)).toBe(true);
     expect(isTrackableJob(shared)).toBe(true);
     expect(jobLabel(shared)).toBe('Compartilhada');
-    expect(jobLabel(example)).toBe('Exemplo');
+    expect(jobLabel(example)).toBe('Criada por mim');
+    expect(normalizeJobSource(example).source).toBe('manual');
   });
 
   it('filtra sem modificar o array original', () => {
@@ -57,12 +91,15 @@ describe('cadastro de oportunidades', () => {
     const jobs = [
       createJob(data, 1, 'manual-1'),
       createJob({ ...data, source: 'community' }, 2, 'community-1'),
+      { ...createJob(data, 3, 'shared-manual-1'), communityVisible: true },
+      { ...createJob({ ...data, source: 'community' }, 4, 'closed-community-1'), status: 'Encerrada' },
     ];
-    expect(filterJobs(jobs, { source: 'manual' }).map((job) => job.id)).toEqual(['manual-1']);
-    expect(filterJobs(jobs, { source: 'community' }).map((job) => job.id)).toEqual(['community-1']);
-    expect(filterJobs(jobs, { source: 'Todas' })).toHaveLength(2);
-    expect(filterJobs(jobs, { source: 'community', category: 'Tecnologia' })).toHaveLength(1);
-    expect(filterJobs(jobs, { source: '', category: '' })).toHaveLength(2);
+    expect(filterJobs(jobs, { source: 'manual' }).map((job) => job.id)).toEqual(['manual-1', 'shared-manual-1']);
+    expect(filterJobs(jobs, { source: 'community' }).map((job) => job.id)).toEqual(['community-1', 'shared-manual-1']);
+    expect(filterJobs(jobs, { source: 'Todas' })).toHaveLength(4);
+    expect(filterJobs(jobs, { source: 'community', category: 'Tecnologia' })).toHaveLength(2);
+    expect(filterJobs(jobs, { source: '', category: '' })).toHaveLength(4);
+    expect(filterJobs(jobs, { source: 'community' }).some((job) => job.id === 'closed-community-1')).toBe(false);
   });
 
   it('não inclui exemplos nos filtros de situação da candidatura', () => {
@@ -73,27 +110,44 @@ describe('cadastro de oportunidades', () => {
     expect(filterJobs(jobs, { status: 'Entrevista' }).map((job) => job.id)).toEqual(['tracked']);
   });
 
-  it('reconhece histórico antigo como registro acompanhado', () => {
+  it('arquiva vaga compartilhada encerrada com histórico e a remove dos filtros', () => {
+    const job = {
+      ...createJob({ ...data, source: 'community' }, 1, 'archive-1'),
+      status: 'Encerrada',
+      applicationEvents: [{ id: 'event-1', stage: 'Entrevista', at: 2 }],
+    };
+    const archived = archiveJob(job, 3);
+
+    expect(archived.archived).toBe(true);
+    expect(archived.applicationEvents).toHaveLength(1);
+    expect(filterJobs([archived])).toEqual([]);
+    expect(filterJobs([archived], { status: 'Arquivadas' })).toEqual([archived]);
+    expect(filterJobs([archived], { source: 'community', status: 'Arquivadas' })).toEqual([archived]);
+    expect(() => archiveJob({ ...job, applicationEvents: [] })).toThrow();
+    expect(() => archiveJob({ ...job, status: 'Entrevista' })).toThrow();
+  });
+
+  it('não confunde histórico antigo de vaga própria com candidatura', () => {
     expect(isApplicationRecord({
       source: 'manual',
       applicationEvents: [{ kind: 'stage', stage: 'Encerrada' }],
-    })).toBe(true);
+    })).toBe(false);
   });
 
   it('salva preparação e requisitos sem alterar a etapa', () => {
-    const job = createJob({ ...data, status: 'Interesse' }, 1, 'prep-1');
+    const job = createJob({ ...data, source: 'community' }, 1, 'prep-1');
     const prepared = savePreparation(job, {
       resume: 'CV adaptado',
       coverLetter: 'Carta específica',
       requirements: [{ id: 'req-1', text: 'React', done: true }],
     }, 2);
 
-    expect(prepared.status).toBe('Interesse');
+    expect(prepared.status).toBe(job.status);
     expect(normalizePreparation(prepared).requirements[0].done).toBe(true);
   });
 
   it('marca revisão explicitamente e invalida o selo quando o conteúdo muda', () => {
-    const job = createJob(data, 1, 'prep-2');
+    const job = createJob({ ...data, source: 'community' }, 1, 'prep-2');
     const saved = savePreparation(job, { resume: 'CV', coverLetter: 'Carta' }, 2);
     const reviewed = setPreparationReviewed(saved, true, 3);
     const changed = savePreparation(reviewed, { resume: 'CV novo', coverLetter: 'Carta' }, 4);
@@ -113,7 +167,7 @@ describe('cadastro de oportunidades', () => {
   });
 
   it('aceita currículo anexado e limita requisitos a três', () => {
-    const job = createJob(data, 1, 'prep-4');
+    const job = createJob({ ...data, source: 'community' }, 1, 'prep-4');
     const prepared = savePreparation(job, {
       resumeFile: {
         name: 'curriculo.pdf',

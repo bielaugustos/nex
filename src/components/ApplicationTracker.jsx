@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import {
   addApplicationNote, changeStage, nextStage, normalizeEvents, stageOf, STAGES,
 } from '../lib/applicationTracking.js';
@@ -16,12 +16,21 @@ export default function ApplicationTracker({ job, onChange }) {
   const [stage, setStage] = React.useState(stageOf(job));
   const [details, setDetails] = React.useState('');
   const [error, setError] = React.useState('');
+  const [isAdvancing, setIsAdvancing] = React.useState(false);
   const events = normalizeEvents(job);
   const isInitialStage = stage === 'Disponível';
+  const isClosedStage = stage === 'Encerrada';
+  const isClosingInterview = stage === 'Entrevista' && stageOf(job) === 'Entrevista';
 
   React.useEffect(() => {
     setStage(stageOf(job));
   }, [job]);
+
+  React.useEffect(() => {
+    if (!isAdvancing) return undefined;
+    const timeout = setTimeout(() => setIsAdvancing(false), 450);
+    return () => clearTimeout(timeout);
+  }, [isAdvancing]);
 
   const submit = (event) => {
     event.preventDefault();
@@ -32,6 +41,7 @@ export default function ApplicationTracker({ job, onChange }) {
         ? changeStage(job, target, details)
         : addApplicationNote(job, details);
       setStage(stageOf(updated));
+      setIsAdvancing(Boolean(target && target !== current));
       onChange(updated);
       setDetails('');
       setError('');
@@ -44,13 +54,29 @@ export default function ApplicationTracker({ job, onChange }) {
     <section className="nexo-application-tracker" aria-label="Acompanhamento da candidatura">
       <h4>Acompanhamento</h4>
       <form className="nexo-application-form" onSubmit={submit}>
-        <label className="nexo-application-stage">
-          Etapa
-          <select value={stage} onChange={(event) => setStage(event.target.value)}>
-            {STAGES.map((item) => <option key={item}>{item}</option>)}
-          </select>
-        </label>
-        {!isInitialStage && (
+        <div className={[
+          isClosedStage ? 'nexo-application-stage-row is-closed' : '',
+          isAdvancing ? 'is-advancing' : '',
+        ].filter(Boolean).join(' ') || undefined}>
+          <label className="nexo-application-stage">
+            Etapa
+            <select value={stage} onChange={(event) => setStage(event.target.value)}>
+              {STAGES.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          {isClosedStage && (
+            <button
+              type="button"
+              className="nexo-application-completed"
+              aria-label="Candidatura conquistada"
+              title="Candidatura conquistada"
+              disabled
+            >
+              <CheckCircle size={22} weight="fill" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        {!isInitialStage && !isClosedStage && (
           <label>
             Observação (opcional)
             <textarea
@@ -74,14 +100,16 @@ export default function ApplicationTracker({ job, onChange }) {
           </label>
         )}
         {error && <p className="nexo-job-error" role="alert">{error}</p>}
-        <button type="submit" className={isInitialStage ? 'nexo-application-advance' : ''}>
-          {isInitialStage ? (
-            <>
-              Avançar etapa
-              <ArrowRight size={16} aria-hidden="true" />
-            </>
-          ) : stage !== stageOf(job) ? 'Salvar acompanhamento' : 'Registrar observação'}
-        </button>
+        {!isClosedStage && (
+          <button type="submit" className={isInitialStage ? 'nexo-application-advance' : ''}>
+            {isInitialStage ? (
+              <>
+                Avançar etapa
+                <ArrowRight size={16} aria-hidden="true" />
+              </>
+            ) : isClosingInterview ? 'Encerrar acompanhamento' : stage !== stageOf(job) ? 'Salvar acompanhamento' : 'Registrar observação'}
+          </button>
+        )}
       </form>
       <div className="nexo-application-history">
         <strong>Histórico</strong>

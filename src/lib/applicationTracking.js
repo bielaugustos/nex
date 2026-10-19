@@ -1,3 +1,5 @@
+import { isTrackableJob, isCommunityJob } from './jobRecords.js';
+
 export const STAGES = [
   'Disponível',
   'Interesse',
@@ -30,8 +32,9 @@ export function changeStage(
   stage,
   details = '',
   at = Date.now(),
-  id = globalThis.crypto?.randomUUID?.() || `${at}-${Math.random()}`,
+  id,
 ) {
+  if (!isTrackableJob(job)) throw new Error('Acompanhamento permitido apenas para vagas compartilhadas e não encerradas.');
   if (!STAGES.includes(stage)) throw new Error('Etapa inválida.');
   if (!Number.isFinite(at)) throw new Error('Data inválida.');
 
@@ -39,7 +42,7 @@ export function changeStage(
   if (stage === previous) return job;
 
   const event = {
-    id,
+    id: id === undefined ? createApplicationEventId(at) : id,
     stage,
     previous,
     at,
@@ -59,8 +62,9 @@ export function addApplicationNote(
   job,
   details,
   at = Date.now(),
-  id = globalThis.crypto?.randomUUID?.() || `${at}-${Math.random()}`,
+  id,
 ) {
+  if (!isTrackableJob(job)) throw new Error('Acompanhamento permitido apenas para vagas compartilhadas e não encerradas.');
   const note = clean(details);
   if (!note) throw new Error('Escreva uma observação.');
   if (!Number.isFinite(at)) throw new Error('Data inválida.');
@@ -68,7 +72,7 @@ export function addApplicationNote(
   return {
     ...job,
     applicationEvents: [{
-      id,
+      id: id === undefined ? createApplicationEventId(at) : id,
       stage: stageOf(job),
       previous: null,
       at,
@@ -79,11 +83,18 @@ export function addApplicationNote(
   };
 }
 
+function createApplicationEventId(at) {
+  const cryptoApi = typeof globalThis === 'undefined' ? null : globalThis.crypto;
+  return cryptoApi && typeof cryptoApi.randomUUID === 'function'
+    ? cryptoApi.randomUUID()
+    : `${at}-${Math.random()}`;
+}
+
 export function pipelineCounts(jobs) {
   return STAGES.map((stage) => ({
     stage,
     count: (Array.isArray(jobs) ? jobs : [])
-      .filter((job) => stageOf(job) === stage)
+      .filter((job) => isCommunityJob(job) && stageOf(job) === stage)
       .length,
   }));
 }

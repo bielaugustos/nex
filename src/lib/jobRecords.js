@@ -130,6 +130,7 @@ export function normalizeProfessionalProfile(value) {
     details: normalizeCareerDetails(onboarding.details),
   };
   result.featuredSkills = normalizeSkillTags(source.featuredSkills ?? source.skills);
+  result.compatibilityConsent = source.compatibilityConsent === true;
   return result;
 }
 
@@ -318,7 +319,7 @@ export function normalizePreparation(job) {
 }
 
 export function savePreparation(job, fields, at = Date.now()) {
-  if (!isTrackableJob(job)) throw new Error('Somente oportunidades acompanháveis podem ser preparadas.');
+  if (!isTrackableJob(job)) throw new Error('Somente vagas da comunidade permitem preparar candidaturas.');
   if (!Number.isFinite(at)) throw new Error('Data inválida.');
 
   const previous = normalizePreparation(job);
@@ -361,7 +362,7 @@ export function savePreparation(job, fields, at = Date.now()) {
 }
 
 export function setPreparationReviewed(job, reviewed, at = Date.now()) {
-  if (!isTrackableJob(job)) throw new Error('Somente oportunidades acompanháveis podem ser preparadas.');
+  if (!isTrackableJob(job)) throw new Error('Somente vagas da comunidade permitem preparar candidaturas.');
   if (!Number.isFinite(at)) throw new Error('Data inválida.');
 
   const previous = normalizePreparation(job);
@@ -415,12 +416,12 @@ export function validateJob(input) {
 export function createJob(
   input,
   now = Date.now(),
-  id = globalThis.crypto?.randomUUID?.() || `${now}-${Math.random()}`,
+  id,
 ) {
   const validated = validateJob(input);
   return {
     ...validated,
-    id,
+    id: id === undefined ? createJobId(now) : id,
     source: input.source === 'community' ? 'community' : 'manual',
     status: input.source === 'community' ? 'Disponível' : validated.status,
     createdAt: now,
@@ -428,29 +429,99 @@ export function createJob(
   };
 }
 
+function createJobId(now) {
+  const cryptoApi = typeof globalThis === 'undefined' ? null : globalThis.crypto;
+  return cryptoApi && typeof cryptoApi.randomUUID === 'function'
+    ? cryptoApi.randomUUID()
+    : `${now}-${Math.random()}`;
+}
+
 export function editJob(job, input, now = Date.now()) {
-  return { ...job, ...validateJob(input), updatedAt: now };
+  const normalizedJob = normalizeJobSource(job);
+  if (!isManualJob(normalizedJob)) throw new Error('Somente vagas criadas por você podem ser editadas.');
+  const validated = validateJob(input);
+  // The source remains immutable regardless of incoming form values.
+  const { source: ignoredSource, ...fields } = validated;
+  return { ...normalizedJob, ...fields, source: 'manual', updatedAt: now };
+}
+
+export function publishJobToCommunity(job, at = Date.now()) {
+  const normalizedJob = normalizeJobSource(job);
+  if (!isManualJob(normalizedJob)) {
+    throw new Error('Somente vagas criadas por você podem ser compartilhadas.');
+  }
+  if (!Number.isFinite(at)) throw new Error('Data inválida.');
+
+  return {
+    ...normalizedJob,
+    communityVisible: true,
+    publishedAt: at,
+    updatedAt: at,
+  };
+}
+
+export function setCommunityVisibility(job, visible, at = Date.now()) {
+  const normalizedJob = normalizeJobSource(job);
+  if (!isManualJob(normalizedJob)) {
+    throw new Error('Somente vagas criadas por você podem alterar o compartilhamento.');
+  }
+  if (!Number.isFinite(at)) throw new Error('Data inválida.');
+  if (visible && normalizedJob.status === 'Encerrada') {
+    throw new Error('Vagas encerradas não podem ser compartilhadas na comunidade.');
+  }
+
+  return {
+    ...normalizedJob,
+    communityVisible: Boolean(visible),
+    publishedAt: visible ? (normalizedJob.publishedAt || at) : normalizedJob.publishedAt || null,
+    updatedAt: at,
+  };
 }
 
 export function isManualJob(job) {
   return job?.source === 'manual';
 }
 
+export function normalizeJobSource(job) {
+  if (!job || job.source === 'manual' || job.source === 'community') return job;
+  return { ...job, source: 'manual' };
+}
+
 export function isCommunityJob(job) {
   return job?.source === 'community';
 }
 
+export function isCommunityVisible(job) {
+  return isCommunityJob(job) || (isManualJob(job) && job.communityVisible === true);
+}
+
 export function isTrackableJob(job) {
-  return isManualJob(job) || isCommunityJob(job);
+  return isCommunityJob(job) && job?.status !== 'Encerrada';
 }
 
 export function isApplicationRecord(job) {
-  return isCommunityJob(job)
-    || (isManualJob(job) && Array.isArray(job?.applicationEvents) && job.applicationEvents.length > 0);
+  return isTrackableJob(job);
+}
+
+export function archiveJob(job, at = Date.now()) {
+  if (!isCommunityJob(job) || job?.status !== 'Encerrada') {
+    throw new Error('Somente vagas compartilhadas encerradas podem ser arquivadas.');
+  }
+  if (!Array.isArray(job.applicationEvents) || job.applicationEvents.length === 0) {
+    throw new Error('A vaga precisa ter histórico de acompanhamento antes de ser arquivada.');
+  }
+  if (!Number.isFinite(at)) throw new Error('Data inválida.');
+
+  return {
+    ...job,
+    archived: true,
+    archivedAt: at,
+    updatedAt: at,
+  };
 }
 
 export function jobLabel(job) {
-  if (isManualJob(job)) return 'Criada por mim';
+  if (isManualJob(normalizeJobSource(job))) return 'Criada por mim';
   if (isCommunityJob(job)) return 'Compartilhada';
   return 'Exemplo';
 }
@@ -458,18 +529,29 @@ export function jobLabel(job) {
 export function filterJobs(
   jobs,
   {
-    query = '', location = '', category = 'Todas', source = 'Todas', status = 'Todas',
+    query = '', location = '', search = '', category = 'Todas', source = 'Todas', status = 'Todas',
   } = {},
 ) {
   const q = clean(query).toLocaleLowerCase('pt-BR');
   const l = clean(location).toLocaleLowerCase('pt-BR');
+  const s = clean(search).toLocaleLowerCase('pt-BR');
   return (Array.isArray(jobs) ? jobs : []).filter((job) => {
-    const text = [job.title, job.company, job.description].join(' ').toLocaleLowerCase('pt-BR');
+    if (status === 'Arquivadas' && job?.archived !== true) return false;
+    if (status !== 'Arquivadas' && job?.archived === true) return false;
+    const text = [job.title, job.company, job.description, job.location, job.modality]
+      .join(' ')
+      .toLocaleLowerCase('pt-BR');
     const place = [job.location, job.modality].join(' ').toLocaleLowerCase('pt-BR');
-    return text.includes(q)
+    return (s ? text.includes(s) : text.includes(q))
       && place.includes(l)
-      && (!source || source === 'Todas' || job.source === source)
+      && (!source || source === 'Todas'
+        || (source === 'manual' ? isManualJob(normalizeJobSource(job)) : (
+          isCommunityVisible(job)
+          && (status === 'Arquivadas' || job.status !== 'Encerrada')
+        )))
       && (!category || category === 'Todas' || job.category === category)
-      && (status === 'Todas' || (isApplicationRecord(job) && (job.status || 'Interesse') === status));
+      && (status === 'Todas'
+        || status === 'Arquivadas'
+        || (isApplicationRecord(job) && (job.status || 'Interesse') === status));
   });
 }

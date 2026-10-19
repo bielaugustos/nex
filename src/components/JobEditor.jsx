@@ -17,6 +17,8 @@ const EMPTY = {
   source: 'manual',
 };
 
+const MANAGE_CATEGORIES = '__manage_categories__';
+
 export default function JobEditor({
   job, onSave, onCancel, customCategories = [], onAddCategory, onRenameCategory, onDeleteCategory,
 }) {
@@ -25,6 +27,7 @@ export default function JobEditor({
   const [categoryEdits, setCategoryEdits] = React.useState(() => (
     Object.fromEntries(customCategories.map((category) => [category, category]))
   ));
+  const [categoryManagementOpen, setCategoryManagementOpen] = React.useState(false);
   const [error, setError] = React.useState('');
   const categoryOptions = [...JOB_CATEGORIES, ...customCategories];
   React.useEffect(() => {
@@ -33,6 +36,13 @@ export default function JobEditor({
   const change = (key) => (event) => {
     setDraft((previous) => ({ ...previous, [key]: event.target.value }));
     setError('');
+  };
+  const changeCategory = (event) => {
+    if (event.target.value === MANAGE_CATEGORIES) {
+      setCategoryManagementOpen(true);
+      return;
+    }
+    change('category')(event);
   };
   const addCategory = () => {
     const category = newCategory.trim();
@@ -80,7 +90,6 @@ export default function JobEditor({
     <form className="nexo-job-editor" onSubmit={submit}>
       <div className="nexo-job-editor-head">
         <h3>{job ? 'EDITAR OPORTUNIDADE' : 'NOVA OPORTUNIDADE'}</h3>
-        <button type="button" onClick={onCancel} aria-label="Fechar formulário">Fechar</button>
       </div>
       <label>Cargo *
         <input required maxLength={120} value={draft.title} onChange={change('title')} placeholder="Ex.: Desenvolvedor Front-End Jr." />
@@ -93,8 +102,9 @@ export default function JobEditor({
       </label>
       <div className="nexo-job-editor-grid">
         <label>Área
-          <select value={draft.category} onChange={change('category')}>
+          <select value={draft.category} onChange={changeCategory}>
             {categoryOptions.map((item) => <option key={item}>{item}</option>)}
+            <option value={MANAGE_CATEGORIES}>Gerenciar áreas...</option>
           </select>
         </label>
         <label>Modalidade
@@ -103,66 +113,74 @@ export default function JobEditor({
           </select>
         </label>
       </div>
-      <div className="nexo-job-category-add">
-        <div className="nexo-job-category-field">
-          <label htmlFor="new-job-category">Adicionar área</label>
-          <input
-            id="new-job-category"
-            maxLength={80}
-            value={newCategory}
-            onChange={(event) => {
-              setNewCategory(event.target.value);
-              setError('');
-            }}
-            placeholder="Ex.: Marketing"
-            disabled={customCategories.length >= 3}
-          />
-        </div>
-        <button
-          type="button"
-          onClick={addCategory}
-          disabled={customCategories.length >= 3}
-          aria-label="Adicionar área"
-          title="Adicionar área"
-        >
-          <Plus size={16} aria-hidden="true" />
-        </button>
-      </div>
-      {customCategories.length > 0 && (
-        <div className="nexo-job-category-edits">
-          <span>Editar áreas personalizadas</span>
-          {customCategories.map((category) => (
-            <div className="nexo-job-category-edit" key={category}>
+      {categoryManagementOpen && (
+        <section className="nexo-job-category-management" aria-label="Gerenciar áreas">
+          <div className="nexo-job-category-management-head">
+            <span>Gerenciar áreas</span>
+            <button type="button" onClick={() => setCategoryManagementOpen(false)}>Fechar</button>
+          </div>
+          <div className="nexo-job-category-add">
+            <div className="nexo-job-category-field">
+              <label htmlFor="new-job-category">Adicionar área</label>
               <input
-                aria-label={`Novo nome para ${category}`}
+                id="new-job-category"
                 maxLength={80}
-                value={categoryEdits[category] || ''}
+                value={newCategory}
                 onChange={(event) => {
-                  setCategoryEdits((current) => ({ ...current, [category]: event.target.value }));
+                  setNewCategory(event.target.value);
                   setError('');
                 }}
+                placeholder="Ex.: Marketing"
+                disabled={customCategories.length >= 3}
               />
-              <button
-                type="button"
-                className="nexo-job-category-save"
-                onClick={() => renameCategory(category)}
-                aria-label={`Salvar novo nome de ${category}`}
-                title="Salvar nome da área"
-              >
-                <FloppyDisk size={16} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="nexo-job-category-delete"
-                onClick={() => deleteCategory(category)}
-                aria-label={`Excluir área ${category}`}
-                title="Excluir área"
-              >
-                <Trash size={16} aria-hidden="true" />
-              </button>
             </div>
-          ))}
-        </div>
+            <button
+              type="button"
+              onClick={addCategory}
+              disabled={customCategories.length >= 3}
+              aria-label="Adicionar área"
+              title="Adicionar área"
+            >
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+          {customCategories.length > 0 && (
+            <div className="nexo-job-category-edits">
+              <span>Editar áreas personalizadas</span>
+              {customCategories.map((category) => (
+                <div className="nexo-job-category-edit" key={category}>
+                  <input
+                    aria-label={`Novo nome para ${category}`}
+                    maxLength={80}
+                    value={categoryEdits[category] || ''}
+                    onChange={(event) => {
+                      setCategoryEdits((current) => ({ ...current, [category]: event.target.value }));
+                      setError('');
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="nexo-job-category-save"
+                    onClick={() => renameCategory(category)}
+                    aria-label={`Salvar novo nome de ${category}`}
+                    title="Salvar nome da área"
+                  >
+                    <FloppyDisk size={16} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="nexo-job-category-delete"
+                    onClick={() => deleteCategory(category)}
+                    aria-label={`Excluir área ${category}`}
+                    title="Excluir área"
+                  >
+                    <Trash size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
       <div className="nexo-job-editor-grid">
         <label>Remuneração (opcional)

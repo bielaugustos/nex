@@ -4,7 +4,7 @@ import {
 } from '../applicationTracking.js';
 
 describe('acompanhamento de candidaturas', () => {
-  const job = { id: 'job-1', source: 'manual', status: 'Interesse' };
+  const job = { id: 'job-1', source: 'community', status: 'Interesse' };
 
   it('avança uma etapa sem ultrapassar a etapa final', () => {
     expect(nextStage('Interesse')).toBe('Candidatura preparada');
@@ -25,6 +25,38 @@ describe('acompanhamento de candidaturas', () => {
     }]);
   });
 
+  it('avança sem depender de globalThis no Safari legado', () => {
+    const root = globalThis;
+    const descriptor = Object.getOwnPropertyDescriptor(root, 'globalThis');
+    delete root.globalThis;
+    let updated;
+
+    try {
+      updated = changeStage(job, 'Candidatura preparada', '', 20);
+    } finally {
+      Object.defineProperty(root, 'globalThis', descriptor);
+    }
+
+    expect(updated.applicationEvents[0].id).toMatch(/^20-/);
+  });
+
+  it('permite encerrar uma vaga compartilhada a partir da entrevista', () => {
+    const updated = changeStage(
+      { ...job, status: 'Entrevista' },
+      'Encerrada',
+      '',
+      40,
+      'event-closed',
+    );
+
+    expect(updated.status).toBe('Encerrada');
+    expect(updated.applicationEvents[0]).toMatchObject({
+      previous: 'Entrevista',
+      stage: 'Encerrada',
+      details: '',
+    });
+  });
+
   it('registra observação sem alterar a etapa', () => {
     const updated = addApplicationNote(job, 'Contato salvo', 30, 'event-2');
 
@@ -40,8 +72,8 @@ describe('acompanhamento de candidaturas', () => {
   it('normaliza histórico inválido e conta o funil', () => {
     const jobs = [
       job,
-      { id: 'job-2', status: 'Entrevista' },
-      { id: 'job-3', status: 'inexistente' },
+      { id: 'job-2', source: 'community', status: 'Entrevista' },
+      { id: 'job-3', source: 'community', status: 'inexistente' },
     ];
     expect(stageOf(jobs[2])).toBe('Interesse');
     expect(normalizeEvents({ applicationEvents: [{ stage: 'inexistente', at: 1 }] })).toEqual([]);

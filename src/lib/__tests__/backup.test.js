@@ -51,6 +51,96 @@ describe('backup NEXO', () => {
     })).toThrow();
   });
 
+  it('não exporta silenciosamente dados locais corrompidos', () => {
+    const store = makeStore({ nexo_jobs: '{quebrado' });
+
+    expect(() => buildBackup(store)).toThrow(/jobs/);
+  });
+
+  it('recusa backup com chaves desconhecidas e arquivos acima do limite', () => {
+    expect(() => validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: { 'chave-estranha': [] },
+    })).toThrow(/Chave desconhecida/);
+
+    expect(() => validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: { 'professional-profile': { summary: 'x'.repeat(5_000_001) } },
+    })).toThrow(/5 MB/);
+  });
+
+  it('restaura os dados anteriores se uma escrita falhar', () => {
+    const store = makeStore({
+      nexo_jobs: '[{"id":"anterior"}]',
+      nexo_sessions: '[]',
+    });
+    const setOriginal = store.setItem;
+    let failed = false;
+    store.setItem = (key, value) => {
+      if (key === 'nexo_sessions' && !failed) {
+        failed = true;
+        throw new Error('QuotaExceeded');
+      }
+      setOriginal(key, value);
+    };
+
+    expect(() => restoreBackup({
+      app: 'nexo',
+      version: 1,
+      data: { jobs: [{ id: 'novo' }], sessions: [{ id: 1 }] },
+    }, store)).toThrow('QuotaExceeded');
+    expect(JSON.parse(store.getItem('nexo_jobs'))).toEqual([{ id: 'anterior' }]);
+    expect(store.getItem('nexo_sessions')).toBe('[]');
+  });
+
+  it('informa quando a recuperação também falha', () => {
+    const store = makeStore({
+      nexo_jobs: '[{"id":"anterior"}]',
+      nexo_sessions: '[]',
+    });
+    const setOriginal = store.setItem;
+    store.setItem = (key, value) => {
+      if (key === 'nexo_sessions' || (key === 'nexo_jobs' && value.includes('anterior'))) {
+        throw new Error('QuotaExceeded');
+      }
+      setOriginal(key, value);
+    };
+
+    expect(() => restoreBackup({
+      app: 'nexo',
+      version: 1,
+      data: { jobs: [{ id: 'novo' }], sessions: [{ id: 1 }] },
+    }, store)).toThrow(/recuperação dos dados anteriores/);
+  });
+
+  it('preserva campos extras existentes em perfis e candidaturas', () => {
+    const original = makeStore({
+      'nexo_professional-profile': JSON.stringify({
+        name: 'Ana',
+        onboarding: { momento: 'crescer' },
+        skills: 'React',
+      }),
+      nexo_jobs: JSON.stringify([{
+        id: 'v1',
+        source: 'community',
+        applicationPreparation: { resume: 'texto' },
+        applicationEvents: [{ stage: 'Entrevista', details: 'agendada' }],
+      }]),
+    });
+    const restored = makeStore();
+
+    restoreBackup(buildBackup(original), restored);
+
+    expect(JSON.parse(restored.getItem('nexo_professional-profile')).onboarding.momento)
+      .toBe('crescer');
+    expect(JSON.parse(restored.getItem('nexo_jobs'))[0].applicationPreparation.resume)
+      .toBe('texto');
+    expect(JSON.parse(restored.getItem('nexo_jobs'))[0].applicationEvents[0].stage)
+      .toBe('Entrevista');
+  });
+
   it('aceita histórico de regras e modos de foco como listas', () => {
     expect(validateBackup({
       app: 'nexo',
@@ -186,5 +276,26 @@ describe('backup NEXO', () => {
     expect(store.getItem('nexo_sessions')).toBeNull();
     expect(store.getItem('nexo_rules')).toBeNull();
     expect(store.getItem('outra_aplicacao')).toBe('preservar');
+  });
+
+  it('remove dados pessoais e preserva vagas do banco local', () => {
+    const store = makeStore({
+      nexo_rules: '[]',
+      nexo_sessions: '[]',
+      'nexo_professional-profile': '{}',
+      nexo_jobs: JSON.stringify([
+        { id: 'manual-1', source: 'manual', title: 'Minha vaga' },
+        { id: 'community-1', source: 'community', title: 'Vaga compartilhada' },
+      ]),
+    });
+
+    clearNexoData(store);
+
+    expect(store.getItem('nexo_rules')).toBeNull();
+    expect(store.getItem('nexo_sessions')).toBeNull();
+    expect(store.getItem('nexo_professional-profile')).toBeNull();
+    expect(JSON.parse(store.getItem('nexo_jobs'))).toEqual([
+      { id: 'community-1', source: 'community', title: 'Vaga compartilhada' },
+    ]);
   });
 });
