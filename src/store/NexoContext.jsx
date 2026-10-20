@@ -12,6 +12,14 @@ import { initialRules, templates, initialSessions, initialJobs } from '../data/s
 import { useStored } from '../hooks/useStored';
 import { ambientSounds, createCustomSound } from '../models/sound';
 import { normalizeJobSource } from '../lib/jobRecords.js';
+import { addNotification } from '../lib/notificationCenter.js';
+import {
+  careerJobNotice, focusFinishedNotice, journalReminderNotice, ruleEventNotice,
+} from '../lib/notificationEvents.js';
+import { normalizeNotificationPreferences, allowEventNotice } from '../lib/notificationPreferences.js';
+import { discoverJobs } from '../lib/jobMatching.js';
+import { normalizeProfessionalProfile } from '../lib/jobRecords.js';
+import { normalizeJobPreferences } from '../lib/jobPreferences.js';
 
 const NexoContext = React.createContext(null);
 
@@ -33,6 +41,12 @@ const initialFocusTimer = {
 
 export function NexoProvider({ children }) {
   const [rules, setRules] = useStored('rules', []);
+  const [notifications, setNotifications] = useStored('notifications', []);
+  const [eventPrefs] = useStored('notification-preferences', {});
+  const [diaryEntries] = useStored('diary-entries', []);
+  const [careerProfile] = useStored('professional-profile', {});
+  const [careerPreferences] = useStored('job-preferences', {});
+  const [careerInterests] = useStored('job-interests', {});
   const [sessions, setSessions] = useStored('sessions', []);
   const [jobs, setJobs] = useStored('jobs', initialJobs);
   const [saved, setSaved] = useStored('saved', []);
@@ -56,6 +70,85 @@ export function NexoProvider({ children }) {
   );
   const pendingRules = getPendingRuleEvents(ruleEvents);
   const pendingRule = pendingRules[0] || null;
+
+  React.useEffect(() => {
+    const entry = focusFinishedNotice(focusTimer);
+    if (entry) {
+      setNotifications((previous) => (
+        allowEventNotice(eventPrefs, entry, previous) ? addNotification(previous, entry) : previous
+      ));
+    }
+  }, [focusTimer.finished, focusTimer.sessionId, eventPrefs, setNotifications]);
+
+  React.useEffect(() => {
+    const pending = ruleEvents.filter((event) => event.status === 'shown');
+    if (!pending.length) return;
+    setNotifications((previous) => pending.reduce((list, event) => {
+      const notice = ruleEventNotice(event);
+      return notice && allowEventNotice(eventPrefs, notice, list)
+        ? addNotification(list, notice)
+        : list;
+    }, previous));
+  }, [ruleEvents, eventPrefs, setNotifications]);
+
+  React.useEffect(() => {
+    const preferences = normalizeNotificationPreferences(eventPrefs);
+    if (preferences.journalReminder !== true || !preferences.categories.journal) return undefined;
+
+    const check = () => {
+      const current = new Date();
+      if (current.getHours() < 18) return;
+      const notice = journalReminderNotice(diaryEntries, current, true);
+      if (notice) {
+        setNotifications((previous) => (
+          allowEventNotice(eventPrefs, notice, previous)
+            ? addNotification(previous, notice)
+            : previous
+        ));
+      }
+    };
+
+    check();
+    const interval = setInterval(check, 60_000);
+    return () => clearInterval(interval);
+  }, [diaryEntries, eventPrefs, setNotifications]);
+
+  const knownJobs = React.useRef(null);
+  React.useEffect(() => {
+    const current = new Set((Array.isArray(jobs) ? jobs : []).map((job) => String(job.id)));
+    if (knownJobs.current === null) {
+      knownJobs.current = current;
+      return;
+    }
+
+    const newlyImported = jobs.filter((job) => (
+      !knownJobs.current.has(String(job.id))
+      && job.source === 'community'
+      && job.externalFeed
+    ));
+    knownJobs.current = current;
+    const preferences = normalizeNotificationPreferences(eventPrefs);
+    if (preferences.careerMatches !== true || !preferences.categories.career || !newlyImported.length) return;
+
+    const profile = normalizeProfessionalProfile(careerProfile);
+    const scored = discoverJobs(
+      jobs,
+      profile,
+      normalizeJobPreferences(careerPreferences),
+      careerInterests,
+    );
+    const importedIds = new Set(newlyImported.map((job) => String(job.id)));
+    setNotifications((previous) => scored.reduce((all, result) => {
+      if (!importedIds.has(String(result.job.id))) return all;
+      if ((preferences.careerMinScore ?? 'high') === 'high' && result.relevance.score < 4) return all;
+      const notice = careerJobNotice(result.job, result.relevance);
+      return notice && allowEventNotice(eventPrefs, notice, all)
+        ? addNotification(all, notice)
+        : all;
+    }, previous));
+  }, [
+    jobs, eventPrefs, careerProfile, careerPreferences, careerInterests, setNotifications,
+  ]);
 
   React.useEffect(() => {
     setJobs((current) => {
@@ -250,6 +343,10 @@ export function NexoProvider({ children }) {
       ruleName: rule.name,
       eventType: event.type,
       category: event.category,
+      focusName: event.focusName || null,
+      focusColor: event.focusColor || null,
+      focusIcon: event.focusIcon || null,
+      goalColor: event.goalColor || null,
       action: rule.action,
       message: rule.description || rule.name,
       status: 'shown',
@@ -266,7 +363,13 @@ export function NexoProvider({ children }) {
     const selection = focusTimer.selection;
     const elapsedSeconds = Number(focusTimer.elapsed) || 0;
     const matches = matchingRules(rules, {
-      type: 'focus_elapsed', category: selection?.category, elapsedSeconds,
+      type: 'focus_elapsed',
+      category: selection?.category,
+      elapsedSeconds,
+      focusName: selection?.focusName,
+      focusColor: selection?.focusColor,
+      focusIcon: selection?.focusIcon,
+      goalColor: selection?.goalColor,
     });
     if (!matches.length) return;
     const createdAt = Date.now();
@@ -274,6 +377,10 @@ export function NexoProvider({ children }) {
       id: `elapsed:${sessionId}:${rule.id}`,
       ruleId: rule.id, ruleName: rule.name,
       eventType: 'focus_elapsed', category: selection?.category,
+      focusName: selection?.focusName || null,
+      focusColor: selection?.focusColor || null,
+      focusIcon: selection?.focusIcon || null,
+      goalColor: selection?.goalColor || null,
       action: rule.action, message: rule.description || rule.name,
       status: 'shown', createdAt,
     }));
@@ -340,6 +447,8 @@ export function NexoProvider({ children }) {
   const value = {
     rules,
     setRules,
+    notifications,
+    setNotifications,
     templates,
     sessions,
     setSessions,

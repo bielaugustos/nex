@@ -13,6 +13,7 @@ export function createSession(data) {
     actualSeconds,
     focusName = null,
     focusId = null,
+    focusColor = null,
     planItemId = null,
   } = data;
 
@@ -36,6 +37,7 @@ export function createSession(data) {
       ? { actualSeconds: Math.round(Number(actualSeconds) * 1000) / 1000 } : {}),
     ...(focusName ? { focusName } : {}),
     ...(focusId != null ? { focusId } : {}),
+    ...(focusColor ? { focusColor } : {}),
     ...(planItemId ? { planItemId } : {}),
     rating: rating === null || rating === undefined || rating === ''
       ? null

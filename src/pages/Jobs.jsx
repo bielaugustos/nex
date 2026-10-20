@@ -1,6 +1,7 @@
 import React from 'react';
 import {
-  CheckCircle, Circle, Compass, ShareNetwork, UserCircle,
+  BookmarkSimple, CaretDown, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
+  Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
 } from '@phosphor-icons/react';
 import JobSearch from '../components/JobSearch';
 import JobEditor from '../components/JobEditor.jsx';
@@ -20,7 +21,16 @@ import {
 } from '../lib/jobMatching.js';
 import CareerProfileWizard from '../components/CareerProfileWizard.jsx';
 import JobPreferences from '../components/JobPreferences.jsx';
+import CareerToolsSection from '../components/CareerToolsSection.jsx';
+import JobTextEntry from '../components/JobTextEntry.jsx';
+import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
 import { normalizeJobPreferences } from '../lib/jobPreferences.js';
+import {
+  interestKey, interestSummary, normalizeInterests, setJobInterest,
+} from '../lib/jobInterest.js';
+import {
+  diversifyRecommendations, isJobHidden, normalizeHiddenJobs, setJobHidden,
+} from '../lib/jobDiscoveryControls.js';
 import CareerApplicationPreparation from '../components/CareerApplicationPreparation.jsx';
 import '../styles/jobPortal.css';
 
@@ -38,10 +48,28 @@ export default function Jobs() {
     () => normalizeJobPreferences(storedJobPreferences),
     [storedJobPreferences],
   );
+  const [storedInterests, setStoredInterests] = useStored('job-interests', {});
+  const interests = React.useMemo(
+    () => normalizeInterests(storedInterests),
+    [storedInterests],
+  );
+  const [savedOnly, setSavedOnly] = React.useState(false);
+  const [storedHiddenJobs, setStoredHiddenJobs] = useStored('job-hidden', {});
+  const hiddenJobs = React.useMemo(
+    () => normalizeHiddenJobs(storedHiddenJobs),
+    [storedHiddenJobs],
+  );
+  const [showHidden, setShowHidden] = React.useState(false);
+  const interestCounts = React.useMemo(
+    () => interestSummary(jobs, interests),
+    [jobs, interests],
+  );
   const [storedCustomCategories, setCustomCategories] = useStored('job-categories', []);
-  const customCategories = Array.isArray(storedCustomCategories)
-    ? storedCustomCategories.filter((item) => typeof item === 'string' && item.trim())
-    : [];
+  const customCategories = React.useMemo(() => (
+    Array.isArray(storedCustomCategories)
+      ? storedCustomCategories.filter((item) => typeof item === 'string' && item.trim())
+      : []
+  ), [storedCustomCategories]);
   const [category, setCategory] = React.useState('Todas');
   const [source, setSource] = React.useState('Todas');
   const [search, setSearch] = React.useState('');
@@ -52,23 +80,49 @@ export default function Jobs() {
   const [showAll, setShowAll] = React.useState(false);
   const [showCareerGuide, setShowCareerGuide] = React.useState(false);
   const [recommendedOnly, setRecommendedOnly] = React.useState(false);
-  const journey = careerJourney(professionalProfile);
-  const portalReady = canAccessJobPortal(professionalProfile);
-  const profile = normalizeProfessionalProfile(professionalProfile);
-  const filtered = rankJobsForProfile(filterJobs(jobs, {
-    search, category, source, status,
-  }), profile);
+  const journey = React.useMemo(
+    () => careerJourney(professionalProfile),
+    [professionalProfile],
+  );
+  const portalReady = React.useMemo(
+    () => canAccessJobPortal(professionalProfile),
+    [professionalProfile],
+  );
+  const profile = React.useMemo(
+    () => normalizeProfessionalProfile(professionalProfile),
+    [professionalProfile],
+  );
+  const filtered = React.useMemo(
+    () => rankJobsForProfile(filterJobs(jobs, {
+      search, category, source, status,
+    }), profile),
+    [jobs, search, category, source, status, profile],
+  );
   const recommendations = React.useMemo(
-    () => discoverJobs(jobs, profile, preferences),
-    [jobs, profile, preferences],
+    () => discoverJobs(jobs, profile, preferences, interests),
+    [jobs, profile, preferences, interests],
   );
   const displayedJobs = React.useMemo(() => {
-    if (!recommendedOnly) return filtered;
-    const ranks = new Map(recommendations.map((entry, index) => [entry.job, index]));
-    return filtered.filter((job) => ranks.has(job)).sort((a, b) => ranks.get(a) - ranks.get(b));
-  }, [filtered, recommendedOnly, recommendations]);
-  const hasTrackedJobs = jobs.some(isApplicationRecord);
-  const pipeline = pipelineCounts(jobs.filter(isApplicationRecord));
+    const visible = filtered.filter((job) => (
+      showHidden ? isJobHidden(job, hiddenJobs) : !isJobHidden(job, hiddenJobs)
+    ));
+    const selected = savedOnly
+      ? visible.filter((job) => job.source === 'community' && interests[interestKey(job)]?.saved)
+      : visible;
+    if (!recommendedOnly || showHidden) return selected;
+    const ranks = new Map(
+      diversifyRecommendations(recommendations).map((entry, index) => [entry.job, index]),
+    );
+    return selected.filter((job) => ranks.has(job)).sort((a, b) => ranks.get(a) - ranks.get(b));
+  }, [
+    filtered, savedOnly, interests, recommendedOnly, recommendations, hiddenJobs, showHidden,
+  ]);
+  const hasTrackedJobs = React.useMemo(() => jobs.some(isApplicationRecord), [jobs]);
+  const hasExternalJobs = jobs.some((job) => job?.externalFeed && job?.externalKey);
+  const pipeline = React.useMemo(
+    () => pipelineCounts(jobs.filter(isApplicationRecord)),
+    [jobs],
+  );
 
   React.useEffect(() => {
     if (!showCareerGuide || journey !== 'employment' || !portalReady) return undefined;
@@ -81,8 +135,8 @@ export default function Jobs() {
     return () => cancelAnimationFrame(frame);
   }, [showCareerGuide, journey, portalReady]);
 
-  const openNew = () => {
-    setEditor({ mode: 'create' });
+  const openNew = (values = null) => {
+    setEditor({ mode: 'create', job: values });
     setExpanded(null);
   };
 
@@ -259,6 +313,151 @@ export default function Jobs() {
       )}
       {portalReady && (
         <>
+          <CareerToolsSection
+            id="nexo-career-discovery"
+            title="Descoberta"
+            subtitle={`${recommendations.length} sugestões para seu perfil`}
+            icon={Compass}
+          >
+            <section className="nexo-discovery" aria-label="Descoberta personalizada">
+              <div>
+                <strong>Para o seu perfil</strong>
+                <p>Ajuste essa opção para visualizar vagas com análise de perfil.</p>
+              </div>
+              <button
+                type="button"
+                className={`nexo-interest-toggle${recommendedOnly ? ' is-on' : ''}`}
+                role="switch"
+                aria-checked={recommendedOnly}
+                aria-label="Mostrar somente sugestões para o seu perfil"
+                disabled={!profile.compatibilityConsent}
+                onClick={() => {
+                  setRecommendedOnly((current) => !current);
+                  setShowAll(false);
+                }}
+              >
+                <span>Ver sugestões</span>
+                <span className="nexo-interest-toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+              </button>
+            </section>
+            <CareerToolsSection
+              title="Preferências profissionais"
+              subtitle="Modalidade, localização e outros critérios"
+              icon={SlidersHorizontal}
+              compact
+            >
+              <JobPreferences
+                value={preferences}
+                onChange={(next) => {
+                  setJobPreferences(next);
+                  setNotice('Preferências salvas localmente.');
+                }}
+              />
+            </CareerToolsSection>
+            <CareerToolsSection
+              title="Adicionar vaga"
+              subtitle="Organize uma oportunidade antes de salvar"
+              icon={PlusCircle}
+              compact
+            >
+              <JobTextEntry
+                onCreateJob={(values) => {
+                  openNew(values);
+                  setNotice('Revise os dados extraídos antes de salvar a vaga.');
+                }}
+              />
+              {hasExternalJobs && (
+                <ExternalJobFeed jobs={jobs} setJobs={setJobs} onNotice={setNotice} />
+              )}
+            </CareerToolsSection>
+          </CareerToolsSection>
+          <CareerToolsSection
+            id="nexo-career-organize"
+            title="Minha organização"
+            subtitle={`${interestCounts.saved} salvas · ${Object.keys(hiddenJobs).length} ocultas`}
+            icon={FolderSimple}
+            defaultOpen={false}
+          >
+            <section className="nexo-interest-overview" aria-label="Interesses salvos">
+              <div>
+                <strong>Meu interesse</strong>
+                <p>{interestCounts.saved} vaga(s) salvas · Salvar não envia candidatura.</p>
+              </div>
+              <button
+                type="button"
+                className={`nexo-interest-toggle${savedOnly ? ' is-on' : ''}`}
+                role="switch"
+                aria-checked={savedOnly}
+                aria-label="Mostrar somente vagas salvas"
+                onClick={() => {
+                  setSavedOnly((current) => !current);
+                  setShowAll(false);
+                }}
+              >
+                <span>Ver salvas</span>
+                <span className="nexo-interest-toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+              </button>
+            </section>
+            <section className="nexo-discovery-control" aria-label="Controle de oportunidades ocultas">
+              <div>
+                <strong>Controle de sugestões</strong>
+                <p>
+                  Oculte oportunidades irrelevantes sem excluir vagas ou alterar candidaturas.
+                  Você pode restaurá-las depois.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={`nexo-interest-toggle${showHidden ? ' is-on' : ''}`}
+                role="switch"
+                aria-checked={showHidden}
+                aria-label="Revisar oportunidades ocultas"
+                onClick={() => {
+                  setShowHidden((current) => !current);
+                  setShowAll(false);
+                }}
+              >
+                <span>Revisar ocultas</span>
+                <span className="nexo-interest-toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+              </button>
+            </section>
+          </CareerToolsSection>
+          <section className="nexo-future-feature" aria-label="Feature planejada">
+            <span>NOVIDADE PLANEJADA</span>
+            <strong>Conexões externas e candidatura automática</strong>
+            <p>
+              O aplicativo ainda não se conecta a plataformas externas nem envia candidaturas.
+              Essa evolução será implementada em uma etapa futura, com controle explícito do usuário.
+            </p>
+          </section>
+          {hasTrackedJobs && (
+            <section className="nexo-job-pipeline" id="nexo-job-pipeline" aria-label="Resumo de candidaturas">
+              <h3>ACOMPANHAMENTO</h3>
+              <div className="nexo-job-pipeline-grid">
+                {pipeline.map(({ stage, count }) => (
+                  <button
+                    type="button"
+                    key={stage}
+                    aria-pressed={status === stage}
+                    onClick={() => {
+                      setStatus((current) => (current === stage ? 'Todas' : stage));
+                      setSource('community');
+                      setShowAll(true);
+                    }}
+                  >
+                    <strong>{count}</strong>
+                    <span>{stage}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
           <JobSearch
             onRegisterJob={openNew}
             onManageGoals={openCommunityJobs}
@@ -274,47 +473,7 @@ export default function Jobs() {
             activeCategory={category}
             onSourceFilterChange={(value) => { setSource(value); setStatus('Todas'); setShowAll(false); }}
             onCategoryFilterChange={(value) => { setCategory(value); setShowAll(false); }}
-          >
-            <JobPreferences
-              value={preferences}
-              onChange={(next) => {
-                setJobPreferences(next);
-                setNotice('Preferências salvas localmente.');
-              }}
-            />
-          </JobSearch>
-          <section className="nexo-future-feature" aria-label="Feature planejada">
-            <span>NOVIDADE PLANEJADA</span>
-            <strong>Conexões externas e candidatura automática</strong>
-            <p>
-              O aplicativo ainda não se conecta a plataformas externas nem envia candidaturas.
-              Essa evolução será implementada em uma etapa futura, com controle explícito do usuário.
-            </p>
-          </section>
-          {hasTrackedJobs && (
-            <>
-              <section className="nexo-job-pipeline" id="nexo-job-pipeline" aria-label="Resumo de candidaturas">
-                <h3>ACOMPANHAMENTO</h3>
-                <div className="nexo-job-pipeline-grid">
-                  {pipeline.map(({ stage, count }) => (
-                    <button
-                      type="button"
-                      key={stage}
-                      aria-pressed={status === stage}
-                      onClick={() => {
-                        setStatus((current) => (current === stage ? 'Todas' : stage));
-                        setSource('community');
-                        setShowAll(true);
-                      }}
-                    >
-                      <strong>{count}</strong>
-                      <span>{stage}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
+          />
           <Modal open={Boolean(editor)} onClose={() => setEditor(null)} variant="drawer">
             {editor && (
               <JobEditor
@@ -353,35 +512,26 @@ export default function Jobs() {
               </label>
             )}
             {displayedJobs.length > 3 && (
-              <button className="text-action" type="button" onClick={() => setShowAll((value) => !value)}>
-                {showAll ? 'Ver menos' : 'Ver todas'}
+              <button
+                className="text-action nexo-jobs-toggle-list"
+                type="button"
+                onClick={() => setShowAll((value) => !value)}
+                aria-label={showAll ? 'Ver menos oportunidades' : 'Ver todas as oportunidades'}
+                title={showAll ? 'Ver menos' : 'Ver todas'}
+              >
+                {showAll
+                  ? <CaretUp size={18} weight="bold" aria-hidden="true" />
+                  : <CaretDown size={18} weight="bold" aria-hidden="true" />}
               </button>
             )}
           </div>
-          <section className="nexo-discovery" aria-label="Descoberta personalizada">
-            <div>
-              <strong>Para o seu perfil</strong>
-              <p>{!profile.compatibilityConsent
-                ? 'Ative a comparação no perfil para receber sugestões locais.'
-                : `${recommendations.length} oportunidade(s) com sinais de afinidade no dispositivo.`}</p>
-            </div>
-            <button
-              type="button"
-              aria-pressed={recommendedOnly}
-              disabled={!profile.compatibilityConsent}
-              onClick={() => {
-                setRecommendedOnly((current) => !current);
-                setShowAll(false);
-              }}
-            >
-              {recommendedOnly ? 'Mostrar todas' : 'Ver sugestões'}
-            </button>
-          </section>
-          <div className="nexo-jobs-list">
+          <div className="nexo-jobs-list" key={`search-results-${search}`}>
             {displayedJobs.length === 0 ? (
               <div className="nexo-jobs-empty">
                 {jobs.length === 0
                   ? 'Nenhuma oportunidade salva neste dispositivo.'
+                  : showHidden
+                    ? 'Nenhuma oportunidade está oculta.'
                   : recommendedOnly
                     ? 'Nenhuma sugestão corresponde aos filtros. Mostre todas as vagas ou atualize o perfil.'
                     : 'Nenhuma oportunidade corresponde aos filtros. Limpe a pesquisa ou escolha Todas.'}
@@ -422,22 +572,18 @@ export default function Jobs() {
                     </span>
                   );
                 })()}
-                {profile.compatibilityConsent && explainJobRelevance(profile, job, preferences).score > 0 && (
+                {profile.compatibilityConsent
+                  && explainJobRelevance(profile, job, preferences, { jobs, interests }).score > 0 && (
                   <div className="nexo-discovery-reasons" aria-label="Por que esta vaga aparece como sugestão">
                     <strong>Por que pode interessar?</strong>
                     <ul>
-                      {explainJobRelevance(profile, job, preferences).reasons.map((reason) => (
+                      {explainJobRelevance(profile, job, preferences, { jobs, interests }).reasons.map((reason) => (
                         <li key={reason.type}>{reason.label}</li>
                       ))}
                     </ul>
                   </div>
                 )}
-                {isCommunityVisible(job) && (
-                  <p className="nexo-jobs-shared-by">
-                    Compartilhada pela rede
-                  </p>
-                )}
-                {isCommunityVisible(job) && job.url && (
+                {isCommunityVisible(job) && job.externalFeed && job.url && (
                   <a
                     className="nexo-jobs-community-link"
                     href={job.url}
@@ -451,6 +597,11 @@ export default function Jobs() {
                     Link da vaga ↗
                   </a>
                 )}
+                {isCommunityVisible(job) && (
+                  <p className="nexo-jobs-shared-by">
+                    Compartilhada pela rede
+                  </p>
+                )}
                 <div className="nexo-jobs-item-actions">
                   <div className="nexo-jobs-primary-actions">
                     <button
@@ -458,8 +609,50 @@ export default function Jobs() {
                       onClick={() => setExpanded((id) => (id === job.id ? null : job.id))}
                       aria-expanded={expanded === job.id}
                     >
-                      {expanded === job.id ? 'Ocultar detalhes' : 'Ver detalhes'}
+                      {expanded === job.id
+                        ? <Minus size={15} weight="bold" aria-hidden="true" />
+                        : <Plus size={15} weight="bold" aria-hidden="true" />}
+                      <span>Detalhes</span>
                     </button>
+                    {job.source === 'community' && (
+                      <div className="nexo-job-interest" aria-label={`Interesse em ${job.title}`}>
+                        <button
+                          type="button"
+                          className={`mode${interests[interestKey(job)]?.saved ? ' active' : ''}`}
+                          aria-pressed={Boolean(interests[interestKey(job)]?.saved)}
+                          onClick={() => setStoredInterests((current) => {
+                            const normalized = normalizeInterests(current);
+                            const saved = Boolean(normalized[interestKey(job)]?.saved);
+                            return setJobInterest(current, job, {
+                              saved: !saved,
+                            });
+                          })}
+                        >
+                          <BookmarkSimple
+                            size={18}
+                            weight={interests[interestKey(job)]?.saved ? 'fill' : 'regular'}
+                            aria-hidden="true"
+                          />
+                          {interests[interestKey(job)]?.saved
+                            ? <b>Salva</b>
+                            : <b>Salvar</b>}
+                        </button>
+                      </div>
+                    )}
+                    {job.source === 'community' && (
+                      <div className="nexo-discovery-hide">
+                        <button
+                        type="button"
+                        onClick={() => setStoredHiddenJobs((current) => (
+                          setJobHidden(current, job, !isJobHidden(job, current))
+                        ))}
+                        >
+                        {isJobHidden(job, hiddenJobs)
+                          ? 'Restaurar oportunidade'
+                          : 'Ocultar • não me interessa'}
+                        </button>
+                      </div>
+                    )}
                     {isCommunityVisible(job)
                       && job.status === 'Encerrada'
                       && Array.isArray(job.applicationEvents)
@@ -475,28 +668,27 @@ export default function Jobs() {
                         </button>
                     )}
                     {isManualJob(job) && (
-                      <button type="button" onClick={() => setEditor({ mode: 'edit', job })}>Editar</button>
+                      <>
+                        <button type="button" onClick={() => setEditor({ mode: 'edit', job })}>Editar</button>
+                        {job.status !== 'Encerrada' && (
+                          <div className="nexo-job-interest">
+                            <button
+                              className={`mode nexo-jobs-share-action${job.communityVisible ? ' is-shared active' : ''}`}
+                              type="button"
+                              onClick={() => share(job)}
+                              aria-label={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
+                              title={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
+                            >
+                              <span>{job.communityVisible ? 'Compartilhada' : 'Não compartilhada'}</span>
+                              {job.communityVisible
+                                ? <Minus size={15} weight="bold" aria-hidden="true" />
+                                : <Plus size={15} weight="bold" aria-hidden="true" />}
+                            </button>
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
-                  {isManualJob(job) && job.status !== 'Encerrada' && (
-                    <button
-                      className={`nexo-jobs-share-action${job.communityVisible ? ' is-shared' : ''}`}
-                      type="button"
-                      onClick={() => share(job)}
-                      aria-label={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
-                      title={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
-                    >
-                      <ShareNetwork size={17} aria-hidden="true" />
-                      <span className="nexo-jobs-share-copy">
-                        <span className="nexo-jobs-share-status">
-                          {job.communityVisible ? 'Compartilhada' : 'Não compartilhada'}
-                        </span>
-                        <span className="nexo-jobs-share-action-label">
-                          · {job.communityVisible ? 'remover' : 'compartilhar'}
-                          </span>
-                      </span>
-                    </button>
-                  )}
                 </div>
                 {expanded === job.id && (
                   <div className="nexo-jobs-details">

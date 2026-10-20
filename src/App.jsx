@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
 import BottomNav from './components/BottomNav.jsx';
+import NexoNotifications from './components/NexoNotifications.jsx';
+import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
-import Focus from './pages/Focus.jsx';
-import Habits from './pages/Habits.jsx';
-import Diary from './pages/Diary.jsx';
-import Jobs from './pages/Jobs.jsx';
+const Focus = React.lazy(() => import('./pages/Focus.jsx'));
+const Habits = React.lazy(() => import('./pages/Habits.jsx'));
+const Diary = React.lazy(() => import('./pages/Diary.jsx'));
+const Jobs = React.lazy(() => import('./pages/Jobs.jsx'));
 
 const pages = {
   Foco: Focus,
@@ -16,21 +18,77 @@ const pages = {
 
 export default function App() {
   const [tab, setTab] = useState('Foco');
+  const contentRef = useRef(null);
+  const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
+
+  useEffect(() => {
+    const target = {
+      focus: 'Foco',
+      habits: 'Regras',
+      journal: 'Notas',
+      career: 'Vagas',
+    }[new URLSearchParams(window.location.search).get('nexoPushCategory')];
+    if (!target) return;
+
+    setTab(target);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('nexoPushCategory');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  useEffect(() => {
+    const handle = (event) => {
+      if (event.data?.type !== 'NEXO_PUSH_OPEN') return;
+      const target = {
+        focus: 'Foco',
+        habits: 'Regras',
+        journal: 'Notas',
+        career: 'Vagas',
+      }[event.data.category];
+      if (target) setTab(target);
+    };
+    navigator.serviceWorker?.addEventListener('message', handle);
+    return () => navigator.serviceWorker?.removeEventListener('message', handle);
+  }, []);
 
   const Page = pages[tab];
 
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    contentRef.current?.focus({ preventScroll: true });
+  }, [tab]);
+
   return (
-    <main className="shell">
+    <div className="shell">
+      <StorageWarning />
+      <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
+      <NexoNotifications navigate={setTab} />
       <BottomNav tab={tab} setTab={setTab} />
-      <div className="content">
-        <Page onNotice={setNotice} />
-      </div>
+      <main
+        ref={contentRef}
+        id="nexo-content"
+        className="content"
+        tabIndex={-1}
+        aria-label={`Conteúdo: ${tab === 'Regras' ? 'Hábitos' : tab === 'Notas' ? 'Diário' : tab === 'Vagas' ? 'Carreira' : 'Foco'}`}
+      >
+        <React.Suspense fallback={(
+          <div className="nexo-page-loading" role="status" aria-live="polite">
+            Carregando tela…
+          </div>
+        )}
+        >
+          <Page onNotice={setNotice} />
+        </React.Suspense>
+      </main>
       <Toast
         notice={notice}
         duration={tab === 'Vagas' ? 5000 : 4000}
         onDismiss={() => setNotice('')}
       />
-    </main>
+    </div>
   );
 }

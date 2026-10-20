@@ -17,8 +17,16 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
 
   if (!notice) return null;
   return (
-    <div className="toast" role="status" onClick={onDismiss}>
-      {notice} <X size={15} />
+    <div className="toast" role="status" aria-live="polite">
+      <span>{notice}</span>
+      <button
+        type="button"
+        className="toast-dismiss"
+        onClick={onDismiss}
+        aria-label="Fechar aviso"
+      >
+        <X size={15} aria-hidden="true" />
+      </button>
     </div>
   );
 }

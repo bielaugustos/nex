@@ -12,6 +12,7 @@ export default function JobSearch({
   activeCategory,
   onSourceFilterChange,
   onCategoryFilterChange,
+  topContent,
   children,
 }) {
   const [locationMode, setLocationMode] = React.useState(false);
@@ -28,9 +29,10 @@ export default function JobSearch({
           Cadastrar vaga
         </button>
         <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
-          Acompanhar vagas da comunidade
+          Vagas da comunidade
         </button>
       </div>
+      {topContent}
       <div className="nexo-job-text-filters" role="search" aria-label="Pesquisar oportunidades">
         <label className="nexo-job-search-field">
           <span className={`nexo-job-search-icon${locationMode ? ' is-location' : ''}`} aria-hidden="true">

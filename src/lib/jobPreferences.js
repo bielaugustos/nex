@@ -24,6 +24,7 @@ export function normalizeJobPreferences(input = {}) {
     level: choose(data.level, LEVEL_PREFERENCES),
     location: limit(data.location, 100),
     minimumSalary: salary,
+    useSavedInterests: data.useSavedInterests === true,
   };
 }
 
