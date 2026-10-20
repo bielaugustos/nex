@@ -1,6 +1,39 @@
 /* Web Push and local notification handling only: payloads never execute app actions. */
 const allowed = ['focus', 'habits', 'journal', 'career'];
 
+// Keep one product prefix even when the backend already includes it.
+const notificationTitle = (value) => {
+  const clean = String(value || 'Atualização').replace(/^(?:NEXO\s*[·—:-]\s*)+/i, '').trim();
+  return `NEXO · ${(clean || 'Atualização').slice(0, 90)}`;
+};
+
+// Keep a small number of relevant OS banners; the in-app history remains untouched.
+const nativeLimit = { focus: 2, habits: 3, journal: 2, career: 2 };
+const hashTag = (value) => {
+  let hash = 2166136261;
+  for (const char of String(value).toLowerCase()) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return (hash >>> 0).toString(36);
+};
+const pushTag = (payload) => {
+  if (payload.category === 'focus' && String(payload.id || '').startsWith('focus-')) return 'nexo-push-focus-latest';
+  if (payload.category === 'habits') return `nexo-push-habits-${hashTag(payload.title || 'rule')}`;
+  return `nexo-push-${String(payload.id || 'event').slice(0, 80)}`;
+};
+async function trimPushNotices(category) {
+  try {
+    const notices = await self.registration.getNotifications();
+    const matching = notices.filter((n) =>
+      (n.tag?.startsWith('nexo-push-') || n.tag?.startsWith('nexo-local-'))
+      && (n.data?.category === category ||
+        (category === 'habits' && n.tag?.startsWith('nexo-local-habit:')) ||
+        (category === 'focus' && n.tag?.startsWith('nexo-local-focus:'))));
+    matching.map((notice, index) => ({ notice, index }))
+      .sort((a, b) => (b.notice.timestamp || 0) - (a.notice.timestamp || 0) || b.index - a.index)
+      .slice(nativeLimit[category] ?? 2)
+      .forEach(({ notice }) => notice.close());
+  } catch { /* Cleanup is best effort. */ }
+}
+
 self.addEventListener('push', (event) => {
   let payload = {};
   try {
@@ -11,14 +44,22 @@ self.addEventListener('push', (event) => {
 
   if (!allowed.includes(payload.category)) return;
 
-  const title = `NEXO · ${String(payload.title || 'Atualização').slice(0, 90)}`;
+  const title = notificationTitle(payload.title);
   const body = String(payload.body || '').slice(0, 170);
-  event.waitUntil(self.registration.showNotification(title, {
+  event.waitUntil((async () => {
+    if (payload.id && String(payload.id).startsWith('focus-')) {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (windows.some((client) => client.focused)) return;
+    }
+    await self.registration.showNotification(title, {
     body,
     icon: '/logo.png',
-    tag: `nexo-push-${String(payload.id || 'event').slice(0, 80)}`,
+    tag: pushTag(payload),
+    renotify: false,
     data: { category: payload.category },
-  }));
+    });
+    await trimPushNotices(payload.category);
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {

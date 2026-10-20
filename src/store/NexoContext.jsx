@@ -10,6 +10,7 @@ import {
 import { appendCycleEvent, createCycleEvent, normalizeCycleHistory } from '../lib/cycleHistory.js';
 import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
 import { useStored } from '../hooks/useStored';
+import { syncDeviceFocusWindow } from '../lib/authenticatedPushClient.js';
 import { ambientSounds, createCustomSound } from '../models/sound';
 import { normalizeJobSource } from '../lib/jobRecords.js';
 import { addNotification } from '../lib/notificationCenter.js';
@@ -70,6 +71,15 @@ export function NexoProvider({ children }) {
   );
   const pendingRules = getPendingRuleEvents(ruleEvents);
   const pendingRule = pendingRules[0] || null;
+
+  // The server retains this window while the PWA is closed. Never block the timer
+  // on network/auth errors; the user can keep using focus offline.
+  React.useEffect(() => {
+    const until = focusTimer.running && !focusTimer.finished
+      && Number.isSafeInteger(focusTimer.endAt) && focusTimer.endAt > Date.now()
+      ? focusTimer.endAt : null;
+    void syncDeviceFocusWindow(until).catch(() => {});
+  }, [focusTimer.running, focusTimer.endAt, focusTimer.finished]);
 
   React.useEffect(() => {
     const entry = focusFinishedNotice(focusTimer);

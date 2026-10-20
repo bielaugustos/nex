@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { chmodSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
-const TABLES = new Set(['devices', 'invites', 'sessions', 'reminders']);
+const TABLES = new Set(['devices', 'invites', 'sessions', 'reminders', 'deliveryEvents']);
 
 export function openPushStore(filename) {
   if (!filename) throw new Error('Informe o caminho da base SQLite.');
@@ -80,6 +80,7 @@ export function openPushStore(filename) {
   const invites = table('invites');
   const sessions = table('sessions');
   const reminders = table('reminders');
+  const deliveryEvents = table('deliveryEvents');
 
   function expire(now = Date.now()) {
     let deleted = 0;
@@ -99,5 +100,5 @@ export function openPushStore(filename) {
     db.close();
   }
 
-  return { devices, invites, sessions, reminders, expire, close };
+  return { devices, invites, sessions, reminders, deliveryEvents, expire, close };
 }

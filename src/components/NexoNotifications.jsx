@@ -1,8 +1,10 @@
 import React from 'react';
 import {
-  ArrowRight, Bell, CaretDown, CaretUp, Check, ClockCounterClockwise, X,
+  ArrowRight, CaretDown, CaretUp, Check, ClockCounterClockwise, X,
 } from '@phosphor-icons/react';
 import { focusIcons } from './focusIcons.js';
+import { selectVisibleToasts } from '../lib/notificationPriority.js';
+import { shouldDeferDuringFocus, releaseDeferredNotices } from '../lib/focusInterruptionPolicy.js';
 import { useStored } from '../hooks/useStored.js';
 import { useNexo } from '../store/NexoContext.jsx';
 import {
@@ -11,7 +13,9 @@ import {
 } from '../lib/notificationCenter.js';
 import '../styles/nexoNotifications.css';
 import NexoNativeSettings from './NexoNativeSettings.jsx';
-import { normalizeNativeSettings, notifyNativeOnDevice } from '../lib/nativeNotifications.js';
+import {
+  normalizeNativeSettings, notifyNativeOnDevice, shouldPresentLocalNative,
+} from '../lib/nativeNotifications.js';
 import NexoReminderSettings from './NexoReminderSettings.jsx';
 import NexoWebPushSettings from './NexoWebPushSettings.jsx';
 import NexoNotificationPreferences from './NexoNotificationPreferences.jsx';
@@ -39,6 +43,7 @@ export default function NexoNotifications({ navigate }) {
     setNotifications: setStored,
     acknowledgeRule,
     sessions,
+    focusTimer,
   } = useNexo();
   const [nativeSettings] = useStored('native-notification-settings', { enabled: false });
   const [notificationPreferences] = useStored(NOTIFICATION_PREFERENCES_KEY, {});
@@ -48,8 +53,22 @@ export default function NexoNotifications({ navigate }) {
   const [categoryFilter, setCategoryFilter] = React.useState('all');
   const [now, setNow] = React.useState(() => Date.now());
   const [toasts, setToasts] = React.useState([]);
+  const [deferredToastIds, setDeferredToastIds] = React.useState([]);
   const [expandedToastId, setExpandedToastId] = React.useState(null);
   const [completedToastIds, setCompletedToastIds] = React.useState(() => new Set());
+
+  // Toasts are transient while the notification inbox remains persistent.
+  // Expanding a toast pauses its dismissal so actions are accessible.
+  React.useEffect(() => {
+    if (toasts.length === 0) return undefined;
+    const pending = toasts.filter((item) => item.id !== expandedToastId);
+    if (pending.length === 0) return undefined;
+    const timer = window.setTimeout(() => {
+      const ids = new Set(pending.map((item) => item.id));
+      setToasts((current) => current.filter((item) => !ids.has(item.id)));
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [toasts, expandedToastId]);
 
   React.useEffect(() => {
     if (!open) return undefined;
@@ -101,6 +120,46 @@ export default function NexoNotifications({ navigate }) {
     }));
   };
 
+  const toggleFocusCompletion = (item) => {
+    if (item.category !== 'focus') return;
+    setCompletedToastIds((current) => {
+      const next = new Set(current);
+      if (next.has(item.id)) next.delete(item.id);
+      else next.add(item.id);
+      return next;
+    });
+  };
+
+  const dismissToastAfterDelay = (id) => {
+    window.setTimeout(() => {
+      setToasts((current) => current.filter((item) => item.id !== id));
+      setExpandedToastId((current) => (current === id ? null : current));
+      setCompletedToastIds((current) => {
+        if (!current.has(id)) return current;
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
+    }, 2000);
+  };
+
+  React.useEffect(() => {
+    if (focusTimer?.running || deferredToastIds.length === 0) return;
+    const released = releaseDeferredNotices(items, deferredToastIds);
+    if (released.length) {
+      setToasts((current) => selectVisibleToasts([...current, ...released], 3));
+    }
+    setDeferredToastIds([]);
+  }, [focusTimer?.running, items, deferredToastIds]);
+
+  React.useEffect(() => {
+    if (!focusTimer?.running) return;
+    const postponed = toasts.filter((notice) => shouldDeferDuringFocus(notice, focusTimer));
+    if (!postponed.length) return;
+    setDeferredToastIds((queued) => [...new Set([...queued, ...postponed.map((notice) => notice.id)])]);
+    setToasts((current) => current.filter((notice) => !shouldDeferDuringFocus(notice, focusTimer)));
+  }, [focusTimer?.running, toasts]);
+
   React.useEffect(() => {
     const currentIds = new Set(items.map((item) => item.id));
     if (seenNativeIds.current === null) {
@@ -112,47 +171,39 @@ export default function NexoNotifications({ navigate }) {
       && !item.read
       && !item.dismissed
     ));
-    if (newItems.length) {
+    const deferred = newItems.filter((item) => shouldDeferDuringFocus(item, focusTimer));
+    const immediate = newItems.filter((item) => !shouldDeferDuringFocus(item, focusTimer));
+    if (deferred.length) {
+      setDeferredToastIds((queued) => [...new Set([...queued, ...deferred.map((item) => item.id)])]);
+    }
+    if (immediate.length) {
       setToasts((current) => {
         const existing = new Set(current.map((item) => item.id));
-        return [...current, ...newItems.filter((item) => !existing.has(item.id))];
+        return selectVisibleToasts([...current, ...immediate.filter((item) => !existing.has(item.id))], 3);
       });
     }
-    for (const item of newItems) {
+    for (const item of immediate) {
       if (
         nativeEnabled
+        && shouldPresentLocalNative(window)
         && canDisplayNativeNotice(notificationPreferences, item.category)
       ) {
         void notifyNativeOnDevice(item, (target) => navigate(TARGETS[target.category] || 'Foco'));
       }
     }
     seenNativeIds.current = currentIds;
-  }, [items, nativeEnabled, navigate, notificationPreferences]);
+  }, [items, nativeEnabled, navigate, notificationPreferences, focusTimer?.running, focusTimer?.finished]);
 
   return (
     <div className={`nexo-notifications-root${open ? ' is-open' : ''}`}>
-      <button
-        className="nexo-notifications-trigger"
-        type="button"
-        aria-label={`Notificações: ${count} não lidas`}
-        aria-expanded={open}
-        aria-controls="nexo-notifications-panel"
-        onClick={() => setOpen((value) => !value)}
-      >
-        <Bell size={20} aria-hidden="true" />
-        {count > 0 && <span className="nexo-notifications-count">{count > 9 ? '9+' : count}</span>}
-      </button>
       {toasts.length > 0 && (
         <div className="nexo-event-toasts" aria-live="polite">
           {toasts.map((toast) => (
             <div className="nexo-event-toast" role="status" key={toast.id}>
               <div className="nexo-event-toast-copy">
                 {(toast.focusName || toast.goal) && (
-                  <span className="nexo-event-toast-context">
-                    {toast.focusIcon && focusIcons[toast.focusIcon] && (() => {
-                      const FocusIcon = focusIcons[toast.focusIcon];
-                      return <FocusIcon className="nexo-event-toast-focus-icon" size={12} aria-hidden="true" />;
-                    })()}
+                  <div className="nexo-event-toast-title-row">
+                    <span className="nexo-event-toast-context">
                     {toast.focusName && (
                       <span
                         className="nexo-event-toast-focus"
@@ -170,9 +221,12 @@ export default function NexoNotifications({ navigate }) {
                         {toast.goal}
                       </span>
                     )}
-                  </span>
+                    </span>
+                    <ArrowRight className="nexo-event-toast-title-arrow" size={14} aria-hidden="true" />
+                    <strong>{toast.title}</strong>
+                  </div>
                 )}
-                <strong>{toast.title}</strong>
+                {!toast.focusName && !toast.goal && <strong>{toast.title}</strong>}
                 <span>{toast.message}</span>
               </div>
               <div className="nexo-event-toast-actions">
@@ -182,12 +236,17 @@ export default function NexoNotifications({ navigate }) {
                       <ArrowRight size={14} aria-hidden="true" />
                       Abrir
                     </button>
-                    {toast.category === 'habits' && toast.action === 'checklist' && (
+                    {(toast.category === 'focus' || (toast.category === 'habits' && toast.action === 'checklist')) && (
                       <button
                         className={`nexo-event-toast-complete${completedToastIds.has(toast.id) ? ' is-on' : ''}`}
                         type="button"
                         aria-pressed={completedToastIds.has(toast.id)}
-                        onClick={() => confirmToast(toast)}
+                        style={toast.goalColor ? { '--toast-goal-color': toast.goalColor } : undefined}
+                        onClick={() => {
+                          if (toast.category === 'focus') toggleFocusCompletion(toast);
+                          else confirmToast(toast);
+                          dismissToastAfterDelay(toast.id);
+                        }}
                       >
                         <Check size={14} aria-hidden="true" />
                         Concluído
@@ -196,6 +255,10 @@ export default function NexoNotifications({ navigate }) {
                   </div>
                 )}
                 <div className="nexo-event-toast-secondary-actions">
+                  {toast.focusIcon && focusIcons[toast.focusIcon] && (() => {
+                    const FocusIcon = focusIcons[toast.focusIcon];
+                    return <FocusIcon className="nexo-event-toast-action-focus-icon" size={20} aria-hidden="true" />;
+                  })()}
                   <button
                     className="nexo-event-toast-details-toggle"
                     type="button"

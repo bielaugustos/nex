@@ -79,6 +79,53 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .rule-prompt-actions .primary{position:relative;top:4px;width:auto;margin:0;min-height:30px;padding:6px 8px;background:transparent;color:#fff;border-color:#666}
 
+/* Match focus rule prompts to the notification toast surface and actions. */
+.rule-prompt{
+  display:grid;
+  gap:8px;
+  margin:0 0 28px;
+  padding:16px;
+  border:1px solid #2e2e32;
+  border-radius:16px;
+  background:#1a1a1c;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  font-family:'DM Sans',sans-serif;
+}
+.rule-prompt-content{order:1;display:grid;gap:2px;min-width:0}
+.rule-prompt-kicker{margin:0;color:#a1a1aa;font-size:10px;font-weight:500;letter-spacing:.02em;line-height:1.35}
+.rule-prompt strong{display:block;margin:0;color:#f4f4f5;font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.rule-prompt p{margin:2px 0 0;color:#a1a1aa;font-size:10px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+.rule-prompt-actions{order:2;display:flex;align-items:center;justify-content:flex-end;gap:8px;width:100%;margin-top:0}
+.rule-prompt-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:0;
+  min-height:36px;
+  padding:10px 12px;
+  border:1px solid #3a3a3a;
+  border-radius:10px;
+  background:#121212;
+  color:#f4f4f5;
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  line-height:1;
+}
+.rule-prompt-actions button:hover{border-color:var(--color-accent);background:#1e1e1e;color:#f4f4f5}
+.rule-prompt-actions .primary{
+  position:static;
+  width:auto;
+  margin:0;
+  min-height:36px;
+  padding:10px 12px;
+  border:0;
+  background:var(--rule-action-color,var(--color-accent));
+  color:#161616;
+}
+.rule-prompt-actions .primary:hover{border-color:transparent;background:var(--rule-action-color,var(--color-accent));color:#161616}
+
 .switch{width:37px;height:21px;border-radius:20px;background:#e0e2e7;padding:3px;flex-shrink:0}
 
 .switch span{display:block;width:15px;height:15px;background:var(--color-surface-card);border-radius:50%;transition:transform .2s}
@@ -243,9 +290,9 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .focus-environment-section.is-collapsed .focus-environment{gap:0;padding:8px 16px 12px}
 .focus-environment-section.is-collapsed .focus-environment-content{max-height:0;opacity:0;pointer-events:none}
 .focus-environment-field{display:grid;gap:7px;color:var(--color-text-secondary);font-size:10px;font-weight:800}
-.focus-environment-field-title{display:block;font-size:8px;line-height:1.4}
+.focus-environment-field-title{display:block;font-size:10px;line-height:1.4}
 .focus-environment-field-title i{font-style:normal;opacity:.7}
-.focus-environment-field-title small{font-size:8px;font-weight:600;opacity:.62}
+.focus-environment-field-title small{font-size:10px;font-weight:600;opacity:.62}
 .focus-environment-sounds{margin:-6px -8px -8px;padding:6px 8px 8px;overflow:visible}
 .focus-environment-sounds .chip{font-size:10px}
 .focus-environment-field select{width:100%;padding:9px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);color:var(--color-text);font-size:12px}
