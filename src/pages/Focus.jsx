@@ -40,11 +40,6 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
 
   return (
     <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
-      <span className="rule-prompt-kicker">
-        AVISO 1 DE {pendingRules.length} · {pendingRule.category || 'OBJETIVO'}
-      </span>
-      <strong>{pendingRule.ruleName}</strong>
-      <p>{pendingRule.message}</p>
       <div className="rule-prompt-actions">
         {pendingRule.action === 'checklist' && (
           <button
@@ -59,6 +54,13 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
         <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
           Dispensar
         </button>
+      </div>
+      <div className="rule-prompt-content">
+        <span className="rule-prompt-kicker">
+          AVISO 1 DE {pendingRules.length} · {pendingRule.category || 'OBJETIVO'}
+        </span>
+        <strong>{pendingRule.ruleName}</strong>
+        <p>{pendingRule.message}</p>
       </div>
     </section>
   );
@@ -87,7 +89,13 @@ export default function Focus({ onNotice }) {
     dispatchRuleEvent,
     acknowledgeRule,
   } = useNexo();
-  const [goal, setGoal] = useState('Programação');
+  const [lastFocusSelection, setLastFocusSelection] = useStored('focus-last-selection', {
+    mode: 'Foco profundo',
+    goal: 'Programação',
+    focusColor: '#ff7015',
+    focusIcon: null,
+  });
+  const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Programação');
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [selectedPlanId, setSelectedPlanId] = useState(null);
   const isBreak = cycle.phase === 'break';
@@ -96,7 +104,7 @@ export default function Focus({ onNotice }) {
   const plannedBreakRef = useRef(null);
   const cycleControlsRef = useRef(null);
   const wasBreakRef = useRef(false);
-  const [mode, setMode] = useState('Foco profundo');
+  const [mode, setMode] = useState(() => lastFocusSelection?.mode || 'Foco profundo');
   const [modal, setModal] = useState('');
   const [sessionTitle, setSessionTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -122,11 +130,15 @@ export default function Focus({ onNotice }) {
   const sessionSelection = focusTimer.selection;
   const activeMode = sessionSelection?.focusName || mode;
   const activeGoal = sessionSelection?.category || goal;
-  const focusActionColor = activeMode === 'Leve'
+  const customModeColor = customModes.find((item) => item.name === activeMode)?.color;
+  const customModeIcon = customModes.find((item) => item.name === activeMode)?.icon;
+  const focusActionColor = sessionSelection?.focusColor
+    || customModeColor
+    || (activeMode === 'Leve'
     ? '#22c55e'
     : activeMode === 'Estudo'
       ? '#3b82f6'
-      : colors[activeMode] || '#ff7015';
+      : colors[activeMode] || lastFocusSelection?.focusColor || '#ff7015');
 
   const weeklyAttention = useMemo(() => {
     const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -185,6 +197,10 @@ export default function Focus({ onNotice }) {
         id: `end:${focusTimer.endAt ?? focusTimer.totalDuration}:${selection?.focusId ?? selection?.focusName ?? 'focus'}`,
         type: 'focus_end',
         category: selection?.category || goal,
+        focusName: selection?.focusName,
+        focusColor: selection?.focusColor,
+        focusIcon: selection?.focusIcon,
+        goalColor: selection?.goalColor,
       });
       acknowledgeFocusTimerFinish();
     }
@@ -194,6 +210,16 @@ export default function Focus({ onNotice }) {
   const handleModeChange = (m) => {
     if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
     setMode(m);
+    if (m) {
+      const selectedCustomMode = customModes.find((item) => item.name === m);
+      setLastFocusSelection((current) => ({
+        ...current,
+        mode: m,
+        focusColor: selectedCustomMode?.color
+          || (m === 'Leve' ? '#22c55e' : m === 'Estudo' ? '#3b82f6' : '#ff7015'),
+        focusIcon: selectedCustomMode?.icon || null,
+      }));
+    }
     if (!focusTimer.running) {
       setFocusTimerDuration(durations[m] || 1500);
     }
@@ -213,12 +239,19 @@ export default function Focus({ onNotice }) {
           id: `start:${Date.now()}`,
           type: 'focus_start',
           category: goal,
+          focusName: mode,
+          focusColor: focusActionColor,
+          focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
+          goalColor: sessionGoalColor,
         });
       }
       startFocusTimer({
         focusName: mode,
         focusId: customModes.find((item) => item.name === mode)?.id ?? null,
+        focusColor: focusActionColor,
+        focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
         category: goal || 'Programação',
+        goalColor: sessionGoalColor,
         planItemId: planItems.some((item) => item.id === selectedPlanId && !item.completed)
           ? selectedPlanId
           : null,
@@ -263,6 +296,12 @@ export default function Focus({ onNotice }) {
     };
     setCustomModes((items) => [...items, customMode]);
     setMode(trimmedName);
+    setLastFocusSelection((current) => ({
+      ...current,
+      mode: trimmedName,
+      focusColor: newFocusColor,
+      focusIcon: newFocusIcon,
+    }));
     setFocusTimerDuration(duration * 60);
     setNewFocusName('');
     setNewFocusDuration(25);
@@ -277,6 +316,7 @@ export default function Focus({ onNotice }) {
     const newGoal = { id: Date.now(), name: trimmedName, color: newGoalColor };
     setCustomGoals((items) => [...items, newGoal]);
     setGoal(trimmedName);
+    setLastFocusSelection((current) => ({ ...current, goal: trimmedName }));
     setNewGoalName('');
     setNewGoalColor('#06b6d4');
     setModal('');
@@ -285,12 +325,17 @@ export default function Focus({ onNotice }) {
   const complete = () => {
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
     const selection = focusTimer.selection;
+    const selectedMode = selection?.focusName || activeMode;
+    const selectedGoal = selection?.category || activeGoal || 'Programação';
     const session = createSession({
       timestamp: Date.now(),
-      title: sessionTitle || (activeGoal ? `Sessão de ${activeGoal}` : 'Nova sessão'),
-      category: activeGoal || 'Programação',
-      focusName: selection?.focusName || activeMode,
+      title: sessionTitle || (selectedGoal ? `Sessão de ${selectedGoal}` : 'Nova sessão'),
+      category: selectedGoal,
+      focusName: selectedMode,
       focusId: selection?.focusId ?? null,
+      focusColor: selection?.focusColor || focusActionColor,
+      focusIcon: selection?.focusIcon || customModeIcon || null,
+      goalColor: selection?.goalColor || sessionGoalColor,
       actualSeconds,
       allowedCategories: customGoals.map((item) => item.name),
       note: notes || '',
@@ -298,6 +343,12 @@ export default function Focus({ onNotice }) {
       planItemId: selection?.planItemId || null,
     });
     saveSession(session);
+    setLastFocusSelection({
+      mode: selectedMode,
+      goal: selectedGoal,
+      focusColor: selection?.focusColor || focusActionColor,
+      focusIcon: selection?.focusIcon || customModeIcon || null,
+    });
     if (cycle.enabled && actualSeconds > 0) {
       configureCycle(nextCycleAfterFocus(cycle, actualSeconds));
     }
@@ -425,6 +476,7 @@ export default function Focus({ onNotice }) {
                     });
                     if (enabled) {
                       setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
+                      setCycleExpanded(true);
                     }
                   }}
                 />
@@ -746,7 +798,12 @@ export default function Focus({ onNotice }) {
         <GoalSelector
           goals={allGoals}
           goal={activeGoal}
-          onSelect={setGoal}
+          onSelect={(nextGoal) => {
+            setGoal(nextGoal);
+            if (nextGoal) {
+              setLastFocusSelection((current) => ({ ...current, goal: nextGoal }));
+            }
+          }}
           onNewGoal={() => setModal('new-goal')}
           onManageGoals={() => setModal('goal-settings')}
         />

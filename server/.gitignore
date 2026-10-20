@@ -1,0 +1,4 @@
+.nexo-push-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

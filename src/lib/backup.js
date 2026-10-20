@@ -1,4 +1,8 @@
 export const BACKUP_KEYS = [
+  'local-reminder-settings',
+  'notifications',
+  'native-notification-settings',
+  'notification-preferences',
   'rules',
   'rule-events',
   'sessions',
@@ -14,6 +18,7 @@ export const BACKUP_KEYS = [
   'custom-routines',
   'focus-goals',
   'focus-modes',
+  'focus-last-selection',
   'plan-items',
   'diary-entries',
   'period-reviews',
@@ -61,10 +66,10 @@ export function validateBackup(backup) {
 
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
-    if (['rules', 'rule-events', 'sessions', 'jobs', 'job-categories', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes', 'plan-items', 'diary-entries', 'period-reviews'].includes(key) && !Array.isArray(value)) {
+    if (['notifications', 'rules', 'rule-events', 'sessions', 'jobs', 'job-categories', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-modes', 'plan-items', 'diary-entries', 'period-reviews'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
-    if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+    if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'native-notification-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error(`Formato inválido para ${key}`);
     }
   }

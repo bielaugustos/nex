@@ -122,12 +122,22 @@
 .nexo-career-tools-heading small{font-size:11px;line-height:1.4;color:var(--color-text-secondary)}
 .nexo-career-tools-chevron{display:block;flex:0 0 auto;width:18px;height:18px;transition:transform .15s ease;color:var(--color-text-secondary)}
 .nexo-career-tools[open]>.nexo-career-tools-summary .nexo-career-tools-chevron{transform:rotate(180deg)}
+#nexo-career-discovery>.nexo-career-tools-summary>.nexo-career-tools-chevron,
+#nexo-career-organize>.nexo-career-tools-summary>.nexo-career-tools-chevron,
+.nexo-career-tools.is-compact>.nexo-career-tools-summary>.nexo-career-tools-chevron{box-sizing:border-box;width:28px;height:28px;padding:4px;border:1px solid var(--color-border-strong);border-radius:9px;background:var(--color-surface);color:var(--color-accent);display:grid;place-items:center;line-height:0;transition:transform .25s ease,background .2s ease,border-color .2s ease}
+#nexo-career-discovery>.nexo-career-tools-summary>.nexo-career-tools-chevron:hover,
+#nexo-career-organize>.nexo-career-tools-summary>.nexo-career-tools-chevron:hover,
+.nexo-career-tools.is-compact>.nexo-career-tools-summary>.nexo-career-tools-chevron:hover{border-color:var(--color-accent);background:var(--color-bg)}
+#nexo-career-discovery>.nexo-career-tools-summary>.nexo-career-tools-chevron svg,
+#nexo-career-organize>.nexo-career-tools-summary>.nexo-career-tools-chevron svg,
+.nexo-career-tools.is-compact>.nexo-career-tools-summary>.nexo-career-tools-chevron svg{width:8px;height:8px}
 .nexo-career-tools-body{padding:0 12px 12px;min-width:0}
 .nexo-career-tools-body>.nexo-discovery,.nexo-career-tools-body>.nexo-interest-overview,.nexo-career-tools-body>.nexo-discovery-control{margin:6px 0 10px}
 .nexo-career-tools.is-compact{background:var(--color-surface-alt);margin:10px 0}
 .nexo-career-tools.is-compact>.nexo-career-tools-summary{padding:12px}
 .nexo-career-tools.is-compact .nexo-career-tools-body{padding:0 10px 10px}
 .nexo-career-tools.is-compact .nexo-preferences,.nexo-career-tools.is-compact .nexo-external-feed{margin:0}
+.nexo-career-tools.is-compact .nexo-preferences-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:420px){
   .nexo-career-tools{margin:8px 0;border-radius:16px}
   .nexo-career-tools-summary{gap:9px;padding:11px}
@@ -166,7 +176,9 @@
 .nexo-job-text-entry-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nexo-job-text-entry h3{margin:0;font-size:12px}
 .nexo-job-text-entry p{margin:0;color:var(--color-text-secondary);font-size:10px;line-height:1.5}
-.nexo-job-text-entry-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px;border:1px solid var(--color-accent);border-radius:9px;background:transparent;color:var(--color-accent)}
+.nexo-job-text-entry-toggle{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:1px solid var(--color-border-strong);border-radius:9px;background:var(--color-surface);color:var(--color-accent);line-height:0}
+.nexo-job-text-entry-toggle:hover{border-color:var(--color-accent);background:var(--color-bg)}
+.nexo-job-text-entry-toggle svg{width:18px;height:18px}
 .nexo-job-text-entry label{margin-top:3px;color:var(--color-text-secondary);font-size:10px}
 .nexo-job-text-entry textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:110px;padding:9px 10px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-bg);color:var(--color-text);font:inherit;font-size:12px!important;font-weight:400!important;line-height:1.5}
 .nexo-job-text-entry textarea::placeholder{font-size:12px;opacity:.8}

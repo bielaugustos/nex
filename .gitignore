@@ -1,3 +1,5 @@
 node_modules
 patch/
 nex.zip
+server/.nexo-push-data/
+*.sqlite*

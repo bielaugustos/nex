@@ -3,11 +3,22 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  /* NEXO_PUSH_DEV_PROXY_30_2_9 */
+  server: {
+    proxy: {
+      '/api/push': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+        rewrite: (path) => path.replace(/^\/api\/push/, ''),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.png'],
+      includeAssets: ['logo.png', 'nexo-push-worker.js'],
+      workbox: { importScripts: ['nexo-push-worker.js'] },
       manifest: {
         name: 'Nexo • Foco, hábitos e oportunidades',
         short_name: 'Nexo',

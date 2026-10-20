@@ -22,6 +22,7 @@ for (const file of [
   'src/lib/backup.js',
   'vite.config.js',
   'public/logo.png',
+  'public/nexo-push-worker.js',
 ]) {
   check(existsSync(join(root, file)), `Arquivo obrigatório ausente: ${file}`);
 }
@@ -41,6 +42,10 @@ for (const key of [
   'job-preferences',
   'job-interests',
   'job-hidden',
+  'notifications',
+  'native-notification-settings',
+  'local-reminder-settings',
+  'notification-preferences',
   'focus-timer',
 ]) {
   check(backup.includes(`'${key}'`), `Chave crítica ausente do backup: ${key}`);
@@ -48,6 +53,7 @@ for (const key of [
 
 const vite = read('vite.config.js');
 check(vite.includes('VitePWA(') && vite.includes('manifest:'), 'Configuração PWA não encontrada');
+check(vite.includes('/api/push') && vite.includes('127.0.0.1:8787'), 'Proxy Web Push não encontrado');
 
 const tests = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((count, entry) => {
   const path = join(dir, entry.name);

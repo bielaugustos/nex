@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
 import BottomNav from './components/BottomNav.jsx';
+import NexoNotifications from './components/NexoNotifications.jsx';
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
@@ -21,6 +22,36 @@ export default function App() {
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
 
+  useEffect(() => {
+    const target = {
+      focus: 'Foco',
+      habits: 'Regras',
+      journal: 'Notas',
+      career: 'Vagas',
+    }[new URLSearchParams(window.location.search).get('nexoPushCategory')];
+    if (!target) return;
+
+    setTab(target);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('nexoPushCategory');
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  useEffect(() => {
+    const handle = (event) => {
+      if (event.data?.type !== 'NEXO_PUSH_OPEN') return;
+      const target = {
+        focus: 'Foco',
+        habits: 'Regras',
+        journal: 'Notas',
+        career: 'Vagas',
+      }[event.data.category];
+      if (target) setTab(target);
+    };
+    navigator.serviceWorker?.addEventListener('message', handle);
+    return () => navigator.serviceWorker?.removeEventListener('message', handle);
+  }, []);
+
   const Page = pages[tab];
 
   useEffect(() => {
@@ -35,6 +66,7 @@ export default function App() {
     <div className="shell">
       <StorageWarning />
       <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
+      <NexoNotifications navigate={setTab} />
       <BottomNav tab={tab} setTab={setTab} />
       <main
         ref={contentRef}
