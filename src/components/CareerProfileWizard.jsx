@@ -129,7 +129,10 @@ export default function ProfessionalProfile({ profile, onSave, onConsentChange }
               <span className="nexo-career-toggle" aria-hidden="true"><span /></span>
               <span>
                 Comparar meu currículo com vagas da comunidade
-                <small>Usado apenas para calcular compatibilidade textual e priorizar oportunidades.</small>
+                <small>
+                  Usado apenas para calcular compatibilidade textual<br />
+                  e priorizar oportunidades.
+                </small>
               </span>
             </label>
           )}

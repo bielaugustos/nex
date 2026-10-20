@@ -2,6 +2,7 @@ import {
   canAccessJobPortal, isCommunityJob, normalizeProfessionalProfile,
 } from './jobRecords.js';
 import { preferenceSignals } from './jobPreferences.js';
+import { interestSignalsForJob } from './jobInterestSignals.js';
 
 const normalize = (value) => String(value ?? '')
   .normalize('NFD')
@@ -177,7 +178,7 @@ export function rankJobsForProfile(jobs, profile) {
 }
 
 /** Transparent discovery signals, never a claim of professional qualification. */
-export function explainJobRelevance(profile, job, preferences = {}) {
+export function explainJobRelevance(profile, job, preferences = {}, context = {}) {
   if (!isCommunityJob(job)) return { eligible: false, score: 0, reasons: [] };
   const normalizedProfile = normalizeProfessionalProfile(profile);
   if (!normalizedProfile.compatibilityConsent || !canAccessJobPortal(normalizedProfile)) {
@@ -208,6 +209,12 @@ export function explainJobRelevance(profile, job, preferences = {}) {
     });
   }
   reasons.push(...preferenceSignals(job, preferences));
+  reasons.push(...interestSignalsForJob(
+    job,
+    context.jobs,
+    context.interests,
+    preferences.useSavedInterests === true,
+  ));
 
   return {
     eligible: true,
@@ -216,12 +223,12 @@ export function explainJobRelevance(profile, job, preferences = {}) {
   };
 }
 
-export function discoverJobs(jobs, profile, preferences = {}) {
+export function discoverJobs(jobs, profile, preferences = {}, interests = {}) {
   return (Array.isArray(jobs) ? jobs : [])
     .map((job, index) => ({
       job,
       index,
-      relevance: explainJobRelevance(profile, job, preferences),
+      relevance: explainJobRelevance(profile, job, preferences, { jobs, interests }),
     }))
     .filter((entry) => entry.relevance.eligible && entry.relevance.score > 0)
     .sort((left, right) => right.relevance.score - left.relevance.score || left.index - right.index);

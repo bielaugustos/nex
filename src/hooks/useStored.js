@@ -1,25 +1,17 @@
 import React from 'react';
-
-const get = (k, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem('nexo_' + k)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-const set = (k, value) => {
-  try {
-    localStorage.setItem('nexo_' + k, JSON.stringify(value));
-  } catch {}
-};
+import { readStoredValue, writeStoredValue } from '../lib/storageHealth.js';
 
 export const useStored = (key, fallback) => {
-  const [value, setValue] = React.useState(() => get(key, fallback));
+  const initial = React.useRef(null);
+  if (initial.current === null) initial.current = readStoredValue(localStorage, key, fallback);
+  const [value, setValue] = React.useState(() => initial.current.value);
   React.useEffect(() => {
-    set(key, value);
+    if (!initial.current.blocked) writeStoredValue(localStorage, key, value);
   }, [key, value]);
   return [value, setValue];
 };
 
-export const storage = { get, set };
+export const storage = {
+  get: (key, fallback) => readStoredValue(localStorage, key, fallback).value,
+  set: (key, value) => writeStoredValue(localStorage, key, value),
+};

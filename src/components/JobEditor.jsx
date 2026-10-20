@@ -29,6 +29,8 @@ export default function JobEditor({
   ));
   const [categoryManagementOpen, setCategoryManagementOpen] = React.useState(false);
   const [error, setError] = React.useState('');
+  const errorRef = React.useRef(null);
+  React.useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
   const categoryOptions = [...JOB_CATEGORIES, ...customCategories];
   React.useEffect(() => {
     setCategoryEdits(Object.fromEntries(customCategories.map((category) => [category, category])));
@@ -87,15 +89,15 @@ export default function JobEditor({
   };
 
   return (
-    <form className="nexo-job-editor" onSubmit={submit}>
+    <form className="nexo-job-editor" onSubmit={submit} aria-label={job ? 'Editar oportunidade' : 'Cadastrar oportunidade'} noValidate={false}>
       <div className="nexo-job-editor-head">
         <h3>{job ? 'EDITAR OPORTUNIDADE' : 'NOVA OPORTUNIDADE'}</h3>
       </div>
       <label>Cargo *
-        <input required maxLength={120} value={draft.title} onChange={change('title')} placeholder="Ex.: Desenvolvedor Front-End Jr." />
+        <input required autoComplete="off" maxLength={120} value={draft.title} onChange={change('title')} placeholder="Ex.: Desenvolvedor Front-End Jr." />
       </label>
       <label>Empresa *
-        <input required maxLength={120} value={draft.company} onChange={change('company')} placeholder="Nome da empresa" />
+        <input required autoComplete="organization" maxLength={120} value={draft.company} onChange={change('company')} placeholder="Nome da empresa" />
       </label>
       <label>Localização
         <input maxLength={120} value={draft.location} onChange={change('location')} placeholder="Cidade, estado ou remoto" />
@@ -191,7 +193,7 @@ export default function JobEditor({
         </label>
       </div>
       <label>Link da vaga
-        <input type="url" value={draft.url} onChange={change('url')} placeholder="https://..." />
+        <input type="url" inputMode="url" autoComplete="url" value={draft.url} onChange={change('url')} placeholder="https://..." />
       </label>
       <label>Descrição
         <textarea rows={3} maxLength={3000} value={draft.description} onChange={change('description')} placeholder="Requisitos e responsabilidades" />
@@ -201,7 +203,7 @@ export default function JobEditor({
           {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
         </select>
       </label>
-      {error && <p className="nexo-job-error" role="alert">{error}</p>}
+      {error && <p className="nexo-job-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}
       <div className="nexo-job-editor-actions">
         <button type="button" onClick={onCancel}>Cancelar</button>
         <button type="submit">{job ? 'Salvar alterações' : 'Salvar vaga'}</button>
