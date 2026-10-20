@@ -100,3 +100,15 @@ export async function removeDevice(deviceId) {
   }
   return result;
 }
+
+/** Synchronize this browser's focus window; absence of a subscription is a no-op. */
+export async function syncDeviceFocusWindow(until) {
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker?.ready) return false;
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager?.getSubscription();
+  if (!subscription) return false;
+  const deviceId = await localDeviceId(subscription.endpoint);
+  if (!deviceId) return false;
+  await request('/devices/focus-window', 'PUT', { deviceId, until });
+  return true;
+}

@@ -12,6 +12,7 @@ import {
 } from './sessionPolicy.mjs';
 import { openPushStore } from './persistentStore.mjs';
 import { dispatchReminders, validReminder } from './reminderScheduler.mjs';
+import { createDeliveryDiagnostics } from './deliveryDiagnostics.mjs';
 
 const {
   VAPID_PUBLIC_KEY,
@@ -51,7 +52,8 @@ const defaultDbPath = fileURLToPath(
 const pushStore = openPushStore(
   process.env.NEXO_PUSH_DB_PATH || defaultDbPath,
 );
-const { devices, invites, sessions, reminders } = pushStore;
+const { devices, invites, sessions, reminders, deliveryEvents } = pushStore;
+const deliveryDiagnostics = createDeliveryDiagnostics(deliveryEvents);
 const lastProbeByDevice = new Map();
 let reminderTickRunning = false;
 pushStore.expire();
@@ -278,6 +280,31 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    // Device-specific focus window; only the authenticated owner may update it.
+    if (request.method === 'PUT' && request.url === '/devices/focus-window') {
+      if (!ownerId) {
+        reply(response, 403, { error: 'Sessão de usuário necessária.' });
+        return;
+      }
+      const input = await body(request);
+      const found = ownedDevice(ownerId, input.deviceId);
+      if (!found) {
+        reply(response, 404, { error: 'Dispositivo não encontrado.' });
+        return;
+      }
+      const until = input.until;
+      const now = Date.now();
+      if (until !== null && (typeof until !== 'number'
+        || !Number.isSafeInteger(until) || until <= now
+        || until > now + 24 * 60 * 60 * 1000)) {
+        reply(response, 400, { error: 'Prazo de foco inválido.' });
+        return;
+      }
+      devices.set(found[0], { ...found[1], focusUntil: until });
+      reply(response, 200, { updated: true, focusUntil: until });
+      return;
+    }
+
     if (request.method === 'PATCH' && request.url === '/devices/preferences') {
       if (!ownerId) {
         reply(response, 403, { error: 'Sessão de usuário necessária.' });
@@ -360,6 +387,14 @@ const server = http.createServer(async (request, response) => {
         time: input.time,
         enabled: input.enabled,
         lastSlot: previous?.time === input.time ? previous.lastSlot : null,
+        // Editing a reminder cancels queued delivery from its previous schedule.
+        ...(previous?.time === input.time && input.enabled ? {
+          pendingSlot: previous.pendingSlot ?? null,
+          deferredSlot: previous.deferredSlot ?? null,
+          pendingSince: previous.pendingSince ?? null,
+          retryCount: previous.retryCount ?? 0,
+          nextAttemptAt: previous.nextAttemptAt ?? null,
+        } : {}),
       });
       reply(response, 200, { updated: true });
       return;
@@ -442,6 +477,20 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === 'GET' && request.url.startsWith('/admin/delivery-diagnostics')) {
+      if (!admin) {
+        reply(response, 403, { error: 'Administração necessária.' });
+        return;
+      }
+      const url = new URL(request.url, 'http://localhost');
+      if (url.pathname !== '/admin/delivery-diagnostics') {
+        reply(response, 404, { error: 'Rota não encontrada.' });
+        return;
+      }
+      reply(response, 200, deliveryDiagnostics.report(url.searchParams.get('limit') || 30));
+      return;
+    }
+
     if (request.method === 'POST' && request.url === '/admin/test') {
       if (!admin) {
         reply(response, 403, { error: 'Administração necessária.' });
@@ -506,13 +555,14 @@ async function tickReminders() {
     await dispatchReminders({
       reminders,
       devices,
-      send: (subscription, category) => webpush.sendNotification(
+      onEvent: deliveryDiagnostics.record,
+      send: (subscription, category, deliveryKey, notification = {}) => webpush.sendNotification(
         subscription,
         JSON.stringify({
-          id: randomUUID(),
+          id: createHash('sha256').update(deliveryKey).digest('hex').slice(0, 32),
           category,
-          title: 'NEXO · Lembrete',
-          body: 'Você tem uma atividade planejada no NEXO.',
+          title: notification.title || 'NEXO · Lembrete',
+          body: notification.body || 'Você tem uma atividade planejada no NEXO.',
         }),
       ),
     });

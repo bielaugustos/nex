@@ -14,6 +14,7 @@ export default function FinishSessionDialog({
   onRatingChange,
   onSave,
   onDiscard,
+  requireRating = false,
 }) {
   const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
 
@@ -44,7 +45,7 @@ export default function FinishSessionDialog({
         />
       </label>
       <fieldset className="rating">
-        <legend>Avaliação</legend>
+        <legend>Avaliação {requireRating ? "· obrigatória para concluir a introdução" : ""}</legend>
         <div className="rating-options">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -67,7 +68,7 @@ export default function FinishSessionDialog({
         </div>
       </fieldset>
       <div className="session-actions">
-        <button className="primary focus-settings-save" onClick={onSave}>
+        <button className="primary focus-settings-save" onClick={onSave} disabled={requireRating && rating == null}>
           <Check size={17} /> Salvar em Notas
         </button>
         <button className="secondary focus-settings-save" onClick={onDiscard}>

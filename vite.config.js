@@ -13,6 +13,16 @@ export default defineConfig({
       },
     },
   },
+  // Same-origin Web Push API during `vite preview` (production-like validation).
+  preview: {
+    proxy: {
+      '/api/push': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+        rewrite: (path) => path.replace(/^\/api\/push/, ''),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({

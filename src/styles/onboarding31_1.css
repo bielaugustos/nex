@@ -1,0 +1,22 @@
+/* Etapa 31.1 — introdução guiada, isolada da experiência já homologada */
+.nexo-welcome{max-width:620px;margin:24px auto 48px;padding:clamp(24px,5vw,44px);border:1px solid var(--color-border);border-radius:24px;background:var(--color-surface-card);display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left}
+.nexo-welcome-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--color-accent)}
+.nexo-welcome h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.14}
+.nexo-welcome p{margin:0;color:var(--color-text-secondary);font-size:14px;line-height:1.6}
+.nexo-welcome-form{display:flex;flex-direction:column;gap:12px}
+.nexo-welcome-form label{font-size:13px;font-weight:750;margin-top:8px}
+.nexo-welcome-form input,.nexo-welcome-form select{width:100%;padding:14px;border:1px solid var(--color-border);border-radius:13px;background:var(--color-surface-alt);color:var(--color-text-primary);font:inherit;font-size:12px!important}
+.nexo-welcome-form input::placeholder{font-size:12px!important}
+.nexo-welcome-select{position:relative}
+.nexo-welcome-select::after{content:'';position:absolute;right:18px;top:50%;width:6px;height:6px;border-right:1px solid var(--color-text-secondary);border-bottom:1px solid var(--color-text-secondary);transform:translateY(-65%) rotate(45deg);pointer-events:none}
+.nexo-welcome-select select{appearance:none;padding-right:42px}
+.nexo-welcome-form .primary{background:var(--color-accent);color:#161616;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:400;margin-top:10px}
+.nexo-welcome-controls .primary{padding:14px;border-radius:14px;margin-top:10px}
+.nexo-welcome-controls .nexo-welcome-start-button{background:var(--color-accent);color:#161616;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:700;margin-top:10px}
+.nexo-welcome-skip{align-self:center;border:0;background:transparent;color:var(--color-text-secondary);text-decoration:underline;cursor:pointer;padding:8px;font-size:12px}
+.nexo-welcome-start-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nexo-welcome-timer{width:100%;max-width:360px;align-self:center}
+.nexo-welcome-controls{display:flex;flex-wrap:wrap;gap:10px}
+.nexo-welcome-controls button{flex:1;min-width:155px}
+.nexo-welcome-controls .secondary{font-size:11px}
+.nexo-welcome small{font-size:11px;color:var(--color-text-secondary);line-height:1.5}

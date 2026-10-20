@@ -1,9 +1,6 @@
 .nexo-notifications-root{position:relative;z-index:30;isolation:isolate;display:block;height:0;background:transparent}
 .nexo-notifications-root::before{display:none}
-.nexo-notifications-trigger{display:none}
-.nexo-notifications-trigger:hover{border-color:var(--color-accent);background:var(--color-surface-alt);color:var(--color-accent)}
-.nexo-notifications-count{position:absolute;right:-3px;top:-5px;min-width:20px;height:20px;border-radius:99px;background:var(--color-accent);color:var(--color-text-dark);font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 3px}
-.nexo-notifications-panel{position:absolute;top:57px;right:12px;left:12px;max-width:430px;max-height:min(75dvh,680px);overflow:auto;background:#121212;border:1px solid var(--color-border);border-radius:22px;box-shadow:0 18px 44px #000b;padding:16px;z-index:40;color:var(--color-text)}
+.nexo-notifications-panel{position:absolute;top:48px;right:0;left:auto;width:min(calc(100vw - 24px),430px);max-height:min(75dvh,680px);overflow:auto;background:#121212;border:1px solid var(--color-border);border-radius:22px;box-shadow:0 18px 44px #000b;padding:16px;z-index:40;color:var(--color-text)}
 .nexo-notifications-heading{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:3px 4px 14px}
 .nexo-notifications-heading strong{font-size:15px;font-weight:800}.nexo-notifications-heading p,.nexo-notifications-empty{color:var(--color-text-secondary);font-size:11px;line-height:1.5;margin:5px 0 0}
 .nexo-notifications-heading button{position:relative;z-index:1;border:1px solid var(--color-border);border-radius:9px;background:#1E1E1E;color:var(--color-text);min-width:38px;min-height:38px;display:grid;place-items:center}
@@ -56,5 +53,68 @@
 .nexo-event-toast-details-toggle{width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px;flex:0 0 32px!important;padding:0!important;background:#121212!important;color:#fff!important}
 .nexo-event-toast-details-toggle:hover{color:#fff!important}
 .nexo-event-toast-close{display:grid!important;place-items:center;width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px;padding:0!important;flex:0 0 32px!important;background:#121212!important}
-@media(max-width:380px){.nexo-notifications-panel{left:5px;right:5px;padding:10px}.nexo-notification-card{padding:13px 11px}}
+@media(max-width:380px){.nexo-notifications-panel{left:auto;right:0;width:calc(100vw - 24px);padding:10px}.nexo-notification-card{padding:13px 11px}}
 @media(max-width:480px){.nexo-event-toast{padding:12px 14px}.nexo-event-toast-actions{gap:3px}.nexo-event-toast button{padding-inline:3px;font-size:9px}}
+
+/* 30.12 — compact, non-blocking notification overlay; never replace native OS styles. */
+.nexo-event-toasts{width:min(440px,calc(100vw - 24px));bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none;overflow:visible}
+.nexo-event-toast{pointer-events:auto;width:100%;border-color:#ff701580;border-radius:14px;box-shadow:0 12px 32px #0007}
+@media(max-width:480px){.nexo-event-toasts{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 20px)}}
+
+/* Visual language shared with the notification card reference. */
+.nexo-event-toast{
+  --ntf-bg:#1a1a1c;
+  --ntf-border:#2e2e32;
+  --ntf-text:#f4f4f5;
+  --ntf-text-muted:#a1a1aa;
+  --ntf-surface:#27272a;
+  --ntf-surface-hover:#323236;
+  --ntf-accent:#f97316;
+  --ntf-accent-hover:#fb923c;
+  --ntf-accent-text:#fdba74;
+  --ntf-accent-soft:rgba(249,115,22,.14);
+  --ntf-on-accent:#1f1300;
+  --ntf-shadow:0 8px 24px rgba(0,0,0,.45);
+  box-sizing:border-box;
+  max-width:440px;
+  padding:16px;
+  background:var(--ntf-bg);
+  color:var(--ntf-text);
+  border:1px solid var(--ntf-border);
+  border-radius:16px;
+  box-shadow:var(--ntf-shadow);
+  font-family:'DM Sans',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.nexo-event-toast *,
+.nexo-event-toast *::before,
+.nexo-event-toast *::after{box-sizing:border-box}
+.nexo-event-toast-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nexo-event-toast-copy .nexo-event-toast-title-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.nexo-event-toast-copy .nexo-event-toast-context{display:inline-flex;align-items:center;gap:6px;margin-bottom:0;color:var(--ntf-text-muted);font-size:10px;font-weight:500;letter-spacing:.02em}
+.nexo-event-toast-copy .nexo-event-toast-focus,.nexo-event-toast-copy .nexo-event-toast-goal{font-size:10px;font-weight:600}
+.nexo-event-toast-title-arrow{flex:none;color:var(--ntf-text-muted)}
+.nexo-event-toast-copy strong{margin:0;color:var(--ntf-text);font-size:12px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.nexo-event-toast-copy>span:last-child{margin:2px 0 0;color:var(--ntf-text-muted);font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+.nexo-event-toast-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:0;padding-top:0}
+.nexo-event-toast-primary-actions,.nexo-event-toast-secondary-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.nexo-event-toast button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--ntf-surface);color:var(--ntf-text);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;line-height:1;cursor:pointer;transition:background-color .15s,transform .05s}
+.nexo-event-toast button:hover{border-color:transparent;background:var(--ntf-surface-hover);color:var(--ntf-text)}
+.nexo-event-toast button:active{transform:scale(.98)}
+.nexo-event-toast-primary-actions>button{min-width:0;min-height:36px;padding:10px 12px;background:var(--color-accent)!important;color:#161616!important;border:0!important;border-radius:10px!important;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;flex:0 0 auto}
+.nexo-event-toast-primary-actions>button:hover{background:var(--color-accent)!important;color:#161616!important}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete{min-width:0;border:0!important;border-radius:10px!important;background:var(--color-accent)!important;color:#161616!important;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete.is-on{border:0!important;padding:10px 12px;background:var(--color-accent)!important;color:#161616!important}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete:hover{background:var(--color-accent)!important;color:#161616!important}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete.is-on,
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete.is-on:hover{border:3px solid color-mix(in srgb,var(--toast-goal-color,var(--color-accent)) 65%,white)!important;padding:7px 10px;background:var(--toast-goal-color,var(--color-accent))!important;color:var(--color-surface-card)!important}
+.nexo-event-toast-secondary-actions{order:-1;margin-right:auto}
+.nexo-event-toast-action-focus-icon{flex:none;width:36px;height:36px;padding:8px;border:1px solid var(--ntf-border);border-radius:10px;background:var(--ntf-accent-soft);color:var(--ntf-accent-text)}
+.nexo-event-toast-details-toggle,.nexo-event-toast-close{width:36px;min-width:36px;max-width:36px;height:36px;min-height:36px;padding:0!important;flex:0 0 36px!important;border:1px solid var(--ntf-border)!important;border-radius:8px!important;background:#121212!important;color:var(--ntf-text-muted)!important;font-family:'DM Sans',sans-serif}
+.nexo-event-toast-details-toggle:hover,.nexo-event-toast-close:hover{border-color:var(--ntf-accent)!important;background:var(--ntf-surface-hover)!important;color:var(--ntf-text)!important}
+.nexo-event-toast button:focus-visible{outline:2px solid var(--ntf-accent);outline-offset:2px}
+@media(max-width:360px){
+  .nexo-event-toast-actions{align-items:stretch;flex-direction:column-reverse}
+  .nexo-event-toast-primary-actions,.nexo-event-toast-secondary-actions{width:100%}
+  .nexo-event-toast-primary-actions>button{flex:1}
+}
