@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle, NotePencil } from '@phosphor-icons/react';
 import {
   addApplicationNote, changeStage, nextStage, normalizeEvents, stageOf, STAGES,
 } from '../lib/applicationTracking.js';
@@ -21,6 +21,7 @@ export default function ApplicationTracker({ job, onChange }) {
   const isInitialStage = stage === 'Disponível';
   const isClosedStage = stage === 'Encerrada';
   const isClosingInterview = stage === 'Entrevista' && stageOf(job) === 'Entrevista';
+  const isObservationAction = !isInitialStage && !isClosedStage && !isClosingInterview && stage === stageOf(job);
 
   React.useEffect(() => {
     setStage(stageOf(job));
@@ -101,13 +102,31 @@ export default function ApplicationTracker({ job, onChange }) {
         )}
         {error && <p className="nexo-job-error" role="alert">{error}</p>}
         {!isClosedStage && (
-          <button type="submit" className={isInitialStage ? 'nexo-application-advance' : ''}>
+          <button
+            type="submit"
+            className={isInitialStage || isObservationAction || isClosingInterview
+              ? `${isInitialStage
+                ? 'nexo-application-advance'
+                : isObservationAction
+                  ? 'nexo-application-observation'
+                  : 'nexo-application-close'} nexo-welcome-start-button nexo-welcome-neobrutalist-button`
+              : ''}
+          >
             {isInitialStage ? (
               <>
                 Avançar etapa
-                <ArrowRight size={16} aria-hidden="true" />
+                <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                  <ArrowRight size={11} aria-hidden="true" />
+                </span>
               </>
-            ) : isClosingInterview ? 'Encerrar acompanhamento' : stage !== stageOf(job) ? 'Salvar acompanhamento' : 'Registrar observação'}
+            ) : isClosingInterview ? 'Encerrar acompanhamento' : stage !== stageOf(job) ? 'Salvar acompanhamento' : (
+              <>
+                Registrar observação
+                <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                  <NotePencil size={11} aria-hidden="true" />
+                </span>
+              </>
+            )}
           </button>
         )}
       </form>

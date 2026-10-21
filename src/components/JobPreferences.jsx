@@ -32,7 +32,15 @@ export default function JobPreferences({ value, onChange }) {
     <section className="nexo-preferences" aria-label="Preferências de oportunidades">
       <div className="nexo-preferences-heading">
         <div><strong ref={headingRef} tabIndex={-1}>Minhas preferências</strong><p>Personalize a ordem das sugestões. Tudo fica neste dispositivo.</p></div>
-        {!editing && <button type="button" onClick={() => setEditing(true)}>Editar preferências</button>}
+        {!editing && (
+          <button
+            type="button"
+            className="nexo-jobs-edit-button"
+            onClick={() => setEditing(true)}
+          >
+            Editar preferências
+          </button>
+        )}
       </div>
       {editing ? (
         <form aria-label="Editar preferências de oportunidades" onSubmit={(event) => {
@@ -75,7 +83,7 @@ export default function JobPreferences({ value, onChange }) {
             </label>
           </div>
           <div className="nexo-preferences-actions">
-            <button type="submit">Salvar preferências</button>
+            <button type="submit" className="nexo-jobs-edit-button">Salvar preferências</button>
           </div>
         </form>
       ) : (

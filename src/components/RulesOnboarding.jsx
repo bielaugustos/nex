@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BellRinging, Cake, CheckCircle, Timer } from '@phosphor-icons/react';
+import { BellRinging, CheckCircle, Timer } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
 import '../styles/rulesOnboarding31_3.css';
 
@@ -66,8 +66,7 @@ export default function RulesOnboarding({ onFinish }) {
   return (
     <section className="rules-onboarding" aria-label="Conhecendo as Regras">
       <div className="rules-onboarding-heading">
-        <span className="rules-onboarding-mark"><Cake size={26} weight="duotone" /></span>
-        <span className="rules-onboarding-step">CONHEÇA AS REGRAS · 1 MINUTO</span>
+        <span className="rules-onboarding-step">NEXO · PRIMEIROS PASSOS</span>
       </div>
       {status === 'intro' ? (
         <>

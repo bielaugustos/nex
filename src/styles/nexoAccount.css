@@ -1,0 +1,22 @@
+/* Conta opcional: não altera os módulos nem o armazenamento local. */
+.nexo-account{padding:12px 24px 0;position:relative;z-index:2}
+.nexo-welcome .nexo-account{padding:0}
+.nexo-account-trigger{background:var(--color-accent,#f97316);border:3px solid var(--color-bg,#121212);border-radius:6px;box-shadow:-4px 4px 0 var(--color-bg,#121212);color:#121212;padding:8px 12px;width:100%;font-size:12px;font-weight:400;line-height:1;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.nexo-account-trigger:hover{transform:translate(-2px,2px);box-shadow:-2px 2px 0 var(--color-bg,#121212);background:#ea6317}
+.nexo-account-trigger:active{transform:translate(-4px,4px);box-shadow:0 0 0 var(--color-bg,#121212)}
+.nexo-account-trigger:focus-visible{outline:2px solid var(--color-text,#fff);outline-offset:3px}
+.nexo-account-trigger span{font-size:16px;line-height:.8}
+.nexo-account-panel{margin-top:12px;background:var(--color-surface-card,#27272a);border:3px solid var(--color-bg,#121212);border-radius:6px;box-shadow:-4px 4px 0 var(--color-bg,#121212);padding:17px;display:grid;gap:12px;color:var(--color-text-primary,#f5f5f5)}
+.nexo-account-panel h2{font-size:17px;line-height:1.2;margin:0}
+.nexo-account-panel p{font-size:12px;color:var(--color-text-secondary,#b4b4b4);line-height:1.6;margin:0;overflow-wrap:anywhere}
+.nexo-account-panel form{display:grid;gap:8px}
+.nexo-account-panel label{font-size:12px;font-weight:700}
+.nexo-account-panel input{min-width:0;width:100%;background:var(--color-bg,#18181b);color:inherit;border:0;border-radius:6px;box-shadow:none;padding:10px 12px;box-sizing:border-box;font:inherit;font-size:12px}
+.nexo-account-panel input:focus-visible{outline:2px solid var(--color-accent,#f97316);outline-offset:3px}
+.nexo-account-panel button:not(.nexo-account-secondary){min-height:38px;padding:7px 14px;background:#f97316;border:3px solid var(--color-bg,#121212);border-radius:6px;box-shadow:-4px 4px 0 var(--color-bg,#121212);color:#18181b;font-weight:400;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.nexo-account-panel .nexo-account-submit{font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px}
+.nexo-account-panel button:not(.nexo-account-secondary):hover:not(:disabled){transform:translate(-2px,2px);box-shadow:-2px 2px 0 var(--color-bg,#121212);background:#ea6317}
+.nexo-account-panel button:not(.nexo-account-secondary):active:not(:disabled){transform:translate(-4px,4px);box-shadow:0 0 0 var(--color-bg,#121212)}
+.nexo-account-panel button:disabled{opacity:.6;cursor:wait}
+.nexo-account-panel .nexo-account-secondary{background:transparent;color:var(--color-text-secondary,#b4b4b4);border:0;border-radius:0;padding:8px 0;text-align:left;text-decoration:underline;cursor:pointer}
+.nexo-account-panel .nexo-account-secondary:hover{color:var(--color-accent,#f97316)}

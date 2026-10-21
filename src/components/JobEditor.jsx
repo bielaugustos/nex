@@ -1,5 +1,5 @@
 import React from 'react';
-import { FloppyDisk, Plus, Trash } from '@phosphor-icons/react';
+import { Check, FloppyDisk, Plus, Trash } from '@phosphor-icons/react';
 import { JOB_CATEGORIES, JOB_MODALITIES, JOB_STATUSES, validateJob } from '../lib/jobRecords.js';
 
 const EMPTY = {
@@ -205,8 +205,15 @@ export default function JobEditor({
       </label>
       {error && <p className="nexo-job-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}
       <div className="nexo-job-editor-actions">
-        <button type="button" onClick={onCancel}>Cancelar</button>
-        <button type="submit">{job ? 'Salvar alterações' : 'Salvar vaga'}</button>
+        <button
+          type="submit"
+          className={`primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button${job ? ' nexo-job-editor-save-changes' : ''}`}
+        >
+          {job ? 'Salvar alterações' : 'Salvar vaga'}
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            {job ? <Check size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
+          </span>
+        </button>
       </div>
     </form>
   );

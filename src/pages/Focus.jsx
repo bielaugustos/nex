@@ -15,6 +15,7 @@ import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
 import CycleStepper from '../components/CycleStepper';
+import NexoAccount from '../components/NexoAccount.jsx';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { currentStreak, sessionMinutes } from '../lib/analytics.js';
@@ -563,6 +564,7 @@ export default function Focus({ onNotice }) {
                       <p>Seu registro fica salvo no aplicativo para acompanhar seu progresso depois.</p>
                     </div>
                   </details>
+                  <NexoAccount />
                   <button
                     type="submit"
                     className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"

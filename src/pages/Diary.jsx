@@ -8,6 +8,7 @@ import DiaryNotes from '../components/DiaryNotes.jsx';
 import DiaryCalendar from '../components/DiaryCalendar.jsx';
 import AttentionConsistency from '../components/AttentionConsistency.jsx';
 import PeriodReviews from '../components/PeriodReviews.jsx';
+import NexoPlusOffer from '../components/NexoPlusOffer.jsx';
 import SessionEntry from '../components/SessionEntry';
 import Modal from '../components/Modal';
 import EditSessionDialog from '../components/EditSessionDialog';
@@ -187,6 +188,7 @@ export default function Diary() {
       {view === 'analises' && (
         <div className="diary-workspace-content" id="diary-analises">
           <p className="diary-workspace-intro">Indicadores para entender seus padrões, sem sobrecarregar a rotina.</p>
+          <NexoPlusOffer />
           <WeeklyStats seconds={weeklySeconds} trend={ratingSummary} bars={bars} activity={activity} />
           <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
           <AttentionConsistency sessions={sessions} />

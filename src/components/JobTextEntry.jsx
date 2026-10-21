@@ -64,7 +64,12 @@ export default function JobTextEntry({ onCreateJob }) {
             placeholder={'Desenvolvedor Front-End\nEmpresa: Exemplo\nLocal: Remoto\nModalidade: Remoto\nSalário: R$ 4.500'}
             rows={5}
           />
-          <button type="button" onClick={analyze} disabled={!text.trim()}>
+          <button
+            type="button"
+            className="nexo-jobs-edit-button"
+            onClick={analyze}
+            disabled={!text.trim()}
+          >
             Organizar informações
           </button>
           {error && <p role="alert" className="nexo-job-text-entry-error">{error}</p>}
@@ -78,7 +83,9 @@ export default function JobTextEntry({ onCreateJob }) {
                 <div><dt>Modalidade</dt><dd>{preview.modality}</dd></div>
                 <div><dt>Remuneração</dt><dd>{preview.salary || 'Não informada'}</dd></div>
               </dl>
-              <button type="button" onClick={create}>Revisar e editar vaga</button>
+              <button type="button" className="nexo-jobs-edit-button" onClick={create}>
+                Revisar e editar vaga
+              </button>
             </div>
           )}
         </>

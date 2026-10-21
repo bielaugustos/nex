@@ -32,6 +32,9 @@ import {
   diversifyRecommendations, isJobHidden, normalizeHiddenJobs, setJobHidden,
 } from '../lib/jobDiscoveryControls.js';
 import CareerApplicationPreparation from '../components/CareerApplicationPreparation.jsx';
+import {
+  appendJobEvent, normalizeJobEvents, summarizeJobEvents, JOB_EVENT_TYPES, JOB_EVENT_LABELS,
+} from '../lib/jobObservability.js';
 import '../styles/jobPortal.css';
 
 export default function Jobs() {
@@ -54,6 +57,11 @@ export default function Jobs() {
     [storedInterests],
   );
   const [savedOnly, setSavedOnly] = React.useState(false);
+  const [storedJobEvents, setStoredJobEvents] = useStored('job-observability-local-v1', []);
+  const [showObservability, setShowObservability] = React.useState(false);
+  const jobEvents = React.useMemo(() => normalizeJobEvents(storedJobEvents), [storedJobEvents]);
+  const eventCounts = React.useMemo(() => summarizeJobEvents(jobEvents), [jobEvents]);
+  const recordJobEvent = (type, job) => setStoredJobEvents((current) => appendJobEvent(current, type, job.id));
   const [storedHiddenJobs, setStoredHiddenJobs] = useStored('job-hidden', {});
   const hiddenJobs = React.useMemo(
     () => normalizeHiddenJobs(storedHiddenJobs),
@@ -158,9 +166,15 @@ export default function Jobs() {
       setJobs((current) => current.map((job) => (
         job.id === editor.job.id ? editJob(job, values) : job
       )));
-      setNotice('Oportunidade atualizada localmente.');
+      recordJobEvent(JOB_EVENT_TYPES.UPDATED, editor.job);
+      setNotice({
+        title: 'Oportunidade atualizada localmente',
+        message: 'Oportunidade atualizada localmente',
+      });
     } else {
-      setJobs((current) => [createJob(values), ...current]);
+      const created = createJob(values);
+      setJobs((current) => [created, ...current]);
+      recordJobEvent(JOB_EVENT_TYPES.CREATED, created);
       setNotice('Oportunidade cadastrada localmente.');
     }
     setEditor(null);
@@ -199,6 +213,7 @@ export default function Jobs() {
     if (!isManualJob(job)) return;
     if (!window.confirm(`Excluir a vaga "${job.title}"?`)) return;
     setJobs((current) => current.filter((item) => item.id !== job.id));
+    recordJobEvent(JOB_EVENT_TYPES.REMOVED, job);
     setExpanded(null);
     setNotice('Vaga excluída.');
   };
@@ -211,9 +226,10 @@ export default function Jobs() {
       updateJob(
         setCommunityVisibility(job, nextVisible),
         nextVisible
-          ? 'Vaga visível localmente na comunidade.'
-          : 'Vaga removida da visualização da comunidade.',
+          ? { title: 'Vaga visível na comunidade', message: 'Vaga visível na comunidade' }
+          : { title: 'Vaga removida da comunidade', message: 'Vaga removida da comunidade' },
       );
+      recordJobEvent(nextVisible ? JOB_EVENT_TYPES.PUBLISHED : JOB_EVENT_TYPES.UNSHARED, job);
       setExpanded(null);
     } catch (cause) {
       setNotice(cause.message);
@@ -236,7 +252,7 @@ export default function Jobs() {
   };
 
   return (
-    <section className="nexo-jobs-portal">
+    <section className={`nexo-jobs-portal${journey === 'onboarding' ? ' nexo-jobs-first-visit' : ''}`}>
       <header className="nexo-jobs-header">
         <span>CARREIRA</span>
         <h2>Sua jornada profissional.</h2>
@@ -251,7 +267,10 @@ export default function Jobs() {
         onSave={(value) => {
           setProfessionalProfile(value);
           setShowCareerGuide(true);
-          setNotice('Perfil profissional salvo localmente.');
+          setNotice({
+            title: 'Perfil profissional salvo localmente',
+            message: 'Perfil profissional salvo localmente',
+          });
         }}
       />
       {showCareerGuide && journey === 'employment' && portalReady && (
@@ -313,6 +332,47 @@ export default function Jobs() {
       )}
       {portalReady && (
         <>
+          <section className="nexo-job-observability" aria-label="Observabilidade local de vagas">
+            <div className="nexo-job-observability-head">
+              <div>
+                <span>RELATÓRIO LOCAL</span>
+                <h3>Atividade das vagas</h3>
+                <p>Ações registradas neste dispositivo. Não são números de alcance público, visitantes únicos ou candidaturas.</p>
+              </div>
+              <button
+                type="button"
+                className="nexo-jobs-report-button"
+                aria-expanded={showObservability}
+                onClick={() => setShowObservability((value) => !value)}
+              >
+                {showObservability ? 'Ocultar' : 'Ver relatório'}
+              </button>
+            </div>
+            {showObservability && (
+              <div className="nexo-job-observability-body">
+                <div className="nexo-job-observability-grid">
+                  {[
+                    ['Criadas', eventCounts.job_created],
+                    ['Disponibilizadas localmente', eventCounts.job_shared_locally],
+                    ['Detalhes abertos', eventCounts.job_details_opened],
+                    ['Links externos acionados', eventCounts.job_external_link_clicked],
+                  ].map(([label, total]) => (
+                    <div key={label}><strong>{total}</strong><span>{label}</span></div>
+                  ))}
+                </div>
+                <h4>Atividade recente</h4>
+                {jobEvents.length ? (
+                  <ul>{jobEvents.slice(0, 8).map((event) => (
+                    <li key={event.id}>
+                      <span>{JOB_EVENT_LABELS[event.type]}</span>
+                      <time dateTime={new Date(event.at).toISOString()}>{new Date(event.at).toLocaleString('pt-BR')}</time>
+                    </li>
+                  ))}</ul>
+                ) : <p>Nenhuma interação registrada neste dispositivo ainda.</p>}
+                <p className="hint">O aplicativo não envia currículos e não confirma candidaturas. Candidatar-se e acompanhar o processo são responsabilidades do usuário. Métricas entre usuários exigirão autenticação e uso consciente do aplicativo.</p>
+              </div>
+            )}
+          </section>
           <CareerToolsSection
             id="nexo-career-discovery"
             title="Descoberta"
@@ -352,7 +412,10 @@ export default function Jobs() {
                 value={preferences}
                 onChange={(next) => {
                   setJobPreferences(next);
-                  setNotice('Preferências salvas localmente.');
+                  setNotice({
+                    title: 'Preferências salvas localmente',
+                    message: 'Preferências salvas localmente',
+                  });
                 }}
               />
             </CareerToolsSection>
@@ -606,7 +669,10 @@ export default function Jobs() {
                   <div className="nexo-jobs-primary-actions">
                     <button
                       type="button"
-                      onClick={() => setExpanded((id) => (id === job.id ? null : job.id))}
+                      onClick={() => {
+                        if (expanded !== job.id) recordJobEvent(JOB_EVENT_TYPES.DETAILS, job);
+                        setExpanded((id) => (id === job.id ? null : job.id));
+                      }}
                       aria-expanded={expanded === job.id}
                     >
                       {expanded === job.id
@@ -695,7 +761,16 @@ export default function Jobs() {
                     <p><b>Situação:</b> {job.status || 'Não definida'}</p>
                     {job.description && <p>{job.description}</p>}
                     {job.notes && <p><b>Notas:</b> {job.notes}</p>}
-                    {job.url && <a href={job.url} target="_blank" rel="noopener noreferrer">Abrir anúncio original ↗</a>}
+                    {job.url && (
+                      <a
+                        href={job.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => recordJobEvent(JOB_EVENT_TYPES.EXTERNAL, job)}
+                      >
+                        Abrir anúncio original ↗
+                      </a>
+                    )}
                     {isTrackableJob(job) && (
                       <JobCompatibility
                         profile={professionalProfile}
@@ -707,13 +782,19 @@ export default function Jobs() {
                         job={job}
                         professionalProfile={professionalProfile}
                         showRequirements={false}
-                        onChange={(updated) => updateJob(updated, 'Preparação salva localmente.')}
+                        onChange={(updated) => updateJob(updated, {
+                          title: 'Preparação salva localmente',
+                          message: 'Preparação salva localmente',
+                        })}
                       />
                     )}
                     {isTrackableJob(job) && (
                       <ApplicationTracker
                         job={job}
-                        onChange={(updated) => updateJob(updated, 'Acompanhamento atualizado localmente.')}
+                        onChange={(updated) => updateJob(updated, {
+                          title: 'Acompanhamento atualizado localmente',
+                          message: 'Acompanhamento atualizado localmente.',
+                        })}
                       />
                     )}
                     {isManualJob(job) && (

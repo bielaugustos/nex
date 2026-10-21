@@ -108,8 +108,15 @@ export default function ProfessionalProfile({ profile, onSave, onConsentChange }
               : 'Responda algumas perguntas para construir seu resumo profissional.'}
           </p>
         </div>
-        <button type="button" onClick={() => (open ? setOpen(false) : start())} aria-expanded={open}>
-          {open ? 'Fechar' : ready ? 'Editar perfil' : 'Começar'} <span aria-hidden="true">{open ? '−' : '→'}</span>
+        <button
+          type="button"
+          className={!open
+            ? (ready ? 'nexo-jobs-edit-button' : 'nexo-jobs-start-button')
+            : 'nexo-jobs-close-button'}
+          onClick={() => (open ? setOpen(false) : start())}
+          aria-expanded={open}
+        >
+          {open ? 'Fechar' : ready ? 'Editar perfil' : 'Começar'}
         </button>
       </div>
       {ready && !open && (
@@ -254,7 +261,12 @@ export default function ProfessionalProfile({ profile, onSave, onConsentChange }
                   }}
                   placeholder="Outra habilidade"
                 />
-                <button type="button" disabled={!tagInput.trim() || draft.featuredSkills.length >= MAX_FEATURED_SKILLS} onClick={() => addTag(tagInput)}>
+                <button
+                  type="button"
+                  className="nexo-career-add-action"
+                  disabled={!tagInput.trim() || draft.featuredSkills.length >= MAX_FEATURED_SKILLS}
+                  onClick={() => addTag(tagInput)}
+                >
                   Adicionar
                 </button>
               </div>
@@ -301,12 +313,12 @@ export default function ProfessionalProfile({ profile, onSave, onConsentChange }
               {step ? 'Voltar' : 'Cancelar'}
             </button>
             {current.key !== 'summary' ? (
-              <button type="button" className="nexo-career-next" onClick={advance}>Continuar →</button>
+              <button type="button" className="nexo-career-next nexo-career-continue" onClick={advance}>Continuar →</button>
             ) : (
-              <button type="button" className="nexo-career-next" disabled={!canSave} onClick={save}>Salvar perfil</button>
+              <button type="button" className="nexo-career-next nexo-career-save" disabled={!canSave} onClick={save}>Salvar perfil</button>
             )}
           </div>
-          <p className="nexo-career-help">Informações salvas apenas ao concluir. Nada é enviado automaticamente.</p>
+          <p className="nexo-career-help nexo-career-save-note">Informações salvas apenas ao concluir. Nada é enviado automaticamente.</p>
         </div>
       )}
     </section>

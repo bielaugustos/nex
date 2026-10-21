@@ -1,6 +1,6 @@
 /* Etapa 31.1 — introdução guiada, isolada da experiência já homologada */
 .nexo-welcome-shell{min-height:calc(100dvh - 118px);display:flex;align-items:center;justify-content:center;padding:8px 0 32px}
-.nexo-welcome{width:100%;max-width:620px;margin:0 auto;padding:clamp(24px,5vw,44px);border:1px solid var(--color-border);border-radius:24px;background:var(--color-surface-card);display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left}
+.nexo-welcome{width:100%;max-width:620px;margin:0 auto;padding:clamp(24px,5vw,44px);border:0;border-radius:24px;background:var(--color-surface-card);display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left}
 .nexo-welcome-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--color-accent)}
 .nexo-welcome h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.14}
 .nexo-welcome p{margin:0;color:var(--color-text-secondary);font-size:14px;line-height:1.6}
@@ -34,6 +34,7 @@
 .nexo-welcome-select-menu button:focus,.nexo-welcome-select-menu button:focus-visible{border-color:transparent;outline:0!important;box-shadow:none!important}
 .nexo-welcome-select-menu button.is-selected{background:var(--color-accent);color:#121212}
 .nexo-welcome-form .primary{background:var(--color-accent);color:#161616;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:400;margin-top:10px}
+.nexo-welcome-form .nexo-welcome-start-button{font-size:12px}
 .nexo-welcome-controls .primary{padding:14px;border-radius:14px;margin-top:10px}
 .nexo-welcome-controls .nexo-welcome-start-button{background:var(--color-accent);color:#161616;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:400;margin-top:10px}
 .nexo-welcome-skip{align-self:center;border:0;background:transparent;color:var(--color-text-secondary);text-decoration:underline;cursor:pointer;padding:8px;font-size:12px}

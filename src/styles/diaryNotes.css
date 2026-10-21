@@ -34,5 +34,9 @@
 .diary-note-card .secondary{min-height:30px;margin:0;padding:7px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:10px}
 .diary-note-card .secondary:hover{border-color:var(--color-accent);color:var(--color-accent)}
 .diary-notes-actions .primary{min-height:38px;margin:0;padding:9px 14px;font-size:10px}
+.diary-notes-actions .diary-notes-save{font-size:12px}
+.diary-notes-actions .diary-notes-discard-draft{background:#1e1e1e;color:var(--color-text)}
+.diary-notes-actions .diary-notes-discard-draft:hover{background:#1e1e1e}
 .diary-notes button{cursor:pointer}
+.diary-notes-form .diary-notes-draft-status{min-height:15px;margin:0;color:var(--color-text-secondary);font-size:11px;line-height:1.4}
 @media (max-width:540px){.diary-notes{padding:16px}.diary-notes-heading{align-items:flex-start}.diary-notes-heading .secondary{width:100%}}

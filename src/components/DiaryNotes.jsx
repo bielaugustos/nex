@@ -3,6 +3,37 @@ import { Plus, X } from '@phosphor-icons/react';
 import '../styles/diaryNotes.css';
 import { createDiaryEntry, updateDiaryEntry } from '../lib/diaryEntries.js';
 
+const DRAFT_PREFIX = 'nexo:diary-draft:v1:';
+const draftKey = (id) => `${DRAFT_PREFIX}${id || 'new'}`;
+
+function readDraft(id) {
+  try {
+    const raw = window.localStorage.getItem(draftKey(id));
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return typeof data.title === 'string' && typeof data.body === 'string' ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(id, value) {
+  try {
+    window.localStorage.setItem(draftKey(id), JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearDraft(id) {
+  try {
+    window.localStorage.removeItem(draftKey(id));
+  } catch {
+    // Local storage may be unavailable.
+  }
+}
+
 export default function DiaryNotes({
   entries,
   setEntries,
@@ -17,23 +48,51 @@ export default function DiaryNotes({
   const [body, setBody] = React.useState('');
   const [expanded, setExpanded] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [draftStatus, setDraftStatus] = React.useState('');
+  const [hasNewDraft, setHasNewDraft] = React.useState(() => Boolean(readDraft(null)));
 
   const reset = () => {
     setEditingId(null);
     setTitle('');
     setBody('');
     setError('');
+    setDraftStatus('');
+    onEditingChange?.(null);
+  };
+
+  const restoreNew = () => {
+    const draft = readDraft(null);
+    setEditingId(null);
+    setTitle(draft?.title || '');
+    setBody(draft?.body || '');
+    setDraftStatus(draft ? 'Rascunho recuperado neste dispositivo.' : '');
+    setExpanded(true);
+    setError('');
     onEditingChange?.(null);
   };
 
   React.useEffect(() => {
     if (!editingEntry) return;
+    const draft = readDraft(editingEntry.id);
     setEditingId(editingEntry.id);
-    setTitle(editingEntry.title);
-    setBody(editingEntry.body);
+    setTitle(draft?.title ?? editingEntry.title);
+    setBody(draft?.body ?? editingEntry.body);
+    setDraftStatus(draft ? 'Alterações não salvas recuperadas neste dispositivo.' : '');
     setError('');
     setExpanded(true);
   }, [editingEntry]);
+
+  const changeField = (field, value) => {
+    const next = { title: field === 'title' ? value : title, body: field === 'body' ? value : body };
+    setTitle(next.title);
+    setBody(next.body);
+    const persisted = writeDraft(editingId, next);
+    setDraftStatus(persisted
+      ? 'Rascunho guardado neste dispositivo.'
+      : 'Não foi possível guardar o rascunho neste dispositivo.');
+    if (!editingId) setHasNewDraft(true);
+    setError('');
+  };
 
   const save = (event) => {
     event.preventDefault();
@@ -43,6 +102,8 @@ export default function DiaryNotes({
       } else {
         setEntries((previous) => [createDiaryEntry({ title, body }), ...previous]);
       }
+      clearDraft(editingId);
+      if (!editingId) setHasNewDraft(false);
       setExpanded(false);
       reset();
       onSaved?.();
@@ -52,9 +113,19 @@ export default function DiaryNotes({
   };
 
   const cancelEditing = () => {
+    clearDraft(editingId);
     setExpanded(false);
     reset();
     onEditingCancelled?.();
+  };
+
+  const discardNewDraft = () => {
+    clearDraft(null);
+    setHasNewDraft(false);
+    setTitle('');
+    setBody('');
+    setDraftStatus('Rascunho descartado.');
+    setError('');
   };
 
   return (
@@ -68,12 +139,16 @@ export default function DiaryNotes({
           type="button"
           className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-notes-toggle"
           onClick={() => {
-            setExpanded((value) => !value);
-            reset();
+            if (expanded) {
+              setExpanded(false);
+              reset();
+            } else {
+              restoreNew();
+            }
           }}
           aria-expanded={expanded}
-          aria-label={expanded ? 'Fechar' : 'Nova anotação'}
-          title={expanded ? 'Fechar' : 'Nova anotação'}
+          aria-label={expanded ? 'Fechar' : hasNewDraft ? 'Continuar rascunho' : 'Nova anotação'}
+          title={expanded ? 'Fechar' : hasNewDraft ? 'Continuar rascunho' : 'Nova anotação'}
         >
           <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
             {expanded ? <X size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
@@ -87,7 +162,7 @@ export default function DiaryNotes({
             id="diary-note-title"
             className="nexo-welcome-neobrutalist-input"
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => changeField('title', event.target.value)}
             maxLength={120}
             required
             placeholder="O que você quer registrar?"
@@ -97,22 +172,31 @@ export default function DiaryNotes({
             id="diary-note-body"
             className="nexo-welcome-neobrutalist-input"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => changeField('body', event.target.value)}
             maxLength={10000}
             rows={5}
             required
             placeholder="Escreva livremente..."
           />
+          <p className="diary-notes-draft-status" role="status" aria-live="polite">{draftStatus}</p>
           {error && <p role="alert">{error}</p>}
           <div className="diary-notes-actions">
-            <button type="submit" className="primary nexo-welcome-neobrutalist-button">
+            <button type="submit" className="primary nexo-welcome-neobrutalist-button diary-notes-save">
               {editingId ? 'Salvar alterações' : 'Salvar anotação'}
             </button>
-            {editingId && (
+            {editingId ? (
               <button type="button" className="secondary" onClick={cancelEditing}>
                 Cancelar edição
               </button>
-            )}
+            ) : (hasNewDraft && (
+              <button
+                type="button"
+                className="primary nexo-welcome-neobrutalist-button diary-notes-discard-draft"
+                onClick={discardNewDraft}
+              >
+                Descartar rascunho
+              </button>
+            ))}
           </div>
         </form>
       )}

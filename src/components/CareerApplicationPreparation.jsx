@@ -204,9 +204,15 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
               </fieldset>
             )}
             {error && <p className="nexo-job-error" role="alert">{error}</p>}
-            <button type="submit" className="nexo-preparation-save" disabled={!dirty}>
-              <FloppyDisk size={16} aria-hidden="true" />
+            <button
+              type="submit"
+              className="nexo-preparation-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+              disabled={!dirty}
+            >
               Salvar preparação
+              <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                <FloppyDisk size={11} aria-hidden="true" />
+              </span>
             </button>
           </form>
           <div className="nexo-preparation-review">
@@ -219,6 +225,7 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
             </p>
             <button
               type="button"
+              className="nexo-preparation-review-action nexo-welcome-start-button nexo-welcome-neobrutalist-button"
               disabled={dirty || ((!saved.resume && !saved.resumeFile) || !saved.coverLetter)}
               onClick={review}
             >
@@ -233,4 +240,3 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
     </section>
   );
 }
-

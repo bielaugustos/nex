@@ -117,7 +117,11 @@ export default function Habits() {
     : ruleExamples.filter((example) => example.category === category);
 
   if (rulesIntro?.status !== 'finished') {
-    return <RulesOnboarding onFinish={() => setRulesIntro({ status: 'finished', endsAt: null })} />;
+    return (
+      <div className="rules-onboarding-shell">
+        <RulesOnboarding onFinish={() => setRulesIntro({ status: 'finished', endsAt: null })} />
+      </div>
+    );
   }
 
   return (

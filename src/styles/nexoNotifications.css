@@ -63,8 +63,8 @@
 
 /* Visual language shared with the notification card reference. */
 .nexo-event-toast{
-  --ntf-bg:#1a1a1c;
-  --ntf-border:#2e2e32;
+  --ntf-bg:var(--color-surface);
+  --ntf-border:#505050;
   --ntf-text:#f4f4f5;
   --ntf-text-muted:#a1a1aa;
   --ntf-surface:#27272a;
@@ -74,7 +74,7 @@
   --ntf-accent-text:#fdba74;
   --ntf-accent-soft:rgba(249,115,22,.14);
   --ntf-on-accent:#1f1300;
-  --ntf-shadow:0 8px 24px rgba(0,0,0,.45);
+  --ntf-shadow:0 12px 36px #0009;
   box-sizing:border-box;
   max-width:440px;
   padding:16px;
@@ -127,6 +127,81 @@
 .nexo-event-toast-close-compact:hover{background:#ff8c38!important;color:#fff!important}
 
 .nexo-event-toast-compact .nexo-event-toast-copy{margin:0;padding:0;gap:2px;flex-shrink:1;display:inline}
+
+.nexo-event-toast-primary-actions>button:not(.nexo-event-toast-complete){
+  min-height:30px;
+  padding:6px 10px;
+  border:3px solid var(--color-bg)!important;
+  border-radius:6px!important;
+  background:#1e1e1e!important;
+  color:var(--color-text)!important;
+  box-shadow:-4px 4px 0 var(--color-bg);
+  font-family:var(--font-family);
+  font-size:10px;
+  font-weight:400;
+}
+.nexo-event-toast-primary-actions>button:not(.nexo-event-toast-complete):hover{
+  border-color:var(--color-bg)!important;
+  background:#1e1e1e!important;
+  color:var(--color-text)!important;
+  box-shadow:-2px 2px 0 var(--color-bg);
+  transform:translate(-2px,2px);
+}
+.nexo-event-toast-primary-actions>button:not(.nexo-event-toast-complete):active{
+  box-shadow:0 0 0 var(--color-bg);
+  transform:translate(-4px,4px);
+}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete{
+  min-height:30px;
+  padding:6px 10px;
+  border:3px solid var(--color-bg)!important;
+  border-radius:6px!important;
+  background:var(--toast-goal-color,var(--color-accent))!important;
+  color:#161616!important;
+  box-shadow:-4px 4px 0 var(--color-bg);
+  font-family:var(--font-family);
+  font-size:10px;
+  font-weight:400;
+}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete:hover{
+  border-color:var(--color-bg)!important;
+  background:var(--toast-goal-color,var(--color-accent))!important;
+  color:#161616!important;
+  box-shadow:-2px 2px 0 var(--color-bg);
+  transform:translate(-2px,2px);
+}
+.nexo-event-toast-primary-actions>button.nexo-event-toast-complete:active{
+  box-shadow:0 0 0 var(--color-bg);
+  transform:translate(-4px,4px);
+}
+.nexo-event-toast-secondary-actions .nexo-event-toast-details-toggle,
+.nexo-event-toast-secondary-actions .nexo-event-toast-close{
+  width:30px;
+  min-width:30px;
+  max-width:30px;
+  height:30px;
+  min-height:30px;
+  flex-basis:30px!important;
+  padding:0!important;
+  border:3px solid var(--color-bg)!important;
+  border-radius:6px!important;
+  background:#1e1e1e!important;
+  color:var(--color-text)!important;
+  box-shadow:-4px 4px 0 var(--color-bg);
+}
+.nexo-event-toast-secondary-actions .nexo-event-toast-details-toggle:hover,
+.nexo-event-toast-secondary-actions .nexo-event-toast-close:hover{
+  border-color:var(--color-bg)!important;
+  background:#1e1e1e!important;
+  color:var(--color-text)!important;
+  box-shadow:-2px 2px 0 var(--color-bg);
+  transform:translate(-2px,2px);
+}
+.nexo-event-toast-secondary-actions .nexo-event-toast-details-toggle:active,
+.nexo-event-toast-secondary-actions .nexo-event-toast-close:active{
+  box-shadow:0 0 0 var(--color-bg);
+  transform:translate(-4px,4px);
+}
 
 @media(max-width:360px){
   .nexo-event-toast-actions{align-items:stretch;flex-direction:column-reverse}
