@@ -66,7 +66,7 @@ export default function App() {
     <div className="shell">
       <StorageWarning />
       <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
-      <NexoNotifications navigate={setTab} />
+      <NexoNotifications navigate={setTab} currentTab={tab} />
       <BottomNav tab={tab} setTab={setTab} />
       <main
         ref={contentRef}

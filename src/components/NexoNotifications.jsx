@@ -37,7 +37,7 @@ const formatNotificationTime = (stamp) => {
         : new Date(stamp).toLocaleDateString('pt-BR');
 };
 
-export default function NexoNotifications({ navigate }) {
+export default function NexoNotifications({ navigate, currentTab }) {
   const {
     notifications: stored,
     setNotifications: setStored,
@@ -194,11 +194,15 @@ export default function NexoNotifications({ navigate }) {
     seenNativeIds.current = currentIds;
   }, [items, nativeEnabled, navigate, notificationPreferences, focusTimer?.running, focusTimer?.finished]);
 
+  const visibleToasts = currentTab === 'Foco' 
+    ? toasts.filter((toast) => toast.category !== 'habits')
+    : toasts;
+
   return (
     <div className={`nexo-notifications-root${open ? ' is-open' : ''}`}>
-      {toasts.length > 0 && (
+      {visibleToasts.length > 0 && (
         <div className="nexo-event-toasts" aria-live="polite">
-          {toasts.map((toast) => (
+          {visibleToasts.map((toast) => (
             <div className="nexo-event-toast" role="status" key={toast.id}>
               <div className="nexo-event-toast-copy">
                 {(toast.focusName || toast.goal) && (
