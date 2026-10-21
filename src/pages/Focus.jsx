@@ -1042,7 +1042,7 @@ export default function Focus({ onNotice }) {
       </div>
       </>}
 
-      <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer">
+      <Modal open={modal === 'finish'} title="Registrar sessão" onClose={discard} variant="drawer" onboardingClose={onboardingActive && welcomeSelection}>
         <PendingRulePrompt
           pendingRules={pendingRules}
           goals={allGoals}
