@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X } from '@phosphor-icons/react';
+import { X, Check } from '@phosphor-icons/react';
 
 export default function Toast({ notice, onDismiss, duration = 4000 }) {
   const dismissRef = React.useRef(onDismiss);
@@ -16,6 +16,35 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
   }, [notice, duration]);
 
   if (!notice) return null;
+
+  // Check if notice is an event-style toast (object with message property)
+  const isEventToast = typeof notice === 'object' && notice.message;
+
+  if (isEventToast) {
+    return (
+      <div className="nexo-event-toasts nexo-event-toasts-compact" aria-live="polite">
+        <div className="nexo-event-toast nexo-event-toast-compact" role="status">
+          <div className="nexo-event-toast-actions">
+            <div className="nexo-event-toast-primary-actions">
+              <button
+                type="button"
+                className="nexo-event-toast-close nexo-event-toast-close-compact"
+                onClick={onDismiss}
+                aria-label="Fechar aviso"
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div className="nexo-event-toast-copy">
+            <strong>{notice.title || notice.message}</strong>
+            {notice.subtitle && <span>{notice.subtitle}</span>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="toast" role="status" aria-live="polite">
       <span>{notice}</span>

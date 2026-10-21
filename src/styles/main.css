@@ -728,10 +728,10 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .rating-option .rating-icon{display:block;width:20px;height:20px;flex:0 0 20px}
 
-.close{position:absolute;right:24px;top:24px;z-index:2;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);color:var(--color-accent)}
+.close{position:absolute;right:24px;top:24px;z-index:2;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);color:var(--color-accent);padding:0}
 .close:hover{border-color:var(--color-accent);background:var(--color-surface);color:var(--color-text)}
 .close:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
-.close-onboarding{width:24px;height:24px;border:2px solid #121212;border-radius:6px;background:var(--color-surface-card);color:#f97316;right:16px;top:16px}
+.close-onboarding{width:24px;height:24px;border:2px solid #121212;border-radius:6px;background:var(--color-surface-card);color:#f97316;right:16px;top:16px;padding:0}
 .close-onboarding:hover{background:var(--color-surface-card);color:#f97316}
 .close-onboarding:focus-visible{outline:2px solid #f97316;outline-offset:2px}
 

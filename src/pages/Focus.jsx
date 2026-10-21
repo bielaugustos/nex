@@ -438,7 +438,7 @@ export default function Focus({ onNotice }) {
     setNotes('');
     setSessionTitle('');
     setRating(null);
-    onNotice('Sessão salva em Notas');
+    onNotice({ title: 'Sessão salva em Notas', message: 'Sessão salva em Notas' });
   };
 
   const discard = () => {
