@@ -79,7 +79,7 @@ export default function RuleFormDialog({
         />
       </label>
       <button
-        className="primary focus-settings-save"
+        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
         disabled={!name.trim()
           || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
           || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
@@ -88,8 +88,10 @@ export default function RuleFormDialog({
           onClose();
         }}
       >
-        {isEditing ? <Check size={17} /> : <Plus size={17} />}
         {isEditing ? 'Salvar alterações' : 'Criar regra'}
+        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+          {isEditing ? <Check size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
+        </span>
       </button>
     </>
   );

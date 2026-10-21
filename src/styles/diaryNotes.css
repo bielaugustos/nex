@@ -3,6 +3,10 @@
 .diary-notes-heading h3{margin:0;color:#8A8A8E;font-size:12px;letter-spacing:.8px;text-transform:uppercase}
 .diary-notes-heading p,.diary-notes-empty{margin:6px 0 0;color:var(--color-text-secondary);font-size:11px;line-height:1.45}
 .diary-notes-empty{margin-top:18px;text-align:center}
+.diary-notes-heading .nexo-welcome-neobrutalist-button{width:auto;min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
+.diary-notes-heading .diary-notes-toggle{width:38px;min-width:38px;height:38px;padding:7px}
+.diary-notes-heading .nexo-welcome-neobrutalist-button:hover{border-color:var(--color-bg);background:#ea6317;color:#121212;box-shadow:-2px 2px 0 var(--color-bg)}
+.diary-notes-heading .nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg)}
 .diary-notes-heading .secondary{min-height:36px;margin:0;padding:8px 12px;border:1px solid var(--color-border-strong);border-radius:12px;background:var(--color-surface);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:800}
 .diary-notes-heading .secondary:hover{border-color:var(--color-accent);color:var(--color-accent)}
 .diary-notes-form{display:grid;gap:9px;margin-top:18px;padding:12px 0 0;border:0;border-radius:0;background:transparent}
@@ -12,6 +16,9 @@
 .diary-notes-form input{min-height:36px}
 .diary-notes-form input:focus,.diary-notes-form textarea:focus{border-color:var(--color-accent);box-shadow:0 0 0 3px #ff701522}
 .diary-notes-form textarea{min-height:110px;resize:vertical;line-height:1.5}
+.diary-notes-form .nexo-welcome-neobrutalist-input{border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400}
+.diary-notes-form .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
+.diary-notes-form .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
 .diary-notes-form p{margin:2px 0 0;color:#ff9b78;font-size:10px}
 .diary-notes-list{display:grid;gap:10px;margin-top:18px}
 .diary-note-card{position:relative;padding:15px 15px 14px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);box-shadow:0 8px 18px #0001}

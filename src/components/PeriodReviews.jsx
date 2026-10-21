@@ -22,7 +22,8 @@ export default function PeriodReviews({ sessions }) {
   const sectionRef = React.useRef(null);
   const period = reviewPeriod(type, offset);
   const metrics = reviewMetrics(sessions, plans, period);
-  const existing = reviews.find((item) => item.key === period.key);
+  const reviewList = Array.isArray(reviews) ? reviews : [];
+  const existing = reviewList.find((item) => item.key === period.key);
 
   React.useEffect(() => {
     setDraft(Object.fromEntries(fields.map(([key]) => [key, existing?.[key] || ''])));
@@ -38,7 +39,8 @@ export default function PeriodReviews({ sessions }) {
   const save = (event) => {
     event.preventDefault();
     try {
-      setReviews((previous) => saveReview(previous, period, draft));
+      const nextReviews = saveReview(reviewList, period, draft);
+      setReviews(nextReviews);
       setError('');
       setExpanded(false);
       scrollToReview();
@@ -49,7 +51,7 @@ export default function PeriodReviews({ sessions }) {
 
   const remove = () => {
     if (!window.confirm('Excluir esta revisão? As sessões e atividades serão preservadas.')) return;
-    setReviews((previous) => previous.filter((item) => item.key !== period.key));
+    setReviews(reviewList.filter((item) => item.key !== period.key));
     setExpanded(false);
     scrollToReview();
   };

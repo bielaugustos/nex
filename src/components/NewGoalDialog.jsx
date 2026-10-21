@@ -30,8 +30,15 @@ export default function NewGoalDialog({ name, color, onNameChange, onColorChange
           ))}
         </div>
       </fieldset>
-      <button className="primary focus-settings-save" disabled={!name.trim()} onClick={onSave}>
-        <Plus size={17} /> Criar objetivo
+      <button
+        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        disabled={!name.trim()}
+        onClick={onSave}
+      >
+        Criar objetivo
+        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+          <Plus size={11} aria-hidden="true" />
+        </span>
       </button>
     </>
   );

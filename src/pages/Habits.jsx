@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CirclesThreePlus } from '@phosphor-icons/react';
 import RuleCard from '../components/RuleCard';
+import RulesOnboarding from '../components/RulesOnboarding.jsx';
 import TemplateCard from '../components/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
@@ -21,6 +22,7 @@ export default function Habits() {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
+  const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [modal, setModal] = useState('');
   const [category, setCategory] = useState('Todas');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
@@ -46,7 +48,7 @@ export default function Habits() {
         afterMinutes: Number(minutes),
         afterFocuses: Number(focuses),
       });
-      setNotice('Regra atualizada');
+      setNotice({ title: 'Regra atualizada', message: 'Regra atualizada' });
     } else {
       addRule(
         name,
@@ -57,7 +59,7 @@ export default function Habits() {
         Number(minutes),
         Number(focuses),
       );
-      setNotice('Regra criada');
+      setNotice({ title: 'Regra criada', message: 'Regra criada' });
     }
   };
 
@@ -113,6 +115,10 @@ export default function Habits() {
   const visibleExamples = category === 'Todas'
     ? ruleExamples
     : ruleExamples.filter((example) => example.category === category);
+
+  if (rulesIntro?.status !== 'finished') {
+    return <RulesOnboarding onFinish={() => setRulesIntro({ status: 'finished', endsAt: null })} />;
+  }
 
   return (
     <>

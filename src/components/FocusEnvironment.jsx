@@ -123,19 +123,27 @@ export default function FocusEnvironment({ running, isBreak }) {
           <div className="focus-environment-actions">
             <button
               type="button"
-              className="secondary focus-environment-volume-toggle"
+              className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button focus-environment-volume-toggle"
               aria-expanded={showVolume}
               onClick={() => setShowVolume((visible) => !visible)}
             >
               {showVolume ? 'Ocultar volume' : `Volume: ${settings.volume}%`}
+              <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                <Waveform size={11} aria-hidden="true" />
+              </span>
             </button>
             <button
               type="button"
-              className="secondary"
+              className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
               disabled={settings.profile === 'none' && !listening}
               onClick={toggle}
             >
               {listening ? 'Desligar ambiente' : 'Ativar ambiente'}
+              <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                {listening
+                  ? <SpeakerSimpleX size={11} aria-hidden="true" />
+                  : <Waves size={11} aria-hidden="true" />}
+              </span>
             </button>
           </div>
           {showVolume && (

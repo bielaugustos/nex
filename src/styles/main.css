@@ -125,6 +125,12 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
   color:#161616;
 }
 .rule-prompt-actions .primary:hover{border-color:transparent;background:var(--rule-action-color,var(--color-accent));color:#161616}
+.rule-prompt-actions .nexo-welcome-neobrutalist-button{position:static;width:auto;min-height:38px;flex:1;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:#1e1e1e;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);font-family:var(--font-family);font-size:12px;font-weight:400}
+.rule-prompt-actions .nexo-welcome-neobrutalist-button:hover{border-color:var(--color-bg);background:#1e1e1e;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
+.rule-prompt-actions .nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.rule-prompt-actions .primary:not(.nexo-welcome-neobrutalist-button){position:static;width:auto;min-height:38px;flex:1;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--rule-action-color,var(--color-accent));color:#161616;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
+.rule-prompt-actions .primary:not(.nexo-welcome-neobrutalist-button):hover{border-color:var(--color-bg);background:var(--rule-action-color,var(--color-accent));color:#161616;box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
+.rule-prompt-actions .primary:not(.nexo-welcome-neobrutalist-button):active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 
 .switch{width:37px;height:21px;border-radius:20px;background:#e0e2e7;padding:3px;flex-shrink:0}
 
@@ -303,7 +309,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .focus-environment-toggle .cycle-toggle-input:checked + .cycle-toggle span{transform:translateX(18px);background:#fff}
 .focus-environment-toggle .cycle-toggle-input:focus-visible + .cycle-toggle{outline:2px solid var(--color-accent);outline-offset:3px}
 .focus-environment .secondary{margin:0;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:10px;font-weight:800}
-.focus-environment-volume-toggle{padding:12px 10px!important}
+.focus-environment-volume-toggle{padding:7px 14px!important}
 .focus-environment-actions{display:flex;gap:8px;align-items:stretch;margin-top:8px}
 .focus-environment-actions .secondary{width:100%;min-height:44px;flex:1;margin:0;padding:12px 10px;align-items:center}
 .focus-environment-volume{padding:2px 0}
@@ -549,10 +555,10 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .diary-data-management .session-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
 
-.diary-data-management .session-actions .secondary{width:auto;margin:0;padding:10px 13px;border:1px solid #55505a;border-radius:12px;background:#303034;color:#ddd;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:10px;font-weight:800}
-
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{width:auto;min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:var(--color-bg);background:#ea6317;color:#121212;box-shadow:-2px 2px 0 var(--color-bg)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg)}
 .diary-data-management .diary-data-export{border-color:#ff701599;background:#ff70151c;color:#ffb078}
-
 .diary-data-management .diary-data-delete{color:#fca5a5}
 
 .diary-data-management .diary-data-demo{background:transparent;color:#9d989f}
@@ -734,6 +740,16 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .close-onboarding{width:24px;height:24px;border:2px solid #121212;border-radius:6px;background:var(--color-surface-card);color:#f97316;right:16px;top:16px;padding:0}
 .close-onboarding:hover{background:var(--color-surface-card);color:#f97316}
 .close-onboarding:focus-visible{outline:2px solid #f97316;outline-offset:2px}
+.dialog-drawer .close:not(.close-onboarding){width:30px;height:30px;right:16px;top:16px;padding:0;display:grid;place-items:center}
+.dialog-drawer .close:not(.close-onboarding) svg{width:16px;height:16px}
+.dialog-drawer .focus-settings-save{display:flex;width:max-content;min-width:0;margin:4px 0 0 auto;padding:7px 14px}
+.dialog-drawer .session-actions{justify-content:flex-start}
+.dialog-drawer .session-actions .secondary{margin-left:0}
+.dialog-drawer .session-actions .nexo-welcome-neobrutalist-button{margin-left:auto}
+.dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button{box-shadow:-4px 4px 0 #1e1e1e}
+.dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button .nexo-welcome-neobrutalist-icon{background:#1e1e1e}
+.dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button:hover{box-shadow:-2px 2px 0 #1e1e1e}
+.dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #1e1e1e}
 
 @media(max-width:360px){
   .overlay{padding:8px}
@@ -770,7 +786,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .secondary{width:100%;margin-top:10px;padding:12px;background:none;color:#666;display:flex;justify-content:center;gap:10px}
 
-.focus-start-row{display:flex;justify-content:center;margin-top:48px}
+.focus-start-row{display:flex;justify-content:center;margin-top:32px}
 .focus-start-row .start{width:100%;margin:0;max-width:none}
 .cycle-controls{scroll-margin-top:76px;max-height:1800px;margin:22px auto 0;padding:10px 14px;background:var(--color-surface-alt,#27272a);border:0;border-radius:22px;opacity:1;overflow:hidden;transform:translateY(0);visibility:visible;transition:max-height .55s ease,opacity .3s ease,transform .55s cubic-bezier(.22,1,.36,1),visibility 0s linear 0s}
 .cycle-controls:not(.is-collapsed){overflow:visible}
@@ -797,6 +813,11 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-controls .cycle-toggle-input:checked + .cycle-toggle{border:3px solid #b45309;padding:0;background:#b45309}
 .cycle-controls .cycle-toggle-input:checked + .cycle-toggle span{transform:translateX(12px);background:#161616}
 .cycle-controls .cycle-toggle-input:focus-visible + .cycle-toggle{outline:2px solid var(--color-accent);outline-offset:2px}
+.focus-environment-toggle .cycle-toggle{box-sizing:border-box;width:34px;height:20px;padding:2px;background:var(--color-border);transition:background .2s ease,border-color .2s ease,padding .2s ease}
+.focus-environment-toggle .cycle-toggle span{width:16px;height:16px;background:var(--color-text-secondary);transition:transform .2s ease,background .2s ease}
+.focus-environment-toggle .cycle-toggle-input:checked + .cycle-toggle{border:3px solid #b45309;padding:0;background:#b45309}
+.focus-environment-toggle .cycle-toggle-input:checked + .cycle-toggle span{transform:translateX(12px);background:#161616}
+.focus-environment-toggle .cycle-toggle-input:focus-visible + .cycle-toggle{outline:2px solid var(--color-accent);outline-offset:2px}
 .cycle-controls-content{display:grid;gap:12px;max-height:1600px;margin-top:14px;padding-top:14px;border-top:1px solid var(--color-border);opacity:1;overflow:hidden;transition:max-height .55s ease,opacity .35s ease,margin-top .55s ease,padding-top .55s ease}
 .cycle-controls.is-collapsed .cycle-controls-content{max-height:0;margin-top:0;padding-top:0;border-top-color:transparent;opacity:0}
 .cycle-controls.is-collapsed .cycle-controls-content{visibility:hidden;pointer-events:none}
@@ -999,3 +1020,97 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .nexo-planner input,
 .nexo-planner input::placeholder,
 .nexo-planner select{font-size:12px!important;font-weight:400}
+
+/* Planejamento segue a mesma linguagem compacta do card de ciclos. */
+.nexo-planner{padding:14px;background:var(--color-surface-alt,#27272a)}
+.nexo-planner-heading{min-height:28px;justify-content:center}
+.nexo-planner-heading-title{display:flex;align-items:baseline;justify-content:center;gap:5px}
+.nexo-planner-heading h2{position:static;transform:none;font-size:12px}
+.nexo-planner-heading span{font-size:10px;color:var(--color-text-secondary);opacity:1}
+.nexo-planner .nexo-planner-toggle{position:absolute;right:0;box-sizing:border-box;width:34px;height:20px;margin:0;padding:2px;border:0;border-radius:999px;background:var(--color-border);transition:background .2s ease}
+.nexo-planner .nexo-planner-toggle span{display:block;flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#8A8A8E;transform:translateX(-8px);transition:transform .2s ease,background .2s ease}
+.nexo-planner .nexo-planner-toggle:hover{border:0;background:var(--color-border-strong)}
+.nexo-planner:not(.is-collapsed) .nexo-planner-toggle{background:#b45309}
+.nexo-planner:not(.is-collapsed) .nexo-planner-toggle span{transform:translateX(6px);background:#161616}
+.nexo-planner.is-collapsed>.nexo-planner-summary,
+.nexo-planner.is-collapsed>.nexo-planner-muted,
+.nexo-planner.is-collapsed>.nexo-planner-create,
+.nexo-planner.is-collapsed>.nexo-planner-filter-section{display:none}
+.nexo-planner-summary{margin:12px 0 0}
+.nexo-planner-summary span{display:grid;gap:3px;padding:9px 10px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);font-size:10px;color:var(--color-text-secondary)}
+.nexo-planner-summary strong{font-size:17px;line-height:1;color:var(--color-text)}
+.nexo-planner-create{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--color-border)}
+.nexo-planner-create h3,.nexo-planner-section-heading h3{margin:0;color:var(--color-text);font-size:11px;font-weight:800;letter-spacing:.3px}
+.nexo-planner-form{display:grid;gap:9px}
+.nexo-planner-form>input{min-height:42px;padding:10px 12px;border-color:var(--color-border);border-radius:12px;background:var(--color-surface)}
+.nexo-planner-fields{margin:0;gap:8px}
+.nexo-planner-fields label{gap:5px;color:var(--color-text-secondary);font-size:10px;font-weight:800}
+.nexo-planner-fields .nexo-planner-priority-field{flex:1 1 100%}
+.nexo-planner-fields input,.nexo-planner-fields select{min-height:38px;border-color:var(--color-border);border-radius:10px;background:var(--color-surface)}
+.nexo-planner-fields>.nexo-welcome-neobrutalist-button{min-height:38px;margin:9px 0 0;border-radius:6px;background:var(--color-accent);color:#121212}
+.nexo-planner-filter-section{margin-top:14px;padding-top:14px;border-top:1px solid var(--color-border)}
+.nexo-planner-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nexo-planner-filter-toggle{display:grid!important;width:28px!important;height:28px;margin-bottom:6px;place-items:center;padding:0!important;border:1px solid var(--color-border-strong)!important;border-radius:9px!important;background:var(--color-surface)!important;color:var(--color-accent);line-height:1}
+.nexo-planner-filter-toggle svg{transition:transform .25s ease}
+.nexo-planner-filter-section.is-expanded .nexo-planner-filter-toggle svg{transform:rotate(180deg)}
+.nexo-planner-filter-content{display:grid;gap:9px;margin-top:10px}
+.nexo-planner-filters{margin:0}
+.nexo-planner-management{grid-template-columns:1fr;margin:0}
+.nexo-planner-management label:last-child{margin-bottom:8px}
+.nexo-planner-item{padding:11px;border:1px solid var(--color-border);border-radius:13px;background:var(--color-surface)}
+.nexo-planner-item-top{align-items:center}
+.nexo-planner-item-top>div{display:grid;gap:4px;min-width:0}
+.nexo-planner-item-top strong{font-size:11px}
+.nexo-planner-item-top span{font-size:9px;color:var(--color-text-secondary);opacity:1}
+.nexo-planner-item-top .nexo-planner-status{flex-shrink:0;padding:4px 7px;border-radius:999px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:8px;font-weight:800;text-transform:uppercase}
+.nexo-planner-item-top .nexo-planner-status.is-completed{background:#22C55E;color:#1E1E1E}
+.nexo-planner-progress{height:6px;margin-top:10px;background:var(--color-border)}
+.nexo-planner-progress span{background:var(--color-accent)}
+.nexo-planner-item small{margin:7px 0 0;color:var(--color-text-secondary);font-size:9px;opacity:1}
+.nexo-planner-item>.nexo-planner-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;gap:7px;margin-top:10px}
+.nexo-planner-primary-action,.nexo-planner-complete-button{height:38px!important;min-height:38px!important;padding:0 8px!important;border:1px solid var(--color-border)!important;border-radius:10px!important;background:var(--color-surface-alt)!important;color:var(--color-text-secondary)!important;display:flex!important;align-items:center;justify-content:center;gap:5px;font-size:10px!important;font-weight:800}
+.nexo-planner-complete-button:not(.active){border:0!important}
+.nexo-planner-primary-action:hover:not(:disabled),.nexo-planner-complete-button:hover:not(:disabled){border-color:var(--color-accent)!important;background:var(--color-surface-alt)!important;color:var(--color-accent)!important;transform:none!important}
+.nexo-planner-primary-action.selected{border:3px solid #FEA76B!important;background:#FE7014!important;color:#161616!important}
+.nexo-planner-complete-button.active{border:3px solid #86EFAC!important;background:#22C55E!important;color:#dcfce7!important}
+.nexo-planner-complete-button.active:hover:not(:disabled){border:3px solid #86EFAC!important;background:#22C55E!important;color:#dcfce7!important;transform:none!important}
+.nexo-planner-menu{position:relative;display:flex;align-items:center;justify-content:center}
+.nexo-planner-menu-toggle{width:34px!important;height:38px;padding:0!important;border:1px solid var(--color-border)!important;border-radius:10px!important;background:var(--color-surface-alt)!important;color:var(--color-text-secondary);display:grid;place-items:center}
+.nexo-planner-menu-toggle:hover,.nexo-planner-menu-toggle[aria-expanded="true"]{border-color:var(--color-accent)!important;color:var(--color-accent)}
+.nexo-planner-menu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:4;display:grid;min-width:142px;gap:2px;padding:5px;border:1px solid var(--color-border);border-radius:11px;background:var(--color-surface-card);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.nexo-planner-menu-list button{display:flex;align-items:center;gap:7px;width:100%;padding:8px 9px;border:0;border-radius:7px;background:transparent;color:var(--color-text-secondary);font-size:10px;text-align:left}
+.nexo-planner-menu-list button:hover:not(:disabled){background:var(--color-surface-alt);color:var(--color-text)}
+.nexo-planner-menu-list button:disabled{opacity:.45}
+.nexo-planner-priority-field{position:relative;display:grid;gap:5px;color:var(--color-text-secondary);font-size:10px;font-weight:800}
+.nexo-planner-filter-field{position:relative;display:grid;gap:5px;color:var(--color-text-secondary);font-size:10px;font-weight:800}
+.nexo-planner-filter-field::after{display:none}
+.nexo-planner .nexo-planner-select{position:relative;margin:0;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-card);box-shadow:-4px 4px 0 var(--color-bg);overflow:hidden}
+.nexo-planner .nexo-planner-select.is-open{overflow:visible;margin-bottom:136px;border-radius:6px 6px 0 0}
+.nexo-planner .nexo-welcome-select-trigger{min-height:38px;padding:10px 42px 10px 12px;border:0;border-radius:0;background:transparent;color:var(--color-text-primary);font-size:12px;font-weight:400;text-align:left}
+.nexo-planner .nexo-welcome-select-menu button{width:100%;padding:9px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--color-text-primary);font-size:12px;font-weight:400;text-align:left}
+.nexo-planner-edit .nexo-welcome-neobrutalist-button{min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
+.nexo-planner-edit .nexo-planner-edit-cancel{min-height:38px;margin:0;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;font-size:10px}
+.nexo-planner-edit{grid-template-columns:1fr}
+.nexo-planner-quick{margin-top:14px;padding:12px;border:1px solid var(--color-border-strong);border-radius:14px;background:var(--color-surface)}
+.nexo-planner-quick-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:12px}
+.nexo-planner-quick-heading span,.nexo-planner-quick-empty{font-size:11px;color:var(--color-text-secondary)}
+.nexo-planner-quick-empty{margin:0}
+.nexo-planner-quick-list{padding:0;margin:0;list-style:none;display:grid;gap:2px}
+.nexo-planner-quick-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--color-border-strong)}
+.nexo-planner-quick-item input[type=checkbox]{width:19px;height:19px;flex:0 0 auto;margin:0;accent-color:var(--color-accent);cursor:pointer}
+.nexo-planner-quick-copy{display:grid;gap:3px;min-width:0;flex:1}
+.nexo-planner-quick-title{font-size:12px;overflow-wrap:anywhere}
+.nexo-planner-quick-copy small{font-size:10px;color:var(--color-text-secondary)}
+.nexo-planner .nexo-planner-quick-link{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px;padding:0!important}
+.nexo-planner .nexo-planner-quick-link:not(.selected){border:0!important}
+.nexo-planner .nexo-planner-quick-link.is-selected{color:var(--color-accent);border-color:var(--color-accent)}
+.nexo-planner .nexo-planner-quick-more{display:inline-flex;width:100%;min-height:38px;margin-top:6px;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:#1e1e1e;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
+.nexo-planner .nexo-planner-quick-more .nexo-welcome-neobrutalist-icon{background:#121212}
+.nexo-planner .nexo-planner-quick-more:hover{background:#1e1e1e;box-shadow:-2px 2px 0 var(--color-bg)}
+.nexo-planner .nexo-planner-quick-more:active{box-shadow:0 0 0 var(--color-bg)}
+.nexo-planner-main-label{display:block;margin-bottom:9px;color:var(--color-text);font-size:14px;font-weight:800}
+@media (max-width:480px){.nexo-planner-quick{padding:10px}.nexo-planner-summary{gap:6px}.nexo-planner-quick-item{gap:7px}}
+
+@media(max-width:600px){
+  .nexo-planner-filter-section:not(.is-expanded) .nexo-planner-filter-content{display:none}
+}

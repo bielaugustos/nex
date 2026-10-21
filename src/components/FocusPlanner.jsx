@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ArrowCounterClockwise, CaretDown, Check, PencilSimple, Plus, Target, Trash, X,
+  ArrowCounterClockwise, CaretDown, Check, DotsThreeVertical, PencilSimple, Plus, Target, Trash,
 } from '@phosphor-icons/react';
 import {
   createPlanItem, filterAndSortPlan, localDate, planTimeMetrics, summarizePlan,
@@ -8,6 +8,42 @@ import {
 } from '../models/plan.js';
 
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
+
+function PlannerSelect({ label, value, onChange, options, menuKey, openMenu, setOpenMenu }) {
+  return (
+    <label className="nexo-planner-filter-field">
+      {label}
+      <div className={`nexo-planner-select nexo-welcome-select${openMenu === menuKey ? ' is-open' : ''}`}>
+        <button
+          className="nexo-welcome-select-trigger"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={openMenu === menuKey}
+          onClick={() => setOpenMenu(openMenu === menuKey ? null : menuKey)}
+        >
+          {options.find(([key]) => key === value)?.[1] || options[0][1]}
+        </button>
+        <div className={`nexo-welcome-select-menu${openMenu === menuKey ? ' is-visible' : ''}`} role="listbox">
+          {options.map(([key, optionLabel]) => (
+            <button
+              key={key}
+              type="button"
+              role="option"
+              aria-selected={value === key}
+              className={value === key ? 'is-selected' : ''}
+              onClick={() => {
+                onChange(key);
+                setOpenMenu(null);
+              }}
+            >
+              {optionLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+    </label>
+  );
+}
 
 export default function FocusPlanner({
   items, setItems, sessions, selectedId, setSelectedId, disabled,
@@ -24,16 +60,23 @@ export default function FocusPlanner({
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [priorityMenu, setPriorityMenu] = useState(null);
   const plannerRef = React.useRef(null);
   const days = view === 'week' ? weekDates(date) : [date];
   const periodItems = items.filter((item) => days.includes(item.date));
   const summary = summarizePlan(periodItems, sessions);
   const timeGoals = summarizeTimeGoals(periodItems, sessions);
+  const quickItems = filterAndSortPlan(periodItems.filter((item) => !item.completed), {
+    status: 'all', priority: 'all', sortBy: 'priority',
+  });
   const visible = filterAndSortPlan(periodItems, {
     status: statusFilter,
     priority: priorityFilter,
     sortBy,
   });
+  const priorityLabel = (value) => priorities.find(([key]) => key === value)?.[1] || 'Média';
 
   const add = (event) => {
     event.preventDefault();
@@ -116,8 +159,9 @@ export default function FocusPlanner({
       aria-label="Planejamento diário e semanal"
     >
       <div className="nexo-planner-heading">
-        <h2>Planejamento</h2>
-        <span>{periodItems.length} atividade(s)</span>
+        <div className="nexo-planner-heading-title">
+          <h2>Planejamento</h2>
+        </div>
         <button
           type="button"
           className="nexo-planner-toggle"
@@ -125,119 +169,213 @@ export default function FocusPlanner({
           aria-expanded={expanded}
           onClick={toggleExpanded}
         >
-          <CaretDown size={17} weight="bold" />
+          <span aria-hidden="true" />
         </button>
       </div>
 
       <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
         <span><strong>{summary.pending}</strong> pendentes</span>
         <span><strong>{summary.completed}</strong> concluídas</span>
-        <span><strong>{summary.overdue}</strong> atrasadas</span>
-        <span><strong>{summary.recordedMinutes}</strong> min registrados</span>
-      </div>
-
-      <div className="nexo-planner-time-summary" aria-label="Metas de tempo do período">
         <span><strong>{Math.floor(timeGoals.plannedSeconds / 60)}</strong> min planejados</span>
         <span><strong>{Math.floor(timeGoals.recordedSeconds / 60)}</strong> min realizados</span>
-        <span><strong>{Math.ceil(timeGoals.remainingSeconds / 60)}</strong> min restantes</span>
-        <span><strong>{timeGoals.reachedCount}/{timeGoals.totalCount}</strong> metas atingidas</span>
-      </div>
-      <p className="nexo-planner-muted">
-        O progresso usa apenas sessões registradas. Atingir a meta de tempo não conclui a atividade automaticamente.
-      </p>
-
-      <div className="nexo-planner-filters">
-        <button
-          type="button"
-          className={view === 'day' ? 'primary' : 'secondary'}
-          onClick={() => setView('day')}
-        >
-          Dia
-        </button>
-        <button
-          type="button"
-          className={view === 'week' ? 'primary' : 'secondary'}
-          onClick={() => setView('week')}
-        >
-          Semana
-        </button>
-        <input
-          aria-label="Data de referência"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-        />
       </div>
 
-      <form className="nexo-planner-form" onSubmit={add}>
-        <input
-          aria-label="Nova atividade"
-          placeholder="O que pretende realizar?"
-          maxLength="120"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-        />
-        <div className="nexo-planner-fields">
-          <label>
-            Meta (min)
-            <input
-              type="number"
-              min="1"
-              max="480"
-              step="1"
-              value={targetMinutes}
-              onChange={(event) => setTargetMinutes(event.target.value)}
-              required
-            />
-          </label>
-          <label className="nexo-planner-select-label">
-            Prioridade
-            <select
-              value={priority}
-              onChange={(event) => setPriority(event.target.value)}
-              aria-label="Prioridade da atividade"
-            >
-              {priorities.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+      {!expanded && (
+        <div className="nexo-planner-quick" aria-label="Checklist rápido de atividades">
+          <div className="nexo-planner-quick-heading">
+            <strong>Checklist rápido</strong>
+            <span>{quickItems.length} pendente(s)</span>
+          </div>
+          {quickItems.length === 0 ? (
+            <p className="nexo-planner-quick-empty">Nenhuma atividade pendente neste período.</p>
+          ) : (
+            <ul className="nexo-planner-quick-list">
+              {quickItems.slice(0, 4).map((item) => (
+                <li key={item.id} className="nexo-planner-quick-item">
+                  <input
+                    type="checkbox"
+                    checked={false}
+                    disabled={disabled && selectedId === item.id}
+                    onChange={() => toggleCompleted(item)}
+                    aria-label={`Concluir ${item.title}`}
+                  />
+                  <div className="nexo-planner-quick-copy">
+                    <span className="nexo-planner-quick-title">{item.title}</span>
+                    <small>{item.targetMinutes} min · {item.priority}</small>
+                  </div>
+                  <button
+                    type="button"
+                    className={`nexo-planner-icon-button nexo-planner-primary-action nexo-planner-quick-link${selectedId === item.id ? ' selected active is-selected' : ''}`}
+                    disabled={disabled || item.completed}
+                    aria-label={selectedId === item.id ? `Desvincular ${item.title} do foco` : `Vincular ${item.title} ao foco`}
+                    onClick={() => toggleSelection(item.id)}
+                  >
+                    <Target size={16} weight={selectedId === item.id ? 'fill' : 'regular'} aria-hidden="true" />
+                  </button>
+                </li>
               ))}
-            </select>
-          </label>
-          <button className="mode-action-button" type="submit">
-            <Plus size={16} aria-hidden="true" />
-            Adicionar
+            </ul>
+          )}
+          <button
+            type="button"
+            className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button nexo-planner-quick-more"
+            onClick={() => setExpanded(true)}
+          >
+            {quickItems.length > 4 ? `Ver todas as ${quickItems.length} atividades` : 'Abrir planejamento completo'}
+            <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+              <CaretDown size={11} aria-hidden="true" />
+            </span>
           </button>
         </div>
-      </form>
+      )}
 
-      <div className="nexo-planner-management" aria-label="Filtrar e ordenar atividades">
-        <label>
-          Situação
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-            <option value="all">Todas</option>
-            <option value="pending">Pendentes</option>
-            <option value="completed">Concluídas</option>
-            <option value="overdue">Atrasadas</option>
-          </select>
-        </label>
-        <label>
-          Prioridade
-          <select value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)}>
-            <option value="all">Todas</option>
-            {priorities.map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Ordenar
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-            <option value="priority">Prioridade</option>
-            <option value="date">Data</option>
-            <option value="title">Título</option>
-          </select>
-        </label>
-      </div>
+      <section className="nexo-planner-create" aria-labelledby="nexo-planner-create-title">
+        <h3 id="nexo-planner-create-title">Nova atividade</h3>
+        <form className="nexo-planner-form" onSubmit={add}>
+          <label className="nexo-planner-main-label" htmlFor="nexo-new-plan-title">
+            O que pretende realizar?
+          </label>
+          <input
+            id="nexo-new-plan-title"
+            className="nexo-welcome-neobrutalist-input"
+            aria-label="O que pretende realizar?"
+            placeholder="O que pretende realizar?"
+            maxLength="120"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            required
+          />
+          <div className="nexo-planner-fields">
+            <label>
+              Meta (min)
+              <input
+                className="nexo-welcome-neobrutalist-input"
+                type="number"
+                min="1"
+                max="480"
+                step="1"
+                value={targetMinutes}
+                onChange={(event) => setTargetMinutes(event.target.value)}
+                required
+              />
+            </label>
+            <label className="nexo-planner-priority-field">
+              Prioridade
+              <div className={`nexo-planner-select nexo-welcome-select${priorityMenu === 'create' ? ' is-open' : ''}`}>
+                <button
+                  className="nexo-welcome-select-trigger"
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={priorityMenu === 'create'}
+                  onClick={() => setPriorityMenu(priorityMenu === 'create' ? null : 'create')}
+                >
+                  {priorityLabel(priority)}
+                </button>
+                <div className={`nexo-welcome-select-menu${priorityMenu === 'create' ? ' is-visible' : ''}`} role="listbox">
+                  {priorities.map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="option"
+                      aria-selected={priority === value}
+                      className={priority === value ? 'is-selected' : ''}
+                      onClick={() => {
+                        setPriority(value);
+                        setPriorityMenu(null);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </label>
+            <button className="primary nexo-welcome-neobrutalist-button" type="submit">
+              Adicionar
+              <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                <Plus size={11} aria-hidden="true" />
+              </span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className={`nexo-planner-filter-section${filtersExpanded ? ' is-expanded' : ''}`} aria-label="Filtros do planejamento">
+        <div className="nexo-planner-section-heading">
+          <h3>Filtros</h3>
+          <button
+            type="button"
+            className="nexo-planner-filter-toggle"
+            aria-label={filtersExpanded ? 'Recolher filtros' : 'Expandir filtros'}
+            aria-expanded={filtersExpanded}
+            onClick={() => setFiltersExpanded((visibleFilters) => !visibleFilters)}
+          >
+            <CaretDown size={15} weight="bold" />
+          </button>
+        </div>
+        <div className="nexo-planner-filter-content">
+          <div className="nexo-planner-filters">
+            <button
+              type="button"
+              className={view === 'day' ? 'primary' : 'secondary'}
+              onClick={() => setView('day')}
+            >
+              Dia
+            </button>
+            <button
+              type="button"
+              className={view === 'week' ? 'primary' : 'secondary'}
+              onClick={() => setView('week')}
+            >
+              Semana
+            </button>
+            <input
+              aria-label="Data de referência"
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </div>
+          <div className="nexo-planner-management">
+            <PlannerSelect
+              label="Situação"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              menuKey="status"
+              openMenu={priorityMenu}
+              setOpenMenu={setPriorityMenu}
+              options={[
+                ['all', 'Todas'],
+                ['pending', 'Pendentes'],
+                ['completed', 'Concluídas'],
+                ['overdue', 'Atrasadas'],
+              ]}
+            />
+            <PlannerSelect
+              label="Prioridade"
+              value={priorityFilter}
+              onChange={setPriorityFilter}
+              menuKey="filter-priority"
+              openMenu={priorityMenu}
+              setOpenMenu={setPriorityMenu}
+              options={[['all', 'Todas'], ...priorities]}
+            />
+            <PlannerSelect
+              label="Ordenar"
+              value={sortBy}
+              onChange={setSortBy}
+              menuKey="sort"
+              openMenu={priorityMenu}
+              setOpenMenu={setPriorityMenu}
+              options={[
+                ['priority', 'Prioridade'],
+                ['date', 'Data'],
+                ['title', 'Título'],
+              ]}
+            />
+          </div>
+        </div>
+      </section>
 
       {error && <p role="alert">{error}</p>}
 
@@ -260,6 +398,7 @@ export default function FocusPlanner({
                     <label>
                       Título
                       <input
+                        className="nexo-welcome-neobrutalist-input"
                         aria-label="Editar título"
                         maxLength="120"
                         required
@@ -284,6 +423,7 @@ export default function FocusPlanner({
                     <label>
                       Meta (min)
                       <input
+                        className="nexo-welcome-neobrutalist-input"
                         aria-label="Editar meta"
                         type="number"
                         min="1"
@@ -295,36 +435,54 @@ export default function FocusPlanner({
                         }))}
                       />
                     </label>
-                    <label className="nexo-planner-select-label">
+                    <label className="nexo-planner-priority-field">
                       Prioridade
-                      <select
-                        aria-label="Editar prioridade"
-                        value={draft.priority}
-                        onChange={(event) => setDraft((current) => ({
-                          ...current, priority: event.target.value,
-                        }))}
-                      >
-                        {priorities.map(([value, label]) => (
-                          <option key={value} value={value}>{label}</option>
-                        ))}
-                      </select>
+                      <div className={`nexo-planner-select nexo-welcome-select${priorityMenu === 'edit' ? ' is-open' : ''}`}>
+                        <button
+                          className="nexo-welcome-select-trigger"
+                          type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded={priorityMenu === 'edit'}
+                          onClick={() => setPriorityMenu(priorityMenu === 'edit' ? null : 'edit')}
+                        >
+                          {priorityLabel(draft.priority)}
+                        </button>
+                        <div className={`nexo-welcome-select-menu${priorityMenu === 'edit' ? ' is-visible' : ''}`} role="listbox">
+                          {priorities.map(([value, label]) => (
+                            <button
+                              key={value}
+                              type="button"
+                              role="option"
+                              aria-selected={draft.priority === value}
+                              className={draft.priority === value ? 'is-selected' : ''}
+                              onClick={() => {
+                                setDraft((current) => ({ ...current, priority: value }));
+                                setPriorityMenu(null);
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </label>
                     <div className="nexo-planner-actions">
-                      <button className="mode-action-button" type="submit">
-                        <Check size={16} aria-hidden="true" />
+                      <button className="primary nexo-welcome-neobrutalist-button" type="submit">
                         Salvar
                       </button>
-                      <button className="nexo-planner-icon-button" type="button" onClick={cancelEdit}>
-                        <X size={17} aria-hidden="true" />
-                        <span className="sr-only">Cancelar</span>
+                      <button className="secondary nexo-planner-edit-cancel" type="button" onClick={cancelEdit}>
+                        Cancelar
                       </button>
                     </div>
                   </form>
                 ) : (
                   <>
                     <div className="nexo-planner-item-top">
-                      <strong>{item.title}</strong>
-                      <span>{item.date} · {item.priority}</span>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <span>{item.date} · {item.priority}</span>
+                      </div>
+                      <span className={`nexo-planner-status${item.completed ? ' is-completed' : ''}`}>{status}</span>
                     </div>
                     <div
                       className={`nexo-planner-progress${item.completed ? ' is-completed' : ''}`}
@@ -340,24 +498,24 @@ export default function FocusPlanner({
                       {Math.floor(progress.recordedSeconds / 60)} / {item.targetMinutes} min ·{' '}
                       {progress.reached
                         ? `Meta atingida${progress.extraSeconds ? ` (+${Math.floor(progress.extraSeconds / 60)} min)` : ''}`
-                        : `Faltam ${Math.ceil(progress.remainingSeconds / 60)} min`} · {status}
+                        : `Faltam ${Math.ceil(progress.remainingSeconds / 60)} min`}
                     </small>
                     <div className="nexo-planner-actions">
                       <button
                         type="button"
-                        className={`nexo-planner-icon-button mode mode-action-button has-label${isSelected ? ' selected active' : ''}`}
+                        className={`nexo-planner-icon-button nexo-planner-primary-action${isSelected ? ' selected active' : ''}`}
                         disabled={disabled || item.completed}
                         onClick={() => toggleSelection(item.id)}
-                        aria-label={isSelected ? `Desvincular ${item.title} do próximo foco` : `Usar ${item.title} no próximo foco`}
-                        title={isSelected ? 'Desvincular do próximo foco' : 'Usar no próximo foco'}
-                        data-tooltip={isSelected ? 'Desvincular do próximo foco' : 'Usar no próximo foco'}
+                        aria-pressed={isSelected}
+                        aria-label={isSelected ? `Fechar foco de ${item.title}` : `Abrir foco de ${item.title}`}
+                        title={isSelected ? 'Fechar foco' : 'Abrir foco'}
                       >
                         <Target size={22} weight={isSelected ? 'fill' : 'regular'} aria-hidden="true" />
-                        <span>{isSelected ? 'Desvincular' : 'Vincular foco'}</span>
+                        <span>{isSelected ? 'Foco aberto' : 'Abrir foco'}</span>
                       </button>
                       <button
                         type="button"
-                        className={`nexo-planner-icon-button mode mode-action-button mode-light has-label nexo-planner-complete-button${item.completed ? ' active' : ''}`}
+                        className={`nexo-planner-icon-button nexo-planner-complete-button${item.completed ? ' active' : ''}`}
                         disabled={isLinkedActive}
                         onClick={() => toggleCompleted(item)}
                         aria-label={`${item.completed ? 'Reabrir' : 'Concluir'} ${item.title}`}
@@ -368,29 +526,55 @@ export default function FocusPlanner({
                           : <Check size={17} aria-hidden="true" />}
                         <span>{item.completed ? 'Reabrir' : 'Concluir'}</span>
                       </button>
-                      <div className="entry-actions nexo-planner-entry-actions">
+                      <div className="nexo-planner-menu">
                         <button
-                          className="entry-action-edit"
+                          className="nexo-planner-menu-toggle"
                           type="button"
-                          disabled={isLinkedActive}
-                          onClick={() => edit(item)}
-                          aria-label={`Editar ${item.title}`}
-                          title={isLinkedActive ? 'Finalize a sessão para editar' : 'Editar atividade'}
+                          aria-label={`Mais ações para ${item.title}`}
+                          aria-expanded={openMenuId === item.id}
+                          onClick={() => setOpenMenuId(openMenuId === item.id ? null : item.id)}
                         >
-                          <PencilSimple size={17} aria-hidden="true" />
-                          <span>Editar</span>
+                          <DotsThreeVertical size={18} weight="bold" aria-hidden="true" />
                         </button>
-                        <button
-                          className="entry-action-delete"
-                          type="button"
-                          disabled={isLinkedActive}
-                          onClick={() => remove(item)}
-                          aria-label={`Excluir ${item.title}`}
-                          title={isLinkedActive ? 'Finalize a sessão para excluir' : 'Excluir atividade'}
-                        >
-                          <Trash size={17} aria-hidden="true" />
-                          <span>Excluir</span>
-                        </button>
+                        {openMenuId === item.id && (
+                          <div className="nexo-planner-menu-list">
+                            <button
+                              type="button"
+                              disabled={isLinkedActive}
+                              onClick={() => {
+                                edit(item);
+                                setOpenMenuId(null);
+                              }}
+                            >
+                              <PencilSimple size={15} aria-hidden="true" />
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isLinkedActive}
+                              onClick={() => {
+                                remove(item);
+                                setOpenMenuId(null);
+                              }}
+                            >
+                              <Trash size={15} aria-hidden="true" />
+                              Excluir
+                            </button>
+                            {isSelected && (
+                              <button
+                                type="button"
+                                disabled={isLinkedActive}
+                                onClick={() => {
+                                  toggleSelection(item.id);
+                                  setOpenMenuId(null);
+                                }}
+                              >
+                                <Target size={15} aria-hidden="true" />
+                                Desvincular
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </>

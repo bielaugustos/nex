@@ -8,9 +8,9 @@
 .nexo-welcome-form label{font-size:13px;font-weight:750;margin-top:8px}
 .nexo-welcome-form input,.nexo-welcome-form select{width:100%;padding:14px;border:1px solid var(--color-border);border-radius:13px;background:var(--color-surface-alt);color:var(--color-text-primary);font:inherit;font-size:12px!important}
 .nexo-welcome-form input::placeholder{font-size:12px!important}
-.nexo-welcome-form .nexo-welcome-neobrutalist-input{border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400}
-.nexo-welcome-form .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
-.nexo-welcome-form .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
+.nexo-welcome-form .nexo-welcome-neobrutalist-input,.nexo-planner .nexo-welcome-neobrutalist-input{border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400}
+.nexo-welcome-form .nexo-welcome-neobrutalist-input:focus-visible,.nexo-planner .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
+.nexo-welcome-form .nexo-welcome-neobrutalist-input::placeholder,.nexo-planner .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
 .nexo-welcome-accordion{border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-card);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text);overflow:hidden}
 .nexo-welcome-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;font-size:12px;font-weight:400;cursor:pointer;list-style:none}
 .nexo-welcome-accordion summary::-webkit-details-marker{display:none}

@@ -66,14 +66,23 @@ export default function DataManagement() {
       </div>
       <p className="diary-data-description">Tudo fica salvo neste navegador. Faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
       <div className="session-actions">
-        <button type="button" className="secondary diary-data-button diary-data-export" onClick={exportData}>
-          <DownloadSimple size={17} /> Exportar JSON
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={exportData}>
+          Exportar JSON
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            <DownloadSimple size={13} aria-hidden="true" />
+          </span>
         </button>
-        <button type="button" className="secondary diary-data-button" onClick={() => fileRef.current?.click()}>
-          <UploadSimple size={17} /> Importar JSON
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => fileRef.current?.click()}>
+          Importar JSON
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            <UploadSimple size={13} aria-hidden="true" />
+          </span>
         </button>
-        <button type="button" className="secondary diary-data-button diary-data-delete" onClick={deleteAllData}>
-          <Trash size={17} /> Excluir dados pessoais
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-delete" onClick={deleteAllData}>
+          Excluir dados pessoais
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            <Trash size={13} aria-hidden="true" />
+          </span>
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
       </div>

@@ -61,11 +61,14 @@ export default function NewFocusDialog({
         </div>
       </fieldset>
       <button
-        className="primary focus-settings-save"
+        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
         disabled={!name.trim() || Number(duration) < 1}
         onClick={onSave}
       >
-        <Plus size={17} /> Criar foco
+        Criar foco
+        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+          <Plus size={11} aria-hidden="true" />
+        </span>
       </button>
     </>
   );

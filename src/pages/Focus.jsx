@@ -52,7 +52,11 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
             Concluído
           </button>
         )}
-        <button type="button" className="secondary" onClick={() => acknowledgeRule(pendingRule.id)}>
+        <button
+          type="button"
+          className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+          onClick={() => acknowledgeRule(pendingRule.id)}
+        >
           Dispensar
         </button>
       </div>
@@ -361,8 +365,8 @@ export default function Focus({ onNotice }) {
     const trimmed = welcomeName.trim();
     const mins = Number(welcomeMinutes);
     if (!trimmed || !Number.isInteger(mins) || mins < 1 || mins > 60) return;
-    if (isSessionActive || focusTimer.finished || cycle.phase === 'break') return;
-    setFocusTimerDuration(mins * 60);
+    if (focusTimer.finished || cycle.phase === 'break') return;
+    resetFocusTimer(mins * 60);
     setWelcome({ status: 'starting', name: trimmed, minutes: mins });
   };
 
@@ -562,7 +566,7 @@ export default function Focus({ onNotice }) {
                   <button
                     type="submit"
                     className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
-                    disabled={!welcomeName.trim() || isSessionActive}
+                    disabled={!welcomeName.trim()}
                     aria-label="Iniciar primeira sessão"
                   >
                     Iniciar primeira sessão

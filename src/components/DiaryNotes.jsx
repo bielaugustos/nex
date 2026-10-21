@@ -1,4 +1,5 @@
 import React from 'react';
+import { Plus, X } from '@phosphor-icons/react';
 import '../styles/diaryNotes.css';
 import { createDiaryEntry, updateDiaryEntry } from '../lib/diaryEntries.js';
 
@@ -65,14 +66,18 @@ export default function DiaryNotes({
         </div>
         <button
           type="button"
-          className="secondary"
+          className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-notes-toggle"
           onClick={() => {
             setExpanded((value) => !value);
             reset();
           }}
           aria-expanded={expanded}
+          aria-label={expanded ? 'Fechar' : 'Nova anotação'}
+          title={expanded ? 'Fechar' : 'Nova anotação'}
         >
-          {expanded ? 'Fechar' : 'Nova anotação'}
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            {expanded ? <X size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
+          </span>
         </button>
       </div>
       {expanded && (
@@ -80,6 +85,7 @@ export default function DiaryNotes({
           <label htmlFor="diary-note-title">Título</label>
           <input
             id="diary-note-title"
+            className="nexo-welcome-neobrutalist-input"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             maxLength={120}
@@ -89,6 +95,7 @@ export default function DiaryNotes({
           <label htmlFor="diary-note-body">Anotação</label>
           <textarea
             id="diary-note-body"
+            className="nexo-welcome-neobrutalist-input"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             maxLength={10000}
@@ -98,7 +105,7 @@ export default function DiaryNotes({
           />
           {error && <p role="alert">{error}</p>}
           <div className="diary-notes-actions">
-            <button type="submit" className="primary">
+            <button type="submit" className="primary nexo-welcome-neobrutalist-button">
               {editingId ? 'Salvar alterações' : 'Salvar anotação'}
             </button>
             {editingId && (

@@ -68,11 +68,18 @@ export default function FinishSessionDialog({
         </div>
       </fieldset>
       <div className="session-actions">
-        <button className="primary focus-settings-save" onClick={onSave} disabled={requireRating && rating == null}>
-          <Check size={17} /> Salvar em Notas
-        </button>
         <button className="secondary focus-settings-save" onClick={onDiscard}>
           <ArrowCounterClockwise size={16} /> Descartar Sessão
+        </button>
+        <button
+          className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+          onClick={onSave}
+          disabled={requireRating && rating == null}
+        >
+          Salvar em Notas
+          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            <Check size={11} aria-hidden="true" />
+          </span>
         </button>
       </div>
     </>
