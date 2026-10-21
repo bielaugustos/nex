@@ -27,7 +27,7 @@ describe('NEXO 30.3 — eventos reais', () => {
       selection: {
         focusName: 'Meu foco',
         focusColor: '#8b5cf6',
-        category: 'Programação',
+        category: 'Fundação',
       },
     });
 

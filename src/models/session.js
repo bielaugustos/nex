@@ -1,11 +1,11 @@
-const validCategories = ['Programação', 'Escrita', 'Estudo', 'Design'];
+const validCategories = ['Fundação', 'Escrita', 'Estudo', 'Design'];
 
 export function createSession(data) {
   const {
     id,
     timestamp = Date.now(),
     title,
-    category = 'Programação',
+    category = 'Fundação',
     allowedCategories = [],
     note = '',
     minutes = 1,

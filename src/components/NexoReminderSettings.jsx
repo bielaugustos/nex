@@ -6,7 +6,7 @@ import {
 } from '../lib/localReminderSchedule.js';
 
 const defaultGoals = [
-  { name: 'Programação', color: '#f97316' },
+  { name: 'Fundação', color: '#f97316' },
   { name: 'Escrita', color: '#ec4899' },
   { name: 'Estudo', color: '#3b82f6' },
   { name: 'Design', color: '#8b5cf6' },
@@ -16,7 +16,7 @@ export default function NexoReminderSettings({ onReminders }) {
   const [saved, setSaved] = useStored(REMINDER_SETTINGS_KEY, {});
   const [lastFocusSelection] = useStored('focus-last-selection', {
     mode: 'Foco profundo',
-    goal: 'Programação',
+    goal: 'Fundação',
     focusColor: '#ff7015',
     focusIcon: null,
   });
@@ -38,7 +38,7 @@ export default function NexoReminderSettings({ onReminders }) {
         let next = old;
         for (const item of dueReminders(settings, new Date(), old, {
           focusName: lastFocusSelection?.mode || 'Foco profundo',
-          goal: lastFocusSelection?.goal || 'Programação',
+          goal: lastFocusSelection?.goal || 'Fundação',
           focusColor: lastFocusSelection?.focusColor || '#ff7015',
           focusIcon: lastFocusSelection?.focusIcon || null,
           goalColor: focusGoal?.color || '#f97316',

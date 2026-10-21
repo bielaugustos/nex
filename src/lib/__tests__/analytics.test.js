@@ -15,7 +15,7 @@ const makeSession = (daysAgo, minutesAgo, minutes) => ({
   id: daysAgo * 100 + minutesAgo,
   timestamp: BASE_TS - (daysAgo * 24 * 60 + minutesAgo) * 60 * 1000,
   title: 'Sessão',
-  category: 'Programação',
+  category: 'Fundação',
   note: '',
   minutes,
 });

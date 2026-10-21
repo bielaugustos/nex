@@ -8,9 +8,9 @@ import DataManagement from '../components/DataManagement.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
-const defaultCategories = ['Programação', 'Escrita', 'Estudo', 'Design'];
+const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Design'];
 const ruleExamples = [
-  { category: 'Programação', trigger: 'Ao iniciar uma sessão de foco', action: 'Ativar Não Perturbe e abrir o editor.' },
+  { category: 'Fundação', trigger: 'Ao iniciar uma sessão de foco', action: 'Ativar Não Perturbe e abrir o editor.' },
   { category: 'Escrita', trigger: 'Quando o objetivo for Escrita', action: 'Tocar uma playlist sem letras.' },
   { category: 'Estudo', trigger: 'Após 50 minutos de foco', action: 'Fazer uma pausa de 5 minutos.' },
   { category: 'Design', trigger: 'Ao iniciar uma tarefa de Design', action: 'Abrir o quadro de referências.' },
@@ -23,7 +23,7 @@ export default function Habits() {
   const [customGoals] = useStored('focus-goals', []);
   const [modal, setModal] = useState('');
   const [category, setCategory] = useState('Todas');
-  const [ruleCategory, setRuleCategory] = useState('Programação');
+  const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
   const [ruleDescription, setRuleDescription] = useState('');
   const [ruleTrigger, setRuleTrigger] = useState('focus_start');
@@ -63,7 +63,7 @@ export default function Habits() {
 
   const handleClose = () => {
     setModal('');
-    setRuleCategory('Programação');
+    setRuleCategory('Fundação');
     setRuleName('');
     setRuleDescription('');
     setRuleTrigger('focus_start');
@@ -83,7 +83,7 @@ export default function Habits() {
     setRuleCategory(
       rule.trigger === 'cycle_focus_count' || rule.trigger === 'break_end'
         ? 'Todas'
-        : rule.category || 'Programação',
+        : rule.category || 'Fundação',
     );
     setRuleName(rule.name);
     setRuleDescription(rule.description || '');
@@ -109,7 +109,7 @@ export default function Habits() {
 
   const visibleRules = category === 'Todas'
     ? rules
-    : rules.filter((rule) => (rule.category || 'Programação') === category);
+    : rules.filter((rule) => (rule.category || 'Fundação') === category);
   const visibleExamples = category === 'Todas'
     ? ruleExamples
     : ruleExamples.filter((example) => example.category === category);

@@ -1,6 +1,6 @@
 export const initialRules = [
-  { id: 1, name: 'Modo Não Perturbe', description: 'Se a "Sessão de Foco" começar, ativar Não Perturbe em todos os dispositivos.', category: 'Programação', enabled: true, icon: 'bell' },
-  { id: 2, name: 'Rádio Lofi', description: 'Se o objetivo for "Programação", tocar playlist Lofi Hip Hop no Spotify.', category: 'Escrita', enabled: false, icon: 'music' },
+  { id: 1, name: 'Modo Não Perturbe', description: 'Se a "Sessão de Foco" começar, ativar Não Perturbe em todos os dispositivos.', category: 'Fundação', enabled: true, icon: 'bell' },
+  { id: 2, name: 'Rádio Lofi', description: 'Se o objetivo for "Fundação", tocar playlist Lofi Hip Hop no Spotify.', category: 'Escrita', enabled: false, icon: 'music' },
 ];
 
 export const templates = [
@@ -22,7 +22,7 @@ export const initialSessions = [
     id: 1,
     timestamp: Date.now() - 2 * 60 * 60 * 1000,
     title: 'Refatoração do Módulo de Auth',
-    category: 'Programação',
+    category: 'Fundação',
     note: 'Senti um foco profundo após 15min.',
     minutes: 40,
     rating: 4,

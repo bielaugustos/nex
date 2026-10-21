@@ -24,7 +24,7 @@ import {
 import { useNexo } from '../store/NexoContext.jsx';
 
 const defaultGoals = [
-  { name: 'Programação', color: '#f97316' },
+  { name: 'Fundação', color: '#f97316' },
   { name: 'Escrita', color: '#ec4899' },
   { name: 'Estudo', color: '#3b82f6' },
   { name: 'Design', color: '#8b5cf6' },
@@ -92,11 +92,11 @@ export default function Focus({ onNotice }) {
   } = useNexo();
   const [lastFocusSelection, setLastFocusSelection] = useStored('focus-last-selection', {
     mode: 'Foco profundo',
-    goal: 'Programação',
+    goal: 'Fundação',
     focusColor: '#ff7015',
     focusIcon: null,
   });
-  const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Programação');
+  const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [selectedPlanId, setSelectedPlanId] = useState(null);
   const isBreak = cycle.phase === 'break';
@@ -110,6 +110,8 @@ export default function Focus({ onNotice }) {
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
   const [welcomeName, setWelcomeName] = useState('Conhecer o app');
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
+  const [durationOpen, setDurationOpen] = useState(false);
+  const durationSelectRef = useRef(null);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
   const welcomeSelection = focusTimer.selection?.onboarding === true;
   const [sessionTitle, setSessionTitle] = useState('');
@@ -270,7 +272,7 @@ export default function Focus({ onNotice }) {
         focusId: customModes.find((item) => item.name === mode)?.id ?? null,
         focusColor: focusActionColor,
         focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
-        category: goal || 'Programação',
+        category: goal || 'Fundação',
         goalColor: sessionGoalColor,
         planItemId: planItems.some((item) => item.id === selectedPlanId && !item.completed)
           ? selectedPlanId
@@ -360,7 +362,7 @@ export default function Focus({ onNotice }) {
       onboarding: true,
       focusName: name,
       focusColor: '#f97316',
-      category: goal || 'Programação',
+      category: goal || 'Fundação',
       goalColor: sessionGoalColor,
       sessionId: globalThis.crypto?.randomUUID?.() || `welcome-${Date.now()}`,
     });
@@ -369,7 +371,7 @@ export default function Focus({ onNotice }) {
     dispatchRuleEvent({
       id: `start:welcome:${Date.now()}`,
       type: 'focus_start',
-      category: goal || 'Programação',
+      category: goal || 'Fundação',
       focusName: name,
       focusColor: '#f97316',
       goalColor: sessionGoalColor,
@@ -383,12 +385,28 @@ export default function Focus({ onNotice }) {
     setWelcome({ status: 'skipped' });
   };
 
+  useEffect(() => {
+    if (!durationOpen) return undefined;
+    const closeOnOutsidePress = (event) => {
+      if (!durationSelectRef.current?.contains(event.target)) setDurationOpen(false);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setDurationOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePress);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [durationOpen]);
+
   const complete = () => {
     if (onboardingActive && welcomeSelection && rating == null) return;
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
     const selection = focusTimer.selection;
     const selectedMode = selection?.focusName || activeMode;
-    const selectedGoal = selection?.category || activeGoal || 'Programação';
+    const selectedGoal = selection?.category || activeGoal || 'Fundação';
     const session = createSession({
       timestamp: Date.now(),
       title: sessionTitle || (selectedGoal ? `Sessão de ${selectedGoal}` : 'Nova sessão'),
@@ -435,67 +453,134 @@ export default function Focus({ onNotice }) {
   return (
     <>
       {onboardingActive && (
-        <section className="nexo-welcome" aria-label="Primeira experiência de foco">
-          <div className="nexo-welcome-kicker">NEXO · PRIMEIROS PASSOS</div>
-          {welcome?.status === 'starting' ? (
-            <p role="status">Preparando sua primeira sessão…</p>
-          ) : welcome?.status !== 'running' ? (
-            <>
-              <h1>Um minuto pode ser o começo.</h1>
-              <p>O app conecta suas sessões, regras, notas e oportunidades. Comece com uma atividade real, depois você verá seu progresso no painel.</p>
-              <form className="nexo-welcome-form" onSubmit={(event) => { event.preventDefault(); beginWelcome(); }}>
-                <label htmlFor="nexo-welcome-name">O que você quer realizar?</label>
-                <input id="nexo-welcome-name" maxLength={90} value={welcomeName} onChange={(event) => setWelcomeName(event.target.value)} required autoComplete="off" />
-                <label htmlFor="nexo-welcome-minutes">Duração da primeira sessão</label>
-                <div className="nexo-welcome-select">
-                  <select id="nexo-welcome-minutes" value={welcomeMinutes} onChange={(event) => setWelcomeMinutes(Number(event.target.value))}>
-                    <option value={1}>1 minuto · experimentar</option>
-                    <option value={5}>5 minutos · começar com calma</option>
-                    <option value={25}>25 minutos · concentração completa</option>
-                  </select>
-                </div>
-                <button type="submit" className="primary nexo-welcome-start-button" disabled={!welcomeName.trim() || isSessionActive}>
-                  Iniciar primeira sessão <Play size={15} aria-hidden="true" />
-                </button>
-              </form>
-              <button type="button" className="nexo-welcome-skip" onClick={skipWelcome}>Pular introdução e abrir o aplicativo</button>
-            </>
-          ) : (
-            <>
-              <h1>Seu primeiro foco está em andamento.</h1>
-              <p>Você está praticando uma sessão real. Ao concluir, avalie sua experiência para desbloquear o painel de Foco.</p>
-              <div className="nexo-welcome-timer">
-                <RadialFocusTimer
-                  seconds={focusTimer.seconds}
-                  totalDuration={focusTimer.totalDuration}
-                  elapsed={focusTimer.elapsed}
-                  endAt={focusTimer.endAt}
-                  running={focusTimer.running}
-                  paused={focusTimer.paused}
-                  completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
-                />
-              </div>
-              <strong>
-                {(focusTimer.selection?.focusName || welcomeName) === 'Conhecer o NEXO'
-                  ? 'Conhecer o app'
-                  : (focusTimer.selection?.focusName || welcomeName)}
-              </strong>
-              <div className="nexo-welcome-controls">
-                {focusTimer.finished ? (
-                  <button className="primary" type="button" onClick={() => setModal('finish')}>Avaliar minha primeira sessão</button>
-                ) : (
-                  <>
-                    <button className="primary nexo-welcome-start-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
-                      {focusTimer.running ? 'Pausar sessão' : 'Retomar sessão'}
+        <div className="nexo-welcome-shell">
+          <section className="nexo-welcome" aria-label="Primeira experiência de foco">
+            <div className="nexo-welcome-kicker">NEXO · PRIMEIROS PASSOS</div>
+            {welcome?.status === 'starting' ? (
+              <p role="status">Preparando sua primeira sessão…</p>
+            ) : welcome?.status !== 'running' ? (
+              <>
+                <h1>Um minuto pode ser o começo.</h1>
+                <p>O app conecta suas sessões, regras, notas e oportunidades. Comece com uma atividade real, depois você verá seu progresso no painel.</p>
+                <form className="nexo-welcome-form" onSubmit={(event) => { event.preventDefault(); beginWelcome(); }}>
+                  <label htmlFor="nexo-welcome-app">O que você quer realizar?</label>
+                  <input
+                    id="nexo-welcome-app"
+                    className="nexo-welcome-neobrutalist-input"
+                    maxLength={90}
+                    value={welcomeName}
+                    onChange={(event) => setWelcomeName(event.target.value)}
+                    required
+                    autoComplete="off"
+                    placeholder="Conhecer o aplicativo"
+                    aria-label="Conhecer o aplicativo"
+                  />
+                  <label htmlFor="nexo-welcome-minutes">Duração da primeira sessão</label>
+                  <div
+                    ref={durationSelectRef}
+                    className={`nexo-welcome-select${durationOpen ? ' is-open' : ''}`}
+                  >
+                    <button
+                      id="nexo-welcome-minutes"
+                      className="nexo-welcome-select-trigger"
+                      type="button"
+                      aria-haspopup="listbox"
+                      aria-expanded={durationOpen}
+                      onClick={() => setDurationOpen((open) => !open)}
+                    >
+                      {welcomeMinutes === 1
+                        ? '1 minuto · experimentar'
+                        : welcomeMinutes === 5
+                          ? '5 minutos · começar com calma'
+                          : '25 minutos · concentração completa'}
                     </button>
-                    <button className="secondary" type="button" onClick={openFinishDialog}>Finalizar e avaliar</button>
-                  </>
-                )}
-              </div>
-              <small>O cronômetro usa um horário real e continua após recarregar a página. Mantenha o servidor Push ligado para avisos com o app fechado.</small>
-            </>
-          )}
-        </section>
+                    <div
+                      className={`nexo-welcome-select-menu${durationOpen ? ' is-visible' : ''}`}
+                      role="listbox"
+                      aria-labelledby="nexo-welcome-minutes"
+                      aria-hidden={!durationOpen}
+                      inert={!durationOpen}
+                    >
+                      {[
+                        [1, '1 minuto · experimentar'],
+                        [5, '5 minutos · começar com calma'],
+                        [25, '25 minutos · concentração completa'],
+                      ].map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          role="option"
+                          aria-selected={welcomeMinutes === value}
+                          tabIndex={durationOpen ? 0 : -1}
+                          className={welcomeMinutes === value ? 'is-selected' : ''}
+                          onClick={() => {
+                            setWelcomeMinutes(value);
+                            setDurationOpen(false);
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <details className="nexo-welcome-accordion">
+                    <summary>Como funciona a primeira sessão?</summary>
+                    <div className="nexo-welcome-accordion-content">
+                      <p>Escolha uma duração, inicie o foco e registre como foi sua experiência ao terminar.</p>
+                      <p>Seu registro fica salvo no aplicativo para acompanhar seu progresso depois.</p>
+                    </div>
+                  </details>
+                  <button
+                    type="submit"
+                    className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+                    disabled={!welcomeName.trim() || isSessionActive}
+                    aria-label="Iniciar primeira sessão"
+                  >
+                    Iniciar primeira sessão
+                    <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                      <Play size={11} aria-hidden="true" />
+                    </span>
+                  </button>
+                </form>
+                <button type="button" className="nexo-welcome-skip" onClick={skipWelcome}>Pular introdução e abrir o aplicativo</button>
+              </>
+            ) : (
+              <>
+                <h1>Seu primeiro foco está em andamento.</h1>
+                <p>Você está praticando uma sessão real. Ao concluir, avalie sua experiência para desbloquear o painel de Foco.</p>
+                <div className="nexo-welcome-timer">
+                  <RadialFocusTimer
+                    seconds={focusTimer.seconds}
+                    totalDuration={focusTimer.totalDuration}
+                    elapsed={focusTimer.elapsed}
+                    endAt={focusTimer.endAt}
+                    running={focusTimer.running}
+                    paused={focusTimer.paused}
+                    completed={focusTimer.finished || (focusTimer.seconds === 0 && focusTimer.elapsed > 0)}
+                  />
+                </div>
+                <strong>
+                  {(focusTimer.selection?.focusName || welcomeName) === 'Conhecer o NEXO'
+                    ? 'Conhecer o app'
+                    : (focusTimer.selection?.focusName || welcomeName)}
+                </strong>
+                <div className="nexo-welcome-controls">
+                  {focusTimer.finished ? (
+                    <button className="primary" type="button" onClick={() => setModal('finish')}>Avaliar minha primeira sessão</button>
+                  ) : (
+                    <>
+                      <button className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
+                        {focusTimer.running ? 'Pausar sessão' : 'Retomar sessão'}
+                      </button>
+                      <button className="secondary" type="button" onClick={openFinishDialog}>Finalizar e avaliar</button>
+                    </>
+                  )}
+                </div>
+                <small>O cronômetro usa um horário real e continua após recarregar a página. Mantendo as notificações ativadas o aplicativo salva seu registro customizado e envia avisos com o app fechado seja qual for o dispositivo.</small>
+              </>
+            )}
+          </section>
+        </div>
       )}
       {!onboardingActive && <>
       {modal !== 'finish' && !isBreak && (

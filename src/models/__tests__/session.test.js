@@ -8,7 +8,7 @@ describe('createSession', () => {
       title: 'Teste de foco',
     });
     expect(session.title).toBe('Teste de foco');
-    expect(session.category).toBe('Programação');
+    expect(session.category).toBe('Fundação');
     expect(session.note).toBe('');
     expect(session.minutes).toBe(1);
     expect(session.id).toBe(1700000000000);
@@ -58,6 +58,6 @@ describe('formatWhen', () => {
 
 describe('validCategories', () => {
   it('contém as quatro categorias de objetivo', () => {
-    expect(validCategories).toEqual(['Programação', 'Escrita', 'Estudo', 'Design']);
+    expect(validCategories).toEqual(['Fundação', 'Escrita', 'Estudo', 'Design']);
   });
 });

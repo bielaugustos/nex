@@ -17,7 +17,7 @@ import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
 
 const defaultCategoryColors = {
-  Programação: '#f97316',
+  Fundação: '#f97316',
   Escrita: '#ec4899',
   Estudo: '#3b82f6',
   Design: '#8b5cf6',
