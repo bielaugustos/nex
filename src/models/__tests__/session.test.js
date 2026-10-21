@@ -58,6 +58,6 @@ describe('formatWhen', () => {
 
 describe('validCategories', () => {
   it('contém as quatro categorias de objetivo', () => {
-    expect(validCategories).toEqual(['Fundação', 'Escrita', 'Estudo', 'Design']);
+    expect(validCategories).toEqual(['Fundação', 'Escrita', 'Estudo', 'Programação']);
   });
 });

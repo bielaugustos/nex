@@ -9,7 +9,7 @@ const defaultGoals = [
   { name: 'Fundação', color: '#f97316' },
   { name: 'Escrita', color: '#ec4899' },
   { name: 'Estudo', color: '#3b82f6' },
-  { name: 'Design', color: '#8b5cf6' },
+  { name: 'Programação', color: '#8b5cf6' },
 ];
 
 export default function NexoReminderSettings({ onReminders }) {

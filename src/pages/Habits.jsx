@@ -8,12 +8,12 @@ import DataManagement from '../components/DataManagement.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
-const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Design'];
+const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 const ruleExamples = [
   { category: 'Fundação', trigger: 'Ao iniciar uma sessão de foco', action: 'Ativar Não Perturbe e abrir o editor.' },
   { category: 'Escrita', trigger: 'Quando o objetivo for Escrita', action: 'Tocar uma playlist sem letras.' },
   { category: 'Estudo', trigger: 'Após 50 minutos de foco', action: 'Fazer uma pausa de 5 minutos.' },
-  { category: 'Design', trigger: 'Ao iniciar uma tarefa de Design', action: 'Abrir o quadro de referências.' },
+  { category: 'Programação', trigger: 'Ao iniciar uma tarefa de Programação', action: 'Abrir o quadro de referências.' },
 ];
 
 export default function Habits() {

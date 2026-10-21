@@ -20,7 +20,7 @@ const defaultCategoryColors = {
   Fundação: '#f97316',
   Escrita: '#ec4899',
   Estudo: '#3b82f6',
-  Design: '#8b5cf6',
+  Programação: '#8b5cf6',
 };
 
 export default function Diary() {

@@ -1,4 +1,4 @@
-const validCategories = ['Fundação', 'Escrita', 'Estudo', 'Design'];
+const validCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 
 export function createSession(data) {
   const {
