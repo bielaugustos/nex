@@ -24,6 +24,10 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
     return (
       <div className="nexo-event-toasts nexo-event-toasts-compact" aria-live="polite">
         <div className="nexo-event-toast nexo-event-toast-compact" role="status">
+          <div className="nexo-event-toast-copy">
+            <strong>{notice.title || notice.message}</strong>
+            {notice.subtitle && <span>{notice.subtitle}</span>}
+          </div>
           <div className="nexo-event-toast-actions">
             <div className="nexo-event-toast-primary-actions">
               <button
@@ -35,10 +39,6 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
                 <X size={12} aria-hidden="true" />
               </button>
             </div>
-          </div>
-          <div className="nexo-event-toast-copy">
-            <strong>{notice.title || notice.message}</strong>
-            {notice.subtitle && <span>{notice.subtitle}</span>}
           </div>
         </div>
       </div>
