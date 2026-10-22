@@ -62,8 +62,15 @@ export default function EditSessionDialog({
           ))}
         </div>
       </fieldset>
-      <button className="primary focus-settings-save" onClick={onSave} disabled={!title.trim()}>
-        <Check size={17} /> Salvar alterações
+      <button
+        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        onClick={onSave}
+        disabled={!title.trim()}
+      >
+        Salvar alterações
+        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+          <Check size={11} aria-hidden="true" />
+        </span>
       </button>
     </>
   );

@@ -32,11 +32,9 @@ export default function SessionEntry({ session, categoryColor, onEdit, onDelete 
         <div className="entry-actions">
           <button className="entry-action-edit" type="button" onClick={() => onEdit(session)} aria-label={`Editar ${session.title}`} title="Editar sessão">
             <PencilSimple size={17} aria-hidden="true" />
-            <span>Editar</span>
           </button>
           <button className="entry-action-delete" type="button" onClick={() => onDelete(session.id)} aria-label={`Excluir ${session.title}`} title="Excluir sessão">
             <Trash size={17} aria-hidden="true" />
-            <span>Excluir</span>
           </button>
         </div>
       </div>

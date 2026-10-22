@@ -17,6 +17,33 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
 
   if (!notice) return null;
 
+  const isWarningToast = typeof notice === 'object' && notice.variant === 'warning';
+
+  if (isWarningToast) {
+    return (
+      <div className="nexo-event-toasts nexo-event-toasts-compact" aria-live="polite">
+        <div className="nexo-event-toast nexo-event-toast-compact" role="status">
+          <div className="nexo-event-toast-copy">
+            <strong>{notice.title}</strong>
+            <span>{notice.message}</span>
+          </div>
+          <div className="nexo-event-toast-actions">
+            <div className="nexo-event-toast-primary-actions">
+              <button
+                type="button"
+                className="nexo-event-toast-close nexo-event-toast-close-compact"
+                onClick={onDismiss}
+                aria-label="Fechar aviso"
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Check if notice is an event-style toast (object with message property)
   const isEventToast = typeof notice === 'object' && notice.message;
 

@@ -24,6 +24,9 @@ import JobPreferences from '../components/JobPreferences.jsx';
 import CareerToolsSection from '../components/CareerToolsSection.jsx';
 import JobTextEntry from '../components/JobTextEntry.jsx';
 import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
+import JobReport33_12 from '../components/JobReport33_12.jsx';
+import { shareLocal34_11, unshareLocal34_11 } from '../lib/communityShare34_11.mjs';
+import { supabase } from '../lib/supabaseClient.js';
 import { normalizeJobPreferences } from '../lib/jobPreferences.js';
 import {
   interestKey, interestSummary, normalizeInterests, setJobInterest,
@@ -35,7 +38,15 @@ import CareerApplicationPreparation from '../components/CareerApplicationPrepara
 import {
   appendJobEvent, normalizeJobEvents, summarizeJobEvents, JOB_EVENT_TYPES, JOB_EVENT_LABELS,
 } from '../lib/jobObservability.js';
+import { fetchApprovedPublicJobs33_14 } from '../lib/publicJobs33_14.mjs';
+import { mergeCommunityOpportunities34_14, upsertPrivateApplication34_14 } from '../lib/communityUnified34_14.mjs';
+import { unifyCommunityVisibility34_18 } from '../lib/communityVisibility34_18.mjs';
+// NEXO_34_18_UNIFIED_VISIBILITY
+import { inferPublicCategory34_15, sortCommunityJobs34_15 } from '../lib/communityFilters34_15.mjs';
+import { reconcileCommunityCopies34_16 } from '../lib/communityRefresh34_16.mjs';
+// NEXO_34_15_16
 import '../styles/jobPortal.css';
+// NEXO_34_14_UNIFIED
 
 export default function Jobs() {
   const { jobs, setJobs, setNotice } = useNexo();
@@ -80,6 +91,17 @@ export default function Jobs() {
   ), [storedCustomCategories]);
   const [category, setCategory] = React.useState('Todas');
   const [source, setSource] = React.useState('Todas');
+  const [publicPosts34_14, setPublicPosts34_14] = React.useState([]);
+  const [publicError34_14, setPublicError34_14] = React.useState(false);
+  const [publicReload34_14, reloadPublic34_14] = React.useReducer((n) => n + 1, 0);
+  React.useEffect(() => {
+    let live = true;
+    if (source !== 'community' && source !== 'Todas') return undefined;
+    fetchApprovedPublicJobs33_14(supabase, { limit: 50 })
+      .then((rows) => { if(live) {setPublicPosts34_14(rows);setPublicError34_14(false);} })
+      .catch(() => { if(live) setPublicError34_14(true); });
+    return () => {live = false;};
+  }, [source, publicReload34_14]);
   const [search, setSearch] = React.useState('');
   const [status, setStatus] = React.useState('Todas');
   const [editor, setEditor] = React.useState(null);
@@ -100,11 +122,25 @@ export default function Jobs() {
     () => normalizeProfessionalProfile(professionalProfile),
     [professionalProfile],
   );
+  const allCommunityJobs34_14 = React.useMemo(() => {
+    const classified = publicPosts34_14.map((post) => ({ ...post, category: inferPublicCategory34_15(post) }));
+    const asCards = classified.map((post) => ({
+      id: 'public:' + post.publicPostId, publicPostId: post.publicPostId,
+      publicReadOnly: true, source: 'community', communityVisible: true,
+      title: post.title, company: post.company, location: post.location || '',
+      description: post.description || '', url: post.applicationUrl || '',
+      category: post.category, modality: 'Não informado', status: 'Disponível',
+      publishedAt: post.publishedAt || null,
+    }));
+    const reconciled = reconcileCommunityCopies34_16(jobs, asCards);
+    const unified = unifyCommunityVisibility34_18(reconciled, asCards, source);
+    return sortCommunityJobs34_15(unified);
+  }, [jobs, publicPosts34_14, source]);
   const filtered = React.useMemo(
-    () => rankJobsForProfile(filterJobs(jobs, {
+    () => rankJobsForProfile(filterJobs(allCommunityJobs34_14, {
       search, category, source, status,
     }), profile),
-    [jobs, search, category, source, status, profile],
+    [allCommunityJobs34_14, search, category, source, status, profile],
   );
   const recommendations = React.useMemo(
     () => discoverJobs(jobs, profile, preferences, interests),
@@ -218,21 +254,40 @@ export default function Jobs() {
     setNotice('Vaga excluída.');
   };
 
-  const share = (job) => {
-    const nextVisible = !job.communityVisible;
-    const action = nextVisible ? 'compartilhar' : 'remover da comunidade';
-    if (!window.confirm(`Deseja ${action} a vaga "${job.title}"?`)) return;
+  const share = async (job) => {
+    const publishing = !job.communityVisible;
+    if (!window.confirm(publishing ? `Compartilhar "${job.title}" no mural público?` : `Retirar "${job.title}" do mural público?`)) return;
     try {
-      updateJob(
-        setCommunityVisibility(job, nextVisible),
-        nextVisible
-          ? { title: 'Vaga visível na comunidade', message: 'Vaga visível na comunidade' }
-          : { title: 'Vaga removida da comunidade', message: 'Vaga removida da comunidade' },
-      );
-      recordJobEvent(nextVisible ? JOB_EVENT_TYPES.PUBLISHED : JOB_EVENT_TYPES.UNSHARED, job);
+      if (publishing) {
+        const result = await shareLocal34_11(supabase, job);
+        const updated = {
+          ...setCommunityVisibility(job, result.visibility === 'published'),
+          publicPostId: result.id,
+          communityPublishState: result.visibility === 'published' ? 'published' : 'pending',
+        };
+        updateJob(updated, result.visibility === 'published'
+          ? 'Vaga publicada no mural.'
+          : 'Vaga enviada para análise. Continua salva localmente.');
+        recordJobEvent(JOB_EVENT_TYPES.PUBLISHED, job);
+      } else {
+        await unshareLocal34_11(supabase, job);
+        updateJob(
+          { ...setCommunityVisibility(job, false), communityPublishState: 'archived' },
+          'Anúncio retirado do mural.',
+        );
+        recordJobEvent(JOB_EVENT_TYPES.UNSHARED, job);
+      }
       setExpanded(null);
     } catch (cause) {
-      setNotice(cause.message);
+      if (cause?.kind === 'daily_limit') {
+        setNotice({
+          variant: 'warning',
+          title: 'Limite de publicações',
+          message: cause.message,
+        });
+      } else {
+        setNotice(cause?.message || 'Não foi possível atualizar a publicação.');
+      }
     }
   };
 
@@ -247,7 +302,7 @@ export default function Jobs() {
   };
 
   const updateJob = (updated, message) => {
-    setJobs((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    setJobs((current) => upsertPrivateApplication34_14(current, updated));
     setNotice(message);
   };
 
@@ -589,6 +644,9 @@ export default function Jobs() {
             )}
           </div>
           <div className="nexo-jobs-list" key={`search-results-${search}`}>
+            {publicError34_14 && (source === 'community' || source === 'Todas') && (
+              <p role="alert" className="nexo-jobs-empty">Não foi possível atualizar as vagas públicas. <button type="button" onClick={reloadPublic34_14}>Tentar novamente</button></p>
+            )}
             {displayedJobs.length === 0 ? (
               <div className="nexo-jobs-empty">
                 {jobs.length === 0
@@ -666,6 +724,7 @@ export default function Jobs() {
                   </p>
                 )}
                 <div className="nexo-jobs-item-actions">
+                  <JobReport33_12 job={job} />
                   <div className="nexo-jobs-primary-actions">
                     <button
                       type="button"

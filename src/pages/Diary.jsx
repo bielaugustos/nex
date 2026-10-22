@@ -172,7 +172,7 @@ export default function Diary() {
               if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
             }}
           />
-          <details className="diary-workspace-details">
+          <details className="diary-workspace-details recent-sessions-details">
             <summary>Ver todas as sessões recentes</summary>
             <h3 className="recent-title">SESSÕES RECENTES</h3>
             <div className="timeline">
@@ -197,7 +197,7 @@ export default function Diary() {
           <WeeklyStats seconds={weeklySeconds} trend={ratingSummary} bars={bars} activity={activity} />
           <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
           <AttentionConsistency sessions={sessions} />
-          <details className="diary-workspace-details">
+          <details className="diary-workspace-details session-summary-details">
             <summary>Mais indicadores de sessões</summary>
             <section className="diary-summary" aria-label="Resumo das sessões">
               <div className="diary-summary-item">
@@ -215,7 +215,7 @@ export default function Diary() {
               </div>
             </section>
           </details>
-          <details className="diary-workspace-details">
+          <details className="diary-workspace-details cycle-history-details">
             <summary>Histórico de ciclos e descansos</summary>
             <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
               <div className="cycle-history-heading">
@@ -267,7 +267,7 @@ export default function Diary() {
         <div className="diary-workspace-content" id="diary-revisoes">
           <p className="diary-workspace-intro">Reflita sobre o período e exporte seus resultados quando precisar.</p>
           <PeriodReviews sessions={sessions} />
-          <details className="diary-workspace-details">
+          <details className="diary-workspace-details report-export-details">
             <summary>Exportar relatório (CSV ou PDF)</summary>
             <ReportExport sessions={sessions} />
           </details>

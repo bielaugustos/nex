@@ -1,4 +1,5 @@
 import React from 'react';
+import { FloppyDisk, PencilSimple, Trash, X } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
 import { reviewMetrics, reviewPeriod, saveReview } from '../lib/periodReviews.js';
 import '../styles/periodReviews.css';
@@ -17,9 +18,11 @@ export default function PeriodReviews({ sessions }) {
   const [type, setType] = React.useState('week');
   const [offset, setOffset] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
+  const [periodTypeOpen, setPeriodTypeOpen] = React.useState(false);
   const [draft, setDraft] = React.useState(blank);
   const [error, setError] = React.useState('');
   const sectionRef = React.useRef(null);
+  const periodTypeRef = React.useRef(null);
   const period = reviewPeriod(type, offset);
   const metrics = reviewMetrics(sessions, plans, period);
   const reviewList = Array.isArray(reviews) ? reviews : [];
@@ -29,6 +32,14 @@ export default function PeriodReviews({ sessions }) {
     setDraft(Object.fromEntries(fields.map(([key]) => [key, existing?.[key] || ''])));
     setError('');
   }, [period.key, existing?.updatedAt]);
+
+  React.useEffect(() => {
+    const closePeriodType = (event) => {
+      if (!periodTypeRef.current?.contains(event.target)) setPeriodTypeOpen(false);
+    };
+    document.addEventListener('pointerdown', closePeriodType);
+    return () => document.removeEventListener('pointerdown', closePeriodType);
+  }, []);
 
   const scrollToReview = () => {
     requestAnimationFrame(() => {
@@ -60,6 +71,7 @@ export default function PeriodReviews({ sessions }) {
     setType(value);
     setOffset(0);
     setExpanded(false);
+    setPeriodTypeOpen(false);
     scrollToReview();
   };
 
@@ -76,14 +88,73 @@ export default function PeriodReviews({ sessions }) {
           <h3>REVISÕES</h3>
           <p>Aprendizados e prioridades com base nos registros reais.</p>
         </div>
-        <label className="period-reviews-period">
-          <span className="sr-only">Tipo de revisão</span>
-          <select aria-label="Tipo de revisão" value={type} onChange={(event) => changeType(event.target.value)}>
-            <option value="week">Semanal</option>
-            <option value="month">Mensal</option>
-          </select>
-        </label>
-      </div>
+          <div className="period-reviews-head-controls">
+            <div ref={periodTypeRef} className={`period-reviews-period nexo-welcome-select${periodTypeOpen ? ' is-open' : ''}`}>
+              <span className="sr-only">Tipo de revisão</span>
+              <button
+                type="button"
+                className="nexo-welcome-select-trigger"
+                aria-haspopup="listbox"
+                aria-expanded={periodTypeOpen}
+                aria-label="Tipo de revisão"
+                onClick={() => setPeriodTypeOpen((open) => !open)}
+              >
+                {type === 'week' ? 'Semanal' : 'Mensal'}
+              </button>
+              <div
+                className={`nexo-welcome-select-menu${periodTypeOpen ? ' is-visible' : ''}`}
+                role="listbox"
+                aria-label="Tipo de revisão"
+                aria-hidden={!periodTypeOpen}
+              >
+                {[
+                  ['week', 'Semanal'],
+                  ['month', 'Mensal'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="option"
+                    aria-selected={type === value}
+                    className={type === value ? 'is-selected' : ''}
+                    onClick={() => changeType(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {!expanded && (
+              <div className={`period-reviews-actions${existing ? ' period-reviews-existing-actions' : ''}`}>
+                <button
+                  type="button"
+                  className={existing
+                    ? 'primary nexo-welcome-neobrutalist-button period-reviews-edit'
+                    : 'primary nexo-welcome-neobrutalist-button period-reviews-write'}
+                  aria-label={existing ? 'Editar revisão' : 'Escrever revisão'}
+                  title={existing ? 'Editar revisão' : 'Escrever revisão'}
+                  onClick={() => {
+                    setExpanded(true);
+                    scrollToReview();
+                  }}
+                >
+                  <PencilSimple size={17} weight="bold" aria-hidden="true" />
+                </button>
+                {existing && (
+                  <button
+                    type="button"
+                    className="secondary nexo-welcome-neobrutalist-button period-reviews-cancel period-reviews-delete"
+                    aria-label="Excluir revisão"
+                    title="Excluir revisão"
+                    onClick={remove}
+                  >
+                    <Trash size={17} weight="bold" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       <div className="period-reviews-nav">
         <button
           type="button"
@@ -124,7 +195,7 @@ export default function PeriodReviews({ sessions }) {
           ))}
         </div>
       )}
-      {expanded ? (
+      {expanded && (
         <form className="period-reviews-form" onSubmit={save}>
           {fields.map(([key, label, placeholder]) => (
             <label key={key}>
@@ -140,23 +211,28 @@ export default function PeriodReviews({ sessions }) {
           ))}
           {error && <p role="alert">{error}</p>}
           <div className="period-reviews-actions">
-            <button type="submit" className="primary">Salvar revisão</button>
-            <button type="button" className="secondary" onClick={() => {
-              setExpanded(false);
-              scrollToReview();
-            }}>Cancelar</button>
+            <button
+              type="submit"
+              className="primary nexo-welcome-neobrutalist-button period-reviews-save-icon"
+              aria-label="Salvar revisão"
+              title="Salvar revisão"
+            >
+              <FloppyDisk size={17} weight="bold" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="secondary nexo-welcome-neobrutalist-button period-reviews-cancel period-reviews-cancel-icon"
+              aria-label="Cancelar"
+              title="Cancelar"
+              onClick={() => {
+                setExpanded(false);
+                scrollToReview();
+              }}
+            >
+              <X size={17} weight="bold" aria-hidden="true" />
+            </button>
           </div>
         </form>
-      ) : (
-        <div className="period-reviews-actions">
-          <button type="button" className="secondary" onClick={() => {
-            setExpanded(true);
-            scrollToReview();
-          }}>
-            {existing ? 'Editar revisão' : 'Escrever revisão'}
-          </button>
-          {existing && <button type="button" className="secondary" onClick={remove}>Excluir revisão</button>}
-        </div>
       )}
       <p className="period-reviews-footnote">As reflexões são salvas no dispositivo. Os indicadores são recalculados com os dados atuais.</p>
     </section>

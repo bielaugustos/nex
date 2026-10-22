@@ -320,30 +320,6 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .sound-settings{margin-top:36px}
 
-/* Etapa 17 — relatórios no Diário, sem alterar a tela Foco */
-.productivity-report{background:var(--color-surface);border-radius:22px;padding:20px 17px;margin:18px 0 22px}
-.productivity-report-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.productivity-report-head h3{line-height:1.4}
-.productivity-period{position:relative;font-size:10px;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px}
-.productivity-period::after{content:'';position:absolute;right:8px;top:50%;width:5px;height:5px;border-right:1px solid var(--color-text-secondary);border-bottom:1px solid var(--color-text-secondary);transform:translateY(-65%) rotate(45deg);pointer-events:none}
-.productivity-period select{appearance:none;color:var(--color-text);background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:9px;padding:7px 24px 7px 7px;font-size:12px!important;font-weight:400;max-width:100px}
-.productivity-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
-.productivity-metrics>div{background:var(--color-surface-alt);border-radius:13px;padding:12px;min-width:0}
-.productivity-metrics span{display:block;color:var(--color-text-secondary);font-size:11px;margin-bottom:8px}
-.productivity-metrics strong{font-size:19px;color:var(--color-text);font-variant-numeric:tabular-nums}
-.productivity-report h4{font-size:11px;color:var(--color-text-secondary);letter-spacing:.4px;margin:18px 0 10px}
-.productivity-bars{height:92px;display:flex;align-items:end;gap:3px;overflow:hidden}
-.productivity-bar-column{height:100%;min-width:0;flex:1;display:flex;align-items:end}
-.productivity-bar-column span{width:100%;background:var(--color-border);border-radius:3px 3px 0 0;min-height:2px}
-.productivity-bar-column span.has-focus{background:var(--color-accent)}
-.productivity-bar-labels{display:flex;justify-content:space-between;color:var(--color-text-secondary);font-size:10px;margin-top:6px}
-.productivity-categories{display:grid;gap:12px}
-.productivity-category-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:6px}
-.productivity-category-row span{overflow-wrap:anywhere}
-.productivity-track{height:6px;background:var(--color-border);border-radius:99px;overflow:hidden}
-.productivity-track span{display:block;height:100%;background:var(--color-accent);border-radius:99px}
-.productivity-note,.productivity-empty{font-size:11px;line-height:1.5;color:var(--color-text-secondary);margin:16px 0 0}
-
 .sound-settings-head{display:flex;align-items:center}
 
 .goal-title{margin-top:32px;display:flex;align-items:center;justify-content:space-between}
@@ -506,16 +482,16 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .bars span.highlight{background:var(--color-accent)}
 
-.diary-summary{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:4px;border-radius:24px;overflow:hidden;margin-top:20px;padding-bottom:12px}
+.diary-summary{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:12px;border-radius:24px;overflow:hidden;margin-top:20px;padding-bottom:12px}
 .diary-summary-item{min-width:0}
 .diary-summary-item:first-child{text-align:right}
 .diary-summary-item:last-child{text-align:left}
-.diary-summary-separator{width:28px;color:var(--color-accent);display:grid;place-items:center}
+.diary-summary-separator{width:30px;height:30px;color:#121212;background:var(--color-accent);border:3px solid var(--color-bg);border-radius:6px;box-shadow:-4px 4px 0 var(--color-bg);display:grid;place-items:center}
 .diary-summary-item span,.diary-summary-item small{display:block;color:var(--color-text-secondary);font-size:10px;line-height:1.3;margin-bottom:2px}
 .diary-summary-item strong{display:block;color:var(--color-text);font-size:20px;line-height:1.15;margin:12px 0 6px;white-space:nowrap}
 @media(max-width:380px){
-  .diary-summary{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:2px}
-  .diary-summary-separator{width:24px}
+  .diary-summary{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:8px}
+  .diary-summary-separator{width:30px;height:30px}
   .diary-summary-item small{white-space:nowrap}
 }
 .cycle-history-summary{display:grid;gap:14px;margin-top:20px;padding:16px;border:0;border-radius:24px;background:var(--color-surface)}
@@ -532,8 +508,9 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-history-list strong{color:var(--color-text)}
 .cycle-history-list time{color:var(--color-text-secondary);white-space:nowrap}
 .cycle-history-duration{color:var(--color-accent);font-weight:800;text-align:right}
-.cycle-history-toggle{width:100%;margin:0;padding:8px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;font-weight:800}
-.cycle-history-toggle:hover{border-color:var(--color-accent);color:var(--color-text)}
+.cycle-history-toggle{width:100%;min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:#2a2a2a;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-family);font-size:12px;font-weight:400;line-height:1;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.cycle-history-toggle:hover{border-color:var(--color-bg);background:#333;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
+.cycle-history-toggle:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 .cycle-history-toggle svg{transition:transform .25s ease}
 .cycle-history-toggle.is-expanded svg{transform:rotate(180deg)}
 

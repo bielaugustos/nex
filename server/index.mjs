@@ -11,6 +11,7 @@ import {
   sessionCookie, token,
 } from './sessionPolicy.mjs';
 import { openPushStore } from './persistentStore.mjs';
+import { createPushGate } from './supabasePushGate33_2.mjs'; // NEXO_33_2_AUTH_GATE
 import { dispatchReminders, validReminder } from './reminderScheduler.mjs';
 import { createDeliveryDiagnostics } from './deliveryDiagnostics.mjs';
 
@@ -46,6 +47,10 @@ const INVITE_MS = 10 * 60 * 1000;
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const adminToken = Buffer.from(NEXO_PUSH_ADMIN_TOKEN);
 const secureCookies = NEXO_PUSH_ALLOWED_ORIGIN.startsWith('https://');
+const identifyPushOwner = createPushGate({
+  url: process.env.NEXO_SUPABASE_URL,
+  publishableKey: process.env.NEXO_SUPABASE_PUBLISHABLE_KEY,
+});
 const defaultDbPath = fileURLToPath(
   new URL('./.nexo-push-data/notifications.sqlite', import.meta.url),
 );
@@ -151,9 +156,27 @@ const server = http.createServer(async (request, response) => {
   }
 
   const admin = adminAuthorized(request);
-  const ownerId = sessionOwner(request);
+  let ownerId = null; // 34.5: sessão legada não autentica contas Supabase
 
   try {
+    if (request.url === '/admin/invite' || request.url === '/session/exchange') {
+      reply(response, 410, { error: 'Convites Push legados desativados.' });
+      return;
+    }
+
+    if (request.url !== '/config' && !request.url.startsWith('/admin/')) {
+      const gate = await identifyPushOwner(request);
+      if (gate.status !== 200) {
+        reply(response, gate.status, {
+          error: gate.status === 403
+            ? 'Acesso ao beta não autorizado.'
+            : 'Conta Supabase necessária.',
+        });
+        return;
+      }
+      ownerId = gate.ownerId;
+    }
+
     if (request.method === 'GET' && request.url === '/config') {
       reply(response, 200, { vapidPublicKey: VAPID_PUBLIC_KEY });
       return;
@@ -178,46 +201,6 @@ const server = http.createServer(async (request, response) => {
         expiry: Date.now() + INVITE_MS,
       });
       reply(response, 201, { invite, expiresInSeconds: 600 });
-      return;
-    }
-
-    if (request.method === 'POST' && request.url === '/session/exchange') {
-      const input = await body(request);
-      const invite = String(input.invite || '');
-      const key = fingerprint(invite);
-      const stored = invites.get(key);
-      if (
-        !matchesFingerprint(invite, key)
-        || !stored
-        || stored.expiry <= Date.now()
-      ) {
-        reply(response, 401, { error: 'Convite inválido ou expirado.' });
-        return;
-      }
-      invites.delete(key);
-      const session = token();
-      sessions.set(fingerprint(session), {
-        ownerId: stored.ownerId,
-        expiry: Date.now() + SESSION_MS,
-      });
-      reply(
-        response,
-        200,
-        { authenticated: true, expiresInSeconds: SESSION_MS / 1000 },
-        { 'Set-Cookie': sessionCookie(session, SESSION_MS / 1000, secureCookies) },
-      );
-      return;
-    }
-
-    if (request.method === 'POST' && request.url === '/session/logout') {
-      const raw = cookieFromRequest(request);
-      if (raw) sessions.delete(fingerprint(raw));
-      reply(
-        response,
-        200,
-        { authenticated: false },
-        { 'Set-Cookie': sessionCookie('', 0, secureCookies) },
-      );
       return;
     }
 

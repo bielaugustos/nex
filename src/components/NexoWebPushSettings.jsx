@@ -1,8 +1,9 @@
 import React from 'react';
 import { pushSupport } from '../lib/webPushClient.js';
 import { pushReadiness } from '../lib/pushReadiness.js';
+import { supabase } from '../lib/supabaseClient.js'; // NEXO_33_4_SUPABASE_PUSH_UI
 import {
-  connectInvite, currentSession, endSession, registerDevice,
+  currentSession, registerDevice,
   listRemoteReminders, removeDevice, saveRemoteReminder, sendDeviceTest,
   updateDevicePreferences,
 } from '../lib/authenticatedPushClient.js';
@@ -15,7 +16,6 @@ const REMINDER_CATEGORIES = [
 ];
 
 export default function NexoWebPushSettings() {
-  const [invite, setInvite] = React.useState('');
   const [session, setSession] = React.useState(null);
   const [devices, setDevices] = React.useState([]);
   const [reminders, setReminders] = React.useState([]);
@@ -45,6 +45,11 @@ export default function NexoWebPushSettings() {
 
   React.useEffect(() => {
     refresh();
+    if (!supabase) return undefined;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      queueMicrotask(() => refresh());
+    });
+    return () => subscription.unsubscribe();
   }, [refresh]);
 
   const perform = async (action) => {
@@ -81,8 +86,8 @@ export default function NexoWebPushSettings() {
     <section className="nexo-native-settings nexo-web-push-settings" aria-label="Web Push autenticado">
       <strong>Notificações com o aplicativo fechado (experimental)</strong>
       <p>
-        Conecte uma sessão de desenvolvimento para gerenciar os dispositivos
-        vinculados. O token administrativo não é usado no aplicativo.
+        Entre com sua conta Supabase autorizada para o beta e gerencie apenas
+        seus próprios dispositivos. O token administrativo não é usado no aplicativo.
       </p>
       {!support?.ok && <p role="status">{support?.reason || 'Web Push não disponível.'}</p>}
       <button
@@ -199,29 +204,17 @@ export default function NexoWebPushSettings() {
               </button>
             </div>
           ))}
-          <button type="button" disabled={busy} onClick={() => perform(endSession)}>
-            Encerrar sessão
-          </button>
+          <p>Para desconectar as notificações, saia da conta NEXO em Minha conta.</p>
         </>
       ) : (
-        <div className="nexo-push-invite">
-          <label htmlFor="nexo-dev-invite">Convite temporário de desenvolvimento</label>
-          <input
-            id="nexo-dev-invite"
-            type="password"
-            autoComplete="off"
-            value={invite}
-            onChange={(event) => setInvite(event.target.value)}
-          />
+        <div className="nexo-push-auth-info" role="status">
+          <p>Para utilizar o Web Push, entre com uma conta Supabase participante do beta.</p>
           <button
             type="button"
-            disabled={busy || !invite.trim()}
-            onClick={() => perform(async () => {
-              await connectInvite(invite.trim());
-              setInvite('');
-            })}
+            disabled={busy}
+            onClick={() => perform(refresh)}
           >
-            Conectar dispositivo
+            Verificar minha conta
           </button>
         </div>
       )}

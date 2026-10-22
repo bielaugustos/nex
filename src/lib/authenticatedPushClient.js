@@ -1,14 +1,19 @@
 import { scopedStorage } from './accountStorage32_3_3.js';
 import { decodeVapidKey, pushSupport } from './webPushClient.js';
 import { normalizeNotificationPreferences } from './notificationPreferences.js';
+import { getPushBearer33_2 } from './pushBearer33_2.js'; // NEXO_33_2_AUTH_GATE
 
 const prefix = '/api/push';
 
 async function request(path, method = 'GET', data) {
+  const bearer = await getPushBearer33_2();
   const response = await fetch(`${prefix}${path}`, {
     method,
     credentials: 'same-origin',
-    headers: data === undefined ? {} : { 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Bearer ${bearer}`,
+      ...(data === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
     ...(data === undefined ? {} : { body: JSON.stringify(data) }),
   });
   const payload = await response.json().catch(() => ({}));
@@ -17,8 +22,12 @@ async function request(path, method = 'GET', data) {
 }
 
 export const currentSession = () => request('/session');
-export const connectInvite = (invite) => request('/session/exchange', 'POST', { invite });
-export const endSession = () => request('/session/logout', 'POST', {});
+export const connectInvite = () => Promise.reject(
+  new Error('Convites antigos foram desativados; use login Supabase.'),
+);
+export const endSession = () => Promise.reject(
+  new Error('Para desconectar, saia da conta Supabase.'),
+);
 export const listDevices = () => request('/devices');
 
 const localPreferences = () => {

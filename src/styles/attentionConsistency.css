@@ -3,9 +3,14 @@
 .attention-consistency-head>div{min-width:0;flex:1}
 .attention-consistency-head h3{margin:0;color:#8A8A8E;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .attention-consistency-head p{margin:6px 0 0;color:var(--color-text-secondary);font-size:11px}
-.attention-consistency-head label{position:relative;display:flex;align-items:center;gap:6px;color:var(--color-text-secondary);font-size:10px}
-.attention-consistency-head label::after{content:'';position:absolute;right:8px;top:50%;width:5px;height:5px;border-right:1px solid var(--color-text-secondary);border-bottom:1px solid var(--color-text-secondary);transform:translateY(-65%) rotate(45deg);pointer-events:none}
-.attention-consistency-head select{appearance:none;padding:7px 24px 7px 7px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface-alt);color:var(--color-text);font-size:12px!important;font-weight:400;max-width:100px}
+.attention-consistency-period{position:relative;width:50%;display:flex;align-items:center;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-card);box-shadow:-4px 4px 0 var(--color-bg);overflow:hidden}
+.attention-consistency-period::after{content:'';position:absolute;right:12px;top:50%;width:4px;height:4px;border-right:1px solid #b45309;border-bottom:1px solid #b45309;transform:translateY(-65%) rotate(45deg);pointer-events:none}
+.attention-consistency-period:focus-within{outline:0;box-shadow:-4px 4px 0 var(--color-bg)}
+.attention-consistency-period.is-open{overflow:visible;margin-bottom:106px;border-radius:6px 6px 0 0}
+.attention-consistency-period .nexo-welcome-select-trigger{width:100%;min-height:28px;padding:5px 26px 5px 8px;color:var(--color-text);font-size:10px;font-weight:400;text-align:left}
+.attention-consistency-period .nexo-welcome-select-menu{top:calc(100% - 3px);max-height:0;gap:4px;padding:0 5px}
+.attention-consistency-period .nexo-welcome-select-menu.is-visible{max-height:146px;padding:5px}
+.attention-consistency-period .nexo-welcome-select-menu button{padding:7px 8px;font-size:11px}
 .attention-consistency-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .attention-consistency-metrics>div{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:12px;background:var(--color-surface-alt)}
 .attention-consistency-metrics span{color:var(--color-text-secondary);font-size:10px}
@@ -19,4 +24,4 @@
 .attention-consistency-days span{width:12px;height:12px;border-radius:3px;background:var(--color-border)}
 .attention-consistency-days span.has-focus{background:var(--color-accent)}
 .attention-consistency-note{margin:14px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.45}
-@media(max-width:540px){.attention-consistency-head label{width:auto;justify-content:flex-end}.attention-consistency-head select{flex:0 1 auto}}
+@media(max-width:540px){.attention-consistency-period{width:50%}}

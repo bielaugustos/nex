@@ -116,17 +116,19 @@
 
 .nexo-event-toasts-compact{width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom))!important;max-height:none!important;padding:12px 16px!important;border:none!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
 
-.nexo-event-toast-compact{width:auto;min-height:auto;padding:12px 28px 12px 14px!important;border:1px solid #505050!important;border-radius:10px!important;gap:12px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.nexo-event-toast-compact{width:min(480px,calc(100vw - 32px));min-height:auto;padding:12px 14px!important;border:1px solid #505050!important;border-radius:10px!important;gap:12px;display:flex;align-items:center;justify-content:space-between;white-space:normal}
 
-.nexo-event-toast-compact .nexo-event-toast-actions{margin:0 -8px 0 0;padding:0;gap:4px;flex-shrink:0}
+.nexo-event-toast-compact .nexo-event-toast-actions{width:auto;grid-column:auto;grid-row:auto;margin:0;padding:0;gap:4px;flex-shrink:0}
 
 .nexo-event-toast-compact .nexo-event-toast-primary-actions{gap:4px;display:flex;align-items:center}
 
-.nexo-event-toast-close-compact{width:20px!important;min-width:20px!important;max-width:20px!important;height:20px!important;min-height:20px!important;padding:0!important;flex:0 0 auto!important;border:0!important;border-radius:2px!important;background:#f97316!important;color:#fff!important;display:grid;place-items:center}
+.nexo-event-toast-close-compact{width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;flex:0 0 auto!important;border:0!important;border-radius:7px!important;background:#f97316!important;color:#fff!important;display:grid;place-items:center}
 
 .nexo-event-toast-close-compact:hover{background:#ff8c38!important;color:#fff!important}
 
-.nexo-event-toast-compact .nexo-event-toast-copy{margin:0;padding:0;gap:2px;flex-shrink:1;display:inline}
+.nexo-event-toast-compact .nexo-event-toast-copy{margin:0;padding:0;gap:2px;min-width:0;flex:1;display:grid}
+.nexo-event-toast-compact .nexo-event-toast-copy strong,
+.nexo-event-toast-compact .nexo-event-toast-copy span{display:block;overflow-wrap:normal;word-break:normal}
 
 .nexo-event-toast-primary-actions>button:not(.nexo-event-toast-complete){
   min-height:30px;

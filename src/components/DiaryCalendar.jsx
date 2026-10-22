@@ -100,7 +100,6 @@ export default function DiaryCalendar({
                       title="Editar anotação"
                     >
                       <PencilSimple size={17} aria-hidden="true" />
-                      <span>Editar</span>
                     </button>
                     <button
                       className="entry-action-delete"
@@ -110,7 +109,6 @@ export default function DiaryCalendar({
                       title="Excluir anotação"
                     >
                       <Trash size={17} aria-hidden="true" />
-                      <span>Excluir</span>
                     </button>
                   </div>
                 )}

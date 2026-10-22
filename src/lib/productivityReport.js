@@ -24,6 +24,7 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
       label: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
       seconds: 0,
       sessions: 0,
+      categories: {},
     });
   }
 
@@ -41,6 +42,7 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
     if (day) {
       day.seconds += value;
       day.sessions += 1;
+      day.categories[category] = (day.categories[category] || 0) + value;
     }
   }
 
@@ -50,7 +52,12 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
     seconds: Math.round(seconds),
     averageSeconds: filtered.length ? Math.round(seconds / filtered.length) : 0,
     activeDays: [...daysMap.values()].filter((day) => day.sessions > 0).length,
-    daily: [...daysMap.values()],
+    daily: [...daysMap.values()].map((day) => ({
+      ...day,
+      categories: Object.fromEntries(
+        Object.entries(day.categories).map(([name, total]) => [name, Math.round(total)]),
+      ),
+    })),
     categories: [...categories.entries()]
       .map(([name, total]) => ({ name, seconds: Math.round(total) }))
       .sort((a, b) => b.seconds - a.seconds),

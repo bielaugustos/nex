@@ -8,7 +8,9 @@ import {
   duplicateNamedRoutine, removeNamedRoutine, saveNamedRoutine,
 } from '../lib/focusCycle.js';
 import { appendCycleEvent, createCycleEvent, normalizeCycleHistory } from '../lib/cycleHistory.js';
-import { initialRules, templates, initialSessions, initialJobs } from '../data/seed';
+import {
+  initialRules, templates, initialSessions, initialCycleHistory, initialJobs,
+} from '../data/seed';
 import { useStored } from '../hooks/useStored';
 import { syncDeviceFocusWindow } from '../lib/authenticatedPushClient.js';
 import { ambientSounds, createCustomSound } from '../models/sound';
@@ -48,7 +50,8 @@ export function NexoProvider({ children }) {
   const [careerProfile] = useStored('professional-profile', {});
   const [careerPreferences] = useStored('job-preferences', {});
   const [careerInterests] = useStored('job-interests', {});
-  const [sessions, setSessions] = useStored('sessions', []);
+  const [sessions, setSessions] = useStored('sessions', initialSessions);
+  const [demoSessionsSeeded, setDemoSessionsSeeded] = useStored('demo-sessions-seeded', false);
   const [jobs, setJobs] = useStored('jobs', initialJobs);
   const [saved, setSaved] = useStored('saved', []);
   const [sound, setSound] = useStored('sound', initialSound);
@@ -65,12 +68,32 @@ export function NexoProvider({ children }) {
   const [ruleEvents, setRuleEvents] = useStored('rule-events', []);
   const [customRoutines, setCustomRoutines] = useStored('custom-routines', []);
   const [storedCycleHistory, setStoredCycleHistory] = useStored('cycle-history', []);
+  const [demoCycleHistorySeeded, setDemoCycleHistorySeeded] = useStored('demo-cycle-history-seeded', false);
   const cycleHistory = React.useMemo(
     () => normalizeCycleHistory(storedCycleHistory),
     [storedCycleHistory],
   );
   const pendingRules = getPendingRuleEvents(ruleEvents);
   const pendingRule = pendingRules[0] || null;
+
+  React.useEffect(() => {
+    if (demoCycleHistorySeeded) return;
+    if (Array.isArray(storedCycleHistory) && storedCycleHistory.length === 0) {
+      setStoredCycleHistory(initialCycleHistory);
+    }
+    setDemoCycleHistorySeeded(true);
+  }, [
+    demoCycleHistorySeeded,
+    setDemoCycleHistorySeeded,
+    setStoredCycleHistory,
+    storedCycleHistory,
+  ]);
+
+  React.useEffect(() => {
+    if (demoSessionsSeeded) return;
+    if (Array.isArray(sessions) && sessions.length === 0) setSessions(initialSessions);
+    setDemoSessionsSeeded(true);
+  }, [demoSessionsSeeded, sessions, setDemoSessionsSeeded, setSessions]);
 
   // The server retains this window while the PWA is closed. Never block the timer
   // on network/auth errors; the user can keep using focus offline.

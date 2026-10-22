@@ -1,0 +1,36 @@
+const PRIVATE_KEYS = ['status', 'applicationEvents', 'notes', 'saved', 'archived'];
+
+export function reconcilePublicCopy34_16(local, remote) {
+  if (
+    !local
+    || !remote
+    || !local.publicPostId
+    || local.publicPostId !== remote.publicPostId
+  ) return local;
+
+  const result = { ...remote };
+  for (const key of PRIVATE_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(local, key)) result[key] = local[key];
+  }
+  return {
+    ...result,
+    id: local.id,
+    publicPostId: local.publicPostId,
+    publicReadOnly: true,
+    source: 'community',
+    communityVisible: true,
+  };
+}
+
+export function reconcileCommunityCopies34_16(localRows, publicRows) {
+  const remoteById = new Map(
+    (Array.isArray(publicRows) ? publicRows : [])
+      .filter((row) => row?.publicPostId)
+      .map((row) => [row.publicPostId, row]),
+  );
+  return (Array.isArray(localRows) ? localRows : []).map((local) => (
+    local?.publicReadOnly && remoteById.has(local.publicPostId)
+      ? reconcilePublicCopy34_16(local, remoteById.get(local.publicPostId))
+      : local
+  ));
+}

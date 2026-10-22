@@ -1,0 +1,25 @@
+# Exemplo para VM Linux com proxy HTTPS reverso NA MESMA máquina.
+# NÃO habilitar antes de substituir autenticação por convites temporários
+# por validação de tokens Supabase e políticas de autorização por usuário.
+[Unit]
+Description=NEXO Web Push (somente após hardening)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexo
+Group=nexo
+WorkingDirectory=/opt/nexo/server
+EnvironmentFile=/etc/nexo/push.env
+ExecStart=/usr/bin/node index.mjs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nexo
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

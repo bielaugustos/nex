@@ -15,7 +15,17 @@ export default function ReportExport({ sessions }) {
   const [plans] = useStored('plan-items', []);
   const [type, setType] = React.useState('month');
   const [offset, setOffset] = React.useState(0);
+  const [periodTypeOpen, setPeriodTypeOpen] = React.useState(false);
+  const periodTypeRef = React.useRef(null);
   const report = reportData(sessions, reviews, plans, type, offset);
+
+  React.useEffect(() => {
+    const closePeriodType = (event) => {
+      if (!periodTypeRef.current?.contains(event.target)) setPeriodTypeOpen(false);
+    };
+    document.addEventListener('pointerdown', closePeriodType);
+    return () => document.removeEventListener('pointerdown', closePeriodType);
+  }, []);
 
   const downloadCsv = () => {
     const blob = new Blob([reportCsv(report)], { type: 'text/csv;charset=utf-8' });
@@ -32,6 +42,7 @@ export default function ReportExport({ sessions }) {
   const changeType = (value) => {
     setType(value);
     setOffset(0);
+    setPeriodTypeOpen(false);
   };
 
   return (
@@ -41,13 +52,41 @@ export default function ReportExport({ sessions }) {
           <h3>EXPORTAR RELATÓRIO</h3>
           <p>Leve suas sessões e revisões para fora do aplicativo.</p>
         </div>
-        <label className="report-export-period">
+        <div ref={periodTypeRef} className={`report-export-period nexo-welcome-select${periodTypeOpen ? ' is-open' : ''}`}>
           <span className="sr-only">Tipo de relatório</span>
-          <select aria-label="Tipo de relatório" value={type} onChange={(event) => changeType(event.target.value)}>
-            <option value="week">Semanal</option>
-            <option value="month">Mensal</option>
-          </select>
-        </label>
+          <button
+            type="button"
+            className="nexo-welcome-select-trigger"
+            aria-haspopup="listbox"
+            aria-expanded={periodTypeOpen}
+            aria-label="Tipo de relatório"
+            onClick={() => setPeriodTypeOpen((open) => !open)}
+          >
+            {type === 'week' ? 'Semanal' : 'Mensal'}
+          </button>
+          <div
+            className={`nexo-welcome-select-menu${periodTypeOpen ? ' is-visible' : ''}`}
+            role="listbox"
+            aria-label="Tipo de relatório"
+            aria-hidden={!periodTypeOpen}
+          >
+            {[
+              ['week', 'Semanal'],
+              ['month', 'Mensal'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="option"
+                aria-selected={type === value}
+                className={type === value ? 'is-selected' : ''}
+                onClick={() => changeType(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="report-export-nav">
         <button
@@ -73,8 +112,8 @@ export default function ReportExport({ sessions }) {
         {report.metrics.sessions} sessões · {Math.floor(report.metrics.seconds / 3600)}h {Math.floor((report.metrics.seconds % 3600) / 60)}m de foco · {report.review ? 'Revisão incluída' : 'Sem revisão escrita'}
       </p>
       <div className="report-export-actions">
-        <button type="button" className="secondary" onClick={downloadCsv}>Baixar CSV</button>
-        <button type="button" className="secondary" onClick={() => window.print()}>Imprimir / salvar PDF</button>
+        <button type="button" className="primary nexo-welcome-neobrutalist-button report-export-download" onClick={downloadCsv}>Baixar CSV</button>
+        <button type="button" className="secondary nexo-welcome-neobrutalist-button report-export-print" onClick={() => window.print()}>Imprimir / salvar PDF</button>
       </div>
       <p className="report-export-hint">No diálogo de impressão, selecione “Salvar como PDF”. O CSV pode ser aberto em uma planilha.</p>
       <article className="nexo-print-report" aria-label="Relatório para impressão">
