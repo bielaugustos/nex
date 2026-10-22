@@ -17,9 +17,10 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
 
   if (!notice) return null;
 
-  const isWarningToast = typeof notice === 'object' && notice.variant === 'warning';
+  const isStructuredToast = typeof notice === 'object'
+    && ['warning', 'info'].includes(notice.variant);
 
-  if (isWarningToast) {
+  if (isStructuredToast) {
     return (
       <div className="nexo-event-toasts nexo-event-toasts-compact" aria-live="polite">
         <div className="nexo-event-toast nexo-event-toast-compact" role="status">

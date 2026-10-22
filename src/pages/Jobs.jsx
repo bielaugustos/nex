@@ -25,7 +25,26 @@ import CareerToolsSection from '../components/CareerToolsSection.jsx';
 import JobTextEntry from '../components/JobTextEntry.jsx';
 import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
 import JobReport33_12 from '../components/JobReport33_12.jsx';
-import { shareLocal34_11, unshareLocal34_11 } from '../lib/communityShare34_11.mjs';
+import { publishJob34_47, retractJob34_47, archiveJobPublication34_47 } from '../lib/jobPublicationService34_47.mjs';
+// NEXO_34_47_PUBLICATION_SERVICE
+import JobQuota34_22 from '../components/JobQuota34_22.jsx';
+import {
+  withdrawOwnedPost34_27,
+} from '../lib/communityManagement34_27.mjs';
+// NEXO_34_29_MANAGEMENT
+import { reconcileOwnedJob34_49 } from '../lib/jobReconciliationService34_49.mjs';
+// NEXO_34_49_RECONCILIATION_SERVICE
+import { deleteOwnedJob34_31 } from '../lib/safeDelete34_31.mjs';
+// NEXO_34_31_SAFE_DELETE
+import { withdrawWithJournal34_35 } from '../lib/withdrawalIntegration34_35.mjs';
+// NEXO_34_35_WITHDRAWAL_JOURNAL
+import {
+  reviewOwnWithdrawals34_37,
+  summarizeWithdrawals34_37,
+} from '../lib/withdrawalReview34_37.mjs';
+// NEXO_34_37_REVIEW
+import { finalizeOwnWithdrawals34_41 } from '../lib/withdrawalUi34_41.mjs';
+// NEXO_34_41_FINALIZE
 import { supabase } from '../lib/supabaseClient.js';
 import { normalizeJobPreferences } from '../lib/jobPreferences.js';
 import {
@@ -245,13 +264,50 @@ export default function Jobs() {
     )));
   };
 
-  const remove = (job) => {
+  const remove = async (job) => {
     if (!isManualJob(job)) return;
-    if (!window.confirm(`Excluir a vaga "${job.title}"?`)) return;
-    setJobs((current) => current.filter((item) => item.id !== job.id));
-    recordJobEvent(JOB_EVENT_TYPES.REMOVED, job);
-    setExpanded(null);
-    setNotice('Vaga excluída.');
+    // 34.45: removeLocal exclui a cópia local somente após confirmação e retirada remota.
+    try {
+      const result = await deleteOwnedJob34_31({
+        job,
+        confirm: async () => window.confirm(
+          `Excluir a vaga "${job.title}"? A publicação compartilhada também será retirada.`,
+        ),
+        withdraw: async (postId) => {
+          const identity = await supabase.auth.getUser();
+          if (identity.error || !identity.data?.user?.id) {
+            throw new Error('Entre novamente na conta para retirar a publicação.');
+          }
+          return withdrawWithJournal34_35({
+            storage: window.localStorage,
+            ownerId: identity.data.user.id,
+            localId: job.id,
+            postId,
+            withdrawRemote: (id) => withdrawOwnedPost34_27(supabase, {
+              postId: id,
+              confirmed: true,
+            }),
+          });
+        },
+        removeLocal: async (value) => {
+          setJobs((current) => current.filter((item) => item.id !== value.id));
+          recordJobEvent(JOB_EVENT_TYPES.REMOVED, value);
+        },
+      });
+      if (!result.ok) {
+        if (result.reason === 'unverified_legacy_publication') {
+          setNotice('Vaga compartilhada sem vínculo confirmado: verifique o vínculo antes de excluir.');
+        } else if (result.reason !== 'cancelled') {
+          setNotice('Exclusão bloqueada: publicação não verificada.');
+        }
+        return;
+      }
+      if (result.remoteWithdrawn) reloadPublic34_14();
+      setExpanded(null);
+      setNotice('Vaga excluída.');
+    } catch (cause) {
+      setNotice(cause?.message || 'Falha ao retirar a publicação. Vaga local preservada.');
+    }
   };
 
   const share = async (job) => {
@@ -259,7 +315,7 @@ export default function Jobs() {
     if (!window.confirm(publishing ? `Compartilhar "${job.title}" no mural público?` : `Retirar "${job.title}" do mural público?`)) return;
     try {
       if (publishing) {
-        const result = await shareLocal34_11(supabase, job);
+        const result = await publishJob34_47(supabase, job);
         const updated = {
           ...setCommunityVisibility(job, result.visibility === 'published'),
           publicPostId: result.id,
@@ -270,7 +326,7 @@ export default function Jobs() {
           : 'Vaga enviada para análise. Continua salva localmente.');
         recordJobEvent(JOB_EVENT_TYPES.PUBLISHED, job);
       } else {
-        await unshareLocal34_11(supabase, job);
+        await retractJob34_47(supabase, job);
         updateJob(
           { ...setCommunityVisibility(job, false), communityPublishState: 'archived' },
           'Anúncio retirado do mural.',
@@ -285,19 +341,86 @@ export default function Jobs() {
           title: 'Limite de publicações',
           message: cause.message,
         });
+      } else if (cause?.kind === 'auth_required') {
+        setNotice({
+          variant: 'info',
+          title: 'Entre na sua conta',
+          message: cause.message,
+        });
       } else {
         setNotice(cause?.message || 'Não foi possível atualizar a publicação.');
       }
     }
   };
 
-  const archive = (job) => {
+  const archive = async (job) => {
     if (!window.confirm(`Arquivar a vaga "${job.title}"?`)) return;
     try {
-      updateJob(archiveJob(job), 'Vaga encerrada arquivada.');
+      if (job.publicPostId) {
+        await archiveJobPublication34_47(supabase, job);
+      }
+      updateJob({
+        ...archiveJob(job),
+        communityVisible: false,
+        communityPublishState: job.publicPostId ? 'archived' : job.communityPublishState,
+      }, 'Vaga arquivada.');
+      if (job.publicPostId) reloadPublic34_14();
       setExpanded(null);
     } catch (cause) {
-      setNotice(cause.message);
+      setNotice(cause?.message || 'Não foi possível arquivar. O anúncio permanece como estava.');
+    }
+  };
+
+  const reconcileLegacyJob34_29 = async (job) => {
+    try {
+      const result = await reconcileOwnedJob34_49(supabase, jobs, job, {
+        confirm: async () => window.confirm(
+          'Vínculo confirmado no Supabase. Associar a vaga local à publicação existente?',
+        ),
+        persist: async (updated) => setJobs(updated),
+      });
+      if (result.status === 'linked') {
+        setNotice('Publicação antiga vinculada; não foi criada nova vaga.');
+        reloadPublic34_14();
+      } else if (result.status === 'unverified') {
+        setNotice('Não há vínculo único comprovado para esta vaga. Nenhum anúncio foi criado.');
+      }
+    } catch (cause) {
+      setNotice(cause?.message || 'Não foi possível comprovar o vínculo.');
+    }
+  };
+
+  const reviewPendingWithdrawals34_37 = async () => {
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user?.id) throw new Error('Entre na conta para revisar pendências.');
+      const entries = await reviewOwnWithdrawals34_37({
+        storage: window.localStorage,
+        supabase,
+        ownerId: data.user.id,
+      });
+      const summary = summarizeWithdrawals34_37(entries);
+      setNotice(summary.total === 0
+        ? 'Nenhuma retirada pendente.'
+        : `Retiradas pendentes: ${summary.total}. Arquivamentos a conferir: ${summary.archived}. Revisão manual: ${summary.manual}. Nenhum dado foi excluído.`);
+    } catch (error) {
+      setNotice(error?.message || 'Não foi possível verificar as pendências.');
+    }
+  };
+
+  const finalizePendingWithdrawals34_41 = async () => {
+    if (!window.confirm('Verificar e concluir somente retiradas já confirmadas e removidas localmente?')) return;
+    try {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user?.id) throw new Error('Entre na conta para concluir as pendências.');
+      const result = await finalizeOwnWithdrawals34_41({
+        storage: window.localStorage,
+        supabase,
+        ownerId: data.user.id,
+      });
+      setNotice(`Retiradas concluídas: ${result.completed}. Pendências preservadas: ${result.pending}.`);
+    } catch (error) {
+      setNotice(error?.message || 'Não foi possível verificar as retiradas.');
     }
   };
 
@@ -313,6 +436,7 @@ export default function Jobs() {
         <h2>Sua jornada profissional.</h2>
         <p>Construa seu perfil e acesse as ferramentas adequadas ao seu momento profissional.</p>
       </header>
+      <JobQuota34_22 />
       <CareerProfileWizard
         profile={professionalProfile}
         onConsentChange={(allowed) => setProfessionalProfile((current) => ({
@@ -784,8 +908,9 @@ export default function Jobs() {
                       && job.applicationEvents.length > 0
                       && !job.archived && (
                         <button
-                          type="button"
-                          onClick={() => archive(job)}
+                        className="nexo-jobs-archive-action"
+                        type="button"
+                        onClick={() => archive(job)}
                           aria-label="Arquivar vaga encerrada"
                           title="Arquivar vaga encerrada"
                         >
@@ -795,6 +920,17 @@ export default function Jobs() {
                     {isManualJob(job) && (
                       <>
                         <button type="button" onClick={() => setEditor({ mode: 'edit', job })}>Editar</button>
+                        {!job.publicPostId && job.source !== 'community' && (
+                          <button type="button" onClick={() => reconcileLegacyJob34_29(job)}>
+                            Verificar vínculo antigo
+                          </button>
+                        )}
+                        <button type="button" onClick={reviewPendingWithdrawals34_37}>
+                          Revisar retiradas pendentes
+                        </button>
+                        <button type="button" onClick={finalizePendingWithdrawals34_41}>
+                          Concluir retiradas verificadas
+                        </button>
                         {job.status !== 'Encerrada' && (
                           <div className="nexo-job-interest">
                             <button
