@@ -533,7 +533,7 @@ export default function Focus({ onNotice }) {
                       role="listbox"
                       aria-labelledby="nexo-welcome-minutes"
                       aria-hidden={!durationOpen}
-                      inert={!durationOpen}
+                      inert={!durationOpen ? '' : undefined}
                     >
                       {[
                         [1, '1 minuto · experimentar'],
@@ -743,7 +743,7 @@ export default function Focus({ onNotice }) {
             id="nexo-cycle-details"
             className="cycle-controls-content"
             aria-hidden={cycleIsCollapsed}
-            inert={cycleIsCollapsed ? true : undefined}
+            inert={cycleIsCollapsed ? '' : undefined}
           >
             <label className="cycle-model-field">
               Modelo de rotina

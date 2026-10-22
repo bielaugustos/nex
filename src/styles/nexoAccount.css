@@ -9,7 +9,7 @@
 .nexo-account-panel{margin-top:12px;background:var(--color-surface-card,#27272a);border:3px solid var(--color-bg,#121212);border-radius:6px;box-shadow:-4px 4px 0 var(--color-bg,#121212);padding:17px;display:grid;gap:12px;color:var(--color-text-primary,#f5f5f5)}
 .nexo-account-panel h2{font-size:17px;line-height:1.2;margin:0}
 .nexo-account-panel p{font-size:12px;color:var(--color-text-secondary,#b4b4b4);line-height:1.6;margin:0;overflow-wrap:anywhere}
-.nexo-account-panel form{display:grid;gap:8px}
+.nexo-account-panel form,.nexo-account-form{display:grid;gap:8px}
 .nexo-account-panel label{font-size:12px;font-weight:700}
 .nexo-account-panel input{min-width:0;width:100%;background:var(--color-bg,#18181b);color:inherit;border:0;border-radius:6px;box-shadow:none;padding:10px 12px;box-sizing:border-box;font:inherit;font-size:12px}
 .nexo-account-panel input:focus-visible{outline:2px solid var(--color-accent,#f97316);outline-offset:3px}
@@ -20,3 +20,16 @@
 .nexo-account-panel button:disabled{opacity:.6;cursor:wait}
 .nexo-account-panel .nexo-account-secondary{background:transparent;color:var(--color-text-secondary,#b4b4b4);border:0;border-radius:0;padding:8px 0;text-align:left;text-decoration:underline;cursor:pointer}
 .nexo-account-panel .nexo-account-secondary:hover{color:var(--color-accent,#f97316)}
+.nexo-account-import{display:grid;gap:10px;border-top:1px solid var(--color-border,#454545);padding-top:14px}
+.nexo-account-import h3{font-size:14px;margin:0}
+.nexo-account-import-list{display:grid;gap:7px}
+.nexo-account-import-option{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;line-height:1.45}
+.nexo-account-import-option input{width:16px;flex:0 0 16px;margin:3px 0 0;accent-color:#f97316}
+.nexo-account-import-option span{flex:1}
+.nexo-account-revision{display:grid;gap:16px;border-top:1px solid var(--color-border,#454545);padding-top:14px}
+.nexo-account-revision summary{cursor:pointer;font-size:14px;font-weight:700;padding:2px 0 4px}
+.nexo-account-revision>label{display:grid;gap:8px}
+.nexo-account-revision>button{margin-top:2px}
+.nexo-account-revision>div{display:grid;gap:10px}
+.nexo-account-revision select,.nexo-account-revision textarea{min-width:0;width:100%;box-sizing:border-box;background:var(--color-bg,#18181b);color:inherit;border:0;border-radius:6px;padding:10px 12px;font:inherit;font-size:12px}
+.nexo-account-revision textarea{resize:vertical}

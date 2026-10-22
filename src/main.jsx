@@ -1,7 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
-import { NexoProvider } from './store/NexoContext.jsx';
+import AccountWorkspace from './components/AccountWorkspace32_3_3.jsx';
 import './styles/main.css';
 import { registerSW } from 'virtual:pwa-register';
 
@@ -9,8 +8,6 @@ registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <NexoProvider>
-      <App />
-    </NexoProvider>
+    <AccountWorkspace />
   </React.StrictMode>
 );

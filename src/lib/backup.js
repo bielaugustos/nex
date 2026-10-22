@@ -27,7 +27,7 @@ export const BACKUP_KEYS = [
   'job-hidden',
 ];
 
-export function buildBackup(store = localStorage) {
+export function buildBackup(store = scopedStorage()) {
   const data = {};
   for (const key of BACKUP_KEYS) {
     const raw = store.getItem(`nexo_${key}`);
@@ -77,7 +77,7 @@ export function validateBackup(backup) {
   return backup.data;
 }
 
-export function restoreBackup(backup, store = localStorage) {
+export function restoreBackup(backup, store = scopedStorage()) {
   const data = validateBackup(backup);
   const entries = Object.entries(data).map(([key, value]) => [`nexo_${key}`, JSON.stringify(value)]);
   const previous = entries.map(([key]) => [key, store.getItem(key)]);
@@ -107,7 +107,7 @@ export function restoreBackup(backup, store = localStorage) {
   }
 }
 
-export function clearNexoData(store = localStorage) {
+export function clearNexoData(store = scopedStorage()) {
   const keys = [];
   const jobsKey = 'nexo_jobs';
   const rawJobs = store.getItem(jobsKey);
@@ -130,3 +130,4 @@ export function clearNexoData(store = localStorage) {
   keys.forEach((key) => store.removeItem(key));
   store.setItem(jobsKey, JSON.stringify(communityJobs));
 }
+import { scopedStorage } from './accountStorage32_3_3.js';

@@ -1,4 +1,7 @@
 import React from 'react';
+import CloudRecordReview from './CloudRecordReview32_3_9.jsx';
+import { canReviewInCloud, noteReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
+import { scopedStorage } from '../lib/accountStorage32_3_3.js';
 import { Plus, X } from '@phosphor-icons/react';
 import '../styles/diaryNotes.css';
 import { createDiaryEntry, updateDiaryEntry } from '../lib/diaryEntries.js';
@@ -8,7 +11,7 @@ const draftKey = (id) => `${DRAFT_PREFIX}${id || 'new'}`;
 
 function readDraft(id) {
   try {
-    const raw = window.localStorage.getItem(draftKey(id));
+    const raw = scopedStorage(window.localStorage).getItem(draftKey(id));
     if (!raw) return null;
     const data = JSON.parse(raw);
     return typeof data.title === 'string' && typeof data.body === 'string' ? data : null;
@@ -19,7 +22,7 @@ function readDraft(id) {
 
 function writeDraft(id, value) {
   try {
-    window.localStorage.setItem(draftKey(id), JSON.stringify(value));
+    scopedStorage(window.localStorage).setItem(draftKey(id), JSON.stringify(value));
     return true;
   } catch {
     return false;
@@ -28,7 +31,7 @@ function writeDraft(id, value) {
 
 function clearDraft(id) {
   try {
-    window.localStorage.removeItem(draftKey(id));
+    scopedStorage(window.localStorage).removeItem(draftKey(id));
   } catch {
     // Local storage may be unavailable.
   }
@@ -42,6 +45,7 @@ export default function DiaryNotes({
   onSaved,
   onEditingCancelled,
   sectionRef,
+  cloudUserId = null,
 }) {
   const [editingId, setEditingId] = React.useState(null);
   const [title, setTitle] = React.useState('');
@@ -180,6 +184,15 @@ export default function DiaryNotes({
           />
           <p className="diary-notes-draft-status" role="status" aria-live="polite">{draftStatus}</p>
           {error && <p role="alert">{error}</p>}
+          {editingId && canReviewInCloud(entries.find((entry) => entry.id === editingId), cloudUserId) && (
+            <CloudRecordReview
+              key={`${cloudUserId}:${editingId}`}
+              category="notes"
+              userId={cloudUserId}
+              recordId={editingId}
+              draft={noteReviewDraft(entries.find((entry) => entry.id === editingId), title, body)}
+            />
+          )}
           <div className="diary-notes-actions">
             <button type="submit" className="primary nexo-welcome-neobrutalist-button diary-notes-save">
               {editingId ? 'Salvar alterações' : 'Salvar anotação'}

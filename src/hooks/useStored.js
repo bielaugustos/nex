@@ -1,17 +1,36 @@
 import React from 'react';
+import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.js';
+import { captureLocalChanges } from '../lib/localSyncCapture32_4_6.mjs';
 import { readStoredValue, writeStoredValue } from '../lib/storageHealth.js';
 
 export const useStored = (key, fallback) => {
   const initial = React.useRef(null);
-  if (initial.current === null) initial.current = readStoredValue(localStorage, key, fallback);
+  if (initial.current === null) initial.current = readStoredValue(scopedStorage(), key, fallback);
   const [value, setValue] = React.useState(() => initial.current.value);
+  const lastPersisted = React.useRef(initial.current.value);
+
   React.useEffect(() => {
-    if (!initial.current.blocked) writeStoredValue(localStorage, key, value);
+    if (initial.current.blocked) return;
+    const saved = writeStoredValue(scopedStorage(), key, value);
+    if (!saved) return;
+    const prior = lastPersisted.current;
+    lastPersisted.current = value;
+    if (prior === value) return;
+    try {
+      captureLocalChanges(localStorage, {
+        userId: currentStorageScope(),
+        key,
+        previous: prior,
+        next: value,
+      });
+    } catch (error) {
+      console.warn('[NEXO sync] Não foi possível registrar a alteração na fila:', error);
+    }
   }, [key, value]);
   return [value, setValue];
 };
 
 export const storage = {
-  get: (key, fallback) => readStoredValue(localStorage, key, fallback).value,
-  set: (key, value) => writeStoredValue(localStorage, key, value),
+  get: (key, fallback) => readStoredValue(scopedStorage(), key, fallback).value,
+  set: (key, value) => writeStoredValue(scopedStorage(), key, value),
 };

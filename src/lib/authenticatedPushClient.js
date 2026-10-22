@@ -1,3 +1,4 @@
+import { scopedStorage } from './accountStorage32_3_3.js';
 import { decodeVapidKey, pushSupport } from './webPushClient.js';
 import { normalizeNotificationPreferences } from './notificationPreferences.js';
 
@@ -23,7 +24,7 @@ export const listDevices = () => request('/devices');
 const localPreferences = () => {
   let stored = {};
   try {
-    stored = JSON.parse(localStorage.getItem('nexo_notification-preferences') || '{}');
+    stored = JSON.parse(scopedStorage().getItem('nexo_notification-preferences') || '{}');
   } catch {
     stored = {};
   }

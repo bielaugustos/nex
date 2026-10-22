@@ -1,4 +1,7 @@
 import React from 'react';
+import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
+import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
+import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
 import { CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
@@ -25,6 +28,7 @@ const defaultCategoryColors = {
 };
 
 export default function Diary() {
+  const cloudUserId = useCloudReviewIdentity();
   const {
     sessions, updateSession, deleteSession, cycleHistory,
   } = useNexo();
@@ -141,6 +145,7 @@ export default function Diary() {
           <DiaryNotes
             entries={diaryEntries}
             setEntries={setDiaryEntries}
+            cloudUserId={cloudUserId}
             editingEntry={editingDiaryEntry}
             onEditingChange={setEditingDiaryEntry}
             sectionRef={diaryNotesRef}
@@ -271,18 +276,29 @@ export default function Diary() {
 
       <Modal open={Boolean(editingSession)} onClose={closeEdit} variant="drawer">
         {editingSession && (
-          <EditSessionDialog
-            session={editingSession}
-            goalColor={categoryColors[editingSession.category] || '#ff7015'}
-            mode={editingSession.focusName}
-            title={editTitle}
-            onTitleChange={setEditTitle}
-            notes={editNotes}
-            onNotesChange={setEditNotes}
-            rating={editRating}
-            onRatingChange={setEditRating}
-            onSave={saveEdit}
-          />
+          <>
+            <EditSessionDialog
+              session={editingSession}
+              goalColor={categoryColors[editingSession.category] || '#ff7015'}
+              mode={editingSession.focusName}
+              title={editTitle}
+              onTitleChange={setEditTitle}
+              notes={editNotes}
+              onNotesChange={setEditNotes}
+              rating={editRating}
+              onRatingChange={setEditRating}
+              onSave={saveEdit}
+            />
+            {canReviewInCloud(editingSession, cloudUserId) && (
+              <CloudRecordReview
+                key={`${cloudUserId}:${editingSession.id}`}
+                category="sessions"
+                userId={cloudUserId}
+                recordId={editingSession.id}
+                draft={sessionReviewDraft(editingSession, editTitle, editNotes, editRating)}
+              />
+            )}
+          </>
         )}
       </Modal>
     </>
