@@ -3,5 +3,6 @@ patch/
 nex.zip
 server/.nexo-push-data/
 *.sqlite*
+docs/*.local.json
 .env*
 !.env.example
