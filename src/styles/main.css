@@ -27,7 +27,7 @@
   font-synthesis: none;
 }
 
-*{box-sizing:border-box}html,body,#root{font-family:var(--font-family)}body{margin:0;background:var(--color-bg)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;outline:none}button:disabled{opacity:.5;cursor:not-allowed}
+*{box-sizing:border-box}html,body,#root{font-family:var(--font-family);min-height:100%;background:var(--color-nav-bg)}body{margin:0;background:var(--color-nav-bg)}#root{background:var(--color-bg)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;outline:none}button:disabled{opacity:.5;cursor:not-allowed}
 
 input::placeholder,textarea::placeholder{font-weight:400}
 
