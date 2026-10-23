@@ -623,14 +623,16 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .details{background:var(--color-surface-card);color:var(--color-text-secondary);border:1px solid var(--color-border)}
 
 
-.top-nav{position:sticky;top:0;width:100vw;margin-left:calc((100% - 100vw) / 2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:calc(10px + env(safe-area-inset-top)) max(10px,calc((100vw - 430px) / 2)) 10px;background:var(--color-nav-bg);border-bottom:1px solid var(--color-border);z-index:10}
+.top-nav-shell{position:sticky;top:0;width:100vw;margin-left:calc((100% - 100vw) / 2);background:var(--color-nav-bg);z-index:10}
+.top-nav-safe-area{height:env(safe-area-inset-top);background:var(--color-nav-bg)}
+.top-nav{position:relative;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px max(10px,calc((100vw - 430px) / 2));background:var(--color-nav-bg);border-bottom:1px solid var(--color-border)}
 
 .top-nav button{background:none;color:var(--color-nav-text);display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border-radius:12px;font-size:11px;white-space:nowrap;transition:color .2s ease,background .2s ease}
 
 .top-nav button.current{color:var(--color-accent);background:var(--color-surface-alt);font-weight:800}
 
 @media(max-width:360px){
-  .top-nav{gap:2px;padding:calc(8px + env(safe-area-inset-top)) 5px 8px}
+  .top-nav{gap:2px;padding:8px 5px}
   .top-nav button{gap:4px;padding:9px 2px;font-size:10px}
   .top-nav button svg{width:17px;height:17px}
 }

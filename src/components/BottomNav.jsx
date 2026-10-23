@@ -22,19 +22,22 @@ export default function BottomNav({ tab, setTab }) {
   };
 
   return (
-    <nav onKeyDown={onKeyDown} className="top-nav" aria-label="Navegação principal">
-      {tabs.map(({ name, icon: Icon }) => (
-        <button
-          key={name}
-          className={tab === name ? 'current' : ''}
-          type="button"
-          aria-current={tab === name ? 'page' : undefined}
-          onClick={() => setTab(name)}
-        >
-          <Icon size={19} aria-hidden="true" />
-          <span>{name}</span>
-        </button>
-      ))}
-    </nav>
+    <div className="top-nav-shell">
+      <div className="top-nav-safe-area" aria-hidden="true" />
+      <nav onKeyDown={onKeyDown} className="top-nav" aria-label="Navegação principal">
+        {tabs.map(({ name, icon: Icon }) => (
+          <button
+            key={name}
+            className={tab === name ? 'current' : ''}
+            type="button"
+            aria-current={tab === name ? 'page' : undefined}
+            onClick={() => setTab(name)}
+          >
+            <Icon size={19} aria-hidden="true" />
+            <span>{name}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
   );
 }
