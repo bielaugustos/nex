@@ -18,7 +18,18 @@ export function currentStorageScope() {
 
 export function scopedKey(key, scope = current) {
   if (scope === 'guest') return key;
-  if (!key.startsWith('nexo_') && !key.startsWith('nexo:diary-draft:')) return key;
+  // NEXO_34_75_SCOPED_PRIVATE_KEYS
+  const privatePrefixes = [
+    'nexo_',
+    'nexo-',
+    'nexo:diary-draft:',
+    'focus-',
+    'plan-',
+    'diary-',
+    'job-',
+    'rules-',
+  ];
+  if (!privatePrefixes.some((prefix) => key.startsWith(prefix))) return key;
   return `nexo:account:${scope}:${key}`;
 }
 
