@@ -9,11 +9,30 @@ const defaultModeIcons = {
   Novo: PlusCircle,
 };
 
-export default function ModeSelector({ modes, mode, onModeChange, onNewMode, onManageModes, modeColors = {}, modeIcons = {} }) {
+export default function ModeSelector({
+  modes,
+  mode,
+  onModeChange,
+  onNewMode,
+  onManageModes,
+  modeColors = {},
+  modeIcons = {},
+  durations = {},
+}) {
+  const selectedDuration = durations[mode];
+  const selectedDurationLabel = Number.isFinite(selectedDuration)
+    ? `${Math.round(selectedDuration / 60)} min`
+    : '';
+
   return (
     <>
       <div className="focus-modes-title">
-        <h3>MODOS DE FOCO</h3>
+        <h3>
+          MODOS DE FOCO
+          {selectedDurationLabel && (
+            <span className="mode-section-duration">· {selectedDurationLabel}</span>
+          )}
+        </h3>
         <button type="button" onClick={onManageModes} aria-label="Ajustar modos de foco" title="Ajustar modos de foco">
           <Gear size={16} />
         </button>
@@ -33,7 +52,7 @@ export default function ModeSelector({ modes, mode, onModeChange, onNewMode, onM
               onClick={() => (isNew ? onNewMode() : onModeChange(isActive ? null : m))}
             >
               <Icon size={20} />
-              <b>{m === 'Foco profundo' ? <>Foco<br />profundo</> : m}</b>
+              <b>{m}</b>
             </button>
           );
         })}

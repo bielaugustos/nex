@@ -11,6 +11,7 @@ export async function publishJob34_47(client, job) {
   return {
     id: result.id,
     visibility: result.visibility,
+    moderationStatus: result.moderationStatus,
     published: result.visibility === 'published',
   };
 }

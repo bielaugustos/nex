@@ -1,7 +1,15 @@
 import React from 'react';
-import { X } from '@phosphor-icons/react';
+import { CaretDown, X } from '@phosphor-icons/react';
 
-export default function Modal({ open, title, onClose, children, variant = 'default', onboardingClose = false }) {
+export default function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  variant = 'default',
+  onboardingClose = false,
+  closeIcon = 'x',
+}) {
   if (!open) return null;
   return (
     <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={onClose}>
@@ -14,7 +22,9 @@ export default function Modal({ open, title, onClose, children, variant = 'defau
           title={title ? `Fechar ${title}` : 'Fechar'}
           onClick={onClose}
         >
-          <X size={onboardingClose ? 14 : 20} />
+          {closeIcon === 'caret'
+            ? <CaretDown size={15} aria-hidden="true" />
+            : <X size={onboardingClose ? 14 : 20} />}
         </button>
         {children}
       </div>

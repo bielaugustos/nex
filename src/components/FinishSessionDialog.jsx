@@ -31,9 +31,10 @@ export default function FinishSessionDialog({
       <label>
         Título
         <input
+          className="nexo-welcome-neobrutalist-input"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="O que você realizou?"
+          placeholder="Conhecer o aplicativo"
         />
       </label>
       <label>

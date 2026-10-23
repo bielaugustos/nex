@@ -27,6 +27,14 @@ import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
 import JobReport33_12 from '../components/JobReport33_12.jsx';
 import { publishJob34_47, retractJob34_47, archiveJobPublication34_47 } from '../lib/jobPublicationService34_47.mjs';
 // NEXO_34_47_PUBLICATION_SERVICE
+import { shareWithIdentity34_21 } from '../lib/shareWithIdentity34_21.mjs';
+import { saveJob34_55 } from '../lib/jobSave34_55.mjs';
+import {
+  publicTransition34_57,
+  replaceLocalJob34_57,
+  withdrawnTransition34_57,
+} from '../lib/jobTransitions34_57.mjs';
+// NEXO_34_57_TRANSITIONS
 import JobQuota34_22 from '../components/JobQuota34_22.jsx';
 import {
   withdrawOwnedPost34_27,
@@ -36,13 +44,20 @@ import { reconcileOwnedJob34_49 } from '../lib/jobReconciliationService34_49.mjs
 // NEXO_34_49_RECONCILIATION_SERVICE
 import { deleteOwnedJob34_31 } from '../lib/safeDelete34_31.mjs';
 // NEXO_34_31_SAFE_DELETE
-import { withdrawWithJournal34_35 } from '../lib/withdrawalIntegration34_35.mjs';
+import { withdrawJobBeforeDelete34_51 } from '../lib/jobWithdrawalService34_51.mjs';
+// NEXO_34_51_WITHDRAWAL_SERVICE
 // NEXO_34_35_WITHDRAWAL_JOURNAL
 import {
   reviewOwnWithdrawals34_37,
   summarizeWithdrawals34_37,
 } from '../lib/withdrawalReview34_37.mjs';
 // NEXO_34_37_REVIEW
+import {
+  reviewOwnJobSync34_61,
+} from '../lib/jobSyncReview34_61.mjs';
+// NEXO_34_61_SYNC_REVIEW
+import { summarizeJobSyncReview34_65 } from '../lib/jobSyncSummary34_65.mjs';
+// NEXO_34_65_SYNC_SUMMARY
 import { finalizeOwnWithdrawals34_41 } from '../lib/withdrawalUi34_41.mjs';
 // NEXO_34_41_FINALIZE
 import { supabase } from '../lib/supabaseClient.js';
@@ -216,22 +231,35 @@ export default function Jobs() {
     });
   };
 
-  const save = (values) => {
+  // NEXO_34_55_SAVE_SYNC
+  const save = async (values) => {
     if (editor?.mode === 'edit') {
-      setJobs((current) => current.map((job) => (
-        job.id === editor.job.id ? editJob(job, values) : job
-      )));
-      recordJobEvent(JOB_EVENT_TYPES.UPDATED, editor.job);
-      setNotice({
-        title: 'Oportunidade atualizada localmente',
-        message: 'Oportunidade atualizada localmente',
-      });
-    } else {
-      const created = createJob(values);
-      setJobs((current) => [created, ...current]);
-      recordJobEvent(JOB_EVENT_TYPES.CREATED, created);
-      setNotice('Oportunidade cadastrada localmente.');
+      const original = jobs.find((job) => job.id === editor.job.id);
+      if (!original) {
+        setNotice('Vaga não encontrada. Atualize a página.');
+        return;
+      }
+      try {
+        const result = await saveJob34_55({
+          original,
+          values,
+          edit: editJob,
+          publish: (edited) => shareWithIdentity34_21(supabase, edited),
+        });
+        setJobs((current) => replaceLocalJob34_57(current, result.job));
+        recordJobEvent(JOB_EVENT_TYPES.UPDATED, original);
+        setNotice(result.message);
+        setEditor(null);
+        if (result.remote) reloadPublic34_14();
+      } catch (cause) {
+        setNotice(cause?.message || 'Falha ao salvar edição.');
+      }
+      return;
     }
+    const created = createJob(values);
+    setJobs((current) => [created, ...current]);
+    recordJobEvent(JOB_EVENT_TYPES.CREATED, created);
+    setNotice('Oportunidade cadastrada localmente.');
     setEditor(null);
   };
 
@@ -274,19 +302,10 @@ export default function Jobs() {
           `Excluir a vaga "${job.title}"? A publicação compartilhada também será retirada.`,
         ),
         withdraw: async (postId) => {
-          const identity = await supabase.auth.getUser();
-          if (identity.error || !identity.data?.user?.id) {
-            throw new Error('Entre novamente na conta para retirar a publicação.');
-          }
-          return withdrawWithJournal34_35({
+          return withdrawJobBeforeDelete34_51({
+            supabase,
             storage: window.localStorage,
-            ownerId: identity.data.user.id,
-            localId: job.id,
-            postId,
-            withdrawRemote: (id) => withdrawOwnedPost34_27(supabase, {
-              postId: id,
-              confirmed: true,
-            }),
+            job: { ...job, publicPostId: postId },
           });
         },
         removeLocal: async (value) => {
@@ -316,11 +335,9 @@ export default function Jobs() {
     try {
       if (publishing) {
         const result = await publishJob34_47(supabase, job);
-        const updated = {
-          ...setCommunityVisibility(job, result.visibility === 'published'),
-          publicPostId: result.id,
-          communityPublishState: result.visibility === 'published' ? 'published' : 'pending',
-        };
+        const updated = publicTransition34_57(job, result, {
+          setVisibility: setCommunityVisibility,
+        });
         updateJob(updated, result.visibility === 'published'
           ? 'Vaga publicada no mural.'
           : 'Vaga enviada para análise. Continua salva localmente.');
@@ -328,7 +345,7 @@ export default function Jobs() {
       } else {
         await retractJob34_47(supabase, job);
         updateJob(
-          { ...setCommunityVisibility(job, false), communityPublishState: 'archived' },
+          withdrawnTransition34_57(job, { setVisibility: setCommunityVisibility }),
           'Anúncio retirado do mural.',
         );
         recordJobEvent(JOB_EVENT_TYPES.UNSHARED, job);
@@ -421,6 +438,18 @@ export default function Jobs() {
       setNotice(`Retiradas concluídas: ${result.completed}. Pendências preservadas: ${result.pending}.`);
     } catch (error) {
       setNotice(error?.message || 'Não foi possível verificar as retiradas.');
+    }
+  };
+
+  const reviewOwnSync34_61 = async () => {
+    try {
+      const report = await reviewOwnJobSync34_61({
+        supabase,
+        storage: window.localStorage,
+      });
+      setNotice(summarizeJobSyncReview34_65(report).text);
+    } catch (error) {
+      setNotice(error?.message || 'Falha na verificação de sincronização.');
     }
   };
 
@@ -716,7 +745,12 @@ export default function Jobs() {
             onSourceFilterChange={(value) => { setSource(value); setStatus('Todas'); setShowAll(false); }}
             onCategoryFilterChange={(value) => { setCategory(value); setShowAll(false); }}
           />
-          <Modal open={Boolean(editor)} onClose={() => setEditor(null)} variant="drawer">
+          <Modal
+            open={Boolean(editor)}
+            onClose={() => setEditor(null)}
+            variant="drawer"
+            closeIcon="caret"
+          >
             {editor && (
               <JobEditor
                 key={editor.mode === 'edit' ? String(editor.job.id) : 'new'}
@@ -927,6 +961,9 @@ export default function Jobs() {
                         )}
                         <button type="button" onClick={reviewPendingWithdrawals34_37}>
                           Revisar retiradas pendentes
+                        </button>
+                        <button type="button" onClick={reviewOwnSync34_61}>
+                          Verificar sincronização
                         </button>
                         <button type="button" onClick={finalizePendingWithdrawals34_41}>
                           Concluir retiradas verificadas

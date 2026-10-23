@@ -18,4 +18,10 @@ describe('ambiente de concentração', () => {
   it('descarta perfis inválidos', () => {
     expect(normalizeAmbientSettings({ profile: 'unknown', volume: 25 }).profile).toBe('none');
   });
+
+  it('aceita os novos perfis de ambiente', () => {
+    expect(normalizeAmbientSettings({ profile: 'wind' }).profile).toBe('wind');
+    expect(normalizeAmbientSettings({ profile: 'fireplace' }).profile).toBe('fireplace');
+    expect(normalizeAmbientSettings({ profile: 'storm' }).profile).toBe('storm');
+  });
 });

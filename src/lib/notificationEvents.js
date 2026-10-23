@@ -44,6 +44,20 @@ export function ruleEventNotice(event, now = Date.now()) {
   };
 }
 
+export function ruleSavedNotice(rule, action = 'created', now = Date.now()) {
+  if (!rule?.name) return null;
+  const verb = action === 'updated' ? 'atualizada' : 'criada';
+  return {
+    id: `habits:rule:${action}:${String(rule.id || rule.name).slice(0, 90)}`,
+    category: 'habits',
+    title: `Regra ${verb}`,
+    message: `A regra “${String(rule.name).slice(0, 90)}” está disponível em Regras.`,
+    createdAt: now,
+    read: false,
+    dismissed: false,
+  };
+}
+
 export function journalReminderNotice(entries, today = new Date(), enabled = false) {
   if (!enabled) return null;
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();

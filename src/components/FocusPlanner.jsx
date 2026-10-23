@@ -6,6 +6,7 @@ import {
   createPlanItem, filterAndSortPlan, localDate, planTimeMetrics, summarizePlan,
   summarizeTimeGoals, weekDates,
 } from '../models/plan.js';
+import '../styles/focusPlanner.css';
 
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
 
@@ -22,6 +23,9 @@ function PlannerSelect({ label, value, onChange, options, menuKey, openMenu, set
           onClick={() => setOpenMenu(openMenu === menuKey ? null : menuKey)}
         >
           {options.find(([key]) => key === value)?.[1] || options[0][1]}
+          <span className="nexo-planner-select-icon" aria-hidden="true">
+            <CaretDown size={15} />
+          </span>
         </button>
         <div className={`nexo-welcome-select-menu${openMenu === menuKey ? ' is-visible' : ''}`} role="listbox">
           {options.map(([key, optionLabel]) => (
@@ -219,11 +223,13 @@ export default function FocusPlanner({
           <button
             type="button"
             className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button nexo-planner-quick-more"
+            aria-label={quickItems.length > 4 ? `Ver todas as ${quickItems.length} atividades` : 'Abrir planejamento completo'}
+            title={quickItems.length > 4 ? `Ver todas as ${quickItems.length} atividades` : 'Abrir planejamento completo'}
             onClick={() => setExpanded(true)}
           >
-            {quickItems.length > 4 ? `Ver todas as ${quickItems.length} atividades` : 'Abrir planejamento completo'}
+            <span className="nexo-planner-quick-more-label">Ver mais</span>
             <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-              <CaretDown size={11} aria-hidden="true" />
+              <CaretDown size={15} aria-hidden="true" />
             </span>
           </button>
         </div>
@@ -270,6 +276,9 @@ export default function FocusPlanner({
                   onClick={() => setPriorityMenu(priorityMenu === 'create' ? null : 'create')}
                 >
                   {priorityLabel(priority)}
+                  <span className="nexo-planner-select-icon" aria-hidden="true">
+                    <CaretDown size={15} weight="bold" />
+                  </span>
                 </button>
                 <div className={`nexo-welcome-select-menu${priorityMenu === 'create' ? ' is-visible' : ''}`} role="listbox">
                   {priorities.map(([value, label]) => (
@@ -446,6 +455,9 @@ export default function FocusPlanner({
                           onClick={() => setPriorityMenu(priorityMenu === 'edit' ? null : 'edit')}
                         >
                           {priorityLabel(draft.priority)}
+                          <span className="nexo-planner-select-icon" aria-hidden="true">
+                            <CaretDown size={15} weight="bold" />
+                          </span>
                         </button>
                         <div className={`nexo-welcome-select-menu${priorityMenu === 'edit' ? ' is-visible' : ''}`} role="listbox">
                           {priorities.map(([value, label]) => (

@@ -4,6 +4,9 @@ export const AMBIENT_PROFILES = Object.freeze([
   { id: 'white-noise', name: 'Ruído branco' },
   { id: 'rain', name: 'Chuva suave' },
   { id: 'ocean', name: 'Oceano' },
+  { id: 'wind', name: 'Vento' },
+  { id: 'fireplace', name: 'Lareira' },
+  { id: 'storm', name: 'Tempestade' },
 ]);
 
 export function clampVolume(value) {
@@ -27,6 +30,24 @@ export function createAmbientAudio(AudioContextClass) {
   const gain = context.createGain();
   gain.gain.value = 0;
   gain.connect(context.destination);
+  const panner = context.createPanner();
+  panner.panningModel = 'HRTF';
+  panner.distanceModel = 'inverse';
+  panner.positionX.value = 0;
+  panner.positionY.value = 0;
+  panner.positionZ.value = -1;
+  const reverb = context.createConvolver();
+  const reverbLength = Math.max(1, Math.round(context.sampleRate * 1.8));
+  const reverbBuffer = context.createBuffer(2, reverbLength, context.sampleRate);
+  for (let channel = 0; channel < reverbBuffer.numberOfChannels; channel += 1) {
+    const impulse = reverbBuffer.getChannelData(channel);
+    for (let index = 0; index < reverbLength; index += 1) {
+      const decay = (1 - index / reverbLength) ** 2.4;
+      impulse[index] = (Math.random() * 2 - 1) * decay;
+    }
+  }
+  reverb.buffer = reverbBuffer;
+  reverb.connect(gain);
   const length = Math.max(1, Math.round(context.sampleRate * 3));
   const buffer = context.createBuffer(1, length, context.sampleRate);
   const samples = buffer.getChannelData(0);
@@ -44,7 +65,8 @@ export function createAmbientAudio(AudioContextClass) {
   const filter = context.createBiquadFilter();
   filter.type = 'lowpass';
   source.connect(filter);
-  filter.connect(gain);
+  filter.connect(panner);
+  panner.connect(reverb);
   source.start();
 
   let profile = 'none';
@@ -57,13 +79,26 @@ export function createAmbientAudio(AudioContextClass) {
       clearInterval(modulation);
       modulation = null;
     }
-    filter.frequency.value = profile === 'rain' ? 1800 : profile === 'ocean' ? 500 : 18000;
+    filter.type = profile === 'fireplace' ? 'bandpass' : 'lowpass';
+    filter.frequency.value = profile === 'rain'
+      ? 1800
+      : profile === 'ocean'
+        ? 500
+        : profile === 'wind'
+          ? 700
+          : profile === 'fireplace'
+            ? 1200
+            : profile === 'storm'
+              ? 900
+              : 18000;
     const base = audible && profile !== 'none' ? (volume / 100) * 0.18 : 0;
     gain.gain.setTargetAtTime(base, context.currentTime, 0.06);
 
-    if (profile === 'ocean' && audible) {
+    if ((profile === 'ocean' || profile === 'wind' || profile === 'storm') && audible) {
       modulation = setInterval(() => {
-        const wave = 0.35 + (0.65 * (Math.sin(Date.now() / 2200) + 1)) / 2;
+        const cycle = profile === 'wind' ? 3200 : profile === 'storm' ? 1400 : 2200;
+        const minimum = profile === 'storm' ? 0.2 : 0.35;
+        const wave = minimum + ((1 - minimum) * (Math.sin(Date.now() / cycle) + 1)) / 2;
         gain.gain.setTargetAtTime(base * wave, context.currentTime, 0.2);
       }, 300);
     }
@@ -85,6 +120,9 @@ export function createAmbientAudio(AudioContextClass) {
     mute() {
       audible = false;
       apply();
+    },
+    resume() {
+      return context.resume();
     },
     close() {
       if (modulation) clearInterval(modulation);

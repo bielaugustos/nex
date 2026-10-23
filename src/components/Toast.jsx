@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, Check } from '@phosphor-icons/react';
+import { CaretDown, X } from '@phosphor-icons/react';
 
 export default function Toast({ notice, onDismiss, duration = 4000 }) {
   const dismissRef = React.useRef(onDismiss);
@@ -36,7 +36,7 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
                 onClick={onDismiss}
                 aria-label="Fechar aviso"
               >
-                <X size={12} aria-hidden="true" />
+                <CaretDown size={12} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -64,7 +64,7 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
                 onClick={onDismiss}
                 aria-label="Fechar aviso"
               >
-                <X size={12} aria-hidden="true" />
+                <CaretDown size={12} aria-hidden="true" />
               </button>
             </div>
           </div>

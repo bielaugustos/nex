@@ -39,7 +39,7 @@ export default function Habits() {
 
   const handleSave = (name, description, ruleCategory, trigger, action, minutes, focuses) => {
     if (editingRuleId !== null) {
-      editRule(editingRuleId, {
+      const changes = {
         name,
         description,
         category: ruleCategory,
@@ -47,8 +47,13 @@ export default function Habits() {
         action,
         afterMinutes: Number(minutes),
         afterFocuses: Number(focuses),
+      };
+      editRule(editingRuleId, changes);
+      setNotice({
+        variant: 'info',
+        title: 'Regra atualizada',
+        message: 'Regra atualizada',
       });
-      setNotice({ title: 'Regra atualizada', message: 'Regra atualizada' });
     } else {
       addRule(
         name,
@@ -59,7 +64,11 @@ export default function Habits() {
         Number(minutes),
         Number(focuses),
       );
-      setNotice({ title: 'Regra criada', message: 'Regra criada' });
+      setNotice({
+        variant: 'info',
+        title: 'Regra criada',
+        message: 'Regra criada',
+      });
     }
   };
 
@@ -223,7 +232,12 @@ export default function Habits() {
 
       <DataManagement />
 
-      <Modal open={modal === 'rule'} onClose={handleClose} variant="drawer">
+      <Modal
+        open={modal === 'rule'}
+        onClose={handleClose}
+        variant="drawer"
+        closeIcon="caret"
+      >
         <RuleFormDialog
           name={ruleName}
           description={ruleDescription}

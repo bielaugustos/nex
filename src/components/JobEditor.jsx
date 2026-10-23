@@ -91,7 +91,7 @@ export default function JobEditor({
   return (
     <form className="nexo-job-editor" onSubmit={submit} aria-label={job ? 'Editar oportunidade' : 'Cadastrar oportunidade'} noValidate={false}>
       <div className="nexo-job-editor-head">
-        <h3>{job ? 'EDITAR OPORTUNIDADE' : 'NOVA OPORTUNIDADE'}</h3>
+        <h2>{job ? 'Editar oportunidade' : 'Nova oportunidade'}</h2>
       </div>
       <label>Cargo *
         <input required autoComplete="off" maxLength={120} value={draft.title} onChange={change('title')} placeholder="Ex.: Desenvolvedor Front-End Jr." />

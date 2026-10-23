@@ -1,17 +1,20 @@
 import React from 'react';
 import {
-  CaretDown, CloudRain, SpeakerSimpleX, Waveform, Waves,
+  CaretDown, CloudRain, CloudLightning, Fire, SpeakerSimpleX, Waveform, Wind, Waves,
 } from '@phosphor-icons/react';
-import { useStored } from '../hooks/useStored';
 import {
-  AMBIENT_PROFILES, createAmbientAudio, normalizeAmbientSettings,
+  AMBIENT_PROFILES,
 } from '../lib/ambientAudio.js';
+import { useAmbientAudio } from './AmbientAudioController.jsx';
 
 const ambientIcons = {
   none: SpeakerSimpleX,
   'white-noise': Waveform,
   rain: CloudRain,
   ocean: Waves,
+  wind: Wind,
+  fireplace: Fire,
+  storm: CloudLightning,
 };
 
 const ambientColors = {
@@ -19,51 +22,19 @@ const ambientColors = {
   'white-noise': '#a78bfa',
   rain: '#60a5fa',
   ocean: '#22d3ee',
+  wind: '#94a3b8',
+  fireplace: '#fb923c',
+  storm: '#818cf8',
 };
 
-export default function FocusEnvironment({ running, isBreak }) {
-  const [stored, setStored] = useStored('focus-environment', {
-    profile: 'none',
-    volume: 30,
-    focusOnly: true,
-  });
-  const settings = normalizeAmbientSettings(stored);
-  const [listening, setListening] = React.useState(false);
+export default function FocusEnvironment() {
+  const {
+    settings, setSettings, listening, toggle,
+  } = useAmbientAudio();
   const [expanded, setExpanded] = React.useState(false);
   const [showVolume, setShowVolume] = React.useState(false);
   const [error, setError] = React.useState('');
-  const player = React.useRef(null);
   const environmentRef = React.useRef(null);
-  const active = listening && (!settings.focusOnly || (running && !isBreak));
-
-  React.useEffect(() => {
-    if (!player.current) return;
-    if (active) player.current.update(settings.profile, settings.volume);
-    else player.current.mute();
-  }, [active, settings.profile, settings.volume]);
-
-  React.useEffect(() => () => {
-    player.current?.close();
-    player.current = null;
-  }, []);
-
-  const toggle = async () => {
-    if (listening) {
-      player.current?.mute();
-      setListening(false);
-      return;
-    }
-
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!player.current) player.current = createAmbientAudio(AudioContextClass);
-      await player.current.play(settings.profile, settings.volume);
-      setListening(true);
-      setError('');
-    } catch {
-      setError('Não foi possível iniciar o áudio neste navegador.');
-    }
-  };
 
   const toggleExpanded = () => {
     setExpanded((visible) => !visible);
@@ -95,7 +66,7 @@ export default function FocusEnvironment({ running, isBreak }) {
             aria-expanded={expanded}
             onClick={toggleExpanded}
           >
-            <CaretDown size={17} weight="bold" />
+            <CaretDown size={15} />
           </button>
         </div>
         <div className="focus-environment-content">
@@ -111,7 +82,7 @@ export default function FocusEnvironment({ running, isBreak }) {
                 className={`chip${isActive ? ' selected' : ''}`}
                 style={{ '--goal-color': ambientColors[item.id] }}
                 aria-pressed={isActive}
-                onClick={() => setStored((old) => ({ ...old, profile: item.id }))}
+                onClick={() => setSettings((old) => ({ ...old, profile: item.id }))}
               >
                 <Icon size={15} aria-hidden="true" />
                 {item.name}
@@ -136,7 +107,11 @@ export default function FocusEnvironment({ running, isBreak }) {
               type="button"
               className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
               disabled={settings.profile === 'none' && !listening}
-              onClick={toggle}
+              onClick={() => {
+                void toggle().then(() => setError('')).catch(() => {
+                  setError('Não foi possível iniciar o áudio neste navegador.');
+                });
+              }}
             >
               {listening ? 'Desligar ambiente' : 'Ativar ambiente'}
               <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
@@ -155,7 +130,7 @@ export default function FocusEnvironment({ running, isBreak }) {
                 max="100"
                 step="5"
                 value={settings.volume}
-                onChange={(event) => setStored((old) => ({
+                onChange={(event) => setSettings((old) => ({
                   ...old,
                   volume: Number(event.target.value),
                 }))}
@@ -168,7 +143,7 @@ export default function FocusEnvironment({ running, isBreak }) {
               className="cycle-toggle-input"
               type="checkbox"
               checked={settings.focusOnly}
-              onChange={(event) => setStored((old) => ({
+              onChange={(event) => setSettings((old) => ({
                 ...old,
                 focusOnly: event.target.checked,
               }))}

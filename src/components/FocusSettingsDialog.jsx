@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, Trash } from '@phosphor-icons/react';
+import { ArrowDown, ArrowUp, Check, Trash } from '@phosphor-icons/react';
 import { focusIconOptions } from './focusIcons';
 import { focusColors } from './focusColors';
 
@@ -88,8 +88,14 @@ export default function FocusSettingsDialog({ modes, onSave, onClose }) {
           ))}
         </div>
       )}
-      <button className="primary focus-settings-save" onClick={() => { onSave(draft); onClose(); }}>
+      <button
+        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        onClick={() => { onSave(draft); onClose(); }}
+      >
         Salvar ajustes
+        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+          <Check size={11} aria-hidden="true" />
+        </span>
       </button>
     </>
   );

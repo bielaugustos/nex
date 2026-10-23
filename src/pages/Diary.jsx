@@ -274,7 +274,12 @@ export default function Diary() {
         </div>
       )}
 
-      <Modal open={Boolean(editingSession)} onClose={closeEdit} variant="drawer">
+      <Modal
+        open={Boolean(editingSession)}
+        onClose={closeEdit}
+        variant="drawer"
+        closeIcon="caret"
+      >
         {editingSession && (
           <>
             <EditSessionDialog

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ambientSounds, createCustomSound } from '../sound.js';
 
 describe('ambientSounds', () => {
-  it('tem 6 opções de som predefinidas', () => {
-    expect(ambientSounds).toHaveLength(6);
+  it('tem 9 opções de som predefinidas', () => {
+    expect(ambientSounds).toHaveLength(9);
   });
 
   it('inclui opção de silêncio', () => {

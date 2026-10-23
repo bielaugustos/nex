@@ -8,97 +8,9 @@ export const templates = [
   { name: 'Pausa para Café', description: 'Timer de 5min após 50min de foco.' },
 ];
 
-export const initialSessions = [
-  {
-    id: 'demo-session-1',
-    timestamp: Date.now() - 6 * 24 * 60 * 60 * 1000,
-    title: 'Planejar a semana',
-    category: 'Fundação',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 25,
-    rating: 4,
-  },
-  {
-    id: 'demo-session-2',
-    timestamp: Date.now() - 5 * 24 * 60 * 60 * 1000,
-    title: 'Escrever proposta',
-    category: 'Escrita',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 35,
-    rating: 4,
-  },
-  {
-    id: 'demo-session-3',
-    timestamp: Date.now() - 4 * 24 * 60 * 60 * 1000,
-    title: 'Estudar JavaScript',
-    category: 'Estudo',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 25,
-    rating: 4,
-  },
-  {
-    id: 'demo-session-4',
-    timestamp: Date.now() - 3 * 24 * 60 * 60 * 1000,
-    title: 'Refatorar componente',
-    category: 'Fundação',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 40,
-    rating: 4,
-  },
-  {
-    id: 'demo-session-5',
-    timestamp: Date.now() - 2 * 24 * 60 * 60 * 1000,
-    title: 'Praticar programação',
-    category: 'Programação',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 50,
-    rating: 5,
-  },
-  {
-    id: 'demo-session-6',
-    timestamp: Date.now() - 24 * 60 * 60 * 1000,
-    title: 'Revisar anotações',
-    category: 'Escrita',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 30,
-    rating: 4,
-  },
-  {
-    id: 'demo-session-7',
-    timestamp: Date.now() - 2 * 60 * 60 * 1000,
-    title: 'Estudar arquitetura',
-    category: 'Estudo',
-    note: 'Sessão de demonstração do relatório.',
-    minutes: 45,
-    rating: 4,
-  },
-];
+export const initialSessions = [];
 
-export const initialCycleHistory = Array.from({ length: 7 }, (_, index) => {
-  const day = Date.now() - index * 24 * 60 * 60 * 1000;
-  return [
-    {
-      id: `demo-cycle-focus-${index}`,
-      type: 'focus',
-      status: 'completed',
-      actualSeconds: 25 * 60,
-      plannedSeconds: 25 * 60,
-      routineName: 'Rotina clássica',
-      routineId: 'classic',
-      timestamp: day - 60 * 60 * 1000,
-    },
-    {
-      id: `demo-cycle-break-${index}`,
-      type: 'break',
-      status: index % 3 === 0 ? 'interrupted' : 'completed',
-      actualSeconds: index % 3 === 0 ? 2 * 60 : 5 * 60,
-      plannedSeconds: 5 * 60,
-      routineName: 'Rotina clássica',
-      routineId: 'classic',
-      timestamp: day - 30 * 60 * 1000,
-    },
-  ];
-}).flat();
+export const initialCycleHistory = [];
 
 export const initialJobs = [
   { id: 1, title: 'Coordenador de Logística', company: 'Swift Delivery Co.', salary: 'R$ 24/h', type: 'Tempo Integral', location: 'Remoto', category: 'Logística', source: 'manual', verified: false },

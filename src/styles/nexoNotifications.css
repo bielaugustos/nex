@@ -116,7 +116,7 @@
 
 .nexo-event-toasts-compact{width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom))!important;max-height:none!important;padding:12px 16px!important;border:none!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
 
-.nexo-event-toast-compact{width:min(480px,calc(100vw - 32px));min-height:auto;padding:12px 14px!important;border:1px solid #505050!important;border-radius:10px!important;gap:12px;display:flex;align-items:center;justify-content:space-between;white-space:normal}
+.nexo-event-toast-compact{width:max-content;max-width:calc(100vw - 32px);min-height:auto;padding:12px 14px!important;border:1px solid #505050!important;border-radius:10px!important;gap:8px;display:flex;align-items:center;justify-content:space-between;white-space:normal}
 
 .nexo-event-toast-compact .nexo-event-toast-actions{width:auto;grid-column:auto;grid-row:auto;margin:0;padding:0;gap:4px;flex-shrink:0}
 

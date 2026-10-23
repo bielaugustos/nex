@@ -4,6 +4,7 @@ import BottomNav from './components/BottomNav.jsx';
 import NexoNotifications from './components/NexoNotifications.jsx';
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
+import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
 const Habits = React.lazy(() => import('./pages/Habits.jsx'));
 const Diary = React.lazy(() => import('./pages/Diary.jsx'));
@@ -63,32 +64,34 @@ export default function App() {
   }, [tab]);
 
   return (
-    <div className="shell">
-      <StorageWarning />
-      <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
-      <NexoNotifications navigate={setTab} currentTab={tab} />
-      <BottomNav tab={tab} setTab={setTab} />
-      <main
-        ref={contentRef}
-        id="nexo-content"
-        className="content"
-        tabIndex={-1}
-        aria-label={`Conteúdo: ${tab === 'Regras' ? 'Hábitos' : tab === 'Notas' ? 'Diário' : tab === 'Vagas' ? 'Carreira' : 'Foco'}`}
-      >
-        <React.Suspense fallback={(
-          <div className="nexo-page-loading" role="status" aria-live="polite">
-            Carregando tela…
-          </div>
-        )}
+    <AmbientAudioProvider>
+      <div className="shell">
+        <StorageWarning />
+        <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
+        <NexoNotifications navigate={setTab} currentTab={tab} />
+        <BottomNav tab={tab} setTab={setTab} />
+        <main
+          ref={contentRef}
+          id="nexo-content"
+          className="content"
+          tabIndex={-1}
+          aria-label={`Conteúdo: ${tab === 'Regras' ? 'Hábitos' : tab === 'Notas' ? 'Diário' : tab === 'Vagas' ? 'Carreira' : 'Foco'}`}
         >
-          <Page onNotice={setNotice} />
-        </React.Suspense>
-      </main>
-      <Toast
-        notice={notice}
-        duration={tab === 'Vagas' ? 5000 : 4000}
-        onDismiss={() => setNotice('')}
-      />
-    </div>
+          <React.Suspense fallback={(
+            <div className="nexo-page-loading" role="status" aria-live="polite">
+              Carregando tela…
+            </div>
+          )}
+          >
+            <Page onNotice={setNotice} />
+          </React.Suspense>
+        </main>
+        <Toast
+          notice={notice}
+          duration={tab === 'Vagas' ? 5000 : 4000}
+          onDismiss={() => setNotice('')}
+        />
+      </div>
+    </AmbientAudioProvider>
   );
 }

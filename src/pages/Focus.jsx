@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import '../styles/onboarding31_1.css';
-import { CaretDown, Pause, Play, NotePencil, Plus, Check, Trash } from '@phosphor-icons/react';
+import {
+  CaretDown, Microphone, Pause, PencilSimple, Play, NotePencil, Plus, Check, Trash,
+} from '@phosphor-icons/react';
 import StatCard from '../components/StatCard';
 import FocusPlanner from '../components/FocusPlanner.jsx';
 import ModeSelector from '../components/ModeSelector';
@@ -116,6 +118,7 @@ export default function Focus({ onNotice }) {
   const [welcomeName, setWelcomeName] = useState('Conhecer o app');
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
   const [durationOpen, setDurationOpen] = useState(false);
+  const [voiceInputMode, setVoiceInputMode] = useState(false);
   const durationSelectRef = useRef(null);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
   const welcomeSelection = focusTimer.selection?.onboarding === true;
@@ -136,6 +139,11 @@ export default function Focus({ onNotice }) {
   const [routineSelectOpen, setRoutineSelectOpen] = useState(false);
   const routineSelectRef = useRef(null);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
+
+  useEffect(() => {
+    const timer = setInterval(() => setVoiceInputMode((current) => !current), 4800);
+    return () => clearInterval(timer);
+  }, []);
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
@@ -625,6 +633,26 @@ export default function Focus({ onNotice }) {
           acknowledgeRule={acknowledgeRule}
         />
       )}
+      {!isSessionActive && !isBreak && (
+        <label
+          className="focus-coming-soon-input"
+          onClick={() => onNotice({
+            title: 'Em desenvolvimento',
+            message: 'Em desenvolvimento',
+          })}
+        >
+          <input
+            type="text"
+            placeholder="Digite ou fale para criar algo"
+            readOnly
+            aria-label="Digite ou fale para criar algo"
+          />
+          <span className={`focus-coming-soon-icon${voiceInputMode ? ' is-voice' : ''}`} aria-hidden="true">
+            <PencilSimple size={15} />
+            <Microphone size={15} />
+          </span>
+        </label>
+      )}
       <div
         ref={timerFocusRef}
         className={`focus-timer-focus${isSessionActive ? ' is-active' : ''}`}
@@ -1073,6 +1101,7 @@ export default function Focus({ onNotice }) {
             onManageModes={() => setModal('focus-settings')}
             modeColors={colors}
             modeIcons={icons}
+            durations={durations}
           />
         </div>
 
@@ -1104,7 +1133,7 @@ export default function Focus({ onNotice }) {
       </div>
 
       <div hidden={isSessionActive}>
-        <FocusEnvironment running={focusTimer.running} isBreak={isBreak} />
+        <FocusEnvironment />
       </div>
       </>}
 
@@ -1130,7 +1159,12 @@ export default function Focus({ onNotice }) {
           requireRating={onboardingActive && welcomeSelection}
         />
       </Modal>
-      <Modal open={modal === 'new-focus'} onClose={() => setModal('')} variant="drawer">
+      <Modal
+        open={modal === 'new-focus'}
+        onClose={() => setModal('')}
+        variant="drawer"
+        closeIcon="caret"
+      >
         <NewFocusDialog
           name={newFocusName}
           duration={newFocusDuration}
@@ -1143,7 +1177,12 @@ export default function Focus({ onNotice }) {
           onSave={createFocus}
         />
       </Modal>
-      <Modal open={modal === 'focus-settings'} onClose={() => setModal('')} variant="drawer">
+      <Modal
+        open={modal === 'focus-settings'}
+        onClose={() => setModal('')}
+        variant="drawer"
+        closeIcon="caret"
+      >
         <FocusSettingsDialog
           modes={customModes}
           onSave={(updatedModes) => {
@@ -1170,7 +1209,12 @@ export default function Focus({ onNotice }) {
           onSave={createGoal}
         />
       </Modal>
-      <Modal open={modal === 'goal-settings'} onClose={() => setModal('')} variant="drawer">
+      <Modal
+        open={modal === 'goal-settings'}
+        onClose={() => setModal('')}
+        variant="drawer"
+        closeIcon="caret"
+      >
         <GoalSettingsDialog
           goals={customGoals}
           onSave={(updatedGoals) => {
