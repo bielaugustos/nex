@@ -40,6 +40,7 @@ export default function FinishSessionDialog({
       <label>
         Reflexão
         <textarea
+          className="nexo-welcome-neobrutalist-input"
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
           placeholder="Como foi sua concentração?"
