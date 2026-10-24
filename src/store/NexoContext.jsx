@@ -12,13 +12,6 @@ import {
   initialRules, initialSessions, templates, initialJobs,
 } from '../data/seed';
 import { useStored } from '../hooks/useStored';
-
-const LEGACY_EXAMPLE_JOB_IDS = new Set([
-  '1',
-  '2',
-  'community-example-1',
-  'community-example-2',
-]);
 import { syncDeviceFocusWindow } from '../lib/authenticatedPushClient.js';
 import { ambientSounds, createCustomSound } from '../models/sound';
 import { normalizeJobSource } from '../lib/jobRecords.js';
@@ -190,13 +183,17 @@ export function NexoProvider({ children }) {
       if (!Array.isArray(current)) return initialJobs;
       const normalized = current.map((job) => {
         const normalizedJob = normalizeJobSource(job);
-        return normalizedJob;
+        const seed = initialJobs.find((item) => item.id === normalizedJob?.id);
+        if (!seed || normalizedJob.source !== 'community') return normalizedJob;
+        return {
+          ...normalizedJob,
+          url: normalizedJob.url || seed.url,
+        };
       });
-      const cleaned = normalized.filter((job) => (
-        !LEGACY_EXAMPLE_JOB_IDS.has(String(job?.id))
-        && job?.source !== 'seed'
+      const missingCommunityJobs = initialJobs.filter((seed) => (
+        seed.source === 'community' && !current.some((job) => job.id === seed.id)
       ));
-      return cleaned;
+      return missingCommunityJobs.length ? [...normalized, ...missingCommunityJobs] : normalized;
     });
   }, [setJobs]);
 
