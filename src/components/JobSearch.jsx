@@ -14,6 +14,9 @@ export default function JobSearch({
   onCategoryFilterChange,
   topContent,
   children,
+  showActions = true,
+  showSourceFilters = true,
+  searchPlaceholder = 'buscar cargo, empresa, palavra-chave ou cidade',
 }) {
   const [locationMode, setLocationMode] = React.useState(false);
 
@@ -24,14 +27,16 @@ export default function JobSearch({
 
   return (
     <>
-      <div className="nexo-job-search-actions">
-        <button type="button" className="nexo-job-search-action" onClick={onRegisterJob}>
-          Cadastrar vaga
-        </button>
-        <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
-          Vagas da comunidade
-        </button>
-      </div>
+      {showActions && (
+        <div className="nexo-job-search-actions">
+          <button type="button" className="nexo-job-search-action" onClick={onRegisterJob}>
+            Cadastrar vaga
+          </button>
+          <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
+            Vagas da comunidade
+          </button>
+        </div>
+      )}
       {topContent}
       <div className="nexo-job-text-filters" role="search" aria-label="Pesquisar oportunidades">
         <label className="nexo-job-search-field">
@@ -54,7 +59,7 @@ export default function JobSearch({
                   });
                 });
               }}
-              placeholder="buscar cargo, empresa, palavra-chave ou cidade"
+              placeholder={searchPlaceholder}
               aria-label="Buscar oportunidades por cargo, empresa, descrição, localização ou modalidade"
             />
             {search && (
@@ -73,21 +78,23 @@ export default function JobSearch({
       </div>
       {children}
       <div className="job-filters">
-        <div className="nexo-job-filter-group" aria-label="Filtrar por origem">
-          <span className="nexo-job-filter-label">ORIGEM</span>
-          <div className="chips">
-            {sourceFilters.map((filter) => (
-              <button
-                key={filter.value}
-                className={`chip${activeSource === filter.value ? ' selected' : ''}`}
-                type="button"
-                onClick={() => onSourceFilterChange(filter.value)}
-              >
-                {filter.label}
-              </button>
-            ))}
+        {showSourceFilters && (
+          <div className="nexo-job-filter-group" aria-label="Filtrar por origem">
+            <span className="nexo-job-filter-label">ORIGEM</span>
+            <div className="chips">
+              {sourceFilters.map((filter) => (
+                <button
+                  key={filter.value}
+                  className={`chip${activeSource === filter.value ? ' selected' : ''}`}
+                  type="button"
+                  onClick={() => onSourceFilterChange(filter.value)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className="nexo-job-filter-group" aria-label="Filtrar por área">
           <span className="nexo-job-filter-label">ÁREA</span>
           <div className="chips">

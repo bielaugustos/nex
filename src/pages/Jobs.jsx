@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   BookmarkSimple, CaretDown, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
-  Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
+  DotsThree, Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
 } from '@phosphor-icons/react';
 import JobSearch from '../components/JobSearch';
 import JobEditor from '../components/JobEditor.jsx';
@@ -9,7 +9,7 @@ import Modal from '../components/Modal';
 import { useNexo } from '../store/NexoContext';
 import { useStored } from '../hooks/useStored';
 import {
-  archiveJob, createJob, editJob, filterJobs, isManualJob, isApplicationRecord, isCommunityVisible, isTrackableJob, jobLabel, setCommunityVisibility, JOB_CATEGORIES, JOB_STATUSES,
+  archiveJob, createJob, editJob, filterJobs, isManualJob, isApplicationRecord, isCommunityVisible, isTrackableJob, setCommunityVisibility, JOB_CATEGORIES, JOB_STATUSES,
   normalizeProfessionalProfile,
   careerJourney, canAccessJobPortal, resumeRequirements,
 } from '../lib/jobRecords.js';
@@ -20,6 +20,7 @@ import {
   compareProfileToJob, discoverJobs, explainJobRelevance, rankJobsForProfile,
 } from '../lib/jobMatching.js';
 import CareerProfileWizard from '../components/CareerProfileWizard.jsx';
+import ProfessionalProfileCloud34_93 from '../components/ProfessionalProfileCloud34_93.jsx';
 import JobPreferences from '../components/JobPreferences.jsx';
 import CareerToolsSection from '../components/CareerToolsSection.jsx';
 import JobTextEntry from '../components/JobTextEntry.jsx';
@@ -124,7 +125,8 @@ export default function Jobs() {
       : []
   ), [storedCustomCategories]);
   const [category, setCategory] = React.useState('Todas');
-  const [source, setSource] = React.useState('Todas');
+  const [source, setSource] = React.useState('manual');
+  const [space, setSpace] = React.useState('mine');
   const [publicPosts34_14, setPublicPosts34_14] = React.useState([]);
   const [publicError34_14, setPublicError34_14] = React.useState(false);
   const [publicReload34_14, reloadPublic34_14] = React.useReducer((n) => n + 1, 0);
@@ -138,9 +140,11 @@ export default function Jobs() {
   }, [source, publicReload34_14]);
   const [search, setSearch] = React.useState('');
   const [status, setStatus] = React.useState('Todas');
+  const [modality, setModality] = React.useState('Todas');
   const [editor, setEditor] = React.useState(null);
   const [unavailableJob, setUnavailableJob] = React.useState(null);
   const [expanded, setExpanded] = React.useState(null);
+  const [maintenanceOpen, setMaintenanceOpen] = React.useState(null);
   const [showAll, setShowAll] = React.useState(false);
   const [showCareerGuide, setShowCareerGuide] = React.useState(false);
   const [recommendedOnly, setRecommendedOnly] = React.useState(false);
@@ -171,10 +175,19 @@ export default function Jobs() {
     return sortCommunityJobs34_15(unified);
   }, [jobs, publicPosts34_14, source]);
   const filtered = React.useMemo(
-    () => rankJobsForProfile(filterJobs(allCommunityJobs34_14, {
-      search, category, source, status,
-    }), profile),
-    [allCommunityJobs34_14, search, category, source, status, profile],
+    () => {
+      const result = filterJobs(allCommunityJobs34_14, {
+        search,
+        category,
+        source,
+        status: space === 'mine' ? status : 'Todas',
+      });
+      const byModality = space === 'mine' || modality === 'Todas'
+        ? result
+        : result.filter((job) => (job.modality || job.type || 'Não informado') === modality);
+      return rankJobsForProfile(byModality, profile);
+    },
+    [allCommunityJobs34_14, search, category, source, status, modality, space, profile],
   );
   const recommendations = React.useMemo(
     () => discoverJobs(jobs, profile, preferences, interests),
@@ -219,9 +232,11 @@ export default function Jobs() {
   };
 
   const openCommunityJobs = () => {
+    setSpace('community');
     setSource('community');
     setCategory('Todas');
     setStatus('Todas');
+    setModality('Todas');
     setShowAll(false);
     requestAnimationFrame(() => {
       document.getElementById('nexo-opportunities')?.scrollIntoView({
@@ -229,6 +244,21 @@ export default function Jobs() {
         block: 'start',
       });
     });
+  };
+
+  const changeSpace = (nextSpace) => {
+    const nextSource = nextSpace === 'community' ? 'community' : 'manual';
+    setSpace(nextSpace);
+    setSource(nextSource);
+    setCategory('Todas');
+    setStatus('Todas');
+    setSearch('');
+    setSavedOnly(false);
+    setRecommendedOnly(false);
+    setShowHidden(false);
+    setShowAll(false);
+    setExpanded(null);
+    setMaintenanceOpen(null);
   };
 
   // NEXO_34_55_SAVE_SYNC
@@ -330,7 +360,7 @@ export default function Jobs() {
   };
 
   const share = async (job) => {
-    const publishing = !job.communityVisible;
+    const publishing = !job.communityVisible && job.communityPublishState !== 'pending';
     if (!window.confirm(publishing ? `Compartilhar "${job.title}" no mural público?` : `Retirar "${job.title}" do mural público?`)) return;
     try {
       if (publishing) {
@@ -350,6 +380,7 @@ export default function Jobs() {
         );
         recordJobEvent(JOB_EVENT_TYPES.UNSHARED, job);
       }
+      reloadPublic34_14();
       setExpanded(null);
     } catch (cause) {
       console.error('[NEXO] Falha ao compartilhar vaga', {
@@ -468,7 +499,9 @@ export default function Jobs() {
     <section className={`nexo-jobs-portal${journey === 'onboarding' ? ' nexo-jobs-first-visit' : ''}`}>
       <header className="nexo-jobs-header">
         <span>CARREIRA</span>
-        <h2>Sua jornada profissional.</h2>
+        <div className="nexo-jobs-title-row">
+          <h2>Sua jornada profissional</h2>
+        </div>
         <p>Construa seu perfil e acesse as ferramentas adequadas ao seu momento profissional.</p>
       </header>
       <JobQuota34_22 />
@@ -487,6 +520,61 @@ export default function Jobs() {
           });
         }}
       />
+      <ProfessionalProfileCloud34_93
+        profile={professionalProfile}
+        onRestore={setProfessionalProfile}
+      />
+      {portalReady && (
+        <section className={`nexo-job-space nexo-job-space-${space}`} aria-label="Espaço de vagas">
+          <div className="nexo-job-space-tabs" role="tablist" aria-label="Espaço de vagas">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={space === 'community'}
+              aria-pressed={space === 'community'}
+              className={space === 'community' ? 'is-active' : ''}
+              onClick={() => changeSpace('community')}
+            >
+              Comunidade
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={space === 'mine'}
+              aria-pressed={space === 'mine'}
+              className={space === 'mine' ? 'is-active' : ''}
+              onClick={() => changeSpace('mine')}
+            >
+              Minhas vagas
+            </button>
+          </div>
+          <p className="nexo-job-space-context">
+            <span aria-hidden="true" />
+            {space === 'mine'
+              ? 'Vagas que você criou e gerencia'
+              : 'Vagas anunciadas por outros usuários'}
+          </p>
+        </section>
+      )}
+      {portalReady && (
+        <JobSearch
+          onRegisterJob={openNew}
+          onManageGoals={openCommunityJobs}
+          search={search}
+          onSearchChange={(value) => { setSearch(value); setShowAll(false); }}
+          sourceFilters={[]}
+          categoryFilters={['Todas', ...JOB_CATEGORIES, ...customCategories]}
+          activeSource={source}
+          activeCategory={category}
+          onSourceFilterChange={() => {}}
+          onCategoryFilterChange={(value) => { setCategory(value); setShowAll(false); }}
+          showActions={false}
+          showSourceFilters={false}
+          searchPlaceholder={space === 'mine'
+            ? 'Buscar nas suas vagas'
+            : 'Buscar cargo, empresa ou cidade'}
+        />
+      )}
       {showCareerGuide && journey === 'employment' && portalReady && (
         <section className="nexo-career-guide" id="nexo-career-guide" aria-label="Como usar as oportunidades">
           <div className="nexo-career-guide-icon" aria-hidden="true">
@@ -553,14 +641,20 @@ export default function Jobs() {
                 <h3>Atividade das vagas</h3>
                 <p>Ações registradas neste dispositivo. Não são números de alcance público, visitantes únicos ou candidaturas.</p>
               </div>
-              <button
-                type="button"
-                className="nexo-jobs-report-button"
-                aria-expanded={showObservability}
-                onClick={() => setShowObservability((value) => !value)}
-              >
-                {showObservability ? 'Ocultar' : 'Ver relatório'}
-              </button>
+              <div className="nexo-job-observability-actions">
+                <button type="button" className="nexo-jobs-create-button" onClick={openNew}>
+                  <PlusCircle size={15} weight="bold" aria-hidden="true" />
+                  Criar vaga
+                </button>
+                <button
+                  type="button"
+                  className="nexo-jobs-report-button"
+                  aria-expanded={showObservability}
+                  onClick={() => setShowObservability((value) => !value)}
+                >
+                  {showObservability ? 'Ocultar' : 'Ver relatório'}
+                </button>
+              </div>
             </div>
             {showObservability && (
               <div className="nexo-job-observability-body">
@@ -724,6 +818,8 @@ export default function Jobs() {
                     aria-pressed={status === stage}
                     onClick={() => {
                       setStatus((current) => (current === stage ? 'Todas' : stage));
+                      setModality('Todas');
+                      setSpace('community');
                       setSource('community');
                       setShowAll(true);
                     }}
@@ -735,22 +831,6 @@ export default function Jobs() {
               </div>
             </section>
           )}
-          <JobSearch
-            onRegisterJob={openNew}
-            onManageGoals={openCommunityJobs}
-            search={search}
-            onSearchChange={(value) => { setSearch(value); setShowAll(false); }}
-            sourceFilters={[
-              { label: 'Todas', value: 'Todas' },
-              { label: 'Minhas vagas', value: 'manual' },
-              { label: 'Vagas da comunidade', value: 'community' },
-            ]}
-            categoryFilters={['Todas', ...JOB_CATEGORIES, ...customCategories]}
-            activeSource={source}
-            activeCategory={category}
-            onSourceFilterChange={(value) => { setSource(value); setStatus('Todas'); setShowAll(false); }}
-            onCategoryFilterChange={(value) => { setCategory(value); setShowAll(false); }}
-          />
           <Modal
             open={Boolean(editor)}
             onClose={() => setEditor(null)}
@@ -782,14 +862,22 @@ export default function Jobs() {
             </section>
           </Modal>
           <div className="section-head jobs-head" id="nexo-opportunities">
-            <h3>OPORTUNIDADES ({displayedJobs.length})</h3>
-            {hasTrackedJobs && (
+            <h3>{space === 'mine' ? 'SUAS VAGAS' : 'NA COMUNIDADE'} ({displayedJobs.length})</h3>
+            {space === 'mine' ? (
               <label className="nexo-jobs-status">
                 Situação
                 <select value={status} onChange={(event) => setStatus(event.target.value)}>
                   <option>Todas</option>
                   {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
                   <option>Arquivadas</option>
+                </select>
+              </label>
+            ) : (
+              <label className="nexo-jobs-status">
+                Modalidade
+                <select value={modality} onChange={(event) => setModality(event.target.value)}>
+                  <option>Todas</option>
+                  {['Remoto', 'Presencial', 'Híbrido'].map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
             )}
@@ -823,7 +911,7 @@ export default function Jobs() {
               </div>
             ) : displayedJobs.slice(0, showAll ? undefined : 3).map((job) => (
               <article
-                className={`nexo-jobs-item${job.status === 'Encerrada'
+                className={`nexo-jobs-item nexo-jobs-item-${space}${job.status === 'Encerrada'
                   ? ' is-completed-opportunity'
                   : ''}`}
                 key={job.id}
@@ -833,7 +921,11 @@ export default function Jobs() {
                     <strong>{job.title}</strong>
                     <p>{job.company} · {job.location || 'Local não informado'}</p>
                   </div>
-                  <span className="nexo-jobs-tag">{jobLabel(job)}</span>
+                  <span className={`nexo-jobs-tag nexo-jobs-status-tag status-${String(job.status || '').toLowerCase().replace(/\s+/g, '-')}`}>
+                    {space === 'mine'
+                      ? (job.status === 'Encerrada' ? 'Encerrada' : job.status === 'Disponível' ? 'Ativa' : job.status || 'Rascunho')
+                      : isManualJob(job) ? 'Sua vaga' : 'Compartilhada'}
+                  </span>
                 </div>
                 {((job.source === 'community'
                   && job.status === 'Encerrada'
@@ -847,6 +939,18 @@ export default function Jobs() {
                   {job.category || 'Outros'} · {job.modality || job.type || 'Não informado'}
                   {job.salary ? ` · ${job.salary}` : ''}
                 </p>
+                {space === 'mine' && (
+                  <div className="nexo-jobs-metrics" aria-label="Métricas locais da vaga">
+                    <div><strong>{Array.isArray(job.applicationEvents) ? job.applicationEvents.length : 0}</strong><span>candidatos</span></div>
+                    <div><strong>{Number(job.viewsCount) || 0}</strong><span>visualizações</span></div>
+                  </div>
+                )}
+                {space === 'mine' && Number(job.pendingWithdrawals) > 0 && (
+                  <div className="nexo-jobs-pending">
+                    <strong>{job.pendingWithdrawals} retirada(s) pendente(s)</strong>
+                    <button type="button" onClick={reviewPendingWithdrawals34_37}>Revisar</button>
+                  </div>
+                )}
                 {isTrackableJob(job) && portalReady && profile.compatibilityConsent && (() => {
                   const compatibility = compareProfileToJob(profile, job);
                   if (!compatibility.total) return null;
@@ -882,10 +986,49 @@ export default function Jobs() {
                     Link da vaga ↗
                   </a>
                 )}
-                {isCommunityVisible(job) && (
-                  <p className="nexo-jobs-shared-by">
-                    Compartilhada pela rede
-                  </p>
+                {space === 'community' && isCommunityVisible(job) && (
+                  <div className="nexo-jobs-community-footer">
+                    <span>Publicada pela comunidade</span>
+                    {isManualJob(job) ? (
+                      <button type="button" onClick={() => changeSpace('mine')}>Gerenciar em Minhas vagas</button>
+                    ) : (
+                      <span>Vaga compartilhada</span>
+                    )}
+                  </div>
+                )}
+                {space === 'mine' && isManualJob(job) && (
+                  <div className="nexo-jobs-share-switch">
+                    <div>
+                      <strong>
+                        {job.communityVisible
+                          ? 'Compartilhada na comunidade'
+                          : job.communityPublishState === 'pending'
+                            ? 'Em análise · retirar'
+                            : 'Não compartilhada'}
+                      </strong>
+                      <small>
+                        {job.status === 'Encerrada'
+                          ? 'Vaga encerrada: não aparece mais na comunidade.'
+                          : job.communityVisible
+                            ? 'Visível no feed da comunidade'
+                            : job.communityPublishState === 'pending'
+                              ? 'A publicação aguarda revisão'
+                              : 'Só você vê esta vaga'}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(job.communityVisible || job.communityPublishState === 'pending')}
+                      aria-label={job.communityVisible || job.communityPublishState === 'pending'
+                        ? 'Retirar publicação da comunidade'
+                        : 'Compartilhar na comunidade'}
+                      disabled={job.status === 'Encerrada'}
+                      onClick={() => share(job)}
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
                 <div className="nexo-jobs-item-actions">
                   <JobReport33_12 job={job} />
@@ -960,6 +1103,29 @@ export default function Jobs() {
                     {isManualJob(job) && (
                       <>
                         <button type="button" onClick={() => setEditor({ mode: 'edit', job })}>Editar</button>
+                        <button
+                          type="button"
+                          className="nexo-jobs-maintenance-toggle"
+                          aria-expanded={maintenanceOpen === job.id}
+                          aria-label="Mais ações"
+                          onClick={() => {
+                            setExpanded(job.id);
+                            setMaintenanceOpen((current) => (
+                              current === job.id ? null : job.id
+                            ));
+                          }}
+                        >
+                          <DotsThree size={18} weight="bold" aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+                {expanded === job.id && (
+                  <div className="nexo-jobs-details">
+                    {isManualJob(job) && maintenanceOpen === job.id && (
+                      <div className="nexo-jobs-advanced-actions" aria-label="Manutenção da vaga">
+                        <span>MANUTENÇÃO DA VAGA</span>
                         {!job.publicPostId && job.source !== 'community' && (
                           <button type="button" onClick={() => reconcileLegacyJob34_29(job)}>
                             Verificar vínculo antigo
@@ -974,28 +1140,8 @@ export default function Jobs() {
                         <button type="button" onClick={finalizePendingWithdrawals34_41}>
                           Concluir retiradas verificadas
                         </button>
-                        {job.status !== 'Encerrada' && (
-                          <div className="nexo-job-interest">
-                            <button
-                              className={`mode nexo-jobs-share-action${job.communityVisible ? ' is-shared active' : ''}`}
-                              type="button"
-                              onClick={() => share(job)}
-                              aria-label={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
-                              title={job.communityVisible ? 'Remover da comunidade' : 'Compartilhar na comunidade'}
-                            >
-                              <span>{job.communityVisible ? 'Compartilhada' : 'Não compartilhada'}</span>
-                              {job.communityVisible
-                                ? <Minus size={15} weight="bold" aria-hidden="true" />
-                                : <Plus size={15} weight="bold" aria-hidden="true" />}
-                            </button>
-                          </div>
-                        )}
-                      </>
+                      </div>
                     )}
-                  </div>
-                </div>
-                {expanded === job.id && (
-                  <div className="nexo-jobs-details">
                     <p><b>Situação:</b> {job.status || 'Não definida'}</p>
                     {job.description && <p>{job.description}</p>}
                     {job.notes && <p><b>Notas:</b> {job.notes}</p>}
@@ -1045,7 +1191,7 @@ export default function Jobs() {
               </article>
             ))}
           </div>
-          <p className="hint">Vagas adicionadas ficam salvas neste dispositivo e entram no backup JSON. Vagas de exemplo não representam anúncios verificados. Nenhuma candidatura é enviada.</p>
+          <p className="hint">Vagas adicionadas ficam salvas neste dispositivo e entram no backup JSON. Nenhuma candidatura é enviada.</p>
         </>
       )}
     </section>
