@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const files = [
-  'scripts/release-gate32_5_7.mjs',
+  'scripts/release/release-gate32_5_7.mjs',
   'tests/releaseGate32_5_7.test.mjs',
   'tests/safeDiagnostics32_5_6.test.mjs',
   'docs/RELEASE_32_5_7.md',

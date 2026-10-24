@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { transformPushSettings } from '../scripts/install-33_4.mjs';
+import { transformPushSettings } from '../scripts/installers/active/install-33_4.mjs';
 
 const sql = fs.readFileSync(
   new URL('../docs/supabase/008_beta_private_rls_33_5.sql', import.meta.url),

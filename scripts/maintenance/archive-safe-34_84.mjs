@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 
 const manifest = 'scripts-inventory-34_84.local.json';
 if (!fs.existsSync(manifest)) {
-  throw new Error('Execute primeiro: node scripts/scripts-inventory-34_84.mjs');
+  throw new Error('Execute primeiro: node scripts/maintenance/scripts-inventory-34_84.mjs');
 }
 
 const report = JSON.parse(fs.readFileSync(manifest, 'utf8'));

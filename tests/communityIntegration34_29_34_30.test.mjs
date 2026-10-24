@@ -39,7 +39,7 @@ test('instalador não altera interface inesperada', () => {
     fs.writeFileSync(file, 'export default function Jobs(){return null}');
     const result = spawnSync(
       process.execPath,
-      [path.resolve('scripts/install-34_29.mjs'), '--apply'],
+      [path.resolve('scripts/installers/active/install-34_29.mjs'), '--apply'],
       { cwd: tmp, encoding: 'utf8' },
     );
     assert.notEqual(result.status, 0);
@@ -50,7 +50,7 @@ test('instalador não altera interface inesperada', () => {
 });
 
 test('a integração não altera estilos', () => {
-  const source = fs.readFileSync('scripts/install-34_29.mjs', 'utf8');
+  const source = fs.readFileSync('scripts/installers/active/install-34_29.mjs', 'utf8');
   assert.ok(!source.includes('jobPortal.css'));
   assert.ok(!source.includes('styles/'));
 });

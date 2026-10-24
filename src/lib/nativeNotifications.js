@@ -87,7 +87,7 @@ export function notifyNative(item, onOpen, environment = globalThis) {
       {
         body: String(item.message || '').slice(0, 180),
         tag: nativeNoticeTag(item, 'nexo-'),
-        icon: '/logo.png',
+        icon: '/logo.svg',
       },
     );
     notification.onclick = () => {
@@ -119,7 +119,7 @@ export async function notifyNativeOnDevice(item, onOpen, environment = globalThi
         formatNativeNotificationTitle(item.title),
         {
           body: String(item.message || '').slice(0, 180),
-          icon: '/logo.png',
+          icon: '/logo.svg',
           tag: nativeNoticeTag(item),
           renotify: false,
           data: { category: item.category },

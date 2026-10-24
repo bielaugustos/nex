@@ -5,8 +5,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { auditModuleContracts34_75 } from '../scripts/module-contracts-34_75.mjs';
-import { cases, reviewEvidence34_76 } from '../scripts/module-homologation-34_76.mjs';
+import { auditModuleContracts34_75 } from '../scripts/release/module-contracts-34_75.mjs';
+import { cases, reviewEvidence34_76 } from '../scripts/release/module-homologation-34_76.mjs';
 import {
   accountScope, scopedStorage,
 } from '../src/lib/accountStorage32_3_3.js';

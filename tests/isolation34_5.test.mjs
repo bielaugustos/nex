@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const installer = fileURLToPath(new URL('../scripts/install-34_5.mjs', import.meta.url));
+const installer = fileURLToPath(new URL('../scripts/installers/active/install-34_5.mjs', import.meta.url));
 const oldSource = [
   'const admin = adminAuthorized(request);',
   '  let ownerId = sessionOwner(request);',

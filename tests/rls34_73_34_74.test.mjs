@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { configFromEnv } from '../scripts/rls-homologation-34_73.mjs';
+import { configFromEnv } from '../scripts/release/rls-homologation-34_73.mjs';
 
 const base = {
   NEXO_TEST_SUPABASE_URL: 'https://example.supabase.co',

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { assessBetaEvidence34_64 } from '../src/lib/betaEvidenceGate34_64.mjs';
+import { assessBetaEvidence34_64 } from '../../src/lib/betaEvidenceGate34_64.mjs';
 
 let evidence = {};
 const file = process.argv

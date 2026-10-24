@@ -9,21 +9,38 @@ export const IMPORT_CATEGORIES = Object.freeze([
   { key: 'plan-items', label: 'Planejamento' },
   { key: 'custom-routines', label: 'Rotinas personalizadas' },
   { key: 'cycle-history', label: 'Historico de ciclos' },
+  { key: 'private-jobs', label: 'Vagas privadas (criadas por mim)' },
 ]);
 
 export const IMPORT_PREFIX = 'account-import-v1:';
 export const MAX_CATEGORY_BYTES = 350_000;
 
+function categoryPayload(account, key) {
+  const raw = account.getItem(`nexo_${key === 'private-jobs' ? 'jobs' : key}`);
+  if (raw === null) return null;
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error('Formato local inesperado');
+  if (key !== 'private-jobs') return parsed;
+  return parsed.filter((job) => job && typeof job === 'object'
+    && job.source !== 'community'
+    && job.communityVisible !== true);
+}
+
 export function getImportPreview(storage, userId) {
   const account = scopedStorage(storage, accountScope(userId));
   return IMPORT_CATEGORIES.map(({ key, label }) => {
-    const raw = account.getItem(`nexo_${key}`);
-    if (raw === null) return { key, label, available: false, count: 0, bytes: 0 };
     try {
-      const value = JSON.parse(raw);
-      if (!Array.isArray(value)) throw new Error('Formato local inesperado');
-      const bytes = new TextEncoder().encode(raw).length;
-      return { key, label, available: true, count: value.length, bytes, oversized: bytes > MAX_CATEGORY_BYTES };
+      const value = categoryPayload(account, key);
+      if (value === null) return { key, label, available: false, count: 0, bytes: 0 };
+      const bytes = new TextEncoder().encode(JSON.stringify(value)).length;
+      return {
+        key,
+        label,
+        available: true,
+        count: value.length,
+        bytes,
+        oversized: bytes > MAX_CATEGORY_BYTES,
+      };
     } catch {
       return { key, label, available: false, count: 0, bytes: 0, error: 'Nao foi possivel validar os dados locais' };
     }
@@ -36,12 +53,10 @@ export function prepareImport(storage, selectedKeys, userId) {
   const keys = new Set(IMPORT_CATEGORIES.map((category) => category.key));
   return selectedKeys.map((key) => {
     if (!keys.has(key)) throw new Error('Categoria nao autorizada.');
-    const raw = account.getItem(`nexo_${key}`);
-    if (raw === null) throw new Error(`Sem dados locais em ${key}.`);
-    const bytes = new TextEncoder().encode(raw).length;
+    const value = categoryPayload(account, key);
+    if (value === null) throw new Error(`Sem dados locais em ${key}.`);
+    const bytes = new TextEncoder().encode(JSON.stringify(value)).length;
     if (bytes > MAX_CATEGORY_BYTES) throw new Error(`Categoria ${key} excede o limite de 350 KB. Exporte um backup antes.`);
-    const value = JSON.parse(raw);
-    if (!Array.isArray(value)) throw new Error(`Formato invalido em ${key}.`);
     return { key, data: { schemaVersion: 1, importedAt: new Date().toISOString(), value } };
   });
 }

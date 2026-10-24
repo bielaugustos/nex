@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   discoverTests, runRegressionSuite34_69,
-} from '../scripts/regression-suite-34_69.mjs';
-import { evaluateCandidate34_70 } from '../scripts/beta-decision-34_70.mjs';
+} from '../scripts/release/regression-suite-34_69.mjs';
+import { evaluateCandidate34_70 } from '../scripts/release/beta-decision-34_70.mjs';
 
 const temporaryRoot = () => mkdtempSync(join(tmpdir(), 'nexo-3469-'));
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { probe, safeBase } from '../scripts/push-probe-34_7.mjs';
+import { probe, safeBase } from '../scripts/probes/push-probe-34_7.mjs';
 
 test('allows HTTPS or loopback HTTP only', () => {
   assert.equal(safeBase('https://test.example/'), 'https://test.example');

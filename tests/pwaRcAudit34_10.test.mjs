@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { auditDist } from '../scripts/pwa-rc-audit-34_10.mjs';
+import { auditDist } from '../scripts/audit/pwa-rc-audit-34_10.mjs';
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-pwa-'));

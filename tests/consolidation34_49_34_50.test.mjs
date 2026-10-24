@@ -95,7 +95,7 @@ test('operation requires explicit confirm and persist functions', async () => {
 });
 
 test('installer targets only existing behavior, not cards or styles', () => {
-  const source = readFileSync(new URL('../scripts/install-34_49.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../scripts/installers/active/install-34_49.mjs', import.meta.url), 'utf8');
   assert.match(source, /reconcileLegacyJob34_29/);
   assert.doesNotMatch(source, /jobPortal\.css|innerHTML/);
 });

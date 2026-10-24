@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   discoverAllTests, runFullRegression34_71,
-} from '../scripts/full-regression-34_71.mjs';
-import { auditPackaging34_72 } from '../scripts/release-security-34_72.mjs';
+} from '../scripts/release/full-regression-34_71.mjs';
+import { auditPackaging34_72 } from '../scripts/release/release-security-34_72.mjs';
 
 const root = () => mkdtempSync(join(tmpdir(), 'nexo-release-'));
 

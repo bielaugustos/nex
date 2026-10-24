@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { consolidateBetaStatus34_67 } from '../src/lib/betaConsolidation34_67.mjs';
+import { consolidateBetaStatus34_67 } from '../../src/lib/betaConsolidation34_67.mjs';
 
 const evidencePath = 'docs/beta-evidence.local.json';
 const reviewPath = 'docs/job-sync-review.local.json';

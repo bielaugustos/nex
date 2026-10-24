@@ -53,7 +53,7 @@ self.addEventListener('push', (event) => {
     }
     await self.registration.showNotification(title, {
     body,
-    icon: '/logo.png',
+    icon: '/logo.svg',
     tag: pushTag(payload),
     renotify: false,
     data: { category: payload.category },

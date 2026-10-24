@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateRelease34_79 } from '../scripts/release-gates-34_79.mjs';
+import { evaluateRelease34_79 } from '../scripts/release/release-gates-34_79.mjs';
 
 test('sem evidências mantém beta bloqueado', () => {
   const result = evaluateRelease34_79();

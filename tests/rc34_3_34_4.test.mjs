@@ -7,8 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const base = fileURLToPath(new URL('../', import.meta.url));
-const integrationScript = path.join(base, 'scripts/rc-integration-34_3.mjs');
-const evidenceScript = path.join(base, 'scripts/rc-evidence-34_4.mjs');
+const integrationScript = path.join(base, 'scripts/release/rc-integration-34_3.mjs');
+const evidenceScript = path.join(base, 'scripts/release/rc-evidence-34_4.mjs');
 
 function fixture(run) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-rc-'));

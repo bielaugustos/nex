@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(
-  new URL('../scripts/probe-push-33_10.mjs', import.meta.url),
+  new URL('../scripts/probes/probe-push-33_10.mjs', import.meta.url),
   'utf8',
 );
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedBase, checkOwnership } from '../scripts/push-ownership-34_9.mjs';
+import { allowedBase, checkOwnership } from '../scripts/probes/push-ownership-34_9.mjs';
 
 const response = (status, devices = []) => ({
   status,

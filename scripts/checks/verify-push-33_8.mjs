@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { createPushGate } from '../server/supabasePushGate33_2.mjs';
+import { createPushGate } from '../../server/supabasePushGate33_2.mjs';
 
 const checks = [
   ['server/index.mjs', 'NEXO_33_2_AUTH_GATE'],

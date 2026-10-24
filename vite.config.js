@@ -27,7 +27,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['logo.png', 'nexo-push-worker.js'],
+      includeAssets: ['logo.svg', 'nexo-push-worker.js'],
       workbox: { importScripts: ['nexo-push-worker.js'] },
       manifest: {
         name: 'Nexo • Foco, hábitos e oportunidades',
@@ -39,12 +39,12 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait-primary',
         theme_color: '#fff8f0',
-        background_color: '#fff8f0',
+        background_color: '#121212',
         icons: [
           {
-            src: '/logo.png',
-            sizes: '1680x1680',
-            type: 'image/png',
+            src: '/logo.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
             purpose: 'any maskable',
           },
         ],

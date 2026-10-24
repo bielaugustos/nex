@@ -21,7 +21,7 @@ for (const file of [
   'src/store/NexoContext.jsx',
   'src/lib/backup.js',
   'vite.config.js',
-  'public/logo.png',
+  'public/logo.svg',
   'public/nexo-push-worker.js',
 ]) {
   check(existsSync(join(root, file)), `Arquivo obrigatório ausente: ${file}`);
@@ -71,7 +71,7 @@ if (errors.length) {
 
 console.log(`Pré-auditoria beta OK — ${pkg.version}, 4 telas, ${testCount} arquivos de testes, chaves de backup e PWA.`);
 console.log('Executando verificação estática…');
-execFileSync(process.execPath, ['scripts/verify-27-7.mjs'], { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/checks/verify-27-7.mjs'], { cwd: root, stdio: 'inherit' });
 
 if (process.argv.includes('--full')) {
   console.log('Executando testes e build…');

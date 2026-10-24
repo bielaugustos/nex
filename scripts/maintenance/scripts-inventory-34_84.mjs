@@ -8,15 +8,23 @@ if (!fs.existsSync(path.join(root, 'package.json')) || !fs.existsSync(scriptsDir
   throw new Error('Execute na raiz do NEXO.');
 }
 
-const names = fs.readdirSync(scriptsDirectory)
-  .filter((name) => /\.(mjs|js|cjs)$/.test(name))
-  .sort();
+function collectScripts(directory, relativeDirectory = '') {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const relative = path.join(relativeDirectory, entry.name).replaceAll('\\', '/');
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectScripts(file, relative);
+    return /\.(mjs|js|cjs)$/.test(entry.name) ? [relative] : [];
+  });
+}
+
+const scriptPaths = collectScripts(scriptsDirectory).sort();
+const names = scriptPaths.map((scriptPath) => path.basename(scriptPath));
 const ignored = new Set([
   'node_modules', '.git', 'dist', 'coverage', 'build', '.next', '.vercel', 'archive', '.archive',
 ]);
 const runtimeExtensions = /\.(mjs|cjs|js|jsx|ts|tsx|json|sh|yml|yaml)$/;
 const documentationExtensions = /\.(md|mdx|txt)$/;
-const references = new Map(names.map((name) => [name, { runtime: [], documentation: [] }]));
+const references = new Map(scriptPaths.map((scriptPath) => [scriptPath, { runtime: [], documentation: [] }]));
 
 function walk(directory, depth = 0) {
   if (depth > 8) return;
@@ -30,13 +38,17 @@ function walk(directory, depth = 0) {
       && fs.statSync(file).size < 450000
     ) {
       const relative = path.relative(root, file).replaceAll('\\', '/');
-      if (/^scripts\/(?:scripts-inventory-|archive-scripts-|archive-reviewed-|archive-safe-)/.test(relative)) {
+      if (
+        /^scripts\/(?:scripts-inventory-|archive-scripts-|archive-reviewed-|archive-safe-)/.test(relative)
+        || /^scripts-inventory-34_\d+\.local\.json$/.test(relative)
+      ) {
         continue;
       }
       const content = fs.readFileSync(file, 'utf8');
-      for (const name of names) {
-        if (relative === `scripts/${name}` || !content.includes(name)) continue;
-        references.get(name)[documentationExtensions.test(entry.name) ? 'documentation' : 'runtime'].push(relative);
+      for (const scriptPath of scriptPaths) {
+        const name = path.basename(scriptPath);
+        if (relative === `scripts/${scriptPath}` || !content.includes(name)) continue;
+        references.get(scriptPath)[documentationExtensions.test(entry.name) ? 'documentation' : 'runtime'].push(relative);
       }
     }
   }
@@ -55,14 +67,15 @@ try {
   // The inventory remains useful outside a Git checkout.
 }
 
-const items = names.map((name) => {
-  const found = references.get(name);
+const items = scriptPaths.map((scriptPath) => {
+  const name = path.basename(scriptPath);
+  const found = references.get(scriptPath);
   const historical = /^install[-_]/.test(name);
   const hasRuntimeReferences = found.runtime.length > 0;
   return {
-    path: `scripts/${name}`,
+    path: `scripts/${scriptPath}`,
     category: historical ? 'historical-installer' : 'operational-or-other',
-    tracked: tracked.has(`scripts/${name}`),
+    tracked: tracked.has(`scripts/${scriptPath}`),
     runtimeReferences: found.runtime,
     documentationReferences: found.documentation,
     proposal: historical && !hasRuntimeReferences ? 'REVIEW_ARCHIVE' : 'KEEP',

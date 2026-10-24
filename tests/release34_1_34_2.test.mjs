@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { planIntegration } from '../scripts/integration-plan-34_1.mjs';
-import { listFiles, releaseCandidate } from '../scripts/rc-manifest-34_2.mjs';
+import { planIntegration } from '../scripts/release/integration-plan-34_1.mjs';
+import { listFiles, releaseCandidate } from '../scripts/release/rc-manifest-34_2.mjs';
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-rc-'));

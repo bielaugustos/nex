@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const source = fs.readFileSync(new URL('../scripts/move-account-34_85.mjs', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../scripts/installers/active/move-account-34_85.mjs', import.meta.url), 'utf8');
 assert.ok(source.includes('34.85 dry-run'));
 
 function fixture() {
@@ -22,7 +22,7 @@ function fixture() {
   return root;
 }
 
-const installer = new URL('../scripts/move-account-34_85.mjs', import.meta.url).pathname;
+const installer = new URL('../scripts/installers/active/move-account-34_85.mjs', import.meta.url).pathname;
 
 test('dry-run does not mutate files', () => {
   const root = fixture();

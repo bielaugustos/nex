@@ -52,7 +52,7 @@ test('vaga compartilhada exige retirada remota', () => {
 });
 
 test('instalador preserva a apresentação', () => {
-  const source = readFileSync(new URL('../scripts/install-34_47.mjs', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../scripts/installers/active/install-34_47.mjs', import.meta.url), 'utf8');
   assert.equal(source.includes('jobPortal.css'), false);
   assert.equal(source.includes('34.45'), true);
 });

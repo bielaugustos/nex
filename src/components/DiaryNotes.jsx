@@ -198,7 +198,11 @@ export default function DiaryNotes({
               {editingId ? 'Salvar alterações' : 'Salvar anotação'}
             </button>
             {editingId ? (
-              <button type="button" className="secondary" onClick={cancelEditing}>
+              <button
+                type="button"
+                className="primary nexo-welcome-neobrutalist-button diary-notes-cancel"
+                onClick={cancelEditing}
+              >
                 Cancelar edição
               </button>
             ) : (hasNewDraft && (

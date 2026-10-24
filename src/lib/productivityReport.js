@@ -22,6 +22,7 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
     daysMap.set(key, {
       key,
       label: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+      weekday: date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''),
       seconds: 0,
       sessions: 0,
       categories: {},

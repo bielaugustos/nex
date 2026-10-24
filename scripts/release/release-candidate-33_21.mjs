@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { inspect, summarize } from './audit-integrated-33_20.mjs';
+import { inspect, summarize } from '../audit/audit-integrated-33_20.mjs';
 
 export function evaluate(root = process.cwd()) {
   const checks = inspect(root);

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { inspect, summarize } from '../scripts/audit-integrated-33_20.mjs';
-import { evaluate } from '../scripts/release-candidate-33_21.mjs';
+import { inspect, summarize } from '../scripts/audit/audit-integrated-33_20.mjs';
+import { evaluate } from '../scripts/release/release-candidate-33_21.mjs';
 
 function sandbox(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-audit-'));

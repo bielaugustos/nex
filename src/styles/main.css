@@ -81,6 +81,8 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .content > .rule-prompt{border:0;box-shadow:none}
 
+.cloud-record-review{display:none!important}
+
 /* Match focus rule prompts to the notification toast surface and actions. */
 .rule-prompt{
   display:grid;
@@ -650,7 +652,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .dialog{background:#121212;width:min(400px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:25px;padding:28px;position:relative}
 
-.dialog-drawer{width:100vw;max-width:none;max-height:min(86dvh,680px);border-radius:0 0 26px 26px;padding:64px 24px 32px;animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
+.dialog-drawer{width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;padding:64px 24px 32px;animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
 .dialog-drawer .rule-prompt{margin-top:8px;border:0;box-shadow:none}
 
 .drawer-handle{position:absolute;top:12px;left:50%;width:42px;height:4px;border-radius:999px;background:var(--color-border-strong);transform:translateX(-50%)}
@@ -678,7 +680,28 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .dialog select{appearance:none;cursor:pointer;font-size:12px;font-weight:700}
 .dialog .rule-form-input,.dialog .rule-form-select{font-size:12px!important;font-weight:400}
+.dialog .rule-form-input,.dialog .rule-form-field{border-color:#121212}
 .dialog .rule-form-select{height:45px;min-height:45px;box-sizing:border-box}
+.rule-form-toast-preview{display:grid;gap:8px;margin:2px 0 4px;padding:12px 16px;border:1px solid #505050;border-radius:16px;background:#1e1e1e;color:#fff}
+.rule-form-toast-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rule-form-toast-title-row{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.rule-form-toast-context{display:inline-flex;align-items:center;gap:4px;color:#a1a1aa;font-size:10px;font-weight:500;letter-spacing:.02em}
+.rule-form-toast-context em{color:var(--color-accent);font-style:normal;font-weight:700}
+.rule-form-toast-title-arrow{flex:none;color:#a1a1aa}
+.rule-form-toast-preview strong{margin:0;color:#f4f4f5;font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.rule-form-toast-preview p{margin:2px 0 0;color:#a1a1aa;font-size:10px;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+.rule-form-toast-meta{display:grid;gap:2px;margin-top:3px;color:#a1a1aa;font-size:9px;line-height:1.4}
+.rule-form-toast-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}
+.rule-form-toast-primary-actions,.rule-form-toast-secondary-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.rule-form-toast-secondary-actions{order:0;margin-right:auto}
+.rule-form-toast-context-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid #6b7280;border-radius:10px;background:#3b281d;color:#ffad78}
+.rule-form-toast-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:#1e1e1e;color:var(--color-text);font-family:var(--font-family);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.rule-form-toast-primary-actions>button{min-height:30px;padding:6px 10px;border:3px solid var(--color-bg);border-radius:6px;background:#1e1e1e;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);font-family:var(--font-family);font-size:10px;font-weight:400}
+.rule-form-toast-primary-actions>button.rule-form-toast-complete{min-height:30px;padding:6px 10px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#161616;font-size:10px;font-weight:400}
+.rule-form-toast-actions .rule-form-toast-icon-button{width:30px;min-width:30px;max-width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:3px solid var(--color-bg);border-radius:6px;background:#1e1e1e;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);box-sizing:border-box}
+.rule-form-toast-primary-actions>button:hover,.rule-form-toast-actions .rule-form-toast-icon-button:hover{background:#1e1e1e;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
+.rule-form-toast-primary-actions>button.rule-form-toast-complete:hover{background:var(--color-accent);color:#161616}
+.rule-form-toast-primary-actions>button:active,.rule-form-toast-actions .rule-form-toast-icon-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 
 .dialog textarea{min-height:95px;resize:vertical}
 
@@ -716,11 +739,12 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button .nexo-welcome-neobrutalist-icon{background:#1e1e1e}
 .dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button:hover{box-shadow:-2px 2px 0 #1e1e1e}
 .dialog-drawer .focus-settings-save.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #1e1e1e}
+.dialog-drawer .rule-form-save{margin-top:12px;color:#1e1e1e}
 
 @media(max-width:360px){
   .overlay{padding:8px}
   .dialog{width:100%;max-height:calc(100dvh - 16px);padding:22px 16px}
-  .dialog-drawer{max-height:calc(100dvh - 8px);padding:56px 16px 24px}
+  .dialog-drawer{max-height:calc(100dvh - 16px);padding:56px 16px 24px}
   .dialog h2{padding-right:28px}
   input,
   textarea,
@@ -897,3 +921,22 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 /* Etapa 13 — Planejamento local */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* NEXO 34.90 — iOS PWA: global opaque status area across all tabs.
+   Fixed overlay is independent of the sticky navigation and all page scroll. */
+@supports (padding-top: env(safe-area-inset-top)) {
+  @media (display-mode: standalone) {
+    html, body, #root { background-color: #121212; }
+    .top-nav-shell { isolation: isolate; }
+    .top-nav-safe-area { background-color: #121212; }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: #121212;
+      pointer-events: none;
+      z-index: 2147483647;
+    }
+  }
+}

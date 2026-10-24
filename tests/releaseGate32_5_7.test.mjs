@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { assessRelease, summarize } from '../scripts/release-gate32_5_7.mjs';
+import { assessRelease, summarize } from '../scripts/release/release-gate32_5_7.mjs';
 
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nexo-gate-'));
 

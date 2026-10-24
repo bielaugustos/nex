@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const installer = new URL('../scripts/install-34_13.mjs', import.meta.url).pathname;
+const installer = new URL('../scripts/installers/active/install-34_13.mjs', import.meta.url).pathname;
 
 test('component queries approved public jobs and supports reporting/search', () => {
   const source = fs.readFileSync(

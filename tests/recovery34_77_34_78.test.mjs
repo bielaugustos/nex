@@ -5,8 +5,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { analyzeBackupContract } from '../scripts/backup-audit-34_77.mjs';
-import { inspectPwaBuild } from '../scripts/pwa-audit-34_78.mjs';
+import { analyzeBackupContract } from '../scripts/audit/backup-audit-34_77.mjs';
+import { inspectPwaBuild } from '../scripts/audit/pwa-audit-34_78.mjs';
 
 const base = "'plan-items' 'diary-entries' 'rules' 'sessions' 'jobs' scopedStorage() getItem(`nexo_${key}`) setItem(`nexo_${key}`)";
 const scope = 'nexo:account: NEXO_34_75_SCOPED_PRIVATE_KEYS';

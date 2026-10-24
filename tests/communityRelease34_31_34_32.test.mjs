@@ -87,7 +87,7 @@ test('installer rejects an unexpected interface', () => {
     fs.writeFileSync(file, 'export default function Jobs(){return null}');
     const result = spawnSync(
       process.execPath,
-      [path.resolve('scripts/install-34_31.mjs'), '--apply'],
+      [path.resolve('scripts/installers/active/install-34_31.mjs'), '--apply'],
       { cwd: tmp, encoding: 'utf8' },
     );
     assert.notEqual(result.status, 0);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analyzeDeleteFlow34_46, shouldRemoveLocally34_45 } from '../scripts/deleteFlow34_46.mjs';
+import { analyzeDeleteFlow34_46, shouldRemoveLocally34_45 } from '../scripts/audit/deleteFlow34_46.mjs';
 
 const baseline = readFileSync('src/pages/Jobs.jsx', 'utf8');
 

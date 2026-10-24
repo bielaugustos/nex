@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { prioritizeBetaBlockers34_66 } from '../src/lib/betaBlockers34_66.mjs';
+import { prioritizeBetaBlockers34_66 } from '../../src/lib/betaBlockers34_66.mjs';
 
 const file = process.argv[2] || 'docs/beta-evidence.local.json';
 let evidence = {};
