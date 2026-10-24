@@ -24,9 +24,9 @@ const memoryStorage = () => {
   };
 };
 
-test('account scope isolates private module keys', () => {
+test('account scope isolates private module keys while sharing onboarding completion', () => {
   const base = memoryStorage();
-  for (const key of ['nexo_jobs', 'diary-entries', 'plan-items', 'nexo-focus-onboarding-v1']) {
+  for (const key of ['nexo_jobs', 'diary-entries', 'plan-items']) {
     const first = scopedStorage(base, accountA);
     const second = scopedStorage(base, accountB);
     first.setItem(key, 'A');
@@ -34,6 +34,14 @@ test('account scope isolates private module keys', () => {
     assert.equal(first.getItem(key), 'A');
     assert.equal(second.getItem(key), 'B');
   }
+  scopedStorage(base, accountA).setItem(
+    'nexo-focus-onboarding-v1',
+    JSON.stringify({ status: 'done' }),
+  );
+  assert.deepEqual(
+    JSON.parse(scopedStorage(base, accountB).getItem('nexo-focus-onboarding-v1')),
+    { status: 'done' },
+  );
 });
 
 test('accountScope blocks invalid IDs', () => {

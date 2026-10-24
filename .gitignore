@@ -4,5 +4,10 @@ nex.zip
 server/.nexo-push-data/
 *.sqlite*
 docs/*.local.json
+scripts-inventory-34_82.local.json
+scripts-inventory-34_84.local.json
+*.pre34_83.bak
+*.pre34_85.bak
+*.bak34_75
 .env*
 !.env.example

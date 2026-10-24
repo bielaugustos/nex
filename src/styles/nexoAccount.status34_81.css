@@ -1,0 +1,12 @@
+/* Complementos de status da conta; mantém a paleta, sombras e bordas originais. */
+.nexo-account-trigger-label{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.nexo-account-trigger-status{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:#EF4444!important;opacity:.85}
+.nexo-account-trigger-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.55}
+.nexo-account-trigger-status.is-online{color:#22C55E!important}
+.nexo-account-trigger-status i.is-online{background:#22C55E;opacity:1}
+.nexo-account-session-status strong{color:#EF4444;font-weight:700}
+.nexo-account-session-status strong.is-online{color:#22C55E}
+.nexo-account-modes{display:flex;flex-wrap:wrap;gap:14px}
+.nexo-account-modes [aria-pressed="true"]{color:var(--color-accent,#f97316);text-decoration-thickness:2px}
+.nexo-account-trigger .nexo-account-trigger-label{font-size:12px}
+.nexo-account-trigger .nexo-account-trigger-status{font-size:10px}

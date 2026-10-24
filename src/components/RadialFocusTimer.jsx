@@ -28,6 +28,22 @@ export function calculateRingProgress(elapsedSeconds, totalSeconds, index) {
   return clamp((elapsedSeconds - index * segmentDuration) / segmentDuration);
 }
 
+function createWavePath(radius, index) {
+  const points = 128;
+  const amplitude = 2.4 + (index % 3) * 0.35;
+  const waveCount = 5 + (index % 3);
+  const phase = index * 0.7;
+
+  return Array.from({ length: points + 1 }, (_, pointIndex) => {
+    const angle = -Math.PI / 2 + (pointIndex / points) * Math.PI * 2;
+    const wave = Math.sin(angle * waveCount + phase) * amplitude;
+    const currentRadius = radius + wave;
+    const x = 160 + Math.cos(angle) * currentRadius;
+    const y = 160 + Math.sin(angle) * currentRadius;
+    return `${pointIndex === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
+  }).join(' ');
+}
+
 function formatTime(seconds) {
   const safeSeconds = Math.max(0, Math.round(seconds));
   const hours = Math.floor(safeSeconds / 3600);
@@ -94,6 +110,7 @@ export default function RadialFocusTimer({
       circumference,
       dashOffset: circumference * (1 - progress),
       progress,
+      path: createWavePath(radius, index),
     };
   }), [safeTotal, visualElapsed]);
 
@@ -120,18 +137,17 @@ export default function RadialFocusTimer({
 
             const isComplete = ring.progress >= 1;
             return (
-              <circle
+              <path
                 className={`radial-focus-timer-progress${isComplete ? ' is-complete' : ''}`}
                 key={RING_COLORS[index]}
-                cx="160"
-                cy="160"
-                r={ring.radius}
+                d={ring.path}
                 fill="none"
                 stroke={ring.color}
                 strokeWidth="10"
                 strokeLinecap="round"
-                strokeDasharray={ring.circumference}
-                strokeDashoffset={isComplete ? 0 : ring.dashOffset}
+                pathLength="1"
+                strokeDasharray={`${ring.progress} ${1 - ring.progress}`}
+                strokeDashoffset="0"
               />
             );
           })}

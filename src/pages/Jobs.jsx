@@ -352,6 +352,12 @@ export default function Jobs() {
       }
       setExpanded(null);
     } catch (cause) {
+      console.error('[NEXO] Falha ao compartilhar vaga', {
+        code: cause?.code,
+        kind: cause?.kind,
+        message: cause?.message,
+        name: cause?.name,
+      });
       if (cause?.kind === 'daily_limit') {
         setNotice({
           variant: 'warning',

@@ -268,11 +268,17 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .radial-focus-timer-svg{width:100%;height:100%;overflow:visible}
 
-.radial-focus-timer-progress{vector-effect:non-scaling-stroke;transition:stroke-dashoffset .12s linear}
-
+.radial-focus-timer-progress{vector-effect:non-scaling-stroke;transition:stroke-dasharray .12s linear;transform-origin:160px 160px}
 .radial-focus-timer-background{vector-effect:non-scaling-stroke}
 
 .radial-focus-timer-progress.is-complete{stroke-linecap:round}
+
+@keyframes radial-wave-pulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.012)}
+}
+
+.radial-focus-timer-progress{animation:radial-wave-pulse 3.8s ease-in-out infinite}
 
 .radial-focus-timer-content{position:absolute;inset:16%;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 
@@ -281,6 +287,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 @media(prefers-reduced-motion:reduce){
   .radial-focus-timer-progress{transition:none}
+  .radial-focus-timer-progress{animation:none}
   .focus-timer-focus .radial-focus-timer{transition:none}
 }
 

@@ -6,6 +6,7 @@ import TemplateCard from '../components/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
+import NexoAccount from '../components/NexoAccount.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
@@ -231,6 +232,7 @@ export default function Habits() {
       </p>
 
       <DataManagement />
+      <NexoAccount />
 
       <Modal
         open={modal === 'rule'}
