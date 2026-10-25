@@ -90,11 +90,18 @@ function createApplicationEventId(at) {
     : `${at}-${Math.random()}`;
 }
 
-export function pipelineCounts(jobs) {
+export function pipelineCounts(jobs, activePublicPostIds = null) {
+  const activeIds = activePublicPostIds instanceof Set
+    ? new Set([...activePublicPostIds].map((id) => String(id)))
+    : null;
   return STAGES.map((stage) => ({
     stage,
     count: (Array.isArray(jobs) ? jobs : [])
-      .filter((job) => isCommunityJob(job) && stageOf(job) === stage)
+      .filter((job) => (
+        isCommunityJob(job)
+        && (!activeIds || activeIds.has(String(job?.publicPostId || '')))
+        && stageOf(job) === stage
+      ))
       .length,
   }));
 }

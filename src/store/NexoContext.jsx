@@ -75,6 +75,10 @@ export function NexoProvider({ children }) {
   const [customRoutines, setCustomRoutines] = useStored('custom-routines', []);
   const [storedCycleHistory, setStoredCycleHistory] = useStored('cycle-history', []);
   const [demoDataCleaned, setDemoDataCleaned] = useStored('demo-data-cleaned-v2', false);
+  const [communityExampleSeeded, setCommunityExampleSeeded] = useStored(
+    'community-example-seeded-v1',
+    false,
+  );
   const cycleHistory = React.useMemo(
     () => normalizeCycleHistory(storedCycleHistory),
     [storedCycleHistory],
@@ -196,9 +200,15 @@ export function NexoProvider({ children }) {
         !LEGACY_EXAMPLE_JOB_IDS.has(String(job?.id))
         && job?.source !== 'seed'
       ));
-      return cleaned;
+      if (communityExampleSeeded) return cleaned;
+      const existingIds = new Set(cleaned.map((job) => String(job?.id)));
+      const examples = initialJobs.filter((job) => (
+        job?.source === 'community' && !existingIds.has(String(job.id))
+      ));
+      return examples.length ? [...cleaned, ...examples] : cleaned;
     });
-  }, [setJobs]);
+    if (!communityExampleSeeded) setCommunityExampleSeeded(true);
+  }, [communityExampleSeeded, setCommunityExampleSeeded, setJobs]);
 
   React.useEffect(() => {
     const entries = cycleRuleEntries(rules, cycleHistory);

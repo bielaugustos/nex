@@ -9,11 +9,11 @@ import Modal from '../components/Modal';
 import { useNexo } from '../store/NexoContext';
 import { useStored } from '../hooks/useStored';
 import {
-  archiveJob, createJob, editJob, filterJobs, isManualJob, isApplicationRecord, isCommunityVisible, isTrackableJob, setCommunityVisibility, JOB_CATEGORIES, JOB_STATUSES,
+  archiveJob, createJob, editJob, filterJobs, isManualJob, isCommunityVisible, isTrackableJob, setCommunityVisibility, JOB_CATEGORIES, JOB_STATUSES,
   normalizeProfessionalProfile,
   careerJourney, canAccessJobPortal, resumeRequirements,
 } from '../lib/jobRecords.js';
-import ApplicationTracker from '../components/ApplicationTracker.jsx';
+import CommunityTracking34_99 from '../components/CommunityTracking34_99.jsx';
 import JobCompatibility from '../components/JobCompatibility.jsx';
 import { pipelineCounts } from '../lib/applicationTracking.js';
 import {
@@ -26,13 +26,14 @@ import CareerToolsSection from '../components/CareerToolsSection.jsx';
 import JobTextEntry from '../components/JobTextEntry.jsx';
 import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
 import JobReport33_12 from '../components/JobReport33_12.jsx';
+import JobConsentMetrics35_05 from '../components/JobConsentMetrics35_05.jsx';
 import { publishJob34_47, retractJob34_47, archiveJobPublication34_47 } from '../lib/jobPublicationService34_47.mjs';
 // NEXO_34_47_PUBLICATION_SERVICE
 import { shareWithIdentity34_21 } from '../lib/shareWithIdentity34_21.mjs';
 import { saveJob34_55 } from '../lib/jobSave34_55.mjs';
 import {
   publicTransition34_57,
-  replaceLocalJob34_57,
+  safelyReplaceLocalJob34_97,
   withdrawnTransition34_57,
 } from '../lib/jobTransitions34_57.mjs';
 // NEXO_34_57_TRANSITIONS
@@ -45,7 +46,6 @@ import { reconcileOwnedJob34_49 } from '../lib/jobReconciliationService34_49.mjs
 // NEXO_34_49_RECONCILIATION_SERVICE
 import { deleteOwnedJob34_31 } from '../lib/safeDelete34_31.mjs';
 // NEXO_34_31_SAFE_DELETE
-import { withdrawJobBeforeDelete34_51 } from '../lib/jobWithdrawalService34_51.mjs';
 // NEXO_34_51_WITHDRAWAL_SERVICE
 // NEXO_34_35_WITHDRAWAL_JOURNAL
 import {
@@ -62,6 +62,13 @@ import { summarizeJobSyncReview34_65 } from '../lib/jobSyncSummary34_65.mjs';
 import { finalizeOwnWithdrawals34_41 } from '../lib/withdrawalUi34_41.mjs';
 // NEXO_34_41_FINALIZE
 import { supabase } from '../lib/supabaseClient.js';
+import {
+  deleteOwnedPublication35_01,
+  fetchOwnedJobMetrics35_03,
+  fetchOwnedPublications35_01,
+  mergeOwnedJobMetrics35_03,
+  reconcileOwnedPublications35_01,
+} from '../lib/ownedPublication35_01.mjs';
 import { normalizeJobPreferences } from '../lib/jobPreferences.js';
 import {
   interestKey, interestSummary, normalizeInterests, setJobInterest,
@@ -71,15 +78,23 @@ import {
 } from '../lib/jobDiscoveryControls.js';
 import CareerApplicationPreparation from '../components/CareerApplicationPreparation.jsx';
 import {
-  appendJobEvent, normalizeJobEvents, summarizeJobEvents, JOB_EVENT_TYPES, JOB_EVENT_LABELS,
+  appendJobEvent, JOB_EVENT_TYPES,
 } from '../lib/jobObservability.js';
 import { fetchApprovedPublicJobs33_14 } from '../lib/publicJobs33_14.mjs';
 import { mergeCommunityOpportunities34_14, upsertPrivateApplication34_14 } from '../lib/communityUnified34_14.mjs';
 import { unifyCommunityVisibility34_18 } from '../lib/communityVisibility34_18.mjs';
 // NEXO_34_18_UNIFIED_VISIBILITY
 import { inferPublicCategory34_15, sortCommunityJobs34_15 } from '../lib/communityFilters34_15.mjs';
-import { reconcileCommunityCopies34_16 } from '../lib/communityRefresh34_16.mjs';
+import {
+  reconcileCommunityCopies34_16,
+  removeMissingCommunityCopies34_16,
+} from '../lib/communityRefresh34_16.mjs';
 // NEXO_34_15_16
+import {
+  trackingEntries34_99,
+  trackingId34_99,
+} from '../lib/communityTracking34_99.mjs';
+import { trackingCards35_00 } from '../lib/trackingView35_00.mjs';
 import '../styles/jobPortal.css';
 // NEXO_34_14_UNIFIED
 
@@ -103,12 +118,11 @@ export default function Jobs() {
     [storedInterests],
   );
   const [savedOnly, setSavedOnly] = React.useState(false);
-  const [storedJobEvents, setStoredJobEvents] = useStored('job-observability-local-v1', []);
+  const [, setStoredJobEvents] = useStored('job-observability-local-v1', []);
   const [showObservability, setShowObservability] = React.useState(false);
-  const jobEvents = React.useMemo(() => normalizeJobEvents(storedJobEvents), [storedJobEvents]);
-  const eventCounts = React.useMemo(() => summarizeJobEvents(jobEvents), [jobEvents]);
   const recordJobEvent = (type, job) => setStoredJobEvents((current) => appendJobEvent(current, type, job.id));
   const [storedHiddenJobs, setStoredHiddenJobs] = useStored('job-hidden', {});
+  const [myTracking34_99, setMyTracking34_99] = useStored('job-community-tracking-34_99', {});
   const hiddenJobs = React.useMemo(
     () => normalizeHiddenJobs(storedHiddenJobs),
     [storedHiddenJobs],
@@ -128,16 +142,64 @@ export default function Jobs() {
   const [source, setSource] = React.useState('manual');
   const [space, setSpace] = React.useState('mine');
   const [publicPosts34_14, setPublicPosts34_14] = React.useState([]);
+  const [ownedReload35_01, refreshOwned35_01] = React.useReducer((value) => value + 1, 0);
   const [publicError34_14, setPublicError34_14] = React.useState(false);
   const [publicReload34_14, reloadPublic34_14] = React.useReducer((n) => n + 1, 0);
   React.useEffect(() => {
     let live = true;
-    if (source !== 'community' && source !== 'Todas') return undefined;
     fetchApprovedPublicJobs33_14(supabase, { limit: 50 })
-      .then((rows) => { if(live) {setPublicPosts34_14(rows);setPublicError34_14(false);} })
-      .catch(() => { if(live) setPublicError34_14(true); });
+      .then((rows) => {
+        if (!live) return;
+        setPublicPosts34_14(rows);
+        setPublicError34_14(false);
+        setJobs((current) => removeMissingCommunityCopies34_16(current, rows));
+      })
+      .catch(() => {
+        if (!live) return;
+        setPublicError34_14(true);
+      });
     return () => {live = false;};
-  }, [source, publicReload34_14]);
+  }, [publicReload34_14, setJobs, setMyTracking34_99]);
+  const setJobsRef35_04_1 = React.useRef(setJobs);
+  setJobsRef35_04_1.current = setJobs;
+  const authUserRef35_04_1 = React.useRef(undefined);
+  React.useEffect(() => {
+    let live = true;
+    if (!supabase) return undefined;
+    fetchOwnedPublications35_01(supabase)
+      .then(({ ownerId, posts }) => {
+        if (!live) return;
+        authUserRef35_04_1.current = ownerId;
+        setJobsRef35_04_1.current((current) => {
+          const next = reconcileOwnedPublications35_01(current, posts, ownerId);
+          const unchanged = next.length === current.length && next.every((job, index) => (
+            Object.keys(job).length === Object.keys(current[index]).length
+            && Object.keys(job).every((key) => Object.is(job[key], current[index][key]))
+          ));
+          return unchanged ? current : next;
+        });
+        return fetchOwnedJobMetrics35_03(supabase).then((metrics) => ({ metrics, posts }));
+      })
+      .then(({ metrics, posts }) => {
+        if (!live) return;
+        setJobsRef35_04_1.current((current) => mergeOwnedJobMetrics35_03(current, metrics, posts));
+      })
+      .catch(() => {
+        // Falha transitória: preservar dados locais.
+      });
+
+    const { data: { subscription } = {} } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!live || (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT')) return;
+      const uid = session?.user?.id ?? null;
+      if (authUserRef35_04_1.current === uid) return;
+      authUserRef35_04_1.current = uid;
+      refreshOwned35_01();
+    });
+    return () => {
+      live = false;
+      subscription?.unsubscribe();
+    };
+  }, [ownedReload35_01]);
   const [search, setSearch] = React.useState('');
   const [status, setStatus] = React.useState('Todas');
   const [modality, setModality] = React.useState('Todas');
@@ -194,6 +256,13 @@ export default function Jobs() {
     [jobs, profile, preferences, interests],
   );
   const displayedJobs = React.useMemo(() => {
+    if (space === 'tracking') {
+      return trackingCards35_00(
+        myTracking34_99,
+        [...jobs, ...allCommunityJobs34_14],
+        status,
+      );
+    }
     const visible = filtered.filter((job) => (
       showHidden ? isJobHidden(job, hiddenJobs) : !isJobHidden(job, hiddenJobs)
     ));
@@ -207,12 +276,31 @@ export default function Jobs() {
     return selected.filter((job) => ranks.has(job)).sort((a, b) => ranks.get(a) - ranks.get(b));
   }, [
     filtered, savedOnly, interests, recommendedOnly, recommendations, hiddenJobs, showHidden,
+    space, myTracking34_99, status, jobs, allCommunityJobs34_14,
   ]);
-  const hasTrackedJobs = React.useMemo(() => jobs.some(isApplicationRecord), [jobs]);
+  const uniqueDisplayedJobs34_97 = React.useMemo(() => {
+    const seen = new Set();
+    return displayedJobs.filter((job) => {
+      const key = `${job?.source || 'job'}:${String(job?.id ?? '')}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [displayedJobs]);
+  const trackedEntries34_99 = React.useMemo(() => {
+    return trackingEntries34_99(myTracking34_99);
+  }, [myTracking34_99]);
+  const hasTrackedJobs = trackedEntries34_99.length > 0;
   const hasExternalJobs = jobs.some((job) => job?.externalFeed && job?.externalKey);
   const pipeline = React.useMemo(
-    () => pipelineCounts(jobs.filter(isApplicationRecord)),
-    [jobs],
+    () => pipelineCounts(
+      trackedEntries34_99.map((entry) => ({
+        source: 'community',
+        publicPostId: entry.id,
+        status: entry.stage,
+      })),
+    ),
+    [trackedEntries34_99],
   );
 
   React.useEffect(() => {
@@ -247,7 +335,7 @@ export default function Jobs() {
   };
 
   const changeSpace = (nextSpace) => {
-    const nextSource = nextSpace === 'community' ? 'community' : 'manual';
+    const nextSource = nextSpace === 'mine' ? 'manual' : 'community';
     setSpace(nextSpace);
     setSource(nextSource);
     setCategory('Todas');
@@ -276,7 +364,7 @@ export default function Jobs() {
           edit: editJob,
           publish: (edited) => shareWithIdentity34_21(supabase, edited),
         });
-        setJobs((current) => replaceLocalJob34_57(current, result.job));
+        setJobs((current) => safelyReplaceLocalJob34_97(current, result.job));
         recordJobEvent(JOB_EVENT_TYPES.UPDATED, original);
         setNotice(result.message);
         setEditor(null);
@@ -329,14 +417,11 @@ export default function Jobs() {
       const result = await deleteOwnedJob34_31({
         job,
         confirm: async () => window.confirm(
-          `Excluir a vaga "${job.title}"? A publicação compartilhada também será retirada.`,
+          `Excluir definitivamente "${job.title}"? Se compartilhada, será apagada do Supabase e poderá excluir auditorias e denúncias relacionadas. Essa ação não pode ser desfeita.`,
         ),
         withdraw: async (postId) => {
-          return withdrawJobBeforeDelete34_51({
-            supabase,
-            storage: window.localStorage,
-            job: { ...job, publicPostId: postId },
-          });
+          await deleteOwnedPublication35_01(supabase, postId, job.id);
+          return { removedFromPublicFeed: true };
         },
         removeLocal: async (value) => {
           setJobs((current) => current.filter((item) => item.id !== value.id));
@@ -351,7 +436,10 @@ export default function Jobs() {
         }
         return;
       }
-      if (result.remoteWithdrawn) reloadPublic34_14();
+      if (result.remoteWithdrawn) {
+        reloadPublic34_14();
+        refreshOwned35_01();
+      }
       setExpanded(null);
       setNotice('Vaga excluída.');
     } catch (cause) {
@@ -381,6 +469,7 @@ export default function Jobs() {
         recordJobEvent(JOB_EVENT_TYPES.UNSHARED, job);
       }
       reloadPublic34_14();
+      refreshOwned35_01();
       setExpanded(null);
     } catch (cause) {
       console.error('[NEXO] Falha ao compartilhar vaga', {
@@ -540,6 +629,16 @@ export default function Jobs() {
             <button
               type="button"
               role="tab"
+              aria-selected={space === 'tracking'}
+              aria-pressed={space === 'tracking'}
+              className={space === 'tracking' ? 'is-active' : ''}
+              onClick={() => changeSpace('tracking')}
+            >
+              Acompanhando ({trackedEntries34_99.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={space === 'mine'}
               aria-pressed={space === 'mine'}
               className={space === 'mine' ? 'is-active' : ''}
@@ -552,7 +651,9 @@ export default function Jobs() {
             <span aria-hidden="true" />
             {space === 'mine'
               ? 'Vagas que você criou e gerencia'
-              : 'Vagas anunciadas por outros usuários'}
+              : space === 'tracking'
+                ? 'Vagas da comunidade que você escolheu acompanhar'
+                : 'Vagas anunciadas por outros usuários'}
           </p>
         </section>
       )}
@@ -572,6 +673,8 @@ export default function Jobs() {
           showSourceFilters={false}
           searchPlaceholder={space === 'mine'
             ? 'Buscar nas suas vagas'
+            : space === 'tracking'
+              ? 'Buscar nas vagas acompanhadas'
             : 'Buscar cargo, empresa ou cidade'}
         />
       )}
@@ -658,25 +761,18 @@ export default function Jobs() {
             </div>
             {showObservability && (
               <div className="nexo-job-observability-body">
+                {/* NEXO_35_02_REPORT: métricas locais; não inferir eventos remotos de logs locais */}
                 <div className="nexo-job-observability-grid">
                   {[
-                    ['Criadas', eventCounts.job_created],
-                    ['Disponibilizadas localmente', eventCounts.job_shared_locally],
-                    ['Detalhes abertos', eventCounts.job_details_opened],
-                    ['Links externos acionados', eventCounts.job_external_link_clicked],
+                    ['Criadas', jobs.filter((job) => isManualJob(job)).length],
+                    ['Vistas', '—'],
+                    ['Candidatos em processo', '—'],
+                    ['Encerradas', jobs.filter((job) => isManualJob(job) && job.status === 'Encerrada').length],
                   ].map(([label, total]) => (
                     <div key={label}><strong>{total}</strong><span>{label}</span></div>
                   ))}
                 </div>
-                <h4>Atividade recente</h4>
-                {jobEvents.length ? (
-                  <ul>{jobEvents.slice(0, 8).map((event) => (
-                    <li key={event.id}>
-                      <span>{JOB_EVENT_LABELS[event.type]}</span>
-                      <time dateTime={new Date(event.at).toISOString()}>{new Date(event.at).toLocaleString('pt-BR')}</time>
-                    </li>
-                  ))}</ul>
-                ) : <p>Nenhuma interação registrada neste dispositivo ainda.</p>}
+                <p className="hint">Criadas e encerradas: registros locais deste espaço. Visualizações e candidatos só serão exibidos após medição autorizada e verificável no servidor.</p>
                 <p className="hint">O aplicativo não envia currículos e não confirma candidaturas. Candidatar-se e acompanhar o processo são responsabilidades do usuário. Métricas entre usuários exigirão autenticação e uso consciente do aplicativo.</p>
               </div>
             )}
@@ -819,7 +915,7 @@ export default function Jobs() {
                     onClick={() => {
                       setStatus((current) => (current === stage ? 'Todas' : stage));
                       setModality('Todas');
-                      setSpace('community');
+                      setSpace('tracking');
                       setSource('community');
                       setShowAll(true);
                     }}
@@ -862,7 +958,10 @@ export default function Jobs() {
             </section>
           </Modal>
           <div className="section-head jobs-head" id="nexo-opportunities">
-            <h3>{space === 'mine' ? 'SUAS VAGAS' : 'NA COMUNIDADE'} ({displayedJobs.length})</h3>
+            <h3>
+              {space === 'mine' ? 'SUAS VAGAS' : space === 'tracking' ? 'ACOMPANHANDO' : 'NA COMUNIDADE'}
+              {' '}({uniqueDisplayedJobs34_97.length})
+            </h3>
             {space === 'mine' ? (
               <label className="nexo-jobs-status">
                 Situação
@@ -881,7 +980,7 @@ export default function Jobs() {
                 </select>
               </label>
             )}
-            {displayedJobs.length > 3 && (
+            {uniqueDisplayedJobs34_97.length > 3 && (
               <button
                 className="text-action nexo-jobs-toggle-list"
                 type="button"
@@ -909,7 +1008,7 @@ export default function Jobs() {
                     ? 'Nenhuma sugestão corresponde aos filtros. Mostre todas as vagas ou atualize o perfil.'
                     : 'Nenhuma oportunidade corresponde aos filtros. Limpe a pesquisa ou escolha Todas.'}
               </div>
-            ) : displayedJobs.slice(0, showAll ? undefined : 3).map((job) => (
+            ) : uniqueDisplayedJobs34_97.slice(0, showAll ? undefined : 3).map((job) => (
               <article
                 className={`nexo-jobs-item nexo-jobs-item-${space}${job.status === 'Encerrada'
                   ? ' is-completed-opportunity'
@@ -939,9 +1038,14 @@ export default function Jobs() {
                   {job.category || 'Outros'} · {job.modality || job.type || 'Não informado'}
                   {job.salary ? ` · ${job.salary}` : ''}
                 </p>
+                {job.trackingUnavailable35_00 && (
+                  <p className="hint">
+                    Esta vaga não está mais disponível no feed público. Seu acompanhamento foi preservado.
+                  </p>
+                )}
                 {space === 'mine' && (
                   <div className="nexo-jobs-metrics" aria-label="Métricas locais da vaga">
-                    <div><strong>{Array.isArray(job.applicationEvents) ? job.applicationEvents.length : 0}</strong><span>candidatos</span></div>
+                    <div><strong>{Number(job.candidatesCount) || (Array.isArray(job.applicationEvents) ? job.applicationEvents.length : 0)}</strong><span>candidatos</span></div>
                     <div><strong>{Number(job.viewsCount) || 0}</strong><span>visualizações</span></div>
                   </div>
                 )}
@@ -1031,7 +1135,10 @@ export default function Jobs() {
                   </div>
                 )}
                 <div className="nexo-jobs-item-actions">
-                  <JobReport33_12 job={job} />
+                  {job.source === 'community' && <JobReport33_12 job={job} />}
+                  {job?.publicPostId && job?.source === 'community' && (
+                    <JobConsentMetrics35_05 job={job} />
+                  )}
                   <div className="nexo-jobs-primary-actions">
                     <button
                       type="button"
@@ -1172,13 +1279,13 @@ export default function Jobs() {
                         })}
                       />
                     )}
-                    {isTrackableJob(job) && (
-                      <ApplicationTracker
+                    {(job.source === 'community'
+                      || (space === 'mine' && isManualJob(job))
+                      || space === 'tracking') && trackingId34_99(job) && (
+                      <CommunityTracking34_99
                         job={job}
-                        onChange={(updated) => updateJob(updated, {
-                          title: 'Acompanhamento atualizado localmente',
-                          message: 'Acompanhamento atualizado localmente.',
-                        })}
+                        tracking={myTracking34_99}
+                        onChange={setMyTracking34_99}
                       />
                     )}
                     {isManualJob(job) && (

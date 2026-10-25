@@ -33,6 +33,22 @@ describe('backup NEXO', () => {
     expect(JSON.parse(target.getItem('nexo_cycle-history'))[0].id).toBe('focus-1');
   });
 
+  it('inclui acompanhamentos privados da comunidade no backup', () => {
+    const source = makeStore({
+      'nexo_job-community-tracking-34_99': JSON.stringify({
+        'post-1': { id: 'post-1', stage: 'Entrevista' },
+      }),
+    });
+
+    const target = makeStore();
+    restoreBackup(buildBackup(source), target);
+
+    expect(JSON.parse(target.getItem('nexo_job-community-tracking-34_99')))
+      .toEqual({
+        'post-1': { id: 'post-1', stage: 'Entrevista' },
+      });
+  });
+
   it('rejeita arquivos não reconhecidos sem escrever', () => {
     const target = makeStore();
     expect(() => restoreBackup({ app: 'outro', data: {} }, target)).toThrow();

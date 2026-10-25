@@ -44,6 +44,7 @@ export default function AccountLocalImport({ userId }) {
     <section className="nexo-account-import" aria-label="Importar dados locais">
       <h3>Associar meus dados a esta conta</h3>
       <p>Esta etapa copia somente os registros locais desta conta (nao os dados de visitante). Nao ativa sincronizacao continua e nao substitui dados ja importados. Faca backup antes de continuar.</p>
+      <p>Vagas criadas por voce continuam contando aqui mesmo quando ja foram compartilhadas. A publicacao comunitaria tambem e registrada separadamente no mural do Supabase.</p>
       <button type="button" onClick={refresh} disabled={busy}>Examinar dados deste navegador</button>
       {preview && (
         <>

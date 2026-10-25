@@ -80,6 +80,16 @@ describe('acompanhamento de candidaturas', () => {
     expect(pipelineCounts(jobs).map((item) => item.count)).toEqual([0, 2, 0, 0, 1, 0]);
   });
 
+  it('ignora candidaturas cujo anúncio não existe mais no feed remoto', () => {
+    const jobs = [
+      { ...job, publicPostId: 'post-1', status: 'Disponível' },
+      { ...job, publicPostId: 'post-2', status: 'Entrevista' },
+    ];
+
+    expect(pipelineCounts(jobs, new Set(['post-1'])).map((item) => item.count))
+      .toEqual([1, 0, 0, 0, 0, 0]);
+  });
+
   it('exige uma observação quando não há texto', () => {
     expect(() => addApplicationNote(job, '  ')).toThrow('Escreva uma observação.');
   });

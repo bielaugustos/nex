@@ -12,4 +12,23 @@ export const initialSessions = [];
 
 export const initialCycleHistory = [];
 
-export const initialJobs = [];
+export const initialJobs = [
+  {
+    id: 'community-example-3',
+    title: 'Analista de Produto Júnior',
+    company: 'Ateliê Horizonte',
+    salary: 'R$ 4.500 - 6.000',
+    type: 'Tempo Integral',
+    location: 'Remoto',
+    category: 'Produto',
+    modality: 'Remoto',
+    url: 'https://example.com/vagas/analista-produto-junior',
+    description: 'Exemplo de vaga comunitária para apoiar pesquisas, organizar descobertas e acompanhar melhorias do produto.',
+    notes: 'Vaga demonstrativa local da comunidade.',
+    status: 'Disponível',
+    source: 'community',
+    communityVisible: true,
+    createdBy: { displayName: 'Comunidade Nexo' },
+    verified: false,
+  },
+];

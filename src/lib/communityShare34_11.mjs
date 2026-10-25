@@ -62,7 +62,7 @@ async function performShare34_19(client, job, persistentIdentity) {
   const request = UUID.test(oldPostId || '')
     ? client
       .from('nexo_public_job_posts')
-      .update({ ...check.data, ...identity, visibility: 'published' })
+      .update({ ...check.data, ...identity, visibility: 'draft' })
       .eq('id', oldPostId)
       .eq('owner_id', ownerId)
       .select(FIELDS)
@@ -73,7 +73,7 @@ async function performShare34_19(client, job, persistentIdentity) {
         ...check.data,
         ...identity,
         owner_id: ownerId,
-        visibility: 'published',
+        visibility: 'draft',
       })
       .select(FIELDS)
       .single();

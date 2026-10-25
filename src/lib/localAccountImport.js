@@ -9,7 +9,7 @@ export const IMPORT_CATEGORIES = Object.freeze([
   { key: 'plan-items', label: 'Planejamento' },
   { key: 'custom-routines', label: 'Rotinas personalizadas' },
   { key: 'cycle-history', label: 'Historico de ciclos' },
-  { key: 'private-jobs', label: 'Vagas privadas (criadas por mim)' },
+  { key: 'private-jobs', label: 'Vagas criadas por mim (inclui compartilhadas)' },
 ]);
 
 export const IMPORT_PREFIX = 'account-import-v1:';
@@ -22,8 +22,7 @@ function categoryPayload(account, key) {
   if (!Array.isArray(parsed)) throw new Error('Formato local inesperado');
   if (key !== 'private-jobs') return parsed;
   return parsed.filter((job) => job && typeof job === 'object'
-    && job.source !== 'community'
-    && job.communityVisible !== true);
+    && job.source !== 'community');
 }
 
 export function getImportPreview(storage, userId) {

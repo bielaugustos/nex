@@ -45,3 +45,14 @@ export function replaceLocalJob34_57(rows, updated) {
   if (!replaced) throw new Error('Vaga original não encontrada; recarregue.');
   return next;
 }
+
+// Preserve the current record when a stale async response carries a different
+// remote identity; React state updaters must not throw in that case.
+export function safelyReplaceLocalJob34_97(rows, updated) {
+  if (!Array.isArray(rows) || !updated?.id) return rows;
+  return rows.map((row) => {
+    if (row?.id !== updated.id) return row;
+    if (row.publicPostId && updated.publicPostId !== row.publicPostId) return row;
+    return { ...row, ...updated };
+  });
+}

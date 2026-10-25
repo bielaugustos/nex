@@ -79,15 +79,6 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
     }
   };
 
-  const review = () => {
-    try {
-      onChange(setPreparationReviewed(job, !saved.reviewed));
-      setError('');
-    } catch (cause) {
-      setError(cause.message);
-    }
-  };
-
   const useProfile = () => {
     const text = profileResumeText(normalizeProfessionalProfile(professionalProfile));
     if (!text) return;
@@ -215,23 +206,6 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
               </span>
             </button>
           </form>
-          <div className="nexo-preparation-review">
-            <p>
-              {dirty
-                ? 'Salve as alterações antes de revisar.'
-                : saved.reviewed
-                  ? 'Preparação revisada. Você pode desmarcar para corrigir.'
-                  : 'Revise o conteúdo antes de marcar como pronto.'}
-            </p>
-            <button
-              type="button"
-              className="nexo-preparation-review-action nexo-welcome-start-button nexo-welcome-neobrutalist-button"
-              disabled={dirty || ((!saved.resume && !saved.resumeFile) || !saved.coverLetter)}
-              onClick={review}
-            >
-              {saved.reviewed ? 'Preparação pronta · Desmarcar' : 'Marcar como revisada'}
-            </button>
-          </div>
           <p className="nexo-preparation-hint">
             A revisão não altera a etapa da candidatura e não autoriza envio automático.
           </p>

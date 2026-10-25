@@ -1,71 +1,24 @@
-const PUBLIC_FIELDS = [
-  'title',
-  'company',
-  'description',
-  'location',
-  'url',
-  'applicationUrl',
-  'category',
-  'modality',
-  'publishedAt',
-];
-
-function publicId(row) {
-  return row?.publicPostId ? String(row.publicPostId) : '';
-}
-
-function mergePublicFields(local, remote) {
-  const result = { ...local };
-  for (const field of PUBLIC_FIELDS) {
-    if (Object.prototype.hasOwnProperty.call(remote, field)) result[field] = remote[field];
-  }
-  return {
-    ...result,
-    id: local.id,
-    publicPostId: local.publicPostId,
-  };
-}
-
+// 34.96: only server-confirmed, read-only community posts are public.
 export function unifyCommunityVisibility34_18(localRows, remoteRows, source = 'Todas') {
   const local = Array.isArray(localRows) ? localRows : [];
-  const remote = Array.isArray(remoteRows) ? remoteRows : [];
-  const remoteById = new Map(
-    remote
-      .filter((row) => publicId(row))
-      .map((row) => [publicId(row), row]),
+  const remote = (Array.isArray(remoteRows) ? remoteRows : []).filter(
+    (row) => row?.source === 'community'
+      && row?.publicReadOnly === true
+      && row?.communityVisible === true
+      && row?.publicPostId,
   );
-  const represented = new Set();
-  const result = [];
+  const uniqueRemote = [...new Map(
+    remote.map((row) => [String(row.publicPostId), row]),
+  ).values()];
 
-  for (const row of local) {
-    const id = publicId(row);
-    const isManual = row?.source === 'manual';
-    const isCommunity = row?.source === 'community';
+  if (source === 'community') return uniqueRemote;
 
-    if (source === 'manual' && !isManual) continue;
-    if (source === 'community' && id && !remoteById.has(id)) continue;
+  const manual = local.filter((row) => row?.source === 'manual');
+  if (source === 'manual') return manual;
 
-    if (id && remoteById.has(id)) {
-      represented.add(id);
-      result.push(mergePublicFields(row, remoteById.get(id)));
-    } else {
-      result.push(row);
-    }
-
-    if (source === 'community' && !isManual && !isCommunity && !id) {
-      result.pop();
-    }
-  }
-
-  if (source !== 'manual') {
-    for (const row of remote) {
-      const id = publicId(row);
-      if (id && !represented.has(id)) {
-        represented.add(id);
-        result.push(row);
-      }
-    }
-  }
-
-  return result;
+  const remoteIds = new Set(uniqueRemote.map((row) => String(row.publicPostId)));
+  return [
+    ...manual.filter((row) => !row.publicPostId || !remoteIds.has(String(row.publicPostId))),
+    ...uniqueRemote,
+  ];
 }

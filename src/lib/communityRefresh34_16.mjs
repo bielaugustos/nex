@@ -34,3 +34,15 @@ export function reconcileCommunityCopies34_16(localRows, publicRows) {
       : local
   ));
 }
+
+export function removeMissingCommunityCopies34_16(localRows, publicRows) {
+  const remoteIds = new Set(
+    (Array.isArray(publicRows) ? publicRows : [])
+      .map((row) => String(row?.publicPostId || ''))
+      .filter(Boolean),
+  );
+
+  return (Array.isArray(localRows) ? localRows : []).filter((local) => (
+    local?.source !== 'community' || remoteIds.has(String(local?.publicPostId || ''))
+  ));
+}
