@@ -9,6 +9,7 @@ export default function NewGoalDialog({ name, color, onNameChange, onColorChange
       <label>
         Nome do objetivo
         <input
+          className="nexo-welcome-neobrutalist-input"
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
           placeholder="Ex.: Leitura"

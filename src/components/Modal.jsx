@@ -9,11 +9,12 @@ export default function Modal({
   variant = 'default',
   onboardingClose = false,
   closeIcon = 'x',
+  className = '',
 }) {
   if (!open) return null;
   return (
     <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={onClose}>
-      <div className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className}`.trim()} onClick={(e) => e.stopPropagation()}>
         {variant === 'drawer' && <span className="drawer-handle" aria-hidden="true" />}
         <button
           className={`close ${onboardingClose ? 'close-onboarding' : ''}`}

@@ -1,5 +1,4 @@
 import React from 'react';
-import { CheckCircle, Eye, PaperPlaneTilt } from '@phosphor-icons/react';
 import { supabase } from '../lib/supabaseClient.js';
 
 export default function JobConsentMetrics35_05({ job }) {
@@ -50,29 +49,17 @@ export default function JobConsentMetrics35_05({ job }) {
 
   return (
     <div className="nexo-job-metrics-consent" aria-label="Compartilhamento opcional de dados agregados">
-      <div className="nexo-job-metrics-consent-head">
-        <span className="nexo-job-metrics-consent-emoji" aria-hidden="true">📊</span>
-        <div>
-          <strong>Ajude a medir o interesse</strong>
-          <small>Seus dados ficam anônimos e viram apenas números.</small>
-        </div>
-      </div>
       <label className="nexo-job-metrics-consent-label">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
         <span><b>Consinto com o registro agregado.</b> Minha identidade e minhas notas não serão compartilhadas.</span>
       </label>
       <div className="nexo-job-metrics-consent-actions">
         <button type="button" disabled={!consent || busy} onClick={() => submit('view')}>
-          <Eye size={15} weight="bold" aria-hidden="true" />
+          <span aria-hidden="true">👁</span>
           <span><b>+1</b> Vi esta vaga</span>
         </button>
         <button type="button" disabled={!consent || busy} onClick={() => submit('submitted')}>
-          <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
           <span><b>+1</b> Candidatei-me</span>
-        </button>
-        <button type="button" disabled={!consent || busy} onClick={() => submit('closed')}>
-          <CheckCircle size={15} weight="bold" aria-hidden="true" />
-          <span><b>+1</b> Encerrei o processo</span>
         </button>
       </div>
       {feedback && <p role="status" aria-live="polite">{feedback}</p>}

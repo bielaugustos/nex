@@ -19,6 +19,7 @@ export const BACKUP_KEYS = [
   'focus-goals',
   'focus-modes',
   'focus-last-selection',
+  'new-focus-presentation',
   'plan-items',
   'diary-entries',
   'period-reviews',
@@ -71,6 +72,9 @@ export function validateBackup(backup) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'job-community-tracking-34_99', 'native-notification-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'new-focus-presentation' && !['modal', 'drawer'].includes(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
   }

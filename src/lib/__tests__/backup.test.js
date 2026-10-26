@@ -59,6 +59,20 @@ describe('backup NEXO', () => {
     expect(() => validateBackup({ app: 'nexo', version: 1, data: { sessions: {} } })).toThrow();
   });
 
+  it('preserva a visualização escolhida para novo foco', () => {
+    const source = makeStore({ 'nexo_new-focus-presentation': JSON.stringify('drawer') });
+    const target = makeStore();
+
+    restoreBackup(buildBackup(source), target);
+
+    expect(JSON.parse(target.getItem('nexo_new-focus-presentation'))).toBe('drawer');
+    expect(() => validateBackup({
+      app: 'nexo',
+      version: 1,
+      data: { 'new-focus-presentation': 'lateral' },
+    })).toThrow();
+  });
+
   it('rejeita histórico de regras em formato inválido', () => {
     expect(() => validateBackup({
       app: 'nexo',

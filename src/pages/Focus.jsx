@@ -11,12 +11,13 @@ import GoalSelector from '../components/GoalSelector';
 import FocusEnvironment from '../components/FocusEnvironment.jsx';
 import Modal from '../components/Modal';
 import FinishSessionDialog from '../components/FinishSessionDialog';
-import NewFocusDialog from '../components/NewFocusDialog';
+import NewFocusModal from '../components/NewFocusModal';
 import FocusSettingsDialog from '../components/FocusSettingsDialog';
 import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
 import CycleStepper from '../components/CycleStepper';
+import CycleRoutineDialog from '../components/CycleRoutineDialog';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { currentStreak, sessionMinutes } from '../lib/analytics.js';
@@ -130,8 +131,10 @@ export default function Focus({ onNotice }) {
   const [newFocusDuration, setNewFocusDuration] = useState(25);
   const [newFocusColor, setNewFocusColor] = useState('#8b5cf6');
   const [newFocusIcon, setNewFocusIcon] = useState('target');
+  const [newFocusPresentation, setNewFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [newGoalName, setNewGoalName] = useState('');
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
+  const [goalCreated, setGoalCreated] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
   const [routineError, setRoutineError] = useState('');
   const [cycleExpanded, setCycleExpanded] = useState(false);
@@ -354,7 +357,6 @@ export default function Focus({ onNotice }) {
     setNewFocusDuration(25);
     setNewFocusColor('#8b5cf6');
     setNewFocusIcon('target');
-    setModal('');
   };
 
   const createGoal = () => {
@@ -366,7 +368,34 @@ export default function Focus({ onNotice }) {
     setLastFocusSelection((current) => ({ ...current, goal: trimmedName }));
     setNewGoalName('');
     setNewGoalColor('#06b6d4');
-    setModal('');
+    setGoalCreated(true);
+    window.setTimeout(() => {
+      setGoalCreated(false);
+      setModal('');
+    }, 1100);
+  };
+
+  const saveRoutine = () => {
+    try {
+      const normalized = normalizeNamedRoutine(editingRoutine);
+      const saved = saveCustomRoutine({ ...normalized, id: editingRoutine.id });
+      if (cycle.preset === `custom:${saved.id}`) {
+        configureCycle({ routine: saved, completedFocus: 0, pendingBreak: false });
+        setFocusTimerDuration(saved.focusMinutes * 60);
+      } else if (!editingRoutine.id) {
+        configureCycle({
+          preset: `custom:${saved.id}`,
+          routine: saved,
+          completedFocus: 0,
+          pendingBreak: false,
+        });
+        setFocusTimerDuration(saved.focusMinutes * 60);
+      }
+      setEditingRoutine(null);
+      setRoutineError('');
+    } catch (error) {
+      setRoutineError(error.message);
+    }
   };
 
   const beginWelcome = () => {
@@ -948,78 +977,6 @@ export default function Focus({ onNotice }) {
                 <p className="cycle-routine-error" role="alert">{routineError}</p>
               )}
             </section>
-            {editingRoutine && (
-              <form
-                className="cycle-routine-form"
-                aria-label="Editor de rotina"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  try {
-                    const normalized = normalizeNamedRoutine(editingRoutine);
-                    const saved = saveCustomRoutine({ ...normalized, id: editingRoutine.id });
-                    if (cycle.preset === `custom:${saved.id}`) {
-                      configureCycle({ routine: saved, completedFocus: 0, pendingBreak: false });
-                      setFocusTimerDuration(saved.focusMinutes * 60);
-                    } else if (!editingRoutine.id) {
-                      configureCycle({
-                        preset: `custom:${saved.id}`,
-                        routine: saved,
-                        completedFocus: 0,
-                        pendingBreak: false,
-                      });
-                      setFocusTimerDuration(saved.focusMinutes * 60);
-                    }
-                    setEditingRoutine(null);
-                    setRoutineError('');
-                  } catch (error) {
-                    setRoutineError(error.message);
-                  }
-                }}
-              >
-                <label>
-                  Nome
-                  <input
-                    className="nexo-welcome-neobrutalist-input"
-                    required
-                    maxLength={60}
-                    placeholder="Ex.: Rotina de estudos"
-                    value={editingRoutine.name}
-                    onChange={(event) => setEditingRoutine((current) => ({ ...current, name: event.target.value }))}
-                  />
-                </label>
-                {[
-                  ['focusMinutes', 'Foco (minutos)', 1, 480],
-                  ['shortBreakMinutes', 'Descanso curto (minutos; 0 = sem pausa)', 0, 60],
-                  ['longBreakMinutes', 'Descanso longo (minutos; 0 = sem pausa)', 0, 60],
-                  ['focusCount', 'Focos por sequência', 1, 12],
-                ].map(([key, label, min, max]) => (
-                  <label key={key}>
-                    {label}
-                    <input
-                      type="number"
-                      required
-                      min={min}
-                      max={max}
-                      step="1"
-                      value={editingRoutine[key]}
-                      onChange={(event) => setEditingRoutine((current) => ({
-                        ...current,
-                        [key]: event.target.value,
-                      }))}
-                    />
-                  </label>
-                ))}
-                {routineError && <p className="cycle-routine-error" role="alert">{routineError}</p>}
-                <div className="cycle-routine-form-actions">
-                  <button type="submit" className="primary nexo-welcome-neobrutalist-button">
-                    Salvar rotina
-                  </button>
-                  <button type="button" className="secondary" onClick={() => setEditingRoutine(null)}>
-                    Cancelar
-                  </button>
-                </div>
-              </form>
-            )}
             <CycleStepper
               value={routine.focusCount}
               completed={cycle.completedFocus || 0}
@@ -1164,32 +1121,31 @@ export default function Focus({ onNotice }) {
           requireRating={onboardingActive && welcomeSelection}
         />
       </Modal>
-      <Modal
+      <NewFocusModal
         open={modal === 'new-focus'}
         onClose={() => setModal('')}
-        variant="drawer"
-        closeIcon="caret"
-      >
-        <NewFocusDialog
-          name={newFocusName}
-          duration={newFocusDuration}
-          color={newFocusColor}
-          icon={newFocusIcon}
-          onNameChange={setNewFocusName}
-          onDurationChange={setNewFocusDuration}
-          onColorChange={setNewFocusColor}
-          onIconChange={setNewFocusIcon}
-          onSave={createFocus}
-        />
-      </Modal>
+        presentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
+        name={newFocusName}
+        duration={newFocusDuration}
+        color={newFocusColor}
+        icon={newFocusIcon}
+        onNameChange={setNewFocusName}
+        onDurationChange={setNewFocusDuration}
+        onColorChange={setNewFocusColor}
+        onIconChange={setNewFocusIcon}
+        onSave={createFocus}
+      />
       <Modal
         open={modal === 'focus-settings'}
         onClose={() => setModal('')}
-        variant="drawer"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
+        className="focus-settings-modal"
       >
         <FocusSettingsDialog
           modes={customModes}
+          newFocusPresentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
+          onNewFocusPresentationChange={setNewFocusPresentation}
           onSave={(updatedModes) => {
             const previousMode = customModes.find((item) => item.name === mode);
             setCustomModes(updatedModes);
@@ -1205,20 +1161,34 @@ export default function Focus({ onNotice }) {
           onClose={() => setModal('')}
         />
       </Modal>
-      <Modal open={modal === 'new-goal'} onClose={() => setModal('')} variant="drawer">
-        <NewGoalDialog
-          name={newGoalName}
-          color={newGoalColor}
-          onNameChange={setNewGoalName}
-          onColorChange={setNewGoalColor}
-          onSave={createGoal}
-        />
+      <Modal
+        open={modal === 'new-goal'}
+        onClose={() => { setGoalCreated(false); setModal(''); }}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        closeIcon="caret"
+        className="goal-create-modal"
+      >
+        {goalCreated ? (
+          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
+            <span><Check size={30} weight="bold" aria-hidden="true" /></span>
+            <strong>Objetivo criado</strong>
+          </div>
+        ) : (
+          <NewGoalDialog
+            name={newGoalName}
+            color={newGoalColor}
+            onNameChange={setNewGoalName}
+            onColorChange={setNewGoalColor}
+            onSave={createGoal}
+          />
+        )}
       </Modal>
       <Modal
         open={modal === 'goal-settings'}
         onClose={() => setModal('')}
-        variant="drawer"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
+        className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
           goals={customGoals}
@@ -1230,6 +1200,23 @@ export default function Focus({ onNotice }) {
           }}
           onClose={() => setModal('')}
         />
+      </Modal>
+      <Modal
+        open={Boolean(editingRoutine)}
+        onClose={() => setEditingRoutine(null)}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        closeIcon="caret"
+        className="focus-settings-modal cycle-routine-modal"
+      >
+        {editingRoutine && (
+          <CycleRoutineDialog
+            routine={editingRoutine}
+            error={routineError}
+            onChange={(changes) => setEditingRoutine((current) => ({ ...current, ...changes }))}
+            onSave={saveRoutine}
+            onClose={() => setEditingRoutine(null)}
+          />
+        )}
       </Modal>
     </>
   );
