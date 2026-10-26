@@ -1017,6 +1017,11 @@ export default function Jobs() {
               >
                 <div className="nexo-jobs-item-top">
                   <div>
+                    {job.source === 'community' && (
+                      <span className="nexo-jobs-card-label">
+                        Oportunidade · {job.category || 'Outros'}
+                      </span>
+                    )}
                     <strong>{job.title}</strong>
                     <p>{job.company} · {job.location || 'Local não informado'}</p>
                   </div>
@@ -1096,7 +1101,7 @@ export default function Jobs() {
                     {isManualJob(job) ? (
                       <button type="button" onClick={() => changeSpace('mine')}>Gerenciar em Minhas vagas</button>
                     ) : (
-                      <span>Vaga compartilhada</span>
+                      <JobReport33_12 job={job} />
                     )}
                   </div>
                 )}
@@ -1135,7 +1140,6 @@ export default function Jobs() {
                   </div>
                 )}
                 <div className="nexo-jobs-item-actions">
-                  {job.source === 'community' && <JobReport33_12 job={job} />}
                   {job?.publicPostId && job?.source === 'community' && (
                     <JobConsentMetrics35_05 job={job} />
                   )}

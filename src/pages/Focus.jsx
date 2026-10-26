@@ -136,6 +136,7 @@ export default function Focus({ onNotice }) {
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
   const [goalCreated, setGoalCreated] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
+  const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
   const [cycleExpanded, setCycleExpanded] = useState(false);
   const [routineSelectOpen, setRoutineSelectOpen] = useState(false);
@@ -391,8 +392,12 @@ export default function Focus({ onNotice }) {
         });
         setFocusTimerDuration(saved.focusMinutes * 60);
       }
-      setEditingRoutine(null);
       setRoutineError('');
+      setRoutineSaved(true);
+      window.setTimeout(() => {
+        setRoutineSaved(false);
+        setEditingRoutine(null);
+      }, 1100);
     } catch (error) {
       setRoutineError(error.message);
     }
@@ -919,7 +924,9 @@ export default function Focus({ onNotice }) {
                     <article className="cycle-routine-card" key={item.id}>
                       <div className="cycle-routine-card-heading">
                         <strong>{item.name}</strong>
-                        {cycle.preset === `custom:${item.id}` && <span>Em uso</span>}
+                        {cycle.preset === `custom:${item.id}` && (
+                          <span className="cycle-routine-in-use" aria-label="Em uso" title="Em uso" />
+                        )}
                       </div>
                       <p>
                         {item.focusMinutes} min foco · {item.shortBreakMinutes} min pausa curta ·{' '}
@@ -1203,12 +1210,20 @@ export default function Focus({ onNotice }) {
       </Modal>
       <Modal
         open={Boolean(editingRoutine)}
-        onClose={() => setEditingRoutine(null)}
+        onClose={() => {
+          setRoutineSaved(false);
+          setEditingRoutine(null);
+        }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="focus-settings-modal cycle-routine-modal"
       >
-        {editingRoutine && (
+        {routineSaved ? (
+          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
+            <span><Check size={30} weight="bold" aria-hidden="true" /></span>
+            <strong>{editingRoutine?.id ? 'Rotina editada' : 'Rotina criada'}</strong>
+          </div>
+        ) : editingRoutine && (
           <CycleRoutineDialog
             routine={editingRoutine}
             error={routineError}

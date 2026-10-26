@@ -1,5 +1,6 @@
 import React from 'react';
 import { supabase } from '../lib/supabaseClient.js';
+import JobReactions from './JobReactions.jsx';
 
 export default function JobConsentMetrics35_05({ job }) {
   const postId = job?.publicPostId;
@@ -10,7 +11,7 @@ export default function JobConsentMetrics35_05({ job }) {
   if (!postId || job?.source !== 'community' || !supabase) return null;
 
   async function submit(action) {
-    if (!consent || busy) return;
+    if (!consent || busy) return false;
 
     setBusy(true);
     setFeedback('');
@@ -20,7 +21,7 @@ export default function JobConsentMetrics35_05({ job }) {
       if (authError) throw authError;
       if (!identity?.user?.id) {
         setFeedback('Entre na sua conta para registrar esta ação.');
-        return;
+        return false;
       }
 
       const rpcName = action === 'view'
@@ -34,14 +35,12 @@ export default function JobConsentMetrics35_05({ job }) {
       if (error) throw error;
 
       setFeedback(data === true
-        ? action === 'view'
-          ? 'Visualização registrada.'
-          : action === 'submitted'
-            ? 'Candidatura informada.'
-            : 'Processo encerrado.'
+        ? (action === 'submitted' ? 'Candidatura registrada.' : '')
         : 'Não foi possível registrar. Verifique se a publicação está disponível e se a ação é permitida.');
+      return data === true;
     } catch {
       setFeedback('Não foi possível conectar ao Supabase. Seu acompanhamento local não foi alterado.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -54,10 +53,12 @@ export default function JobConsentMetrics35_05({ job }) {
         <span><b>Consinto com o registro agregado.</b> Minha identidade e minhas notas não serão compartilhadas.</span>
       </label>
       <div className="nexo-job-metrics-consent-actions">
-        <button type="button" disabled={!consent || busy} onClick={() => submit('view')}>
-          <span aria-hidden="true">👁</span>
-          <span><b>+1</b> Vi esta vaga</span>
-        </button>
+        <JobReactions
+          job={job}
+          consent={consent}
+          disabled={busy}
+          onView={() => submit('view')}
+        />
         <button type="button" disabled={!consent || busy} onClick={() => submit('submitted')}>
           <span><b>+1</b> Candidatei-me</span>
         </button>

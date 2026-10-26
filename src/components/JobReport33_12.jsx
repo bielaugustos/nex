@@ -38,7 +38,7 @@ export default function JobReport33_12({ job }) {
   }
 
   return (
-    <div className="nexo-job-report-33-12" style={{ marginTop: 8 }}>
+    <div className="nexo-job-report-33-12">
       <button
         type="button"
         onClick={() => {
@@ -54,7 +54,7 @@ export default function JobReport33_12({ job }) {
         <form
           onSubmit={submit}
           aria-label="Denunciar anúncio público"
-          style={{ display: 'grid', gap: 8, marginTop: 8 }}
+          className="nexo-job-report-33-12-form"
         >
           <label>
             Motivo
@@ -62,18 +62,18 @@ export default function JobReport33_12({ job }) {
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               disabled={busy}
-              style={{ display: 'block', maxWidth: '100%' }}
+              className="nexo-job-report-33-12-select"
             >
               {REPORT_REASONS_33_12.map(([value, label]) => (
                 <option value={value} key={value}>{label}</option>
               ))}
             </select>
           </label>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" disabled={busy}>
+          <div className="nexo-job-report-33-12-actions">
+            <button type="submit" className="nexo-job-report-confirm primary nexo-welcome-neobrutalist-button" disabled={busy}>
               {busy ? 'Enviando…' : 'Confirmar denúncia'}
             </button>
-            <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+            <button type="button" className="nexo-job-report-cancel secondary" onClick={() => setOpen(false)} disabled={busy}>
               Cancelar
             </button>
           </div>

@@ -973,6 +973,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-routine-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cycle-routine-card-heading strong{min-width:0;overflow:hidden;color:var(--color-text);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .cycle-routine-card-heading span{flex-shrink:0;color:var(--color-accent);font-size:9px;font-weight:800;text-transform:uppercase}
+.cycle-routine-card-heading .cycle-routine-in-use{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 18%,transparent)}
 .cycle-routine-card p{margin:0;color:var(--color-text-secondary);font-size:9px;line-height:1.45}
 .cycle-routine-card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .cycle-routine-card-actions .secondary{min-height:30px;margin:0;padding:6px 3px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text-secondary);font-size:9px;align-items:center;justify-content:center;text-align:center}
