@@ -6,12 +6,15 @@ export default function JobConsentMetrics35_05({ job }) {
   const postId = job?.publicPostId;
   const [consent, setConsent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const [phase, setPhase] = React.useState('idle');
   const [feedback, setFeedback] = React.useState('');
 
   if (!postId || job?.source !== 'community' || !supabase) return null;
 
   async function submit(action) {
     if (!consent || busy) return false;
+    if (action === 'closed' && phase !== 'submitted') return false;
+    if (action === 'submitted' && phase !== 'idle') return false;
 
     setBusy(true);
     setFeedback('');
@@ -34,12 +37,25 @@ export default function JobConsentMetrics35_05({ job }) {
 
       if (error) throw error;
 
-      setFeedback(data === true
-        ? (action === 'submitted' ? 'Candidatura registrada.' : '')
-        : 'Não foi possível registrar. Verifique se a publicação está disponível e se a ação é permitida.');
-      return data === true;
-    } catch {
-      setFeedback('Não foi possível conectar ao Supabase. Seu acompanhamento local não foi alterado.');
+      if (data !== true) {
+        setFeedback('A ação não foi confirmada pelo servidor. Confira a publicação e tente novamente.');
+        return false;
+      }
+
+      if (action === 'view') {
+        setFeedback('Visualização registrada.');
+      } else if (action === 'submitted') {
+        setPhase('submitted');
+        setFeedback('Candidatura enviada informada. Seu acompanhamento local permanece independente.');
+      } else {
+        setPhase('closed');
+        setFeedback('Processo encerrado no registro agregado.');
+      }
+
+      return true;
+    } catch (error) {
+      console.warn('[NEXO] Falha no registro agregado:', error?.code || error?.message || 'erro desconhecido');
+      setFeedback('Não foi possível concluir a operação. Seu acompanhamento local não foi alterado.');
       return false;
     } finally {
       setBusy(false);
@@ -59,11 +75,12 @@ export default function JobConsentMetrics35_05({ job }) {
           disabled={busy}
           onView={() => submit('view')}
         />
-        <button type="button" disabled={!consent || busy} onClick={() => submit('submitted')}>
-          <span><b>+1</b> Candidatei-me</span>
+        <button type="button" disabled={!consent || busy || phase !== 'idle'} onClick={() => submit('submitted')}>
+          <span><b>+1</b> {phase === 'idle' ? 'Candidatei-me' : 'Candidatura informada'}</span>
         </button>
       </div>
       {feedback && <p role="status" aria-live="polite">{feedback}</p>}
+      <p className="nexo-job-metrics-consent-note">Estas confirmações não recuperam recibos de sessões anteriores.</p>
     </div>
   );
 }

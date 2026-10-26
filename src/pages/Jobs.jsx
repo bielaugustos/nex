@@ -229,7 +229,13 @@ export default function Jobs() {
       publicReadOnly: true, source: 'community', communityVisible: true,
       title: post.title, company: post.company, location: post.location || '',
       description: post.description || '', url: post.applicationUrl || '',
-      category: post.category, modality: 'Não informado', status: 'Disponível',
+      area: post.area || '',
+      category: post.area || post.category || inferPublicCategory34_15(post),
+      modality: post.modality || 'Não informado',
+      contract: post.contractType || '',
+      type: post.contractType || '',
+      salary: post.salary || '',
+      status: 'Disponível',
       publishedAt: post.publishedAt || null,
     }));
     const reconciled = reconcileCommunityCopies34_16(jobs, asCards);
@@ -1040,8 +1046,14 @@ export default function Jobs() {
                     </span>
                   )}
                 <p className="nexo-jobs-meta">
-                  {job.category || 'Outros'} · {job.modality || job.type || 'Não informado'}
-                  {job.salary ? ` · ${job.salary}` : ''}
+                  <span className="nexo-jobs-meta-primary">
+                    {job.category || 'Outros'} · {job.modality || 'Não informado'}
+                  </span>
+                  {(job.contract || job.type || job.salary) && (
+                    <span>
+                      · {[job.contract || job.type, job.salary].filter(Boolean).join(' · ')}
+                    </span>
+                  )}
                 </p>
                 {job.trackingUnavailable35_00 && (
                   <p className="hint">

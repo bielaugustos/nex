@@ -9,6 +9,12 @@ export function reconcilePublicCopy34_16(local, remote) {
   ) return local;
 
   const result = { ...remote };
+  const category = result.area || local.category || result.category;
+  const modality = result.modality && result.modality !== 'Não informado'
+    ? result.modality
+    : (local.modality || result.modality);
+  const contract = result.contract || result.type || local.contract || local.type || '';
+  const salary = result.salary || local.salary || '';
   for (const key of PRIVATE_KEYS) {
     if (Object.prototype.hasOwnProperty.call(local, key)) result[key] = local[key];
   }
@@ -19,6 +25,11 @@ export function reconcilePublicCopy34_16(local, remote) {
     publicReadOnly: true,
     source: 'community',
     communityVisible: true,
+    category,
+    modality,
+    contract,
+    type: contract,
+    salary,
   };
 }
 

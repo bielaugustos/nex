@@ -22,6 +22,10 @@ const EMPTY = {
   title: '',
   company_name: '',
   location_label: '',
+  area: '',
+  modality: '',
+  contract_type: '',
+  salary: '',
   description: '',
   application_url: '',
 };
@@ -30,6 +34,10 @@ const FIELD_LABELS = {
   title: 'Título da vaga',
   company_name: 'Empresa',
   location_label: 'Localização (opcional)',
+  area: 'Área (opcional)',
+  modality: 'Modalidade (opcional)',
+  contract_type: 'Modelo de contrato (opcional)',
+  salary: 'Valor salarial (opcional)',
   application_url: 'Link HTTPS (opcional)',
 };
 
@@ -37,6 +45,10 @@ const LIMITS = {
   title: 120,
   company_name: 120,
   location_label: 120,
+  area: 80,
+  modality: 80,
+  contract_type: 80,
+  salary: 80,
   application_url: 1000,
 };
 
@@ -45,6 +57,10 @@ function formFromRow(row) {
     title: row.title || '',
     company_name: row.company_name || '',
     location_label: row.location_label || '',
+    area: row.area || '',
+    modality: row.modality || '',
+    contract_type: row.contract_type || '',
+    salary: row.salary || '',
     description: row.description || '',
     application_url: row.application_url || '',
   };

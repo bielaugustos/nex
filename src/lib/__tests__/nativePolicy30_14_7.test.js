@@ -6,15 +6,17 @@ import {
 } from '../nativeNotifications.js';
 
 describe('native notification policy 30.14.7', () => {
-  it('does not present a local notice while the app is visible', async () => {
+  it('presents a native notice while the app is visible', async () => {
+    const showNotification = vi.fn().mockResolvedValue(undefined);
     const environment = {
       isSecureContext: true,
       document: { visibilityState: 'visible' },
       Notification: { permission: 'granted' },
-      navigator: { serviceWorker: { ready: Promise.resolve({ showNotification: vi.fn() }) } },
+      navigator: { serviceWorker: { ready: Promise.resolve({ showNotification }) } },
     };
-    expect(shouldPresentLocalNative(environment)).toBe(false);
-    expect(await notifyNativeOnDevice({ category: 'habits', title: 'Regra' }, vi.fn(), environment)).toBe(false);
+    expect(shouldPresentLocalNative(environment)).toBe(true);
+    expect(await notifyNativeOnDevice({ category: 'habits', title: 'Regra' }, vi.fn(), environment)).toBe(true);
+    expect(showNotification).toHaveBeenCalled();
   });
 
   it('allows local notices while the app is hidden', () => {

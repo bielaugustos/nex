@@ -1,6 +1,6 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export const FIELDS_33_14 = 'id,title,company_name,location_label,description,application_url,published_at,moderation_status,visibility';
+export const FIELDS_33_14 = 'id,title,company_name,location_label,area,modality,contract_type,salary,description,application_url,published_at,moderation_status,visibility';
 
 export function mapPublicPost33_14(row) {
   if (
@@ -23,6 +23,10 @@ export function mapPublicPost33_14(row) {
     title,
     company,
     location: row.location_label || '',
+    area: typeof row.area === 'string' ? row.area.trim() : '',
+    modality: typeof row.modality === 'string' ? row.modality.trim() : '',
+    contractType: typeof row.contract_type === 'string' ? row.contract_type.trim() : '',
+    salary: typeof row.salary === 'string' ? row.salary.trim() : '',
     description: row.description || '',
     applicationUrl,
     publishedAt: row.published_at || null,

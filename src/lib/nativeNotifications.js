@@ -40,10 +40,9 @@ export async function trimNativeNotices(registration, category) {
   }
 }
 
-/** A visible app already presents an interactive toast; do not raise a second OS banner. */
-export function shouldPresentLocalNative(environment = globalThis) {
-  const state = environment?.document?.visibilityState;
-  return state !== 'visible';
+/** Native notices complement in-app toasts, including while the app is visible. */
+export function shouldPresentLocalNative() {
+  return true;
 }
 
 /** A recently displayed remote focus banner makes a local fallback redundant. */
@@ -88,6 +87,7 @@ export function notifyNative(item, onOpen, environment = globalThis) {
         body: String(item.message || '').slice(0, 180),
         tag: nativeNoticeTag(item, 'nexo-'),
         icon: '/logo.svg',
+        silent: false,
       },
     );
     notification.onclick = () => {
@@ -121,7 +121,8 @@ export async function notifyNativeOnDevice(item, onOpen, environment = globalThi
           body: String(item.message || '').slice(0, 180),
           icon: '/logo.svg',
           tag: nativeNoticeTag(item),
-          renotify: false,
+          renotify: true,
+          silent: false,
           data: { category: item.category },
         },
       );

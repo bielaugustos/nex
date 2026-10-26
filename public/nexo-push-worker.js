@@ -55,7 +55,8 @@ self.addEventListener('push', (event) => {
     body,
     icon: '/logo.svg',
     tag: pushTag(payload),
-    renotify: false,
+    renotify: true,
+    silent: false,
     data: { category: payload.category },
     });
     await trimPushNotices(payload.category);

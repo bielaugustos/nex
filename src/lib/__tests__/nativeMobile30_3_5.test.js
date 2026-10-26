@@ -17,7 +17,11 @@ describe('NEXO 30.3.5 + 30.3.6', () => {
     }, undefined, environment)).toBe(true);
     expect(showNotification).toHaveBeenCalledWith(
       'NEXO · Fim',
-      expect.objectContaining({ data: { category: 'focus' } }),
+      expect.objectContaining({
+        data: { category: 'focus' },
+        renotify: true,
+        silent: false,
+      }),
     );
   });
 

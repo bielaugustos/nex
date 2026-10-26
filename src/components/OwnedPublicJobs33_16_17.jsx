@@ -13,6 +13,10 @@ const EMPTY = {
   title: '',
   company_name: '',
   location_label: '',
+  area: '',
+  modality: '',
+  contract_type: '',
+  salary: '',
   description: '',
   application_url: '',
 };
@@ -122,6 +126,10 @@ export default function OwnedPublicJobs33_16_17() {
           ['title', 'Título da vaga', 120],
           ['company_name', 'Empresa', 120],
           ['location_label', 'Localização (opcional)', 120],
+          ['area', 'Área (opcional)', 80],
+          ['modality', 'Modalidade (opcional)', 80],
+          ['contract_type', 'Modelo de contrato (opcional)', 80],
+          ['salary', 'Valor salarial (opcional)', 80],
           ['application_url', 'Link HTTPS (opcional)', 1000],
         ].map(([key, label, maxLength]) => (
           <label key={key}>
@@ -173,6 +181,10 @@ export default function OwnedPublicJobs33_16_17() {
                   title: job.title || '',
                   company_name: job.company_name || '',
                   location_label: job.location_label || '',
+                  area: job.area || '',
+                  modality: job.modality || '',
+                  contract_type: job.contract_type || '',
+                  salary: job.salary || '',
                   description: job.description || '',
                   application_url: job.application_url || '',
                 });

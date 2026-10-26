@@ -5,13 +5,17 @@ import {
 } from './jobQuota34_19.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const FIELDS = 'id,owner_id,local_record_id,visibility,moderation_status,title,company_name,description,application_url';
+const FIELDS = 'id,owner_id,local_record_id,visibility,moderation_status,title,company_name,location_label,area,modality,contract_type,salary,description,application_url';
 
 export function fromLocal34_11(job) {
   return validatePost33_16({
     title: job?.title,
     company_name: job?.company,
     location_label: job?.location,
+    area: job?.category,
+    modality: job?.modality,
+    contract_type: job?.type,
+    salary: job?.salary,
     description: job?.description || '',
     application_url: job?.url || null,
   });
