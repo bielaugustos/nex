@@ -34,6 +34,12 @@ export function beginTracking34_99(input, job, now = Date.now()) {
       startedAt: now,
       updatedAt: now,
       notes: [],
+      history: [{
+        id: `${id}:interest:${now}`,
+        kind: 'started',
+        stage: 'Interesse',
+        at: now,
+      }],
       snapshot: {
         title: String(job.title || 'Vaga'),
         company: String(job.company || ''),
@@ -51,8 +57,10 @@ export function advanceTracking34_99(input, id, details = '', now = Date.now()) 
   const index = TRACK_STAGES_34_99.indexOf(old.stage);
   if (index < 0 || index === TRACK_STAGES_34_99.length - 1) return all;
 
+  const previous = old.stage;
   const stage = TRACK_STAGES_34_99[index + 1];
   const note = String(details || '').trim().slice(0, 500);
+  const history = Array.isArray(old.history) ? old.history : [];
   return {
     ...all,
     [id]: {
@@ -62,8 +70,30 @@ export function advanceTracking34_99(input, id, details = '', now = Date.now()) 
       notes: note
         ? [...(Array.isArray(old.notes) ? old.notes : []), { stage, text: note, at: now }]
         : (Array.isArray(old.notes) ? old.notes : []),
+      history: [
+        ...history,
+        {
+          id: `${id}:${stage}:${now}`,
+          kind: 'advanced',
+          previous,
+          stage,
+          details: note,
+          at: now,
+        },
+      ],
     },
   };
+}
+
+export function markPreparationTracking34_99(input, job, now = Date.now()) {
+  const id = trackingId34_99(job);
+  if (!id) return normalizeTracking34_99(input);
+
+  const tracking = normalizeTracking34_99(input);
+  const current = tracking[id] ? tracking : beginTracking34_99(tracking, job, now);
+  return current[id]?.stage === 'Interesse'
+    ? advanceTracking34_99(current, id, '', now)
+    : current;
 }
 
 export function removeTracking34_99(input, id) {

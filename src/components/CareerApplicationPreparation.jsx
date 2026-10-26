@@ -1,11 +1,13 @@
 import React from 'react';
-import { FloppyDisk, Paperclip } from '@phosphor-icons/react';
+import { FloppyDisk, Paperclip, Trash } from '@phosphor-icons/react';
 import {
-  normalizePreparation, savePreparation, setPreparationReviewed,
+  clearPreparation, normalizePreparation, savePreparation, setPreparationReviewed,
   normalizeProfessionalProfile, profileResumeText,
 } from '../lib/jobRecords.js';
 
-export default function ApplicationPreparation({ job, professionalProfile, onChange, showRequirements = true }) {
+export default function ApplicationPreparation({
+  job, professionalProfile, onChange, onRemove, showRequirements = true,
+}) {
   const saved = normalizePreparation(job);
   const [open, setOpen] = React.useState(false);
   const [resume, setResume] = React.useState(saved.resume);
@@ -89,22 +91,42 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
     setError('');
   };
 
+  const removeProfile = () => {
+    setResume('');
+    setError('');
+  };
+
   const dirty = resume.trim() !== saved.resume
     || JSON.stringify(resumeFile) !== JSON.stringify(saved.resumeFile)
     || coverLetter.trim() !== saved.coverLetter
     || JSON.stringify(requirements) !== JSON.stringify(saved.requirements);
+  const hasPreparation = Boolean(saved.resume || saved.resumeFile || saved.coverLetter || saved.requirements.length);
+  const profileResume = profileResumeText(normalizeProfessionalProfile(professionalProfile));
+  const isUsingProfile = Boolean(profileResume && !resumeFile && resume === profileResume);
+
+  const removePreparation = () => {
+    if (!window.confirm('Remover o currículo, a carta e os requisitos salvos para esta vaga?')) return;
+    const cleared = clearPreparation(job);
+    if (typeof onRemove === 'function') onRemove(cleared);
+    else onChange(cleared);
+    setOpen(false);
+  };
 
   return (
     <section className="nexo-preparation" aria-label={`Preparação para ${job.title}`}>
-      <button
-        type="button"
-        className="nexo-preparation-toggle"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-      >
-        Preparar candidatura
-        <span>{saved.reviewed ? '✓ Revisada' : 'Rascunho'} {open ? '−' : '+'}</span>
-      </button>
+      <div className="nexo-preparation-head">
+        <button
+          type="button"
+          className="nexo-preparation-toggle"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+        >
+          Preparar candidatura
+          <span className={hasPreparation ? 'is-prepared' : ''}>
+            {hasPreparation ? '✓ Preparada' : 'Rascunho'} {open ? '−' : '+'}
+          </span>
+        </button>
+      </div>
       {open && (
         <div className="nexo-preparation-body">
           <p className="nexo-preparation-hint">
@@ -112,14 +134,28 @@ export default function ApplicationPreparation({ job, professionalProfile, onCha
             Nenhuma candidatura será enviada.
           </p>
           <form onSubmit={persist} className="nexo-preparation-form">
-            <button
-              type="button"
-              className="nexo-preparation-import"
-              onClick={useProfile}
-              disabled={!profileResumeText(normalizeProfessionalProfile(professionalProfile))}
-            >
-              Usar perfil no currículo
-            </button>
+            <div className="nexo-preparation-actions">
+              <button
+                type="button"
+                className={`nexo-preparation-import${isUsingProfile ? ' is-active is-removable' : ''}`}
+                onClick={isUsingProfile ? removeProfile : useProfile}
+                disabled={!profileResume}
+                aria-pressed={isUsingProfile}
+              >
+                {isUsingProfile ? 'Remover perfil do currículo' : 'Usar perfil no currículo'}
+              </button>
+              {hasPreparation && (
+                <button
+                  type="button"
+                  className="nexo-preparation-remove entry-action-delete"
+                  onClick={removePreparation}
+                  aria-label="Remover preparação"
+                  title="Remover preparação"
+                >
+                  <Trash size={17} aria-hidden="true" />
+                </button>
+              )}
+            </div>
             <label>
               Currículo adaptado
               <span className="nexo-preparation-file-control">

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  BookmarkSimple, CaretDown, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
+  ArrowsClockwise, BookmarkSimple, CaretDown, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
   DotsThree, Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
 } from '@phosphor-icons/react';
 import JobSearch from '../components/JobSearch';
@@ -91,6 +91,7 @@ import {
 } from '../lib/communityRefresh34_16.mjs';
 // NEXO_34_15_16
 import {
+  markPreparationTracking34_99,
   trackingEntries34_99,
   trackingId34_99,
 } from '../lib/communityTracking34_99.mjs';
@@ -145,8 +146,10 @@ export default function Jobs() {
   const [ownedReload35_01, refreshOwned35_01] = React.useReducer((value) => value + 1, 0);
   const [publicError34_14, setPublicError34_14] = React.useState(false);
   const [publicReload34_14, reloadPublic34_14] = React.useReducer((n) => n + 1, 0);
+  const [publicRefreshing34_14, setPublicRefreshing34_14] = React.useState(false);
   React.useEffect(() => {
     let live = true;
+    setPublicRefreshing34_14(true);
     fetchApprovedPublicJobs33_14(supabase, { limit: 50 })
       .then((rows) => {
         if (!live) return;
@@ -157,6 +160,9 @@ export default function Jobs() {
       .catch(() => {
         if (!live) return;
         setPublicError34_14(true);
+      })
+      .finally(() => {
+        if (live) setPublicRefreshing34_14(false);
       });
     return () => {live = false;};
   }, [publicReload34_14, setJobs, setMyTracking34_99]);
@@ -239,7 +245,11 @@ export default function Jobs() {
       publishedAt: post.publishedAt || null,
     }));
     const reconciled = reconcileCommunityCopies34_16(jobs, asCards);
-    const unified = unifyCommunityVisibility34_18(reconciled, asCards, source);
+    const unified = unifyCommunityVisibility34_18(
+      reconciled,
+      mergeCommunityOpportunities34_14(reconciled, asCards),
+      source,
+    );
     return sortCommunityJobs34_15(unified);
   }, [jobs, publicPosts34_14, source]);
   const filtered = React.useMemo(
@@ -589,6 +599,14 @@ export default function Jobs() {
     setJobs((current) => upsertPrivateApplication34_14(current, updated));
     setNotice(message);
   };
+  const ownedJobs = jobs.filter((job) => isManualJob(job));
+  const totalViews = ownedJobs.reduce((total, job) => total + (Number(job.viewsCount) || 0), 0);
+  const totalCandidates = ownedJobs.reduce(
+    (total, job) => total + (Number(job.candidatesCount) || 0),
+    0,
+  );
+  const hasViewsMetric = ownedJobs.some((job) => Object.hasOwn(job, 'viewsCount'));
+  const hasCandidatesMetric = ownedJobs.some((job) => Object.hasOwn(job, 'candidatesCount'));
 
   return (
     <section className={`nexo-jobs-portal${journey === 'onboarding' ? ' nexo-jobs-first-visit' : ''}`}>
@@ -660,6 +678,22 @@ export default function Jobs() {
               : space === 'tracking'
                 ? 'Vagas da comunidade que você escolheu acompanhar'
                 : 'Vagas anunciadas por outros usuários'}
+            {space === 'community' && (
+              <button
+                type="button"
+                className="nexo-job-space-refresh"
+                onClick={reloadPublic34_14}
+                disabled={publicRefreshing34_14}
+              >
+                <ArrowsClockwise
+                  size={14}
+                  weight="bold"
+                  className={publicRefreshing34_14 ? 'is-spinning' : ''}
+                  aria-hidden="true"
+                />
+                {publicRefreshing34_14 ? 'Atualizando…' : 'Atualizar oportunidades'}
+              </button>
+            )}
           </p>
         </section>
       )}
@@ -748,7 +782,7 @@ export default function Jobs() {
               <div>
                 <span>RELATÓRIO LOCAL</span>
                 <h3>Atividade das vagas</h3>
-                <p>Ações registradas neste dispositivo. Não são números de alcance público, visitantes únicos ou candidaturas.</p>
+                <p>Vagas criadas neste dispositivo e métricas disponíveis das publicações autorizadas.</p>
               </div>
               <div className="nexo-job-observability-actions">
                 <button type="button" className="nexo-jobs-create-button" onClick={openNew}>
@@ -770,16 +804,15 @@ export default function Jobs() {
                 {/* NEXO_35_02_REPORT: métricas locais; não inferir eventos remotos de logs locais */}
                 <div className="nexo-job-observability-grid">
                   {[
-                    ['Criadas', jobs.filter((job) => isManualJob(job)).length],
-                    ['Vistas', '—'],
-                    ['Candidatos em processo', '—'],
-                    ['Encerradas', jobs.filter((job) => isManualJob(job) && job.status === 'Encerrada').length],
+                    ['Criadas', ownedJobs.length],
+                    ['Vistas', hasViewsMetric ? totalViews : '—'],
+                    ['Candidatos em processo', hasCandidatesMetric ? totalCandidates : '—'],
                   ].map(([label, total]) => (
                     <div key={label}><strong>{total}</strong><span>{label}</span></div>
                   ))}
                 </div>
-                <p className="hint">Criadas e encerradas: registros locais deste espaço. Visualizações e candidatos só serão exibidos após medição autorizada e verificável no servidor.</p>
-                <p className="hint">O aplicativo não envia currículos e não confirma candidaturas. Candidatar-se e acompanhar o processo são responsabilidades do usuário. Métricas entre usuários exigirão autenticação e uso consciente do aplicativo.</p>
+                <p className="hint">Visualizações e candidatos em processo aparecem quando a publicação está autorizada e a medição do servidor está disponível.</p>
+                <p className="hint">O aplicativo não envia currículos nem confirma candidaturas. Candidatar-se e acompanhar o processo continuam sob responsabilidade do usuário.</p>
               </div>
             )}
           </section>
@@ -1284,20 +1317,26 @@ export default function Jobs() {
                         job={job}
                       />
                     )}
-                    {isTrackableJob(job) && (
+                    {isTrackableJob(job) && myTracking34_99[trackingId34_99(job)] && (
                       <CareerApplicationPreparation
                         job={job}
                         professionalProfile={professionalProfile}
                         showRequirements={false}
-                        onChange={(updated) => updateJob(updated, {
-                          title: 'Preparação salva localmente',
-                          message: 'Preparação salva localmente',
+                        onChange={(updated) => {
+                          updateJob(updated, {
+                            title: 'Preparação salva localmente',
+                            message: 'Preparação salva localmente',
+                          });
+                          setMyTracking34_99((current) => markPreparationTracking34_99(current, updated));
+                        }}
+                        onRemove={(updated) => updateJob(updated, {
+                          title: 'Preparação removida',
+                          message: 'Preparação removida localmente',
                         })}
                       />
                     )}
-                    {(job.source === 'community'
-                      || (space === 'mine' && isManualJob(job))
-                      || space === 'tracking') && trackingId34_99(job) && (
+                    {(job.source === 'community' || space === 'tracking')
+                      && trackingId34_99(job) && (
                       <CommunityTracking34_99
                         job={job}
                         tracking={myTracking34_99}

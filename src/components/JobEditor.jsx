@@ -22,7 +22,14 @@ const MANAGE_CATEGORIES = '__manage_categories__';
 export default function JobEditor({
   job, onSave, onCancel, customCategories = [], onAddCategory, onRenameCategory, onDeleteCategory,
 }) {
-  const [draft, setDraft] = React.useState(() => ({ ...EMPTY, ...job }));
+  const [draft, setDraft] = React.useState(() => {
+    const savedType = typeof job?.type === 'string' ? job.type.trim() : '';
+    return {
+      ...EMPTY,
+      ...job,
+      type: savedType.toLocaleLowerCase('pt-BR') === 'click' ? '' : savedType,
+    };
+  });
   const [newCategory, setNewCategory] = React.useState('');
   const [categoryEdits, setCategoryEdits] = React.useState(() => (
     Object.fromEntries(customCategories.map((category) => [category, category]))
@@ -189,7 +196,7 @@ export default function JobEditor({
           <input maxLength={80} value={draft.salary} onChange={change('salary')} placeholder="Ex.: R$ 3.000" />
         </label>
         <label>Tipo de contrato
-          <input maxLength={80} value={draft.type} onChange={change('type')} placeholder="CLT, PJ, estágio..." />
+          <input autoComplete="new-password" maxLength={80} value={draft.type} onChange={change('type')} placeholder="CLT, PJ, estágio..." />
         </label>
       </div>
       <label>Link da vaga

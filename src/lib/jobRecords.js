@@ -381,6 +381,18 @@ export function setPreparationReviewed(job, reviewed, at = Date.now()) {
   };
 }
 
+export function clearPreparation(job, at = Date.now()) {
+  if (!isTrackableJob(job)) throw new Error('Somente vagas da comunidade permitem preparar candidaturas.');
+  if (!Number.isFinite(at)) throw new Error('Data inválida.');
+
+  const jobWithoutPreparation = { ...job };
+  delete jobWithoutPreparation.applicationPreparation;
+  return {
+    ...jobWithoutPreparation,
+    updatedAt: at,
+  };
+}
+
 export function validateJob(input) {
   const title = clean(input.title);
   const company = clean(input.company);

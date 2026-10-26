@@ -2,15 +2,24 @@ import React from 'react';
 import { useStored } from '../hooks/useStored';
 
 const REACTIONS = [
-  { key: 'like', emoji: '👍', label: 'Vi esta vaga', angle: -72 },
-  { key: 'clap', emoji: '👏', label: 'Apoiar', angle: -43 },
-  { key: 'love', emoji: '❤️', label: 'Amar', angle: -15 },
-  { key: 'insight', emoji: '💡', label: 'Insight', angle: 15 },
-  { key: 'curious', emoji: '🤔', label: 'Curioso', angle: 43 },
-  { key: 'fire', emoji: '🔥', label: 'Incrível', angle: 72 },
+  { key: 'like', label: 'Vi esta vaga', angle: -72 },
+  { key: 'clap', label: 'Apoiar', angle: -43 },
+  { key: 'love', label: 'Amar', angle: -15 },
 ];
 
 const EMPTY_COUNTS = Object.fromEntries(REACTIONS.map(({ key }) => [key, 0]));
+
+function doodleUrl(cacheBust) {
+  return `https://doodleipsum.com/40?shape=circle&bg=transparent&n=${encodeURIComponent(cacheBust)}`;
+}
+
+function ReactionArtwork({ src }) {
+  return (
+    <span className="nexo-job-reaction-art" aria-hidden="true">
+      <img src={src} alt="" onError={(event) => { event.currentTarget.hidden = true; }} />
+    </span>
+  );
+}
 
 function normalizeReaction(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -33,6 +42,12 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
   const [open, setOpen] = React.useState(false);
   const timerRef = React.useRef(null);
   const longPressRef = React.useRef(false);
+  const artwork = React.useMemo(
+    () => Object.fromEntries(
+      REACTIONS.map(({ key }, index) => [key, doodleUrl(`${postId}-${index}-${Math.random()}`)]),
+    ),
+    [postId],
+  );
 
   if (!postId) return null;
 
@@ -95,18 +110,18 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
       )}
       <div className="nexo-job-reactions-bar">
         <div className={`nexo-job-reaction-orbit${open ? ' is-open' : ''}`}>
-          {REACTIONS.map(({ key, emoji, label, angle }) => (
+          {REACTIONS.map((reactionOption) => (
             <button
               type="button"
-              key={key}
-              className={`nexo-job-reaction-option${reaction.mine === key ? ' is-selected' : ''}`}
-              style={{ '--reaction-angle': `${angle}deg`, '--reaction-counter-angle': `${-angle}deg` }}
-              aria-label={label}
-              aria-pressed={reaction.mine === key}
+              key={reactionOption.key}
+              className={`nexo-job-reaction-option${reaction.mine === reactionOption.key ? ' is-selected' : ''}`}
+              style={{ '--reaction-angle': `${reactionOption.angle}deg`, '--reaction-counter-angle': `${-reactionOption.angle}deg` }}
+              aria-label={reactionOption.label}
+              aria-pressed={reaction.mine === reactionOption.key}
               disabled={disabled}
-              onClick={() => void choose(key)}
+              onClick={() => void choose(reactionOption.key)}
             >
-              {emoji}
+              <ReactionArtwork src={artwork[reactionOption.key]} />
             </button>
           ))}
           <button
@@ -126,7 +141,9 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
               }
             }}
           >
-            <span aria-hidden="true">{selected?.emoji || '👍'}</span>
+            <ReactionArtwork
+              src={artwork[selected?.key || 'like']}
+            />
             <span>{selected?.label || 'Vi esta vaga'}</span>
           </button>
         </div>
@@ -134,10 +151,10 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
       </div>
       {consent && total > 0 && (
         <div className="nexo-job-reaction-summary" aria-label={`${total} reação(ões)`}>
-          {REACTIONS.filter(({ key }) => reaction.counts[key] > 0).map(({ key, emoji }) => (
-            <span className="nexo-job-reaction-chip" key={key}>
-              <span aria-hidden="true">{emoji}</span>
-              <b>{reaction.counts[key]}</b>
+          {REACTIONS.filter(({ key }) => reaction.counts[key] > 0).map((reactionOption) => (
+            <span className="nexo-job-reaction-chip" key={reactionOption.key}>
+              <ReactionArtwork src={artwork[reactionOption.key]} />
+              <b>{reaction.counts[reactionOption.key]}</b>
             </span>
           ))}
         </div>

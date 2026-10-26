@@ -1,4 +1,4 @@
-const PRIVATE_KEYS = ['status', 'applicationEvents', 'notes', 'saved', 'archived'];
+const PRIVATE_KEYS = ['status', 'applicationEvents', 'notes', 'saved', 'archived', 'applicationPreparation'];
 
 export function reconcilePublicCopy34_16(local, remote) {
   if (

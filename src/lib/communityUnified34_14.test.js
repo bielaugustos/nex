@@ -47,4 +47,27 @@ describe('communityUnified34_14', () => {
     expect(advanced).toHaveLength(1);
     expect(advanced[0].status).toBe('Entrevista');
   });
+
+  it('stores a local preparation for a public community announcement', () => {
+    const job = mapCommunityOpportunity34_14(post);
+    const local = upsertPrivateApplication34_14([], {
+      ...job,
+      applicationPreparation: { resume: 'CV', coverLetter: 'Carta' },
+    });
+
+    expect(local).toHaveLength(1);
+    expect(local[0].publicPostId).toBe(post.publicPostId);
+    expect(local[0].applicationPreparation.coverLetter).toBe('Carta');
+  });
+
+  it('uses the reconciled local copy in the community feed', () => {
+    const prepared = {
+      ...mapCommunityOpportunity34_14(post),
+      applicationPreparation: { resume: 'CV', coverLetter: 'Carta' },
+    };
+    const result = mergeCommunityOpportunities34_14([prepared], [post]);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].applicationPreparation).toEqual(prepared.applicationPreparation);
+  });
 });

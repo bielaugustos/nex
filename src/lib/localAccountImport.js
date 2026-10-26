@@ -22,7 +22,9 @@ function categoryPayload(account, key) {
   if (!Array.isArray(parsed)) throw new Error('Formato local inesperado');
   if (key !== 'private-jobs') return parsed;
   return parsed.filter((job) => job && typeof job === 'object'
-    && job.source !== 'community');
+    && job.source !== 'community'
+    && job.communityVisible !== true
+    && !(job.publicPostId && !['withdrawn', 'archived'].includes(job.communityPublishState)));
 }
 
 export function getImportPreview(storage, userId) {

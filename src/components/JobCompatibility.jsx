@@ -11,12 +11,10 @@ export default function JobCompatibility({ profile, job }) {
       <div className="nexo-compatibility-head">
         <div className="nexo-compatibility-title">
           <span className="nexo-compatibility-icon"><Sparkle size={18} weight="fill" aria-hidden="true" /></span>
-          <div>
-            <span className="nexo-compatibility-eyebrow">ANÁLISE DO PERFIL</span>
-            <h4>Compatibilidade com o perfil</h4>
-          </div>
+          <span className="nexo-compatibility-eyebrow">ANÁLISE DO PERFIL</span>
         </div>
         <span className="nexo-compatibility-local">Banco da comunidade</span>
+        <h4>Compatibilidade com o perfil</h4>
       </div>
       {!result.available ? (
         <p>{result.reason}</p>

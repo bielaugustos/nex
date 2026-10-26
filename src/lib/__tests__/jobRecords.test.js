@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  archiveJob, createJob, editJob, filterJobs, normalizePreparation, savePreparation, setPreparationReviewed,
+  archiveJob, clearPreparation, createJob, editJob, filterJobs, normalizePreparation, savePreparation, setPreparationReviewed,
   normalizeProfessionalProfile, profileResumeText, validateJob, validateProfessionalProfile,
   branchSteps, generateCareerSummary, independentActionPlan, normalizeCareerDetails,
   careerJourney, resumeRequirements, canAccessJobPortal,
@@ -154,6 +154,17 @@ describe('cadastro de oportunidades', () => {
 
     expect(normalizePreparation(reviewed).reviewed).toBe(true);
     expect(normalizePreparation(changed).reviewed).toBe(false);
+  });
+
+  it('remove a preparação sem alterar a vaga', () => {
+    const job = createJob({ ...data, source: 'community' }, 1, 'prep-clear');
+    const prepared = savePreparation(job, { resume: 'CV', coverLetter: 'Carta' }, 2);
+    const cleared = clearPreparation(prepared, 3);
+
+    expect(cleared.applicationPreparation).toBeUndefined();
+    expect(cleared.id).toBe(job.id);
+    expect(cleared.updatedAt).toBe(3);
+    expect(() => clearPreparation({ source: 'seed' })).toThrow();
   });
 
   it('impede preparação em vaga de exemplo e revisão incompleta', () => {

@@ -66,7 +66,7 @@ export default function JobConsentMetrics35_05({ job }) {
     <div className="nexo-job-metrics-consent" aria-label="Compartilhamento opcional de dados agregados">
       <label className="nexo-job-metrics-consent-label">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        <span><b>Consinto com o registro agregado.</b> Minha identidade e minhas notas não serão compartilhadas.</span>
+        <span><b>Consinto com o registro agregado.</b><br />Minha identidade e minhas notas não serão compartilhadas.</span>
       </label>
       <div className="nexo-job-metrics-consent-actions">
         <JobReactions

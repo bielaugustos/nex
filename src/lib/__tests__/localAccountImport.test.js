@@ -24,11 +24,25 @@ describe('importacao voluntaria 32.2.3', () => {
     expect(local.getItem(scopedKey('nexo_sessions', USER))).toContain('"id":"a"');
   });
 
-  it('inclui vagas manuais compartilhadas e exclui apenas copias da comunidade', () => {
+  it('exclui vagas compartilhadas e copias da comunidade', () => {
     const local = store({
       [scopedKey('nexo_jobs', USER)]: JSON.stringify([
         { id: 'manual-private', source: 'manual', communityVisible: false },
         { id: 'manual-shared', source: 'manual', communityVisible: true },
+        {
+          id: 'manual-published',
+          source: 'manual',
+          communityVisible: false,
+          publicPostId: 'published-post',
+          communityPublishState: 'published',
+        },
+        {
+          id: 'manual-withdrawn',
+          source: 'manual',
+          communityVisible: false,
+          publicPostId: 'withdrawn-post',
+          communityPublishState: 'withdrawn',
+        },
         { id: 'community-copy', source: 'community', communityVisible: true },
       ]),
     });
