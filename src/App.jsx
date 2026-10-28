@@ -9,6 +9,7 @@ const Focus = React.lazy(() => import('./pages/Focus.jsx'));
 const Habits = React.lazy(() => import('./pages/Habits.jsx'));
 const Diary = React.lazy(() => import('./pages/Diary.jsx'));
 const Jobs = React.lazy(() => import('./pages/Jobs.jsx'));
+const JobModeration = React.lazy(() => import('./pages/JobModeration.jsx'));
 
 const pages = {
   Foco: Focus,
@@ -22,6 +23,7 @@ export default function App() {
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
+  const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
 
   useEffect(() => {
     const target = {
@@ -62,6 +64,19 @@ export default function App() {
     }
     contentRef.current?.focus({ preventScroll: true });
   }, [tab]);
+
+  if (isModerationRoute) {
+    return (
+      <React.Suspense fallback={(
+        <div className="nexo-page-loading" role="status" aria-live="polite">
+          Carregando tela…
+        </div>
+      )}
+      >
+        <JobModeration />
+      </React.Suspense>
+    );
+  }
 
   return (
     <AmbientAudioProvider>

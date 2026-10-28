@@ -1,14 +1,12 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import '../styles/onboarding31_1.css';
 import {
   CaretDown, Microphone, Pause, PencilSimple, Play, NotePencil, Plus, Check, Trash,
 } from '@phosphor-icons/react';
-import StatCard from '../components/StatCard';
 import FocusPlanner from '../components/FocusPlanner.jsx';
 import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
 import GoalSelector from '../components/GoalSelector';
-import FocusEnvironment from '../components/FocusEnvironment.jsx';
 import Modal from '../components/Modal';
 import FinishSessionDialog from '../components/FinishSessionDialog';
 import NewFocusModal from '../components/NewFocusModal';
@@ -20,7 +18,6 @@ import CycleStepper from '../components/CycleStepper';
 import CycleRoutineDialog from '../components/CycleRoutineDialog';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
-import { currentStreak, sessionMinutes } from '../lib/analytics.js';
 import {
   nextCycleAfterFocus, normalizeNamedRoutine, plannedBreakMinutes, ROUTINE_PRESETS,
 } from '../lib/focusCycle.js';
@@ -166,16 +163,6 @@ export default function Focus({ onNotice }) {
       ? '#3b82f6'
       : colors[activeMode] || lastFocusSelection?.focusColor || '#ff7015');
 
-  const weeklyAttention = useMemo(() => {
-    const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const totalMinutes = sessions
-      .filter((session) => session.timestamp >= weeklyCutoff)
-      .reduce((total, session) => total + sessionMinutes(session), 0);
-    const minutes = Math.floor(totalMinutes);
-    if (minutes <= 60) return `${minutes}m`;
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-  }, [sessions]);
-  const streak = useMemo(() => currentStreak(sessions), [sessions]);
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
   const cycleIsCollapsed = !cycleExpanded;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
@@ -665,26 +652,6 @@ export default function Focus({ onNotice }) {
           acknowledgeRule={acknowledgeRule}
         />
       )}
-      {!isSessionActive && !isBreak && (
-        <label
-          className="focus-coming-soon-input"
-          onClick={() => onNotice({
-            title: 'Em desenvolvimento',
-            message: 'Em desenvolvimento',
-          })}
-        >
-          <input
-            type="text"
-            placeholder="Digite ou fale para criar algo"
-            readOnly
-            aria-label="Digite ou fale para criar algo"
-          />
-          <span className={`focus-coming-soon-icon${voiceInputMode ? ' is-voice' : ''}`} aria-hidden="true">
-            <PencilSimple size={15} />
-            <Microphone size={15} />
-          </span>
-        </label>
-      )}
       <div
         ref={timerFocusRef}
         className={`focus-timer-focus${isSessionActive ? ' is-active' : ''}`}
@@ -703,27 +670,41 @@ export default function Focus({ onNotice }) {
         />
       </div>
 
-      <div className="focus-start-row">
-        <button
-          className="primary start"
-          style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
-          onClick={handleToggle}
-        >
-          {focusTimer.running ? (
-            <React.Fragment>
-              {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
-            </React.Fragment>
-          ) : focusTimer.paused ? (
-            <React.Fragment>
-              {isBreak ? 'Retomar descanso' : 'Retomar Sessão'} <span className="start-icon"><Play size={19} /></span>
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
-            </React.Fragment>
-          )}
-        </button>
-      </div>
+      <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}`} aria-label="Iniciar foco e histórico">
+        <div className="focus-start-row">
+          <button
+            className="primary start"
+            style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
+            onClick={handleToggle}
+          >
+            {focusTimer.running ? (
+              <React.Fragment>
+                {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
+              </React.Fragment>
+            ) : focusTimer.paused ? (
+              <React.Fragment>
+                  {isBreak ? 'Retomar descanso' : 'Retomar Sessão'}
+              </React.Fragment>
+            ) : (
+              <React.Fragment>
+                  Iniciar foco
+              </React.Fragment>
+            )}
+          </button>
+          <button
+            type="button"
+            className="start-play-button"
+            aria-label="Reproduzir foco"
+            title="Reproduzir foco"
+          >
+            <Play size={14} weight="fill" aria-hidden="true" />
+          </button>
+        </div>
+        <SessionHistorySummary sessions={sessions} goals={allGoals} />
+        <div className="focus-widget-ghosts" aria-hidden="true">
+          <span /><span /><span /><span /><span /><span />
+        </div>
+      </section>
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
@@ -1080,12 +1061,26 @@ export default function Focus({ onNotice }) {
           onManageGoals={() => setModal('goal-settings')}
         />
 
-        <SessionHistorySummary sessions={sessions} goals={allGoals} />
-
-        <div className="stats">
-          <StatCard label="Hoje" value={weeklyAttention} />
-          <StatCard label="Sequência" value={streak} unit=" dias" />
-        </div>
+        {!isSessionActive && !isBreak && (
+          <label
+            className="focus-coming-soon-input"
+            onClick={() => onNotice({
+              title: 'Em desenvolvimento',
+              message: 'Em desenvolvimento',
+            })}
+          >
+            <input
+              type="text"
+              placeholder="Digite ou fale para criar algo"
+              readOnly
+              aria-label="Digite ou fale para criar algo"
+            />
+            <span className={`focus-coming-soon-icon${voiceInputMode ? ' is-voice' : ''}`} aria-hidden="true">
+              <PencilSimple size={15} />
+              <Microphone size={15} />
+            </span>
+          </label>
+        )}
 
         {focusTimer.elapsed > 0 && !focusTimer.running && !focusTimer.paused && (
           <button className="link-center" onClick={() => setModal('finish')}>
@@ -1094,9 +1089,6 @@ export default function Focus({ onNotice }) {
         )}
       </div>
 
-      <div hidden={isSessionActive}>
-        <FocusEnvironment />
-      </div>
       </>}
 
       <Modal

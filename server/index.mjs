@@ -22,6 +22,8 @@ const {
   NEXO_PUSH_ADMIN_TOKEN,
   NEXO_PUSH_ALLOWED_ORIGIN,
   NEXO_PUSH_PORT = '8787',
+  NEXO_SUPABASE_URL,
+  NEXO_SUPABASE_SERVICE_ROLE_KEY,
 } = process.env;
 
 if (
@@ -69,6 +71,40 @@ function adminAuthorized(request) {
   const received = Buffer.from(header.slice('Bearer '.length));
   return received.length === adminToken.length
     && timingSafeEqual(received, adminToken);
+}
+
+const moderationFields = [
+  'id', 'owner_id', 'title', 'company_name', 'location_label', 'area',
+  'modality', 'contract_type', 'salary', 'description', 'application_url',
+  'created_at', 'updated_at', 'moderation_status', 'visibility',
+].join(',');
+
+async function supabaseModerationRequest(path, options = {}) {
+  if (!NEXO_SUPABASE_URL || !NEXO_SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error('moderation_not_configured');
+  }
+  return fetch(`${NEXO_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: NEXO_SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${NEXO_SUPABASE_SERVICE_ROLE_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  });
+}
+
+async function reportSupabaseFailure(response, operation) {
+  let detail = '';
+  try {
+    const payload = await response.json();
+    detail = payload?.code || payload?.message || '';
+  } catch {
+    // Keep the client-facing error generic if Supabase does not return JSON.
+  }
+  console.error(
+    `[NEXO] ${operation} falhou no Supabase: HTTP ${response.status}${detail ? ` (${detail})` : ''}`,
+  );
 }
 
 function reply(response, status, data, extra = {}) {
@@ -457,6 +493,78 @@ const server = http.createServer(async (request, response) => {
           preferences: device.preferences,
         })),
       });
+      return;
+    }
+
+    if (request.method === 'GET' && request.url === '/admin/moderation/jobs') {
+      if (!admin) {
+        reply(response, 403, { error: 'Administração necessária.' });
+        return;
+      }
+      let result;
+      try {
+        result = await supabaseModerationRequest(
+          `nexo_public_job_posts?select=${moderationFields}`
+            + '&moderation_status=eq.pending&visibility=eq.draft&order=created_at.asc&limit=100',
+        );
+      } catch {
+        reply(response, 503, { error: 'Moderação não configurada no servidor.' });
+        return;
+      }
+      if (!result.ok) {
+        await reportSupabaseFailure(result, 'carregar fila de moderação');
+        reply(response, 502, {
+          error: `Não foi possível carregar a fila de moderação (Supabase HTTP ${result.status}).`,
+        });
+        return;
+      }
+      const jobs = await result.json();
+      reply(response, 200, { jobs: Array.isArray(jobs) ? jobs : [] });
+      return;
+    }
+
+    if (request.method === 'POST' && request.url === '/admin/moderation/jobs') {
+      if (!admin) {
+        reply(response, 403, { error: 'Administração necessária.' });
+        return;
+      }
+      const input = await body(request);
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (
+        !uuid.test(input.postId || '')
+        || !['approved', 'rejected'].includes(input.decision)
+        || (input.note !== undefined && typeof input.note !== 'string')
+      ) {
+        reply(response, 400, { error: 'Decisão de moderação inválida.' });
+        return;
+      }
+      let result;
+      try {
+        result = await supabaseModerationRequest('rpc/nexo_review_job_33_9', {
+          method: 'POST',
+          body: JSON.stringify({
+            p_id: input.postId,
+            p_decision: input.decision,
+            p_note: String(input.note || '').trim().slice(0, 1000) || null,
+          }),
+        });
+      } catch {
+        reply(response, 503, { error: 'Moderação não configurada no servidor.' });
+        return;
+      }
+      if (!result.ok) {
+        await reportSupabaseFailure(result, 'registrar decisão de moderação');
+        reply(response, 502, {
+          error: `Não foi possível registrar a decisão (Supabase HTTP ${result.status}).`,
+        });
+        return;
+      }
+      const changed = await result.json();
+      if (changed !== true) {
+        reply(response, 409, { error: 'O anúncio não está mais pendente.' });
+        return;
+      }
+      reply(response, 200, { updated: true });
       return;
     }
 

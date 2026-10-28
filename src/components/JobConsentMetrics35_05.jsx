@@ -4,15 +4,78 @@ import JobReactions from './JobReactions.jsx';
 
 export default function JobConsentMetrics35_05({ job }) {
   const postId = job?.publicPostId;
+  const isPublicJob = job?.source === 'community';
   const [consent, setConsent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  const [checking, setChecking] = React.useState(false);
   const [phase, setPhase] = React.useState('idle');
+  const [viewRegistered, setViewRegistered] = React.useState(false);
   const [feedback, setFeedback] = React.useState('');
+  const [identityId, setIdentityId] = React.useState(null);
+  const requestCounter = React.useRef(0);
 
-  if (!postId || job?.source !== 'community' || !supabase) return null;
+  const refresh = React.useCallback(async (expectedId = null) => {
+    if (!supabase || !postId || !isPublicJob) return;
+    const requestId = ++requestCounter.current;
+    setChecking(true);
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (requestId !== requestCounter.current) return;
+      const userId = authData?.user?.id ?? null;
+      if (expectedId && expectedId !== userId) return;
+      setIdentityId(userId);
+      if (!userId) {
+        setPhase('idle');
+        setViewRegistered(false);
+        return;
+      }
+      const { data, error } = await supabase.rpc('nexo_my_job_receipt_35_08', { p_post_id: postId });
+      if (error) throw error;
+      if (requestId !== requestCounter.current) return;
+      const receipt = Array.isArray(data) ? data[0] : data;
+      setViewRegistered(receipt?.viewed === true);
+      setPhase(
+        receipt?.application_phase === 'closed'
+          ? 'closed'
+          : receipt?.application_phase === 'submitted' ? 'submitted' : 'idle',
+      );
+    } catch (error) {
+      if (requestId === requestCounter.current) {
+        setFeedback('Não foi possível consultar seus registros. Os dados locais não foram alterados.');
+        console.warn('[NEXO] Consulta de recibos falhou:', error?.code || error?.message);
+      }
+    } finally {
+      if (requestId === requestCounter.current) setChecking(false);
+    }
+  }, [postId, isPublicJob]);
+
+  React.useEffect(() => {
+    if (!supabase || !postId || !isPublicJob) return undefined;
+    void refresh();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        ++requestCounter.current;
+        setIdentityId(null);
+        setConsent(false);
+        setViewRegistered(false);
+        setPhase('idle');
+      } else if (event === 'SIGNED_IN') {
+        setIdentityId(null);
+        setConsent(false);
+        setViewRegistered(false);
+        setPhase('idle');
+      }
+    });
+    return () => {
+      ++requestCounter.current;
+      subscription?.unsubscribe();
+    };
+  }, [postId, isPublicJob, refresh]);
 
   async function submit(action) {
-    if (!consent || busy) return false;
+    if (!consent || busy || checking || !postId || !supabase) return false;
+    if (action === 'view' && viewRegistered) return false;
     if (action === 'closed' && phase !== 'submitted') return false;
     if (action === 'submitted' && phase !== 'idle') return false;
 
@@ -22,8 +85,8 @@ export default function JobConsentMetrics35_05({ job }) {
     try {
       const { data: identity, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
-      if (!identity?.user?.id) {
-        setFeedback('Entre na sua conta para registrar esta ação.');
+      if (!identity?.user?.id || identity.user.id !== identityId) {
+        setFeedback('Verifique sua conta e atualize os registros antes de continuar.');
         return false;
       }
 
@@ -43,6 +106,7 @@ export default function JobConsentMetrics35_05({ job }) {
       }
 
       if (action === 'view') {
+        setViewRegistered(true);
         setFeedback('Visualização registrada.');
       } else if (action === 'submitted') {
         setPhase('submitted');
@@ -62,8 +126,16 @@ export default function JobConsentMetrics35_05({ job }) {
     }
   }
 
+  if (!postId || !isPublicJob || !supabase) return null;
+
   return (
     <div className="nexo-job-metrics-consent" aria-label="Compartilhamento opcional de dados agregados">
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+        <span>Minhas confirmações</span>
+        <button type="button" onClick={() => void refresh()} disabled={busy || checking}>
+          {checking ? 'Verificando…' : 'Atualizar registros'}
+        </button>
+      </div>
       <label className="nexo-job-metrics-consent-label">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
         <span><b>Consinto com o registro agregado.</b><br />Minha identidade e minhas notas não serão compartilhadas.</span>
@@ -72,15 +144,18 @@ export default function JobConsentMetrics35_05({ job }) {
         <JobReactions
           job={job}
           consent={consent}
-          disabled={busy}
+          disabled={busy || checking}
           onView={() => submit('view')}
         />
-        <button type="button" disabled={!consent || busy || phase !== 'idle'} onClick={() => submit('submitted')}>
+        <button type="button" disabled={!consent || !identityId || busy || checking || phase !== 'idle'} onClick={() => submit('submitted')}>
           <span><b>+1</b> {phase === 'idle' ? 'Candidatei-me' : 'Candidatura informada'}</span>
+        </button>
+        <button type="button" disabled={!consent || !identityId || busy || checking || phase !== 'submitted'} onClick={() => submit('closed')}>
+          <span>{phase === 'closed' ? 'Processo encerrado' : 'Encerrar processo'}</span>
         </button>
       </div>
       {feedback && <p role="status" aria-live="polite">{feedback}</p>}
-      <p className="nexo-job-metrics-consent-note">Estas confirmações não recuperam recibos de sessões anteriores.</p>
+      <p className="nexo-job-metrics-consent-note">Os registros são pessoais e recuperados do Supabase; o acompanhamento offline não é enviado automaticamente.</p>
     </div>
   );
 }
