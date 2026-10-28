@@ -79,7 +79,7 @@
 .nexo-cloud-profile-eyebrow{display:block;margin-bottom:4px;color:var(--color-text-secondary);font-size:9px;font-weight:800;letter-spacing:1px}
 .nexo-cloud-profile-card h3{margin:0;color:#fff;font-size:15px}
 .nexo-cloud-profile-description{margin:0;color:var(--color-text-secondary);font-size:12px;line-height:1.55}
-.nexo-cloud-profile-actions{display:flex;flex-wrap:wrap;gap:9px}
+.nexo-cloud-profile-actions{display:flex;flex-wrap:nowrap;gap:9px}
 .nexo-cloud-profile-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 12px;border:1px solid var(--color-border);border-radius:9px;background:var(--color-surface-card);color:var(--color-text);font-size:11px;font-weight:700;cursor:pointer;transition:transform .15s ease,border-color .2s ease,color .2s ease}
 .nexo-cloud-profile-action:hover:not(:disabled),.nexo-cloud-profile-action:focus-visible{border-color:var(--color-accent);color:var(--color-accent);outline:none}
 .nexo-cloud-profile-action:active:not(:disabled){transform:translateY(1px)}
@@ -88,7 +88,7 @@
 .nexo-cloud-profile-save:hover:not(:disabled),.nexo-cloud-profile-save:focus-visible{background:#ea6317;color:#121212}
 .nexo-cloud-profile-hint,.nexo-cloud-profile-status{margin:0;padding-top:10px;border-top:1px solid var(--color-border);color:var(--color-text-secondary);font-size:11px;line-height:1.5}
 .nexo-cloud-profile-status.is-error{color:#fca5a5}
-@media(max-width:400px){.nexo-cloud-profile-card{padding:13px}.nexo-cloud-profile-actions{flex-direction:column}.nexo-cloud-profile-action{width:100%}}
+@media(max-width:400px){.nexo-cloud-profile-card{padding:13px}.nexo-cloud-profile-actions{gap:7px}.nexo-cloud-profile-action{width:50%;min-width:0;padding-inline:8px;font-size:10px}}
 .nexo-profile-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:transparent;color:var(--color-text);font-size:12px;font-weight:700;padding:4px 0;text-align:left}
 .nexo-profile-toggle span{color:var(--color-accent);font-size:16px}
 .nexo-profile-body{display:grid;gap:10px;margin-top:10px}
@@ -386,6 +386,14 @@
 .nexo-jobs-report-button:active:not(:disabled){transform:translate(-4px,4px);box-shadow:0 0 0 var(--color-bg)}
 .nexo-jobs-create-button:active:not(:disabled){transform:translate(-4px,4px);box-shadow:0 0 0 var(--color-bg)}
 .nexo-cloud-profile-save:hover:not(:disabled){border-color:var(--color-bg)}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action{box-sizing:border-box;min-height:38px;margin-top:2px;padding:7px 14px;border:3px solid #121212;border-radius:6px;background:#1e1e1e;color:var(--color-accent);box-shadow:-4px 4px 0 #121212;font-family:var(--font-family);font-size:12px;font-weight:400;line-height:1;transition:transform .12s ease,box-shadow .12s ease,background .12s ease,color .12s ease}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:hover:not(:disabled),.nexo-cloud-profile-actions .nexo-cloud-profile-action:focus-visible{border-color:#121212;color:var(--color-accent);background:#1e1e1e;outline:none;transform:translate(-2px,2px);box-shadow:-2px 2px 0 #121212}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:active:not(:disabled){transform:translate(-4px,4px);box-shadow:0 0 0 #121212}
+.nexo-cloud-profile-actions .nexo-cloud-profile-save{background:var(--color-accent);color:#1e1e1e}
+.nexo-cloud-profile-actions .nexo-cloud-profile-save:hover:not(:disabled),.nexo-cloud-profile-actions .nexo-cloud-profile-save:focus-visible{background:var(--color-accent);color:#1e1e1e}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:not(.nexo-cloud-profile-save){background:#1e1e1e;color:#121212}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:not(.nexo-cloud-profile-save):hover:not(:disabled),.nexo-cloud-profile-actions .nexo-cloud-profile-action:not(.nexo-cloud-profile-save):focus-visible{background:#1e1e1e;color:#121212}
+.nexo-cloud-profile-actions .nexo-cloud-profile-action,.nexo-cloud-profile-actions .nexo-cloud-profile-action:hover:not(:disabled),.nexo-cloud-profile-actions .nexo-cloud-profile-action:focus-visible{background:#1e1e1e;color:#fff}
 .nexo-job-observability-body{display:grid;gap:12px}.nexo-job-observability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nexo-job-observability-grid>div{border:1px solid var(--color-border);border-radius:12px;padding:12px;display:grid;gap:5px}
 .nexo-job-observability-grid strong{font-size:24px}.nexo-job-observability-grid span{font-size:11px;color:var(--color-text-secondary)}

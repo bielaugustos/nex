@@ -78,7 +78,12 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
           Salvar perfil na nuvem
           <CloudArrowUp size={15} weight="bold" aria-hidden="true" />
         </button>
-        <button className="nexo-cloud-profile-action" type="button" disabled={busy || !supabase} onClick={restore}>
+        <button
+          className="nexo-cloud-profile-action nexo-cloud-profile-save"
+          type="button"
+          disabled={busy || !supabase}
+          onClick={restore}
+        >
           Recuperar meu perfil
           <ArrowCounterClockwise size={15} weight="bold" aria-hidden="true" />
         </button>

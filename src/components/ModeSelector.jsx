@@ -1,6 +1,7 @@
 import React from 'react';
 import { Gear, Target, Leaf, GraduationCap, PlusCircle } from '@phosphor-icons/react';
 import { focusIcons } from './focusIcons';
+import FocusPagination from './FocusPagination.jsx';
 
 const defaultModeIcons = {
   'Foco profundo': Target,
@@ -19,6 +20,21 @@ export default function ModeSelector({
   modeIcons = {},
   durations = {},
 }) {
+  const [page, setPage] = React.useState(0);
+  const regularModes = modes.filter((item) => item !== 'Novo');
+  const pageSize = 3;
+  const pages = Math.max(1, Math.ceil(regularModes.length / pageSize));
+  const visibleModes = regularModes.slice(page * pageSize, (page + 1) * pageSize);
+
+  React.useEffect(() => {
+    setPage((current) => Math.min(current, pages - 1));
+  }, [pages]);
+
+  React.useEffect(() => {
+    const activeIndex = regularModes.indexOf(mode);
+    if (activeIndex >= 0) setPage(Math.floor(activeIndex / pageSize));
+  }, [mode, regularModes]);
+
   const selectedDuration = durations[mode];
   const selectedDurationLabel = Number.isFinite(selectedDuration)
     ? `${Math.round(selectedDuration / 60)} min`
@@ -38,7 +54,7 @@ export default function ModeSelector({
         </button>
       </div>
       <div className="mode-grid">
-        {modes.map((m) => {
+        {[...visibleModes, 'Novo'].map((m) => {
           const Icon = focusIcons[modeIcons[m]] || modeIcons[m] || defaultModeIcons[m] || PlusCircle;
           const isActive = mode === m;
           const isNew = m === 'Novo';
@@ -57,6 +73,12 @@ export default function ModeSelector({
           );
         })}
       </div>
+      <FocusPagination
+        pages={pages}
+        page={page}
+        onChange={setPage}
+        label="Paginação dos modos de foco"
+      />
     </>
   );
 }

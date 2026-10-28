@@ -1,7 +1,22 @@
 import React from 'react';
 import { Gear, PlusCircle } from '@phosphor-icons/react';
+import FocusPagination from './FocusPagination.jsx';
 
 export default function GoalSelector({ goals, goal, onSelect, onNewGoal, onManageGoals }) {
+  const [page, setPage] = React.useState(0);
+  const pageSize = 3;
+  const pages = Math.max(1, Math.ceil(goals.length / pageSize));
+  const visibleGoals = goals.slice(page * pageSize, (page + 1) * pageSize);
+
+  React.useEffect(() => {
+    setPage((current) => Math.min(current, pages - 1));
+  }, [pages]);
+
+  React.useEffect(() => {
+    const activeIndex = goals.findIndex((item) => item.name === goal);
+    if (activeIndex >= 0) setPage(Math.floor(activeIndex / pageSize));
+  }, [goal, goals]);
+
   return (
     <div className="goal-selector">
       <div className="goal-title">
@@ -11,7 +26,7 @@ export default function GoalSelector({ goals, goal, onSelect, onNewGoal, onManag
         </button>
       </div>
       <div className="chips centered">
-        {goals.map((item) => {
+        {visibleGoals.map((item) => {
           const isActive = goal === item.name;
           return (
             <button
@@ -28,6 +43,12 @@ export default function GoalSelector({ goals, goal, onSelect, onNewGoal, onManag
           <PlusCircle size={15} /> Novo
         </button>
       </div>
+      <FocusPagination
+        pages={pages}
+        page={page}
+        onChange={setPage}
+        label="Paginação das atividades"
+      />
     </div>
   );
 }

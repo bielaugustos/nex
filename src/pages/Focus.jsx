@@ -703,27 +703,33 @@ export default function Focus({ onNotice }) {
         />
       </div>
 
-      <div className="focus-start-row">
-        <button
-          className="primary start"
-          style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
-          onClick={handleToggle}
-        >
-          {focusTimer.running ? (
-            <React.Fragment>
-              {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
-            </React.Fragment>
-          ) : focusTimer.paused ? (
-            <React.Fragment>
-              {isBreak ? 'Retomar descanso' : 'Retomar Sessão'} <span className="start-icon"><Play size={19} /></span>
-            </React.Fragment>
-          ) : (
-            <React.Fragment>
-              Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
-            </React.Fragment>
-          )}
-        </button>
-      </div>
+      <section className="focus-action-widget" aria-label="Iniciar foco e histórico">
+        <div className="focus-start-row">
+          <button
+            className="primary start"
+            style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
+            onClick={handleToggle}
+          >
+            {focusTimer.running ? (
+              <React.Fragment>
+                {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
+              </React.Fragment>
+            ) : focusTimer.paused ? (
+              <React.Fragment>
+                {isBreak ? 'Retomar descanso' : 'Retomar Sessão'} <span className="start-icon"><Play size={19} /></span>
+              </React.Fragment>
+            ) : (
+              <React.Fragment>
+                Iniciar Sessão <span className="start-icon"><Play size={19} /></span>
+              </React.Fragment>
+            )}
+          </button>
+        </div>
+        <SessionHistorySummary sessions={sessions} goals={allGoals} />
+        <div className="focus-widget-ghosts" aria-hidden="true">
+          <span /><span /><span /><span /><span />
+        </div>
+      </section>
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
@@ -1079,8 +1085,6 @@ export default function Focus({ onNotice }) {
           onNewGoal={() => setModal('new-goal')}
           onManageGoals={() => setModal('goal-settings')}
         />
-
-        <SessionHistorySummary sessions={sessions} goals={allGoals} />
 
         <div className="stats">
           <StatCard label="Hoje" value={weeklyAttention} />

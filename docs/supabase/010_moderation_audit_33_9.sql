@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS public.nexo_public_job_moderation_log (
 );
 ALTER TABLE public.nexo_public_job_moderation_log ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.nexo_public_job_moderation_log FROM PUBLIC, anon, authenticated;
+DROP FUNCTION IF EXISTS public.nexo_review_job_33_9(uuid,text,text);
 CREATE OR REPLACE FUNCTION public.nexo_review_job_33_9(p_id uuid,p_decision text,p_note text DEFAULT NULL)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE changed integer;

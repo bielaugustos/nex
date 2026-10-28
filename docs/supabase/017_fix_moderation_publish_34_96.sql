@@ -2,6 +2,7 @@
 -- Corrige o fluxo administrativo: approved => published; rejected => draft.
 -- Não modifica publicações antigas automaticamente.
 BEGIN;
+DROP FUNCTION IF EXISTS public.nexo_review_job_33_9(uuid,text,text);
 CREATE OR REPLACE FUNCTION public.nexo_review_job_33_9(p_id uuid, p_decision text, p_note text DEFAULT NULL)
 RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
