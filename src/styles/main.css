@@ -235,15 +235,14 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .mode-grid{display:grid;grid-template-columns:repeat(4,minmax(68px,1fr));gap:clamp(6px,2vw,12px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-padding-inline:8px;padding:6px 8px 8px;margin:6px -8px 0;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
 
 .mode-grid-pagination{position:relative;margin-top:12px}
-.mode-grid-pagination .mode-grid{margin-top:0}
-.goal-pagination .goal-page-next-button{top:50%;left:-40px}
-.mode-page-next-button,.goal-page-next-button{position:absolute;z-index:2;top:50%;left:-40px;width:30px;height:30px;padding:0;border:0;border-radius:10px;background:#1e1e1e;color:#fff;box-shadow:-2px 2px 0 #121212;display:grid;place-items:center;transform:translateY(-50%);overflow:hidden;transition:transform .12s ease,box-shadow .12s ease,background-color .2s ease}
+.mode-grid-pagination,.goal-pagination{position:relative;padding-left:40px}
+.mode-grid-pagination .mode-grid,.goal-pagination .chips.centered{margin-top:0;margin-left:0}
+.goal-pagination .goal-page-next-button{top:50%;left:0}
+.mode-page-next-button,.goal-page-next-button{position:absolute;z-index:2;top:50%;left:0;width:30px;height:30px;padding:0;border:0;border-radius:10px;background:#1e1e1e;color:#fff;box-shadow:-2px 2px 0 #121212;display:grid;place-items:center;transform:translateY(-50%);overflow:hidden;transition:transform .12s ease,box-shadow .12s ease,background-color .2s ease}
 .mode-page-next-button::before,.goal-page-next-button::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none;z-index:0}
 .mode-page-next-button svg,.goal-page-next-button svg{position:relative;z-index:1}
 .mode-page-next-button:hover,.goal-page-next-button:hover{background:#2a2a2a;transform:translate(-1px,calc(-50% + 1px));box-shadow:-1px 1px 0 #121212}
 .mode-page-next-button:active,.goal-page-next-button:active{transform:translate(-2px,calc(-50% + 2px)) scale(.86);box-shadow:0 0 0 #1e1e1e}
-.goal-pagination{position:relative}
-
 .focus-modes{margin:34px 0 8px}
 
 .focus-modes-title{display:flex;align-items:center;justify-content:space-between}
@@ -402,7 +401,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .goal-title button:hover{color:var(--color-accent)}
 
-.goal-selector .chips.centered{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:12px;padding:6px 40px 8px 12px;margin:6px -12px 0;scroll-padding-inline:12px;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+.goal-selector .chips.centered{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:12px;padding:6px 0 8px;margin:6px 0 0;overscroll-behavior:contain}
 
 .chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
 
@@ -773,10 +772,10 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 
 .dialog{background:#121212;width:min(400px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;border-radius:25px;padding:28px;position:relative}
 
-.dialog-drawer{box-sizing:border-box;width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;padding:24px 24px 32px;animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
+.dialog-drawer{box-sizing:border-box;width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;padding:max(64px,calc(env(safe-area-inset-top,0px) + 32px)) 24px 32px;animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
 .dialog-drawer .rule-prompt{margin-top:8px;border:0;box-shadow:none}
 
-.drawer-handle{position:absolute;top:12px;left:50%;width:42px;height:4px;border-radius:999px;background:var(--color-border-strong);transform:translateX(-50%)}
+.drawer-handle{position:absolute;top:max(12px,env(safe-area-inset-top,0px) + 12px);left:50%;width:42px;height:4px;border-radius:999px;background:var(--color-border-strong);transform:translateX(-50%)}
 
 @keyframes drawer-down{
   from{transform:translateY(-100%);opacity:.7}
@@ -909,7 +908,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 @media(max-width:360px){
   .overlay{padding:8px}
   .dialog{width:100%;max-height:calc(100dvh - 16px);padding:22px 16px}
-  .dialog-drawer{max-height:calc(100dvh - 16px);padding:24px 16px 24px}
+  .dialog-drawer{max-height:calc(100dvh - 16px);padding:max(64px,calc(env(safe-area-inset-top,0px) + 32px)) 16px 24px}
   .dialog h2{padding-right:28px}
   input,
   textarea,
