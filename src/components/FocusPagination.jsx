@@ -1,22 +1,26 @@
 import React from 'react';
 
 export default function FocusPagination({ pages, page, onChange, label }) {
-  if (pages <= 1) return null;
+  const visibleDots = 6;
 
   return (
     <nav className="focus-pagination" aria-label={label}>
-      {Array.from({ length: pages }, (_, index) => (
+      {Array.from({ length: visibleDots }, (_, index) => {
+        const available = index < pages;
+        return (
         <button
           key={index}
           type="button"
-          className={index === page ? 'is-active' : ''}
-          aria-label={`Página ${index + 1} de ${pages}`}
-          aria-current={index === page ? 'page' : undefined}
+          className={available && index === page ? 'is-active' : ''}
+          aria-label={available ? `Página ${index + 1} de ${pages}` : `Página futura ${index + 1}`}
+          aria-current={available && index === page ? 'page' : undefined}
+          disabled={!available}
           onClick={() => onChange(index)}
         >
           <span aria-hidden="true" />
         </button>
-      ))}
+        );
+      })}
     </nav>
   );
 }

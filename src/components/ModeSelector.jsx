@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gear, Target, Leaf, GraduationCap, PlusCircle } from '@phosphor-icons/react';
+import { ArrowRight, Gear, Target, Leaf, GraduationCap, Plus } from '@phosphor-icons/react';
 import { focusIcons } from './focusIcons';
 import FocusPagination from './FocusPagination.jsx';
 
@@ -7,7 +7,7 @@ const defaultModeIcons = {
   'Foco profundo': Target,
   Leve: Leaf,
   Estudo: GraduationCap,
-  Novo: PlusCircle,
+  Novo: Plus,
 };
 
 export default function ModeSelector({
@@ -39,12 +39,13 @@ export default function ModeSelector({
   const selectedDurationLabel = Number.isFinite(selectedDuration)
     ? `${Math.round(selectedDuration / 60)} min`
     : '';
+  const hasPagination = pages > 1;
 
   return (
     <>
       <div className="focus-modes-title">
         <h3>
-          MODOS DE FOCO
+          modos de foco
           {selectedDurationLabel && (
             <span className="mode-section-duration">· {selectedDurationLabel}</span>
           )}
@@ -53,25 +54,38 @@ export default function ModeSelector({
           <Gear size={16} />
         </button>
       </div>
-      <div className="mode-grid">
-        {[...visibleModes, 'Novo'].map((m) => {
-          const Icon = focusIcons[modeIcons[m]] || modeIcons[m] || defaultModeIcons[m] || PlusCircle;
-          const isActive = mode === m;
-          const isNew = m === 'Novo';
-          return (
-            <button
-              key={m}
-              className={'mode ' + (isActive ? 'active ' : '') + (
-                isNew ? 'mode-new' : m === 'Leve' ? 'mode-light' : m === 'Estudo' ? 'mode-study' : modeColors[m] ? 'mode-custom' : ''
-              )}
-              style={modeColors[m] ? { '--mode-color': modeColors[m] } : undefined}
-              onClick={() => (isNew ? onNewMode() : onModeChange(isActive ? null : m))}
-            >
-              <Icon size={20} />
-              <b>{m}</b>
-            </button>
-          );
-        })}
+      <div className={hasPagination ? 'mode-grid-pagination' : undefined}>
+        {hasPagination && (
+          <button
+            type="button"
+            className="mode-page-next-button"
+            aria-label="Próxima página de modos de foco"
+            title="Próxima página"
+            onClick={() => setPage((current) => (current + 1) % pages)}
+          >
+            <ArrowRight size={14} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+        <div className="mode-grid">
+          {[...visibleModes, 'Novo'].map((m) => {
+            const Icon = focusIcons[modeIcons[m]] || modeIcons[m] || defaultModeIcons[m] || Plus;
+            const isActive = mode === m;
+            const isNew = m === 'Novo';
+            return (
+              <button
+                key={m}
+                className={'mode ' + (isActive ? 'active ' : '') + (
+                  isNew ? 'mode-new' : m === 'Foco profundo' ? 'mode-deep' : m === 'Leve' ? 'mode-light' : m === 'Estudo' ? 'mode-study' : modeColors[m] ? 'mode-custom' : ''
+                )}
+                style={modeColors[m] ? { '--mode-color': modeColors[m] } : undefined}
+                onClick={() => (isNew ? onNewMode() : onModeChange(isActive ? null : m))}
+              >
+                <Icon size={20} />
+                <b>{m === 'Foco profundo' ? <>foco<br />profundo</> : m.toLocaleLowerCase('pt-BR')}</b>
+              </button>
+            );
+          })}
+        </div>
       </div>
       <FocusPagination
         pages={pages}
