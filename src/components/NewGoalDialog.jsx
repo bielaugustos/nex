@@ -1,18 +1,20 @@
 import React from 'react';
-import { Plus } from '@phosphor-icons/react';
 import { focusColors } from './focusColors';
 
 export default function NewGoalDialog({ name, color, onNameChange, onColorChange, onSave }) {
   return (
     <>
-      <h2>Novo objetivo</h2>
+      <header className="focus-create-intro">
+        <h2>nova atividade</h2>
+        <p>defina uma atividade para começar.</p>
+      </header>
       <label>
-        Nome do objetivo
+        nome
         <input
           className="nexo-welcome-neobrutalist-input"
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
-          placeholder="Ex.: Leitura"
+          placeholder="ex: atividade de casa"
         />
       </label>
       <fieldset className="focus-colors">
@@ -32,14 +34,11 @@ export default function NewGoalDialog({ name, color, onNameChange, onColorChange
         </div>
       </fieldset>
       <button
-        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        className="primary start focus-settings-save"
         disabled={!name.trim()}
         onClick={onSave}
       >
-        Criar objetivo
-        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-          <Plus size={11} aria-hidden="true" />
-        </span>
+        criar atividade
       </button>
     </>
   );

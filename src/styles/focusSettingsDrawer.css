@@ -1,0 +1,59 @@
+.focus-settings-modal.dialog-drawer{width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;background:#1E1E1E;animation:new-focus-drawer-in .28s cubic-bezier(.22,1,.36,1);padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.focus-settings-modal.dialog-drawer h2{margin:0 0 18px;font-size:12px;font-weight:600;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));margin:0;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
+.focus-settings-modal.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.focus-settings-modal.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.focus-settings-modal.dialog-drawer .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings{border-color:#3a3a3a}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings legend,
+.focus-settings-modal.dialog-drawer .focus-presentation-settings p{color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-item{background:#232325}
+.focus-settings-modal.dialog-drawer .focus-settings-fields .nexo-welcome-neobrutalist-input{border:0;background:#2B2B2B;box-shadow:none;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-fields .nexo-welcome-neobrutalist-input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.focus-settings-modal.dialog-drawer .duration-stepper-value:focus-within{outline:0;box-shadow:none}
+.focus-settings-modal.dialog-drawer .duration-stepper-value input{border:0!important;outline:none!important;box-shadow:none!important}
+.focus-settings-modal.dialog-drawer .duration-stepper-value input:focus,
+.focus-settings-modal.dialog-drawer .duration-stepper-value input:focus-visible,
+.focus-settings-modal.dialog-drawer .duration-stepper-controls button:focus,
+.focus-settings-modal.dialog-drawer .duration-stepper-controls button:focus-visible{outline:none!important;box-shadow:none!important}
+.focus-settings-modal.dialog-drawer .focus-settings-actions button{border:0;background:#2B2B2B;box-shadow:none;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-actions button:nth-child(3){background:#EF4444;color:#fff}
+.focus-settings-modal.dialog-drawer .focus-settings-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:28px;padding-right:44px}
+.focus-settings-modal.dialog-drawer .focus-settings-header h2{margin:0 0 9px}
+.focus-settings-modal.dialog-drawer .focus-settings-header p{margin:0;color:#8A8A8E;font-size:10px;line-height:1.5}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings{flex:0 0 auto;margin:0;padding:0;border:0}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings>div{display:flex;gap:8px}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button{position:relative;width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;overflow:hidden}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button.selected{border-color:#ff8a4c;background:var(--color-accent);color:#121212;box-shadow:-2px 2px 0 #121212}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button::before{content:'';position:absolute;top:3px;left:3px;right:3px;height:9px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button>svg,.focus-settings-modal.dialog-drawer .focus-presentation-settings button>.focus-presentation-icon-box{position:relative;z-index:1}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:hover:not(:disabled){transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:active:not(:disabled){transform:translate(-2px,2px);box-shadow:0 0 0 #121212}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button span{display:none}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button .focus-presentation-icon-box{display:grid;width:16px;height:16px;place-items:center;border:0;border-radius:2px}
+.focus-settings-modal.dialog-drawer .focus-settings-list{gap:26px;margin:0 0 28px}
+.focus-settings-modal.dialog-drawer .focus-settings-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:0 0 26px;border-bottom:0;border-radius:0;background:transparent}
+.focus-settings-modal.dialog-drawer .focus-settings-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:16px}
+.focus-settings-modal.dialog-drawer .focus-settings-fields>label{display:block;grid-column:1 / -1;margin:0;color:#8A8A8E;font-size:12px;font-weight:600}
+.focus-settings-modal.dialog-drawer .focus-settings-fields>label:nth-child(2){grid-column:auto}
+.focus-settings-modal.dialog-drawer .focus-settings-duration-row{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;column-gap:12px;row-gap:7px;grid-column:auto;min-width:0;margin-top:0;padding-top:0}
+.focus-settings-modal.dialog-drawer .focus-settings-misc-preview{display:contents;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-misc-preview>span{flex:0 0 100%;margin:0;font-size:12px;font-weight:600}
+.focus-settings-modal.dialog-drawer .focus-settings-misc-preview>i{width:24px;height:24px;border-radius:4px;background:var(--focus-color)}
+.focus-settings-modal.dialog-drawer .focus-settings-misc-preview>svg{width:24px;height:24px;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-duration-row .focus-settings-actions{display:contents}
+.focus-settings-modal.dialog-drawer .focus-settings-duration-row .focus-settings-actions button{width:30px;min-width:30px;height:30px;margin:0}
+.focus-settings-modal.dialog-drawer .focus-settings-fields .duration-stepper-value input{height:30px;align-self:center;margin-right:4px;background:#1E1E1E;border-radius:12px;text-align:center}
+.focus-settings-modal.dialog-drawer .focus-settings-personalization{position:relative;isolation:isolate;grid-column:1 / -1;display:grid;gap:12px;width:100%;box-sizing:border-box;margin:20px 0 0;padding:0;background:transparent}
+.focus-settings-modal.dialog-drawer .focus-settings-personalization::before{position:absolute;z-index:-1;top:-18px;bottom:-18px;left:calc(-1 * max(24px,env(safe-area-inset-left)));width:100vw;background:transparent;content:''}
+.focus-settings-modal.dialog-drawer .focus-settings-personalization>span{color:#8A8A8E;font-size:12px;font-weight:600}
+.focus-settings-modal.dialog-drawer .focus-settings-colors,.focus-settings-modal.dialog-drawer .focus-settings-icon-options{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.focus-settings-modal.dialog-drawer .focus-settings-colors button{width:28px;height:28px;border:0;border-radius:4px;background:var(--focus-color);box-shadow:none}
+.focus-settings-modal.dialog-drawer .focus-settings-colors button.selected{outline:3px solid #ff9a61;outline-offset:2px}
+.focus-settings-modal.dialog-drawer .focus-settings-icon-options button{width:34px;height:34px;padding:0;border:0;border-radius:4px;background:#2B2B2B;color:#8A8A8E;box-shadow:none}
+.focus-settings-modal.dialog-drawer .focus-settings-icon-options button.selected{background:var(--color-accent);color:#121212}
+.focus-settings-modal.dialog-drawer .focus-settings-actions{margin:0;padding-top:28px;gap:12px}
+.focus-settings-modal.dialog-drawer .focus-settings-actions button{width:34px;min-width:34px;height:34px;padding:0;border-radius:4px}
+.focus-settings-modal.dialog-drawer .focus-settings-item>.wave-divider{grid-column:1 / -1;margin-top:8px;opacity:.2}
+.focus-settings-modal.dialog-drawer>.focus-settings-save{margin:20px 0 20px auto;color:#121212}
+.focus-settings-modal.dialog-drawer>.focus-settings-save:hover{color:#121212}

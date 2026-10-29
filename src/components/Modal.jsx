@@ -1,5 +1,5 @@
 import React from 'react';
-import { CaretDown, X } from '@phosphor-icons/react';
+import { ArrowDown, CaretDown, X } from '@phosphor-icons/react';
 
 export default function Modal({
   open,
@@ -23,7 +23,9 @@ export default function Modal({
           title={title ? `Fechar ${title}` : 'Fechar'}
           onClick={onClose}
         >
-          {closeIcon === 'caret'
+          {closeIcon === 'arrow-down'
+            ? <ArrowDown size={18} weight="bold" aria-hidden="true" />
+            : closeIcon === 'caret'
             ? <CaretDown size={15} aria-hidden="true" />
             : <X size={onboardingClose ? 14 : 20} />}
         </button>

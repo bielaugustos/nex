@@ -1067,7 +1067,7 @@ export default function Focus({ onNotice }) {
         title="Registrar sessão"
         onClose={discard}
         variant="drawer"
-        closeIcon="caret"
+        closeIcon="arrow-down"
         className="finish-session-drawer"
         onboardingClose={onboardingActive && welcomeSelection}
       >
@@ -1110,7 +1110,7 @@ export default function Focus({ onNotice }) {
         open={modal === 'focus-settings'}
         onClose={() => setModal('')}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="caret"
+        closeIcon="arrow-down"
         className="focus-settings-modal"
       >
         <FocusSettingsDialog
@@ -1136,7 +1136,7 @@ export default function Focus({ onNotice }) {
         open={modal === 'new-goal'}
         onClose={() => { setGoalCreated(false); setModal(''); }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="caret"
+        closeIcon="arrow-down"
         className="goal-create-modal"
       >
         {goalCreated ? (

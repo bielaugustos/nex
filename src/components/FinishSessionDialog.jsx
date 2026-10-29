@@ -20,34 +20,34 @@ export default function FinishSessionDialog({
 
   return (
     <>
-      <h2>Registrar sessão</h2>
+      <h2>registrar sessão</h2>
       <p className="finish-session-summary">
         <span>{Math.floor(seconds / 60)}m {String(seconds % 60).padStart(2, '0')}s realizados</span>
         <span aria-hidden="true">·</span>
         <strong style={{ '--session-goal-color': goalColor }}>{goal || 'Sem objetivo'}</strong>
         <span aria-hidden="true">·</span>
-        <span>Modo {mode || 'Foco profundo'}</span>
+        <span>modo {mode || 'foco profundo'}</span>
       </p>
       <label>
-        Título
+        título
         <input
           className="nexo-welcome-neobrutalist-input"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="Conhecer o aplicativo"
+          placeholder="conhecer o aplicativo"
         />
       </label>
       <label>
-        Reflexão
+        reflexão
         <textarea
           className="nexo-welcome-neobrutalist-input"
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
-          placeholder="Como foi sua concentração?"
+          placeholder="como foi sua concentração?"
         />
       </label>
       <fieldset className="rating">
-        <legend>Avaliação {requireRating ? "· obrigatória para concluir a introdução" : ""}</legend>
+        <legend>avaliação {requireRating ? "· obrigatória para concluir a introdução" : ""}</legend>
         <div className="rating-options">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -70,8 +70,13 @@ export default function FinishSessionDialog({
         </div>
       </fieldset>
       <div className="session-actions">
-        <button className="secondary focus-settings-save" onClick={onDiscard}>
-          <ArrowCounterClockwise size={16} /> Descartar Sessão
+        <button
+          className="secondary focus-settings-save"
+          onClick={() => {
+            if (window.confirm('Deseja descartar esta sessão?')) onDiscard();
+          }}
+        >
+          descartar sessão <ArrowCounterClockwise size={16} />
         </button>
         <button
           className="primary start focus-settings-save"
