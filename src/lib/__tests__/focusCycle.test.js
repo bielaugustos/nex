@@ -49,6 +49,11 @@ describe('ciclos de foco e descanso', () => {
     });
   });
 
+  it('limita a sequência a dez focos', () => {
+    expect(normalizeRoutine({ ...ROUTINE_PRESETS.classic, focusCount: 10 }).focusCount).toBe(10);
+    expect(() => normalizeRoutine({ ...ROUTINE_PRESETS.classic, focusCount: 11 })).toThrow();
+  });
+
   it('permite iniciar apenas o descanso pendente e consumível', () => {
     const cycle = {
       enabled: true,

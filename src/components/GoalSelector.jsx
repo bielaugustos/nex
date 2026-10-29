@@ -21,23 +21,25 @@ export default function GoalSelector({ goals, goal, onSelect, onNewGoal, onManag
   return (
     <div className="goal-selector">
       <div className="goal-title">
-        <h3>atividades</h3>
+        <div className="goal-heading">
+          <h3>atividades</h3>
+          {hasPagination && (
+            <button
+              type="button"
+              className="goal-page-next-button"
+              aria-label="Próxima página de objetivos"
+              title="Próxima página"
+              onClick={() => setPage((current) => (current + 1) % pages)}
+            >
+              <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <button type="button" onClick={onManageGoals} aria-label="Ajustar objetivos" title="Ajustar objetivos">
           <Gear size={16} />
         </button>
       </div>
-      <div className={hasPagination ? 'goal-pagination' : undefined}>
-        {hasPagination && (
-          <button
-            type="button"
-            className="goal-page-next-button"
-            aria-label="Próxima página de objetivos"
-            title="Próxima página"
-            onClick={() => setPage((current) => (current + 1) % pages)}
-          >
-            <ArrowRight size={14} weight="bold" aria-hidden="true" />
-          </button>
-        )}
+      <div className="goal-pagination">
         <div className="chips centered">
           {visibleGoals.map((item) => {
             const isActive = goal === item.name;

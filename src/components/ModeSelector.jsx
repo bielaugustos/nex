@@ -44,28 +44,30 @@ export default function ModeSelector({
   return (
     <>
       <div className="focus-modes-title">
-        <h3>
-          modos de foco
-          {selectedDurationLabel && (
-            <span className="mode-section-duration">· {selectedDurationLabel}</span>
+        <div className="focus-modes-heading">
+          <h3>
+            modos de foco
+            {selectedDurationLabel && (
+              <span className="mode-section-duration">· {selectedDurationLabel}</span>
+            )}
+          </h3>
+          {hasPagination && (
+            <button
+              type="button"
+              className="mode-page-next-button"
+              aria-label="Próxima página de modos de foco"
+              title="Próxima página"
+              onClick={() => setPage((current) => (current + 1) % pages)}
+            >
+              <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            </button>
           )}
-        </h3>
+        </div>
         <button type="button" onClick={onManageModes} aria-label="Ajustar modos de foco" title="Ajustar modos de foco">
           <Gear size={16} />
         </button>
       </div>
-      <div className={hasPagination ? 'mode-grid-pagination' : undefined}>
-        {hasPagination && (
-          <button
-            type="button"
-            className="mode-page-next-button"
-            aria-label="Próxima página de modos de foco"
-            title="Próxima página"
-            onClick={() => setPage((current) => (current + 1) % pages)}
-          >
-            <ArrowRight size={14} weight="bold" aria-hidden="true" />
-          </button>
-        )}
+      <div className="mode-grid-pagination">
         <div className="mode-grid">
           {[...visibleModes, 'Novo'].map((m) => {
             const Icon = focusIcons[modeIcons[m]] || modeIcons[m] || defaultModeIcons[m] || Plus;

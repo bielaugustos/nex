@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import '../styles/onboarding31_1.css';
 import {
-  CaretDown, Microphone, Pause, PencilSimple, Play, NotePencil, Plus, Check, Trash,
+  ArrowCounterClockwise, ArrowRight, Coffee, Microphone, Pause, PencilSimple, Play, Stop, NotePencil, Plus, Check, Trash,
 } from '@phosphor-icons/react';
 import FocusPlanner from '../components/FocusPlanner.jsx';
 import ModeSelector from '../components/ModeSelector';
@@ -16,6 +17,8 @@ import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
 import CycleStepper from '../components/CycleStepper';
 import CycleRoutineDialog from '../components/CycleRoutineDialog';
+import FocusPagination from '../components/FocusPagination.jsx';
+import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import {
@@ -32,6 +35,13 @@ const defaultGoals = [
 const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
+const cyclePresetKeys = ['classic', 'extended', 'regular'];
+
+const formatRoutineSummary = (routine) => (
+  `${routine.focusMinutes}min foco · ${routine.shortBreakMinutes}min pausa curta · ${
+    routine.longBreakMinutes ? `${routine.longBreakMinutes}min pausa longa` : 'sem pausa longa'
+  }`
+);
 
 function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
   const pendingRule = pendingRules[0];
@@ -84,7 +94,6 @@ export default function Focus({ onNotice }) {
     customRoutines,
     saveCustomRoutine,
     deleteCustomRoutine,
-    duplicateCustomRoutine,
     startFocusTimer,
     pauseFocusTimer,
     resetFocusTimer,
@@ -135,9 +144,9 @@ export default function Focus({ onNotice }) {
   const [editingRoutine, setEditingRoutine] = useState(null);
   const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
-  const [cycleExpanded, setCycleExpanded] = useState(false);
-  const [routineSelectOpen, setRoutineSelectOpen] = useState(false);
-  const routineSelectRef = useRef(null);
+  const [planningEnabled, setPlanningEnabled] = useState(false);
+  const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
+  const [cycleModePage, setCycleModePage] = useState(0);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
 
   useEffect(() => {
@@ -164,21 +173,31 @@ export default function Focus({ onNotice }) {
       : colors[activeMode] || lastFocusSelection?.focusColor || '#ff7015');
 
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
-  const cycleIsCollapsed = !cycleExpanded;
+  const cycleIsCollapsed = false;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
-  const toggleCycleExpanded = () => {
-    setCycleExpanded((expanded) => !expanded);
-    requestAnimationFrame(() => {
-      cycleControlsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  };
+  const cycleLibraryItems = [
+    ...cyclePresetKeys.map((preset) => ({ ...ROUTINE_PRESETS[preset], id: preset, preset })),
+    ...customRoutines.map((item) => ({ ...item, preset: `custom:${item.id}` })),
+  ];
+  const cycleModeItems = [
+    ...cycleLibraryItems,
+    { id: 'new', label: 'Novo', preset: 'new' },
+  ];
+  const cycleModePageSize = 4;
+  const cycleModePages = Math.max(1, Math.ceil(cycleModeItems.length / cycleModePageSize));
+  const visibleCycleModes = cycleModeItems.slice(
+    cycleModePage * cycleModePageSize,
+    (cycleModePage + 1) * cycleModePageSize,
+  );
 
-  const getRoutineLabel = (preset) => {
-    if (preset === 'classic') return 'Clássica · 25 / 5 / 15 (4 focos)';
-    if (preset === 'extended') return 'Profunda · 50 / 10 / 20 (3 focos)';
-    const custom = customRoutines.find((item) => item.id === preset.slice(7));
-    return custom ? `${custom.name} · ${custom.focusMinutes} / ${custom.shortBreakMinutes} / ${custom.longBreakMinutes} (${custom.focusCount} focos)` : '';
-  };
+  useEffect(() => {
+    setCycleModePage((current) => Math.min(current, cycleModePages - 1));
+  }, [cycleModePages]);
+
+  useEffect(() => {
+    const activeIndex = cycleModeItems.findIndex((item) => item.preset === cycle.preset);
+    if (activeIndex >= 0) setCycleModePage(Math.floor(activeIndex / cycleModePageSize));
+  }, [cycle.preset, customRoutines.length]);
 
   useEffect(() => {
     if (!onboardingActive || welcome?.status !== 'running' || welcomeSelection) return;
@@ -199,14 +218,6 @@ export default function Focus({ onNotice }) {
     timerFocusRef.current.focus({ preventScroll: true });
     timerFocusRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [focusTimer.running]);
-
-  useEffect(() => {
-    if (isSessionActive) setCycleExpanded(false);
-  }, [isSessionActive]);
-
-  useEffect(() => {
-    if (!cycle.enabled) setCycleExpanded(false);
-  }, [cycle.enabled]);
 
   useEffect(() => {
     if (cycle.pendingBreak && !isSessionActive && !isBreak && plannedBreakRef.current) {
@@ -447,22 +458,6 @@ export default function Focus({ onNotice }) {
     };
   }, [durationOpen]);
 
-  useEffect(() => {
-    if (!routineSelectOpen) return undefined;
-    const closeOnOutsidePress = (event) => {
-      if (!routineSelectRef.current?.contains(event.target)) setRoutineSelectOpen(false);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setRoutineSelectOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePress);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsidePress);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [routineSelectOpen]);
-
   const complete = () => {
     if (onboardingActive && welcomeSelection && rating == null) return;
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
@@ -679,7 +674,11 @@ export default function Focus({ onNotice }) {
           >
             {focusTimer.running ? (
               <React.Fragment>
-                {isBreak ? 'Pausar descanso' : 'Pausar Sessão'} <span className="start-icon"><Pause size={19} /></span>
+                {isBreak ? 'Pausar descanso' : (
+                  <React.Fragment>
+                    Pausar Sessão <span className="start-icon"><Pause size={19} /></span>
+                  </React.Fragment>
+                )}
               </React.Fragment>
             ) : focusTimer.paused ? (
               <React.Fragment>
@@ -687,18 +686,29 @@ export default function Focus({ onNotice }) {
               </React.Fragment>
             ) : (
               <React.Fragment>
-                  Iniciar foco
+                  {cycle.enabled ? 'Iniciar ciclo' : 'Iniciar foco'}
               </React.Fragment>
             )}
           </button>
           <button
             type="button"
-            className="start-play-button"
+            className="start-play-button focus-play-button"
             aria-label="Reproduzir foco"
             title="Reproduzir foco"
           >
             <Play size={14} weight="fill" aria-hidden="true" />
           </button>
+          {isBreak && (
+            <button
+              type="button"
+              className="start-play-button cycle-break-stop-button"
+              aria-label="Encerrar descanso"
+              title="Encerrar descanso"
+              onClick={() => endBreak()}
+            >
+              <Stop size={14} weight="fill" aria-hidden="true" />
+            </button>
+          )}
         </div>
         <SessionHistorySummary sessions={sessions} goals={allGoals} />
         <div className="focus-widget-ghosts" aria-hidden="true">
@@ -722,63 +732,13 @@ export default function Focus({ onNotice }) {
         </button>
       )}
 
+      {cyclePortalTarget && createPortal((<>
       {(!isSessionActive || cycle.enabled) && !(isBreak && isSessionActive) && (
         <section
           ref={cycleControlsRef}
           className={`cycle-controls${cycleIsCollapsed ? ' is-collapsed' : ''}${isBreak ? ' is-break' : ''}`}
           aria-label="Ciclos"
         >
-        <div className="cycle-controls-toggle">
-          <span>
-            Ciclos
-            {cycle.enabled
-              ? ` · ${routine.name || routine.label || 'Rotina'} · ${cycle.completedFocus || 0}/${routine.focusCount}`
-              : ' · Desativados'}
-          </span>
-          <div className="cycle-controls-actions">
-            {!isBreak && (
-              <button
-                type="button"
-                className="cycle-dropdown-toggle"
-                aria-label={cycleIsCollapsed ? 'Expandir configurações de ciclos' : 'Recolher configurações de ciclos'}
-                aria-expanded={!cycleIsCollapsed}
-                aria-controls="nexo-cycle-details"
-                onClick={toggleCycleExpanded}
-              >
-                <CaretDown size={17} weight="bold" />
-              </button>
-            )}
-            {!isSessionActive ? (
-              <label className="cycle-toggle-label">
-                <input
-                  className="cycle-toggle-input"
-                  type="checkbox"
-                  checked={cycle.enabled}
-                  disabled={isBreak}
-                  onChange={(event) => {
-                    const enabled = event.target.checked;
-                    configureCycle({
-                      enabled,
-                      ...(enabled
-                        ? {
-                          routine,
-                          preset: cycle.preset || 'classic',
-                        }
-                        : {}),
-                    });
-                    if (enabled) {
-                      setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
-                      setCycleExpanded(true);
-                    }
-                  }}
-                />
-                <span className="cycle-toggle" aria-hidden="true">
-                  <span />
-                </span>
-              </label>
-            ) : null}
-          </div>
-        </div>
         {cycle.enabled && !isBreak && (
           <div
             id="nexo-cycle-details"
@@ -786,177 +746,140 @@ export default function Focus({ onNotice }) {
             aria-hidden={cycleIsCollapsed}
             inert={cycleIsCollapsed ? '' : undefined}
           >
-            <label className="cycle-model-field">
-              Modelo de rotina
-              <div
-                ref={routineSelectRef}
-                className={`nexo-welcome-select${routineSelectOpen ? ' is-open' : ''}`}
-              >
-                <button
-                  className="nexo-welcome-select-trigger"
-                  type="button"
-                  aria-haspopup="listbox"
-                  aria-expanded={routineSelectOpen}
-                  disabled={isSessionActive || cycle.pendingBreak}
-                  onClick={() => setRoutineSelectOpen((open) => !open)}
-                >
-                  {getRoutineLabel(cycle.preset || 'classic')}
-                </button>
-                <div
-                  className={`nexo-welcome-select-menu${routineSelectOpen ? ' is-visible' : ''}`}
-                  role="listbox"
-                  aria-labelledby="routine-selector"
-                >
-                  {(() => {
-                    const currentCustomId = (cycle.preset || '').startsWith('custom:') ? (cycle.preset || '').slice(7) : null;
-                    const currentCustomRoutine = currentCustomId ? customRoutines.find((item) => item.id === currentCustomId) : null;
-                    const options = [
-                      { value: 'classic', label: 'Clássica · 25 / 5 / 15 (4 focos)' },
-                      { value: 'extended', label: 'Profunda · 50 / 10 / 20 (3 focos)' },
-                    ];
-                    if (currentCustomRoutine) {
-                      options.push({
-                        value: `custom:${currentCustomRoutine.id}`,
-                        label: `${currentCustomRoutine.name} · ${currentCustomRoutine.focusMinutes} / ${currentCustomRoutine.shortBreakMinutes} / ${currentCustomRoutine.longBreakMinutes} (${currentCustomRoutine.focusCount} focos)`,
-                      });
-                    }
-                    return options;
-                  })().map(({ value, label }) => (
+            <div className="cycle-mode-section">
+              <div className="cycle-mode-heading">
+                <div className="cycle-mode-heading-title">
+                  <strong>modos de ciclos</strong>
+                  {cycleModePages > 1 && (
                     <button
-                      key={value}
+                      type="button"
+                      className="cycle-mode-page-next-button"
+                      aria-label="Próxima página de modos de ciclos"
+                      title="Próxima página"
+                      onClick={() => setCycleModePage((current) => (current + 1) % cycleModePages)}
+                    >
+                      <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <span>• {routine.focusMinutes}min | {routine.shortBreakMinutes}min | {routine.longBreakMinutes}min ({routine.focusCount} atividades)</span>
+              </div>
+              <div className="cycle-mode-pagination">
+                <div className="cycle-mode-options" role="listbox" aria-label="Modos de ciclos">
+                {visibleCycleModes.map((option) => {
+                  const selected = cycle.preset === option.preset;
+                  const isNew = option.preset === 'new';
+                  return (
+                    <button
+                      key={option.id}
                       type="button"
                       role="option"
-                      aria-selected={value === (cycle.preset || 'classic')}
-                      className={value === (cycle.preset || 'classic') ? 'is-selected' : ''}
-                      tabIndex={-1}
+                      aria-selected={selected}
+                      className={`cycle-mode-option${selected ? ' is-selected' : ''}${isNew ? ' is-new' : ''}`}
+                      disabled={isSessionActive || cycle.pendingBreak || (cycle.enabled && (cycle.completedFocus || 0) > 0)}
                       onClick={() => {
-                        const preset = value;
-                        const chosen = preset.startsWith('custom:')
-                          ? customRoutines.find((item) => item.id === preset.slice(7))
-                          : ROUTINE_PRESETS[preset];
-                        if (!chosen) return;
+                        if (isNew) {
+                          setRoutineError('');
+                          setEditingRoutine({
+                            name: '',
+                            focusMinutes: 25,
+                            shortBreakMinutes: 5,
+                            longBreakMinutes: 15,
+                            focusCount: 4,
+                          });
+                          return;
+                        }
+                        const selectedRoutine = option;
                         configureCycle({
-                          preset,
-                          routine: chosen,
+                          preset: selectedRoutine.preset,
+                          routine: selectedRoutine,
                           completedFocus: 0,
                           pendingBreak: false,
                         });
-                        setFocusTimerDuration(chosen.focusMinutes * 60);
-                        setRoutineSelectOpen(false);
+                        setFocusTimerDuration(selectedRoutine.focusMinutes * 60);
                       }}
                     >
-                      {label}
+                      <span>
+                        {isNew ? <><Plus size={16} aria-hidden="true" /> novo</> : (option.name || option.label).toLowerCase()}
+                      </span>
                     </button>
-                  ))}
+                  );
+                })}
                 </div>
+                <FocusPagination
+                  pages={cycleModePages}
+                  page={cycleModePage}
+                  onChange={setCycleModePage}
+                  label="Paginação dos modos de ciclos"
+                />
               </div>
-            </label>
-            <div className="cycle-routine-actions">
-              <button
-                type="button"
-                className="primary nexo-welcome-neobrutalist-button"
-                disabled={isSessionActive || cycle.pendingBreak}
-                onClick={() => {
-                  setRoutineError('');
-                  setEditingRoutine({
-                    name: '',
-                    focusMinutes: 25,
-                    shortBreakMinutes: 5,
-                    longBreakMinutes: 15,
-                    focusCount: 4,
-                  });
-                }}
-              >
-                Nova rotina
-                <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-                  <Plus size={11} aria-hidden="true" />
-                </span>
-              </button>
-              {cycle.preset?.startsWith('custom:') && (
-                <>
-                  <button
-                    type="button"
-                    className="primary nexo-welcome-neobrutalist-button cycle-delete-routine-button"
-                    disabled={isSessionActive || cycle.pendingBreak}
-                    onClick={() => {
-                      if (window.confirm('Excluir esta rotina personalizada?')) {
-                        deleteCustomRoutine(cycle.preset.slice(7));
-                      }
-                    }}
-                  >
-                    Excluir rotina
-                    <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-                      <Trash size={11} aria-hidden="true" />
-                    </span>
-                  </button>
-                </>
-              )}
             </div>
+            <WaveDivider color="#1e1e1e" waves={18} amplitude={9} strokeWidth={2} />
             <section className="cycle-routine-library" aria-label="Biblioteca de rotinas">
               <div className="cycle-routine-library-heading">
-                <strong>Biblioteca de rotinas</strong>
-                <span>{customRoutines.length}</span>
+                <strong>biblioteca de ciclos</strong>
+                <span>{cycleLibraryItems.length}</span>
               </div>
-              {customRoutines.length === 0 ? (
-                <p className="cycle-routine-empty">Você ainda não criou rotinas personalizadas.</p>
+              {cycleLibraryItems.length === 0 ? (
+                <p className="cycle-routine-empty">Você ainda não criou rotinas.</p>
               ) : (
                 <div className="cycle-routine-list">
-                  {customRoutines.map((item) => (
-                    <article className="cycle-routine-card" key={item.id}>
+                  {cycleLibraryItems.map((item) => (
+                    <article
+                      className={`cycle-routine-card${cycle.preset === item.preset ? ' is-selected' : ''}`}
+                      key={item.id}
+                    >
                       <div className="cycle-routine-card-heading">
-                        <strong>{item.name}</strong>
-                        {cycle.preset === `custom:${item.id}` && (
+                        {cycle.preset === item.preset && (
                           <span className="cycle-routine-in-use" aria-label="Em uso" title="Em uso" />
                         )}
+                        <strong>{(item.name || item.label).toLowerCase()}</strong>
                       </div>
                       <p>
-                        {item.focusMinutes} min foco · {item.shortBreakMinutes} min pausa curta ·{' '}
-                        {item.longBreakMinutes} min pausa longa · {item.focusCount} focos
+                        {formatRoutineSummary(item)} · {item.focusCount} atividades
                       </p>
-                      <div className="cycle-routine-card-actions">
-                        <button
-                          type="button"
-                          className="primary nexo-welcome-neobrutalist-button cycle-library-use-button"
-                          disabled={isSessionActive || cycle.pendingBreak}
-                          onClick={() => {
-                            configureCycle({
-                              preset: `custom:${item.id}`,
-                              routine: item,
-                              completedFocus: 0,
-                              pendingBreak: false,
-                            });
-                            setFocusTimerDuration(item.focusMinutes * 60);
-                          }}
-                        >
-                          Usar
-                        </button>
-                        <button
-                          type="button"
-                          className="primary nexo-welcome-neobrutalist-button cycle-library-use-button"
-                          disabled={isSessionActive || cycle.pendingBreak}
-                          onClick={() => {
-                            setRoutineError('');
-                            setEditingRoutine({ ...item });
-                          }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          className="primary nexo-welcome-neobrutalist-button cycle-library-use-button"
-                          disabled={isSessionActive || cycle.pendingBreak}
-                          onClick={() => {
-                            try {
-                              duplicateCustomRoutine(item.id);
+                      {cycle.preset === item.preset && (
+                        <div className="cycle-routine-card-actions rule-entry-actions">
+                          <button
+                            type="button"
+                            aria-label={`Editar rotina ${item.name || item.label}`}
+                            title="Editar rotina"
+                            disabled={isSessionActive || cycle.pendingBreak}
+                            onClick={() => {
                               setRoutineError('');
-                            } catch (error) {
-                              setRoutineError(error.message);
-                            }
-                          }}
-                        >
-                          Duplicar
-                        </button>
-                      </div>
+                              setEditingRoutine({
+                                ...item,
+                                name: item.name || item.label,
+                                id: item.preset.startsWith('custom:') ? item.id : undefined,
+                              });
+                            }}
+                          >
+                            <PencilSimple size={18} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="entry-action-delete"
+                            aria-label={`Remover rotina ${item.name || item.label}`}
+                            title="Remover rotina"
+                            disabled={isSessionActive || cycle.pendingBreak || !item.preset.startsWith('custom:')}
+                            onClick={() => {
+                              if (!item.preset.startsWith('custom:')) return;
+                              if (!window.confirm('Excluir esta rotina personalizada?')) return;
+                              deleteCustomRoutine(item.id);
+                              configureCycle({
+                                enabled: true,
+                                preset: 'classic',
+                                routine: ROUTINE_PRESETS.classic,
+                                completedFocus: 0,
+                                pendingBreak: false,
+                              });
+                              setFocusTimerDuration(ROUTINE_PRESETS.classic.focusMinutes * 60);
+                            }}
+                          >
+                            <Trash size={18} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
                     </article>
                   ))}
                 </div>
@@ -965,37 +888,18 @@ export default function Focus({ onNotice }) {
                 <p className="cycle-routine-error" role="alert">{routineError}</p>
               )}
             </section>
+            <WaveDivider color="#F97316" waves={18} amplitude={9} strokeWidth={2} />
             <CycleStepper
               value={routine.focusCount}
               completed={cycle.completedFocus || 0}
               dots={routine.focusCount}
+              nextBreakMinutes={plannedBreakMinutes(cycle)}
               disabled={isSessionActive || cycle.pendingBreak}
             />
-            {cycle.pendingBreak && !isSessionActive && (
-              <p className="cycle-next-break">
-                Próximo descanso: <strong>{plannedBreakMinutes(cycle)} min</strong>
-              </p>
-            )}
-            {!isSessionActive && !cycle.pendingBreak && (cycle.completedFocus || 0) > 0 && (
-              <button type="button" className="secondary cycle-reset-button" onClick={resetRoutineProgress}>
-                Reiniciar contagem da rotina
-              </button>
-            )}
           </div>
         )}
         {isBreak && <p className="cycle-break-message">Descanso em andamento. Você decide quando iniciar o próximo foco.</p>}
         </section>
-      )}
-
-      {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
-        <button
-          ref={plannedBreakRef}
-          type="button"
-          className="primary cycle-break-start"
-          onClick={startPlannedBreak}
-        >
-          Iniciar descanso planejado
-        </button>
       )}
 
       {isBreak && (
@@ -1019,8 +923,9 @@ export default function Focus({ onNotice }) {
           </div>
         </section>
       )}
+      </>), cyclePortalTarget)}
 
-      <div hidden={isSessionActive}>
+      <div hidden={isSessionActive || !planningEnabled}>
         <FocusPlanner
           items={planItems}
           setItems={setPlanItems}
@@ -1061,9 +966,73 @@ export default function Focus({ onNotice }) {
           onManageGoals={() => setModal('goal-settings')}
         />
 
+        {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
+          <button
+            ref={plannedBreakRef}
+            type="button"
+            className="primary start cycle-break-start"
+            onClick={startPlannedBreak}
+          >
+            Iniciar descanso planejado • {plannedBreakMinutes(cycle)}min
+            <Coffee size={16} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+        {cycle.enabled && !isBreak && !isSessionActive && (cycle.completedFocus || 0) > 0 && (
+          <button
+            type="button"
+            className="primary start cycle-break-start cycle-reset-cycle-button"
+            onClick={resetRoutineProgress}
+          >
+            reiniciar contagem de ciclos
+            <ArrowCounterClockwise size={16} weight="bold" aria-hidden="true" />
+          </button>
+        )}
+
+        <div className="focus-feature-cards" aria-label="Recursos de foco">
+          <article className="focus-feature-card">
+            <span>ciclos</span>
+            {cycle.completedFocus > 0 && (
+              <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
+            )}
+            <label className="ios-focus-toggle">
+              <input
+                type="checkbox"
+                checked={cycle.enabled}
+                disabled={isSessionActive || isBreak}
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  configureCycle({
+                    enabled,
+                    ...(enabled ? {
+                      routine,
+                      preset: cycle.preset || 'classic',
+                    } : {}),
+                  });
+                  if (enabled) {
+                    setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
+                  }
+                }}
+              />
+              <span aria-hidden="true"><i /></span>
+            </label>
+          </article>
+          <article className="focus-feature-card">
+            <span>planejamento</span>
+            <label className="ios-focus-toggle">
+              <input
+                type="checkbox"
+                checked={planningEnabled}
+                onChange={(event) => setPlanningEnabled(event.target.checked)}
+              />
+              <span aria-hidden="true"><i /></span>
+            </label>
+          </article>
+        </div>
+
         {!isSessionActive && !isBreak && (
           <label
             className="focus-coming-soon-input"
+            hidden
             onClick={() => onNotice({
               title: 'Em desenvolvimento',
               message: 'Em desenvolvimento',
@@ -1081,6 +1050,7 @@ export default function Focus({ onNotice }) {
             </span>
           </label>
         )}
+        <div ref={setCyclePortalTarget} className="focus-cycle-placement" />
 
         {focusTimer.elapsed > 0 && !focusTimer.running && !focusTimer.paused && (
           <button className="link-center" onClick={() => setModal('finish')}>

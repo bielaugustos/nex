@@ -21,6 +21,13 @@ export const ROUTINE_PRESETS = Object.freeze({
     longBreakMinutes: 20,
     focusCount: 3,
   },
+  regular: {
+    label: 'Regular',
+    focusMinutes: 20,
+    shortBreakMinutes: 5,
+    longBreakMinutes: 0,
+    focusCount: 3,
+  },
 });
 
 export function normalizeRoutine(input = ROUTINE_PRESETS.classic) {
@@ -33,7 +40,7 @@ export function normalizeRoutine(input = ROUTINE_PRESETS.classic) {
     focusMinutes: 480,
     shortBreakMinutes: 60,
     longBreakMinutes: 60,
-    focusCount: 12,
+    focusCount: 10,
   };
   if (Object.entries(result).some(([key, value]) => (
     !Number.isInteger(value) || value < (key === 'focusMinutes' || key === 'focusCount' ? 1 : 0) || value > limits[key]

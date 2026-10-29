@@ -41,7 +41,7 @@ export default function CycleRoutineDialog({
           ['focusMinutes', 'Foco (minutos)', 1, 480],
           ['shortBreakMinutes', 'Descanso curto (minutos; 0 = sem pausa)', 0, 60],
           ['longBreakMinutes', 'Descanso longo (minutos; 0 = sem pausa)', 0, 60],
-          ['focusCount', 'Focos por sequência', 1, 12],
+          ['focusCount', 'Focos por sequência', 1, 10],
         ].map(([key, label, min, max]) => (
           <label key={key}>
             {label}

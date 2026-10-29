@@ -25,8 +25,8 @@ export default function CycleStepper({
   min = 0,
   max = 7,
   dots = 7,
-  label = 'Progresso da rotina',
-  totalLabel = 'focos concluídos',
+  label = 'progresso atual',
+  nextBreakMinutes = null,
   showControls = Boolean(onChange),
   disabled = false,
 }) {
@@ -43,10 +43,10 @@ export default function CycleStepper({
       <div className="cycle-stepper-preview">
         <span id="cycles-label" className="cycle-stepper-label">{label}</span>
         <div className="cycle-stepper-progress">
-          <strong>{completed}</strong>
-          <span>{totalLabel}</span>
+          <strong>{completed} {completed === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</strong>
           <small>
-            Sequência {value ? `${sequenceCompleted}/${sequenceLength}` : 'desativada'}
+            • sequência {value ? `${sequenceCompleted}/${sequenceLength}` : 'desativada'}
+            {nextBreakMinutes != null ? ` • próximo descanso ${nextBreakMinutes}min` : ''}
           </small>
         </div>
         <div role="group" aria-labelledby="cycles-label" className="cycle-stepper-dots">
