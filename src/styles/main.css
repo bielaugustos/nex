@@ -1124,7 +1124,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-routine-card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .cycle-routine-card-actions .secondary{min-height:30px;margin:0;padding:6px 3px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text-secondary);font-size:9px;align-items:center;justify-content:center;text-align:center}
 .cycle-routine-card-actions .secondary:hover:not(:disabled){border-color:var(--color-accent);color:var(--color-text)}
-.cycle-stepper{width:100%;min-height:64px;margin:0;padding:13px 14px;display:flex;align-items:center;justify-content:center;gap:14px;background:transparent;border:0;border-radius:17px;color:#fff;font-family:var(--font-family);font-weight:800}
+.cycle-stepper{width:100%;min-height:64px;margin:0;display:flex;align-items:center;justify-content:center;gap:14px;background:transparent;border:0;border-radius:17px;color:#fff;font-family:var(--font-family);font-weight:800}
 .cycle-stepper-preview{min-width:0;width:100%;display:grid;gap:8px}
 .cycle-stepper-label{font-size:10px;font-weight:800;letter-spacing:.4px;color:#fff;text-transform:uppercase}
 .cycle-stepper-progress{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
@@ -1192,8 +1192,8 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-routine-card-actions .cycle-library-delete-button{background:#ef4444!important;color:#fff!important}
 .cycle-routine-card-actions .cycle-library-delete-button:hover{background:#dc2626!important;color:#fff!important}
 .wave-divider{display:block;width:100vw;height:28px;margin:0 0 0 calc(50% - 50vw);overflow:visible}
-.cycle-stepper{box-sizing:border-box;width:min(327px,100%);min-height:0;margin:0;padding:28px 0 20px;display:grid;gap:18px;background:transparent;border-radius:0;color:var(--color-text);font-family:'DM Sans',sans-serif;font-weight:400}
-.cycle-stepper-preview{width:100%;margin:0;padding:0;gap:12px}
+.cycle-stepper{box-sizing:border-box;justify-self:start;justify-items:start;width:100%!important;max-width:none;min-height:0;margin:0!important;gap:18px;background:transparent;border-radius:0;color:var(--color-text);font-family:'DM Sans',sans-serif;font-weight:400;text-align:left}
+.cycle-stepper-preview{width:100%;margin:0!important;padding:0!important;gap:12px}
 .cycle-stepper-label,.cycle-stepper-progress,.cycle-stepper-dots{margin-left:0;margin-right:0;padding-left:0;padding-right:0;text-align:left}
 .cycle-stepper-label{font-size:12px;font-weight:600;letter-spacing:0;color:var(--color-text-secondary);text-transform:none}
 .cycle-stepper-progress{display:grid;grid-template-columns:1fr;align-items:start;gap:4px;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:400}
