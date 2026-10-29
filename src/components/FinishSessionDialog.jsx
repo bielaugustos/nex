@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ArrowCounterClockwise, Star } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Star } from '@phosphor-icons/react';
 
 export default function FinishSessionDialog({
   elapsed,
@@ -74,14 +74,11 @@ export default function FinishSessionDialog({
           <ArrowCounterClockwise size={16} /> Descartar Sessão
         </button>
         <button
-          className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+          className="primary start focus-settings-save"
           onClick={onSave}
           disabled={requireRating && rating == null}
         >
-          Salvar em Notas
-          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-            <Check size={11} aria-hidden="true" />
-          </span>
+          salvar em notas
         </button>
       </div>
     </>

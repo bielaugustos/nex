@@ -836,7 +836,9 @@ export default function Focus({ onNotice }) {
                         <strong>{(item.name || item.label).toLowerCase()}</strong>
                       </div>
                       <p>
-                        {formatRoutineSummary(item)} · {item.focusCount} atividades
+                        {formatRoutineSummary(item)}
+                        <br />
+                        · {item.focusCount} atividades
                       </p>
                       {cycle.preset === item.preset && (
                         <div className="cycle-routine-card-actions rule-entry-actions">
@@ -1067,6 +1069,7 @@ export default function Focus({ onNotice }) {
         onClose={discard}
         variant="drawer"
         closeIcon="caret"
+        className="finish-session-drawer"
         onboardingClose={onboardingActive && welcomeSelection}
       >
         <PendingRulePrompt

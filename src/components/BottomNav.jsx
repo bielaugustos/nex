@@ -34,7 +34,7 @@ export default function BottomNav({ tab, setTab }) {
             onClick={() => setTab(name)}
           >
             <Icon size={19} aria-hidden="true" />
-            <span>{name}</span>
+            <span>{name.toLocaleLowerCase('pt-BR')}</span>
           </button>
         ))}
       </nav>

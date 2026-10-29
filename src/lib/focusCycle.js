@@ -8,14 +8,14 @@ export function breakSeconds(minutes) {
 
 export const ROUTINE_PRESETS = Object.freeze({
   classic: {
-    label: 'Clássica',
+    label: 'Clássico',
     focusMinutes: 25,
     shortBreakMinutes: 5,
     longBreakMinutes: 15,
     focusCount: 4,
   },
   extended: {
-    label: 'Profunda',
+    label: 'Profundo',
     focusMinutes: 50,
     shortBreakMinutes: 10,
     longBreakMinutes: 20,
