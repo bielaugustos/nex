@@ -30,13 +30,16 @@ export default function SessionHistorySummary({ sessions, goals }) {
 
   return (
     <p className="session-history-line" aria-label="Último foco registrado">
-      <span>foco registrado</span>
+      <span className="session-history-label">foco registrado</span>
       <i aria-hidden="true">•</i>
-      <span style={{ color: modeColor }}>{modeName.toLocaleLowerCase('pt-BR')}</span>
-      <i aria-hidden="true">•</i>
-      <span style={{ color: goalColor }}>
-        {latestSession.category.toLocaleLowerCase('pt-BR')} {elapsedLabel(latestSession.timestamp, now)}
+      <span className="session-history-mode" style={{ color: modeColor }}>
+        {modeName.toLocaleLowerCase('pt-BR')}
       </span>
+      <i aria-hidden="true">•</i>
+      <span className="session-history-goal" style={{ color: goalColor }}>
+        {latestSession.category.toLocaleLowerCase('pt-BR')}
+      </span>
+      <span className="session-history-elapsed">{elapsedLabel(latestSession.timestamp, now)}</span>
     </p>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { CaretDown, X } from '@phosphor-icons/react';
+import { CaretDown, Check, X } from '@phosphor-icons/react';
 
 export default function Toast({ notice, onDismiss, duration = 4000 }) {
   const dismissRef = React.useRef(onDismiss);
@@ -17,8 +17,26 @@ export default function Toast({ notice, onDismiss, duration = 4000 }) {
 
   if (!notice) return null;
 
+  const isReminderToast = typeof notice === 'object' && notice.variant === 'reminder';
   const isStructuredToast = typeof notice === 'object'
     && ['warning', 'info'].includes(notice.variant);
+
+  if (isReminderToast) {
+    return (
+      <div className="rule-prompt toast-reminder" role="status" aria-live="polite">
+        <div className="rule-prompt-content">
+          <span className="rule-prompt-kicker">lembrete</span>
+          <strong>{notice.title || notice.message}</strong>
+          {notice.message && notice.message !== notice.title && <p>{notice.message}</p>}
+        </div>
+        <div className="rule-prompt-actions">
+          <button type="button" className="primary start-play-button focus-play-button reminder-done-button" onClick={onDismiss} aria-label="Entendi">
+            <Check size={18} weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isStructuredToast) {
     return (

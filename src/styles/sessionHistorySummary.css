@@ -1,3 +1,6 @@
 .session-history-line{display:flex;align-items:center;justify-content:center;gap:5px;margin:12px 0 0;color:var(--color-text-secondary);font-size:10px;font-weight:400;line-height:1.35;text-align:center}
-.session-history-line span{min-width:0;overflow-wrap:anywhere}
+.session-history-line span{min-width:0}
+.session-history-label{flex-shrink:0;white-space:nowrap}
+.session-history-mode,.session-history-goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.session-history-elapsed{flex-shrink:0;white-space:nowrap}
 .session-history-line i{font-style:normal;color:var(--color-text-secondary)}

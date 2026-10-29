@@ -50,29 +50,21 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
   const ruleColor = goals.find((item) => item.name === pendingRule.category)?.color || '#ff7015';
 
   return (
-    <section className="rule-prompt" role="status" aria-label="Lembrete de hábito">
-      <div className="rule-prompt-actions">
-        {pendingRule.action === 'checklist' && (
-          <button
-            type="button"
-            className="primary"
-            style={{ '--rule-action-color': ruleColor }}
-            onClick={() => acknowledgeRule(pendingRule.id, true)}
-          >
-            Concluído
-          </button>
-        )}
+    <section className="rule-prompt rule-event-prompt" role="status" aria-label="Lembrete de hábito">
+      <div className="rule-prompt-actions is-dismiss-only">
         <button
           type="button"
-          className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
-          onClick={() => acknowledgeRule(pendingRule.id)}
+          className={`primary start-play-button focus-play-button reminder-done-button${pendingRule.action === 'checklist' ? ' is-confirmation' : ''}`}
+          style={{ '--rule-action-color': ruleColor }}
+          onClick={() => acknowledgeRule(pendingRule.id, pendingRule.action === 'checklist')}
+          aria-label={pendingRule.action === 'checklist' ? 'Confirmar aviso' : 'Dispensar aviso'}
         >
-          Dispensar
+          <Check size={18} weight="bold" aria-hidden="true" />
         </button>
       </div>
       <div className="rule-prompt-content">
         <span className="rule-prompt-kicker">
-          AVISO 1 DE {pendingRules.length} · {pendingRule.category || 'OBJETIVO'}
+          aviso 1 de {pendingRules.length} · {pendingRule.category || 'objetivo'}
         </span>
         <strong>{pendingRule.ruleName}</strong>
         <p>{pendingRule.message}</p>
@@ -117,6 +109,7 @@ export default function Focus({ onNotice }) {
   const timerFocusRef = useRef(null);
   const plannedBreakRef = useRef(null);
   const cycleControlsRef = useRef(null);
+  const cycleModeSectionRef = useRef(null);
   const wasBreakRef = useRef(false);
   const [mode, setMode] = useState(() => lastFocusSelection?.mode || 'Foco profundo');
   const [modal, setModal] = useState('');
@@ -495,7 +488,7 @@ export default function Focus({ onNotice }) {
     setNotes('');
     setSessionTitle('');
     setRating(null);
-    onNotice({ title: 'Sessão salva em Notas', message: 'Sessão salva em Notas' });
+    onNotice({ variant: 'reminder', title: 'registro salvo em notas' });
   };
 
   const discard = () => {
@@ -746,7 +739,7 @@ export default function Focus({ onNotice }) {
             aria-hidden={cycleIsCollapsed}
             inert={cycleIsCollapsed ? '' : undefined}
           >
-            <div className="cycle-mode-section">
+            <div ref={cycleModeSectionRef} className="cycle-mode-section">
               <div className="cycle-mode-heading">
                 <div className="cycle-mode-heading-title">
                   <strong>modos de ciclos</strong>
@@ -1012,6 +1005,12 @@ export default function Focus({ onNotice }) {
                   });
                   if (enabled) {
                     setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
+                    requestAnimationFrame(() => {
+                      cycleModeSectionRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center',
+                      });
+                    });
                   }
                 }}
               />

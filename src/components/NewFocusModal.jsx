@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CaretDown, Check } from '@phosphor-icons/react';
+import { Check } from '@phosphor-icons/react';
 import NewFocusDialog from './NewFocusDialog';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
@@ -95,11 +95,8 @@ export default function NewFocusModal({
         ) : (
           <>
             {presentation === 'drawer' && <span className="new-focus-drawer-handle" aria-hidden="true" />}
-            <button className="new-focus-close" type="button" aria-label="Fechar novo foco" onClick={onClose}>
-              <CaretDown size={15} weight="bold" aria-hidden="true" />
-            </button>
             <div className="new-focus-content">
-              <NewFocusDialog {...dialogProps} onSave={save} />
+              <NewFocusDialog {...dialogProps} onSave={save} onClose={onClose} />
             </div>
           </>
         )}

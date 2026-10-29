@@ -1,11 +1,12 @@
 import {
   BookOpen,
+  Barbell,
   Brain,
   Coffee,
   Code,
   Compass,
   Lightbulb,
-  Palette,
+  SketchLogo,
   Target,
 } from '@phosphor-icons/react';
 
@@ -16,8 +17,9 @@ export const focusIconOptions = [
   { name: 'coffee', label: 'Café', Icon: Coffee },
   { name: 'code', label: 'Código', Icon: Code },
   { name: 'compass', label: 'Bússola', Icon: Compass },
+  { name: 'barbell', label: 'Exercício', Icon: Barbell },
   { name: 'bulb', label: 'Ideia', Icon: Lightbulb },
-  { name: 'palette', label: 'Paleta', Icon: Palette },
+  { name: 'sketch', label: 'Sketch', Icon: SketchLogo },
 ];
 
 export const focusIcons = Object.fromEntries(
