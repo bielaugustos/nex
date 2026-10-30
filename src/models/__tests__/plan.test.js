@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createPlanItem, filterAndSortPlan, planProgress, summarizePlan, weekDates,
+  applyFilters, createPlanItem, filterAndSortPlan, planProgress, summarizePlan, weekDates,
 } from '../plan.js';
 
 describe('planejamento diário e semanal', () => {
@@ -80,5 +80,48 @@ describe('planejamento diário e semanal', () => {
 
     expect(edited.id).toBe(item.id);
     expect(planProgress(edited, [{ planItemId: item.id, actualSeconds: 900 }]).percent).toBe(50);
+  });
+
+  it('aplica filtros de período, status, prioridade, busca e tempo', () => {
+    const items = [
+      createPlanItem({ id: 'a', title: 'Reunião Médica', date: '2026-10-19', targetMinutes: 15, priority: 'alta' }),
+      createPlanItem({ id: 'b', title: 'Ler relatório', date: '2026-10-20', targetMinutes: 30, priority: 'baixa' }),
+      createPlanItem({ id: 'c', title: 'Concluído', date: '2026-10-20', targetMinutes: 10, priority: 'media', completed: true }),
+    ];
+
+    expect(applyFilters(items, {
+      date: '2026-10-20',
+      period: 'semana',
+      status: 'pendentes',
+      priority: [],
+      maxMinutes: 20,
+      q: 'medica',
+      sort: { key: 'prioridade', dir: 'asc' },
+    }).map((item) => item.id)).toEqual(['a']);
+    expect(applyFilters(items, {
+      date: '2026-10-19',
+      period: 'semana',
+      status: 'pendentes',
+      priority: ['alta', 'media'],
+      maxMinutes: null,
+      q: 'medica',
+      sort: { key: 'nome', dir: 'asc' },
+    }).map((item) => item.id)).toEqual(['a']);
+  });
+
+  it('ordena de forma estável e considera a semana iniciando na segunda', () => {
+    const items = [
+      createPlanItem({ id: 'a', title: 'Álgebra', date: '2026-10-17', targetMinutes: 20, priority: 'media' }),
+      createPlanItem({ id: 'b', title: 'Algebra', date: '2026-10-18', targetMinutes: 20, priority: 'media' }),
+    ];
+    expect(applyFilters(items, {
+      date: '2026-10-17',
+      period: 'semana',
+      status: 'todas',
+      priority: [],
+      maxMinutes: null,
+      q: '',
+      sort: { key: 'nome', dir: 'asc' },
+    }).map((item) => item.id)).toEqual(['a', 'b']);
   });
 });

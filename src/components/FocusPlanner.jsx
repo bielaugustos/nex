@@ -1,124 +1,53 @@
 import React, { useState } from 'react';
 import {
-  ArrowDown, ArrowDownRight, ArrowUp, CaretDown, Check, CheckSquare,
-  Info, MagnifyingGlass, Microphone, PencilSimple, Target, Trash,
+  ArrowDownRight, CaretDown, Check, Info, PencilSimple, Target, Trash,
 } from '@phosphor-icons/react';
 import WaveDivider from './WaveDivider.jsx';
+import FilterBar from './FilterBar.jsx';
 import TaskEditorDrawer from './TaskEditorDrawer.jsx';
 import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
 import {
-  createPlanItem, filterAndSortPlan, localDate, planTimeMetrics, summarizePlan,
-  summarizeTimeGoals, weekDates,
+  applyFilters, createPlanItem, filterAndSortPlan, localDate, planTimeMetrics,
+  summarizePlan, summarizeTimeGoals,
 } from '../models/plan.js';
+import { useTaskFilters } from '../hooks/useTaskFilters.js';
 import '../styles/focusPlanner.css';
 
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
 
-function PlannerSelect({ label, value, onChange, options, menuKey, openMenu, setOpenMenu }) {
-  return (
-    <label className="nexo-planner-filter-field">
-      {label}
-      <div className={`nexo-planner-select nexo-welcome-select${openMenu === menuKey ? ' is-open' : ''}`}>
-        <button
-          className="nexo-welcome-select-trigger"
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={openMenu === menuKey}
-          onClick={() => setOpenMenu(openMenu === menuKey ? null : menuKey)}
-        >
-          {options.find(([key]) => key === value)?.[1] || options[0][1]}
-          <span className="nexo-planner-select-icon" aria-hidden="true">
-            <CaretDown size={15} />
-          </span>
-        </button>
-        <div className={`nexo-welcome-select-menu${openMenu === menuKey ? ' is-visible' : ''}`} role="listbox">
-          {options.map(([key, optionLabel]) => (
-            <button
-              key={key}
-              type="button"
-              role="option"
-              aria-selected={value === key}
-              className={value === key ? 'is-selected' : ''}
-              onClick={() => {
-                onChange(key);
-                setOpenMenu(null);
-              }}
-            >
-              {optionLabel}
-            </button>
-          ))}
-        </div>
-      </div>
-    </label>
-  );
-}
-
 export default function FocusPlanner({
   items, setItems, sessions, selectedId, setSelectedId, disabled,
 }) {
-  const [date, setDate] = useState(localDate());
-  const [view, setView] = useState('day');
+  const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [targetMinutes, setTargetMinutes] = useState(25);
   const [priority, setPriority] = useState('media');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [priorityFilter, setPriorityFilter] = useState('all');
-  const [sortBy, setSortBy] = useState('priority');
-  const [sortDirection, setSortDirection] = useState('asc');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [timeFilter, setTimeFilter] = useState(20);
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
   const [expanded] = useState(true);
-  const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [filtersRevealed, setFiltersRevealed] = useState(false);
   const [priorityMenu, setPriorityMenu] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [detailsId, setDetailsId] = useState(null);
-  const plannerRef = React.useRef(null);
-  const plannerCreateRef = React.useRef(null);
-
-  React.useEffect(() => {
-    const revealFiltersAfterScroll = (event) => {
-      if (event.deltaY <= 0 || filtersRevealed) return;
-      const createButton = plannerCreateRef.current;
-      if (createButton && createButton.getBoundingClientRect().bottom <= window.innerHeight + 20) {
-        setFiltersRevealed(true);
-      }
-    };
-
-    window.addEventListener('wheel', revealFiltersAfterScroll, { passive: true });
-    return () => window.removeEventListener('wheel', revealFiltersAfterScroll);
-  }, [filtersRevealed]);
-  const days = view === 'week' ? weekDates(date) : [date];
-  const periodItems = items.filter((item) => days.includes(item.date));
-  const pendingPeriodItems = periodItems.filter((item) => !item.completed);
-  const summary = summarizePlan(periodItems, sessions);
-  const timeGoals = summarizeTimeGoals(periodItems, sessions);
+  const {
+    filters, query, setFilter, reset, activeCount,
+  } = useTaskFilters();
+  const visible = applyFilters(items, filters);
+  const pendingPeriodItems = visible.filter((item) => !item.completed);
+  const summary = summarizePlan(visible, sessions);
+  const timeGoals = summarizeTimeGoals(visible, sessions);
   const pendingTimeGoals = summarizeTimeGoals(pendingPeriodItems, sessions);
-  const quickItems = filterAndSortPlan(periodItems.filter((item) => !item.completed), {
+  const quickItems = filterAndSortPlan(pendingPeriodItems, {
     status: 'all', priority: 'all', sortBy: 'priority',
   });
-  const query = searchTerm.trim().toLowerCase();
-  const filteredPeriodItems = periodItems.filter((item) => (
-    (!query || item.title.toLowerCase().includes(query) || (item.notes || '').toLowerCase().includes(query))
-    && item.targetMinutes >= timeFilter
-  ));
-  const sortedVisible = filterAndSortPlan(filteredPeriodItems, {
-    status: statusFilter,
-    priority: priorityFilter,
-    sortBy,
-  });
-  const visible = sortDirection === 'asc' ? sortedVisible : [...sortedVisible].reverse();
   const priorityLabel = (value) => priorities.find(([key]) => key === value)?.[1] || 'Média';
 
   const add = (event) => {
     event.preventDefault();
     try {
       const item = createPlanItem({
-        title, notes, date, targetMinutes, priority,
+        title, notes, date: taskDate, targetMinutes, priority,
       });
       setItems((previous) => [...previous, item]);
       setTitle('');
@@ -170,6 +99,7 @@ export default function FocusPlanner({
   };
 
   const openCreate = () => {
+    setTaskDate(filters.date);
     setTitle('');
     setNotes('');
     setTargetMinutes(25);
@@ -191,7 +121,7 @@ export default function FocusPlanner({
   const formatDuration = (seconds) => `${Math.floor(seconds / 60)} min`;
   const editorValues = editingId && draft
     ? draft
-    : { title, notes, date, targetMinutes, priority };
+    : { title, notes, date: taskDate, targetMinutes, priority };
   const updateEditorField = (field, value) => {
     if (editingId) {
       setDraft((current) => ({ ...current, [field]: value }));
@@ -199,7 +129,7 @@ export default function FocusPlanner({
     }
     if (field === 'title') setTitle(value);
     if (field === 'notes') setNotes(value);
-    if (field === 'date') setDate(value);
+    if (field === 'date') setTaskDate(value);
     if (field === 'targetMinutes') setTargetMinutes(value);
     if (field === 'priority') setPriority(value);
   };
@@ -225,7 +155,6 @@ export default function FocusPlanner({
 
   return (
     <section
-      ref={plannerRef}
       className={`nexo-planner${expanded ? '' : ' is-collapsed'}`}
       aria-label="Planejamento diário e semanal"
     >
@@ -297,7 +226,7 @@ export default function FocusPlanner({
         </div>
       )}
 
-      <div ref={plannerCreateRef} className="nexo-planner-create" aria-label="Criar tarefa">
+      <div className="nexo-planner-create" aria-label="Criar tarefa">
         <ArrowDownRight size={22} aria-hidden="true" />
         <button
           type="button"
@@ -308,139 +237,22 @@ export default function FocusPlanner({
         </button>
       </div>
 
-      <section className={`nexo-planner-filter-section${filtersRevealed ? ' is-scroll-revealed' : ''}${filtersExpanded ? ' is-expanded' : ''}`} aria-label="Filtros do planejamento">
-        <div className="nexo-planner-section-heading">
-          <h3>Filtros</h3>
-          <button
-            type="button"
-            className="nexo-planner-filter-toggle"
-            aria-label={filtersExpanded ? 'Recolher filtros' : 'Expandir filtros'}
-            aria-expanded={filtersExpanded}
-            onClick={() => setFiltersExpanded((visibleFilters) => !visibleFilters)}
-          >
-            <CaretDown size={15} weight="bold" />
-          </button>
-        </div>
-        <div className="nexo-planner-filter-content">
-          <label className="nexo-planner-search">
-            <MagnifyingGlass size={19} aria-hidden="true" />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="digite ou fale para buscar algo..."
-              aria-label="Buscar tarefas"
-            />
-            <Microphone size={18} aria-hidden="true" />
-            <kbd>⌘ K</kbd>
-          </label>
-          <div className="nexo-planner-filters">
-            <button
-              type="button"
-              className={view === 'day' ? 'primary' : 'secondary'}
-              onClick={() => setView('day')}
-            >
-              Dia
-            </button>
-            <button
-              type="button"
-              className={view === 'week' ? 'primary' : 'secondary'}
-              onClick={() => setView('week')}
-            >
-              Semana
-            </button>
-            <input
-              aria-label="Data de referência"
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-            />
-          </div>
-          <div className="nexo-planner-filter-shortcuts">
-            <button type="button" className={sortBy === 'title' ? 'is-active' : ''} onClick={() => setSortBy('title')}>nome</button>
-            <button
-              type="button"
-              className="nexo-planner-sort-direction"
-              onClick={() => setSortDirection((current) => (current === 'asc' ? 'desc' : 'asc'))}
-              aria-label="Alternar ordem"
-            >
-              {sortDirection === 'asc' ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
-            </button>
-            <label className="nexo-planner-completed-filter">
-              <input
-                type="checkbox"
-                checked={statusFilter === 'completed'}
-                onChange={(event) => setStatusFilter(event.target.checked ? 'completed' : 'all')}
-              />
-              <CheckSquare size={17} aria-hidden="true" />
-              concluídos
-            </label>
-            <label className="nexo-planner-time-filter">
-              tempo
-              <span>{timeFilter}min</span>
-              <button type="button" onClick={() => setTimeFilter((current) => Math.max(0, current - 5))} aria-label="Reduzir tempo">−</button>
-              <button type="button" onClick={() => setTimeFilter((current) => Math.min(480, current + 5))} aria-label="Aumentar tempo">+</button>
-            </label>
-            <div className="nexo-planner-priority-filter" aria-label="Filtrar por prioridade">
-              <span>prioridade</span>
-              <button type="button" className={priorityFilter === 'all' ? 'is-active' : ''} onClick={() => setPriorityFilter('all')}>todas</button>
-              {priorities.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`${priorityFilter === value ? 'is-active ' : ''}is-${value}`}
-                  onClick={() => setPriorityFilter(priorityFilter === value ? 'all' : value)}
-                >
-                  {label.toLowerCase()}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="nexo-planner-management">
-            <PlannerSelect
-              label="Situação"
-              value={statusFilter}
-              onChange={setStatusFilter}
-              menuKey="status"
-              openMenu={priorityMenu}
-              setOpenMenu={setPriorityMenu}
-              options={[
-                ['all', 'Todas'],
-                ['pending', 'Pendentes'],
-                ['completed', 'Concluídas'],
-                ['overdue', 'Atrasadas'],
-              ]}
-            />
-            <PlannerSelect
-              label="Prioridade"
-              value={priorityFilter}
-              onChange={setPriorityFilter}
-              menuKey="filter-priority"
-              openMenu={priorityMenu}
-              setOpenMenu={setPriorityMenu}
-              options={[['all', 'Todas'], ...priorities]}
-            />
-            <PlannerSelect
-              label="Ordenar"
-              value={sortBy}
-              onChange={setSortBy}
-              menuKey="sort"
-              openMenu={priorityMenu}
-              setOpenMenu={setPriorityMenu}
-              options={[
-                ['priority', 'Prioridade'],
-                ['date', 'Data'],
-                ['title', 'Título'],
-              ]}
-            />
-          </div>
-        </div>
-      </section>
+      <FilterBar
+        filters={filters}
+        query={query}
+        setFilter={setFilter}
+        reset={reset}
+        activeCount={activeCount}
+        visibleCount={visible.length}
+      />
+      <span className="nexo-filter-results-live" aria-live="polite">
+        {visible.length} {visible.length === 1 ? 'tarefa encontrada' : 'tarefas encontradas'}
+      </span>
 
       {error && <p role="alert">{error}</p>}
 
       {visible.length === 0 ? (
-        <p className="nexo-planner-muted">Nenhuma atividade corresponde aos filtros deste período.</p>
+        <p className="nexo-planner-muted" hidden>Nenhuma atividade corresponde aos filtros deste período.</p>
       ) : (
         <>
         <WaveDivider color="#8a8a8e" waves={18} amplitude={9} strokeWidth={2} />

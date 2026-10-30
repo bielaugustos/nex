@@ -57,3 +57,30 @@
 .focus-settings-modal.dialog-drawer .focus-settings-item>.wave-divider{grid-column:1 / -1;margin-top:8px;opacity:.2}
 .focus-settings-modal.dialog-drawer>.focus-settings-save{margin:20px 0 20px auto;color:#121212}
 .focus-settings-modal.dialog-drawer>.focus-settings-save:hover{color:#121212}
+
+.cycle-routine-modal.dialog-drawer{width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;background:#1E1E1E;animation:new-focus-drawer-in .28s cubic-bezier(.22,1,.36,1);padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.cycle-routine-modal.dialog-drawer h2{margin:0 0 6px;font-size:12px;font-weight:800;color:#8A8A8E}
+.cycle-routine-modal.dialog-drawer .cycle-routine-description{margin:0 0 18px;color:#8A8A8E;font-size:10px;line-height:1.5}
+.cycle-routine-modal.dialog-drawer .cycle-routine-name-input{border:0;background:#232325;box-shadow:none;color:#8A8A8E}
+.cycle-routine-modal.dialog-drawer .cycle-routine-name-input::placeholder{color:#8A8A8E}
+.cycle-routine-modal.dialog-drawer .duration-stepper-value{min-height:32px;background:#2c2c2e}
+.cycle-routine-modal.dialog-drawer .duration-stepper-value input{width:40px;min-width:40px;height:30px;min-height:28px;margin:0 4px 0 0;border:0;background:#1E1E1E;box-shadow:none;border-radius:12px;align-self:center;text-align:center}
+.cycle-routine-modal.dialog-drawer .cycle-routine-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.cycle-routine-modal.dialog-drawer .cycle-routine-form>label:first-child,
+.cycle-routine-modal.dialog-drawer .cycle-routine-form-actions,
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview,
+.cycle-routine-modal.dialog-drawer .cycle-routine-error{grid-column:1 / -1}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-progress{display:grid;gap:14px;padding:14px}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-progress{border:0}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-progress .cycle-stepper-preview{gap:14px}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-progress .cycle-stepper-progress{gap:6px}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-progress .cycle-stepper-dots{gap:8px}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview-controls{margin-top:0}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview{margin-top:-32px;padding-top:0}
+.cycle-routine-modal.dialog-drawer .focus-start-row{justify-content:flex-end;margin-top:24px}
+.cycle-routine-modal.dialog-drawer .focus-start-row .start{width:max-content;min-width:0;flex:0 0 auto;margin:0;padding-inline:12px;color:#121212}
+.cycle-routine-modal.dialog-drawer .cycle-routine-preview{border-top:0}
+.cycle-routine-modal.dialog-drawer .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));margin:0;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
+.cycle-routine-modal.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.cycle-routine-modal.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.cycle-routine-modal.dialog-drawer .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}

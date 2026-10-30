@@ -1,0 +1,167 @@
+.nexo-search-preview {
+  width: min(100%, 430px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 24px 16px max(32px, env(safe-area-inset-bottom));
+  background: #121212;
+  color: #f5f5f5;
+  font-family: var(--font-family, 'DM Sans', sans-serif);
+}
+
+.nexo-search-preview-header {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 18px;
+}
+
+.nexo-search-preview-header span {
+  color: #ff701f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.nexo-search-preview-header h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.nexo-search-preview-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #3a3a3a;
+  border-radius: 14px;
+  background: #2c2c2e;
+  color: #8a8a8e;
+  scroll-margin-top: 16px;
+}
+
+.nexo-search-preview-field:focus-within {
+  border-color: #ffa76e;
+  outline: 2px solid rgb(255 112 31 / 24%);
+  outline-offset: 2px;
+}
+
+.nexo-search-preview-field input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f5f5f5;
+  font-size: 14px;
+}
+
+.nexo-search-preview-field input::placeholder {
+  color: #a1a1aa;
+}
+
+.nexo-search-preview-field button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #a1a1aa;
+}
+
+.nexo-search-preview-field button:hover,
+.nexo-search-preview-field button:focus-visible {
+  color: #ff701f;
+}
+
+.nexo-search-preview-filters {
+  display: flex;
+  gap: 7px;
+  margin: 14px 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nexo-search-preview-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.nexo-search-preview-filters button {
+  min-height: 36px;
+  padding: 0 13px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 10px;
+  background: #2c2c2e;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.nexo-search-preview-filters button.is-selected {
+  border: 2px solid #ffa76e;
+  background: #ff701f;
+  color: #121212;
+  box-shadow: -2px 2px 0 #1e1e1e;
+}
+
+.nexo-search-preview-filters button:focus-visible,
+.nexo-search-preview-field button:focus-visible {
+  outline: 2px solid #ff701f;
+  outline-offset: 2px;
+}
+
+.nexo-search-preview-results {
+  min-height: 180px;
+}
+
+.nexo-search-preview-state {
+  margin: 0;
+  padding: 36px 12px;
+  color: #8a8a8e;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.nexo-search-preview-list {
+  display: grid;
+  gap: 10px;
+}
+
+.nexo-search-preview-result {
+  padding: 14px;
+  border: 1px solid #2e2e32;
+  border-radius: 14px;
+  background: #1e1e1e;
+}
+
+.nexo-search-preview-result span {
+  color: #ff701f;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.nexo-search-preview-result h2 {
+  margin: 5px 0 6px;
+  color: #f5f5f5;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.nexo-search-preview-result p {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (min-width: 700px) {
+  .nexo-search-preview {
+    padding-inline: 24px;
+  }
+}

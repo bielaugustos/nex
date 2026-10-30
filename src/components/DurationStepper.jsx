@@ -6,6 +6,8 @@ export default function DurationStepper({
   min = 1,
   max = 180,
   onChange,
+  unit = 'min',
+  ariaLabel = 'Duração em minutos',
 }) {
   const parsedValue = Number(value);
   const duration = Number.isFinite(parsedValue)
@@ -25,9 +27,9 @@ export default function DurationStepper({
           max={max}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          aria-label="Duração em minutos"
+          aria-label={ariaLabel}
         />
-        <span aria-hidden="true">min</span>
+        <span aria-hidden="true">{unit}</span>
       </div>
       <div className="duration-stepper-controls" aria-label="Ajustar duração">
         <button

@@ -1,12 +1,12 @@
 import React from 'react';
-import { Check, Minus, Plus } from '@phosphor-icons/react';
+import { Minus, Plus } from '@phosphor-icons/react';
+import DurationStepper from './DurationStepper.jsx';
 
 export default function CycleRoutineDialog({
   routine,
   error,
   onChange,
   onSave,
-  onClose,
 }) {
   const [previewCompleted, setPreviewCompleted] = React.useState(0);
   const focusCount = Math.max(1, Number(routine.focusCount) || 1);
@@ -17,7 +17,8 @@ export default function CycleRoutineDialog({
 
   return (
     <>
-      <h2>{routine.id ? 'Editar rotina' : 'Nova rotina'}</h2>
+      <h2>novo ciclo</h2>
+      <p className="cycle-routine-description">defina uma sessão para começar.</p>
       <form
         className="cycle-routine-form"
         aria-label="Editor de rotina"
@@ -27,9 +28,9 @@ export default function CycleRoutineDialog({
         }}
       >
         <label>
-          Nome
+          nome
           <input
-            className="nexo-welcome-neobrutalist-input"
+            className="nexo-welcome-neobrutalist-input cycle-routine-name-input"
             required
             maxLength={60}
             placeholder="Ex.: Rotina de estudos"
@@ -38,51 +39,56 @@ export default function CycleRoutineDialog({
           />
         </label>
         {[
-          ['focusMinutes', 'Foco (minutos)', 1, 480],
-          ['shortBreakMinutes', 'Descanso curto (minutos; 0 = sem pausa)', 0, 60],
-          ['longBreakMinutes', 'Descanso longo (minutos; 0 = sem pausa)', 0, 60],
-          ['focusCount', 'Focos por sequência', 1, 10],
+          ['focusMinutes', 'foco (minutos)', 1, 480],
+          ['focusCount', 'focos por sequência', 1, 10],
+          ['shortBreakMinutes', 'descanso curto (minutos; 0 = sem pausa)', 0, 60],
+          ['longBreakMinutes', 'descanso longo (minutos; 0 = sem pausa)', 0, 60],
         ].map(([key, label, min, max]) => (
           <label key={key}>
-            {label}
-            <input
-              className="nexo-welcome-neobrutalist-input"
-              type="number"
-              required
+            {key === 'shortBreakMinutes' || key === 'longBreakMinutes'
+              ? (
+                <>
+                  {key === 'shortBreakMinutes' ? 'descanso curto' : 'descanso longo'}
+                  <br />
+                  (minutos; 0 = sem pausa)
+                </>
+              )
+              : label}
+            <DurationStepper
+              value={routine[key]}
               min={min}
               max={max}
-              step="1"
-              value={routine[key]}
-              onChange={(event) => onChange({ [key]: event.target.value })}
+              unit={key === 'focusCount' ? 'un' : 'min'}
+              ariaLabel={key === 'focusCount' ? 'Focos por sequência' : label}
+              onChange={(value) => onChange({ [key]: value })}
             />
           </label>
         ))}
         {error && <p className="cycle-routine-error" role="alert">{error}</p>}
-        <div className="cycle-routine-form-actions">
-          <button type="button" className="secondary" onClick={onClose}>
-            Cancelar
-          </button>
-          <button type="submit" className="primary nexo-welcome-neobrutalist-button">
-            Salvar rotina
-            <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-              <Check size={11} aria-hidden="true" />
-            </span>
+        <div className="cycle-routine-form-actions focus-start-row">
+          <button type="submit" className="primary start">
+            salvar ciclo
           </button>
         </div>
         <section className="cycle-routine-preview" aria-label="Pré-visualização da rotina">
-          <strong>Pré-visualização</strong>
-          <div className="cycle-routine-preview-progress">
-            <div className="cycle-routine-preview-heading">
-              <span>Progresso da rotina</span>
-              <span>{previewCompleted}/{routine.focusCount || 0}</span>
+          <strong>pré-visualização</strong>
+          <div className="cycle-routine-preview-progress cycle-stepper-preview">
+            <span className="cycle-stepper-label">progresso atual</span>
+            <div className="cycle-stepper-progress">
+              <strong>
+                {previewCompleted} {previewCompleted === 1 ? 'ciclo concluído' : 'ciclos concluídos'}
+              </strong>
+              <small>• sequência {previewCompleted}/{focusCount}</small>
             </div>
-            <div className="cycle-routine-preview-dots" aria-hidden="true">
+            <div className="cycle-stepper-dots" aria-hidden="true">
               {Array.from({ length: focusCount }).map((_, index) => (
-                <i className={index < previewCompleted ? 'is-complete' : ''} key={index} />
+                <i
+                  className={`cycle-stepper-dot${index < previewCompleted ? ' is-complete' : ''}`}
+                  key={index}
+                />
               ))}
             </div>
             <div className="cycle-routine-preview-controls">
-              <span>Exemplo visual</span>
               <div>
                 <button
                   type="button"
@@ -107,8 +113,8 @@ export default function CycleRoutineDialog({
           </div>
           <article className="cycle-routine-preview-library">
             <div className="cycle-routine-card-heading">
-              <strong>{routine.name || 'Nome da rotina'}</strong>
-              <span>Exemplo</span>
+              <strong>{routine.name || 'nome da rotina'}</strong>
+              <span>exemplo</span>
             </div>
             <p>
               {routine.focusMinutes || 0} min foco · {routine.shortBreakMinutes || 0} min pausa curta ·{' '}

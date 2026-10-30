@@ -62,6 +62,52 @@ export function weekDates(dateString) {
   });
 }
 
+function normalizePlanText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR');
+}
+
+export function applyFilters(tasks, filters = {}) {
+  const period = filters.period === 'semana' ? 'semana' : 'dia';
+  const date = filters.date || localDate();
+  const days = period === 'semana' ? weekDates(date) : [date];
+  const status = filters.status || 'pendentes';
+  const priorities = Array.isArray(filters.priority) ? filters.priority : [];
+  const query = normalizePlanText(filters.q);
+  const maxMinutes = Number.isFinite(filters.maxMinutes) ? filters.maxMinutes : null;
+  const sortKey = filters.sort?.key || 'prioridade';
+  const direction = filters.sort?.dir === 'desc' ? -1 : 1;
+  const priorityRank = { alta: 0, media: 1, baixa: 2 };
+
+  return (Array.isArray(tasks) ? tasks : [])
+    .map((task, index) => ({ task, index }))
+    .filter(({ task }) => {
+      if (!days.includes(task.date)) return false;
+      if (status === 'pendentes' && task.completed) return false;
+      if (status === 'concluidas' && !task.completed) return false;
+      if (priorities.length && !priorities.includes(task.priority)) return false;
+      if (maxMinutes !== null && Number(task.targetMinutes) > maxMinutes) return false;
+      if (query) {
+        const searchable = normalizePlanText(`${task.title} ${task.notes || ''}`);
+        if (!searchable.includes(query)) return false;
+      }
+      return true;
+    })
+    .sort((left, right) => {
+      const a = left.task;
+      const b = right.task;
+      let comparison = 0;
+      if (sortKey === 'nome') comparison = normalizePlanText(a.title).localeCompare(normalizePlanText(b.title), 'pt-BR');
+      if (sortKey === 'data') comparison = String(a.date).localeCompare(String(b.date));
+      if (sortKey === 'tempo') comparison = Number(a.targetMinutes) - Number(b.targetMinutes);
+      if (sortKey === 'prioridade') comparison = (priorityRank[a.priority] ?? 99) - (priorityRank[b.priority] ?? 99);
+      return comparison * direction || left.index - right.index;
+    })
+    .map(({ task }) => task);
+}
+
 export function filterAndSortPlan(
   items,
   {

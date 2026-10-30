@@ -156,20 +156,17 @@ export default function Focus({ onNotice }) {
     }
 
     const target = document.querySelector(
-      planningEnabled ? '.nexo-planner-create > button' : '.focus-action-widget',
+      planningEnabled ? '.focus-feature-cards' : '.focus-action-widget',
     );
     if (!target) return;
 
-    if (planningEnabled) {
-      target.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-      return;
-    }
+    const navigation = document.querySelector('.top-nav-shell');
+    const navigationHeight = navigation?.getBoundingClientRect().height || 0;
+    const verticalGap = 32;
+    const targetTop = target.getBoundingClientRect().top + window.scrollY;
 
     window.scrollTo({
-      top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 24),
+      top: Math.max(0, targetTop - navigationHeight - verticalGap),
       behavior: 'smooth',
     });
   }, [planningEnabled]);
@@ -1022,9 +1019,15 @@ export default function Focus({ onNotice }) {
                   if (enabled) {
                     setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
                     requestAnimationFrame(() => {
-                      cycleModeSectionRef.current?.scrollIntoView({
+                      const target = document.querySelector('.focus-feature-cards');
+                      if (!target) return;
+                      const navigation = document.querySelector('.top-nav-shell');
+                      const navigationHeight = navigation?.getBoundingClientRect().height || 0;
+                      const targetTop = target.getBoundingClientRect().top + window.scrollY;
+
+                      window.scrollTo({
+                        top: Math.max(0, targetTop - navigationHeight - 32),
                         behavior: 'smooth',
-                        block: 'center',
                       });
                     });
                   }
@@ -1200,7 +1203,7 @@ export default function Focus({ onNotice }) {
         }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
-        className="focus-settings-modal cycle-routine-modal"
+        className="cycle-routine-modal"
       >
         {routineSaved ? (
           <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
@@ -1213,7 +1216,6 @@ export default function Focus({ onNotice }) {
             error={routineError}
             onChange={(changes) => setEditingRoutine((current) => ({ ...current, ...changes }))}
             onSave={saveRoutine}
-            onClose={() => setEditingRoutine(null)}
           />
         )}
       </Modal>
