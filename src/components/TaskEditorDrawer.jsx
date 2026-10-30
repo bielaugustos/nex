@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowCounterClockwise, ArrowDown } from '@phosphor-icons/react';
+import DurationStepper from './DurationStepper.jsx';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
 
@@ -13,7 +14,6 @@ export default function TaskEditorDrawer({
   onClose,
   onSubmit,
   onFieldChange,
-  onAdjustDuration,
 }) {
   const drawerRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
@@ -87,27 +87,27 @@ export default function TaskEditorDrawer({
         <form className="nexo-task-editor" onSubmit={onSubmit}>
           <div className="nexo-task-editor-heading">
             <h2 id="nexo-task-editor-title">{editingId ? 'editar tarefa' : 'nova tarefa'}</h2>
-            <p>{editingId ? 'ajuste os detalhes da atividade.' : 'defina os detalhes da sua próxima atividade.'}</p>
+            <p>{editingId ? 'ajuste os detalhes da atividade.' : 'defina um nome para começar.'}</p>
           </div>
           <label>
             Título
             <input
+              className="nexo-task-title-input"
               value={editorValues.title}
               onChange={(event) => onFieldChange('title', event.target.value)}
               maxLength="120"
+              placeholder="ex: exercicios de matemática"
               required
             />
           </label>
           <div className="nexo-task-editor-row">
             <label className="nexo-task-duration">
               Duração
-              <div className="nexo-task-duration-control">
-                <span>{editorValues.targetMinutes}min</span>
-                <div>
-                  <button type="button" onClick={() => onAdjustDuration(-5)} aria-label="Diminuir duração">−</button>
-                  <button type="button" onClick={() => onAdjustDuration(5)} aria-label="Aumentar duração">+</button>
-                </div>
-              </div>
+              <DurationStepper
+                value={editorValues.targetMinutes}
+                max={480}
+                onChange={(value) => onFieldChange('targetMinutes', value)}
+              />
             </label>
             <fieldset className="nexo-task-priority">
               <legend>Prioridade</legend>
@@ -142,7 +142,7 @@ export default function TaskEditorDrawer({
               value={editorValues.notes}
               onChange={(event) => onFieldChange('notes', event.target.value)}
               maxLength="2000"
-              placeholder="Adicione contexto, próximos passos ou observações."
+              placeholder="conte um pouco mais sobre o assunto..."
             />
           </label>
           {error && <p className="nexo-task-editor-error" role="alert">{error}</p>}
@@ -151,7 +151,7 @@ export default function TaskEditorDrawer({
               <ArrowCounterClockwise size={21} aria-hidden="true" />
               Descartar
             </button>
-            <button type="submit" className="primary">
+            <button type="submit" className="primary start">
               {editingId ? 'Salvar' : 'Criar tarefa'}
             </button>
           </div>

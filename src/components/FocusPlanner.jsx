@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-  ArrowDown, ArrowDownRight, ArrowUp, CalendarBlank, CaretDown, Check, CheckSquare, Clock,
+  ArrowDown, ArrowDownRight, ArrowUp, CaretDown, Check, CheckSquare,
   Info, MagnifyingGlass, Microphone, PencilSimple, Target, Trash,
 } from '@phosphor-icons/react';
 import WaveDivider from './WaveDivider.jsx';
-import Modal from './Modal.jsx';
 import TaskEditorDrawer from './TaskEditorDrawer.jsx';
+import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
 import {
   createPlanItem, filterAndSortPlan, localDate, planTimeMetrics, summarizePlan,
   summarizeTimeGoals, weekDates,
@@ -202,12 +202,6 @@ export default function FocusPlanner({
     if (field === 'date') setDate(value);
     if (field === 'targetMinutes') setTargetMinutes(value);
     if (field === 'priority') setPriority(value);
-  };
-
-  const adjustEditorDuration = (amount) => {
-    const current = Number(editorValues.targetMinutes) || 25;
-    const next = Math.min(480, Math.max(1, current + amount));
-    updateEditorField('targetMinutes', next);
   };
 
   const toggleSelection = (id) => {
@@ -651,50 +645,19 @@ export default function FocusPlanner({
         onClose={closeEditor}
         onSubmit={editingId ? saveEdit : add}
         onFieldChange={updateEditorField}
-        onAdjustDuration={adjustEditorDuration}
         priorities={priorities}
       />
 
-      <Modal
-        open={Boolean(detailsItem)}
-        title={detailsItem ? `Informações de ${detailsItem.title}` : 'Informações da tarefa'}
+      <TaskDetailsDrawer
+        item={detailsItem}
+        sessions={sessions}
+        priorityLabel={priorityLabel}
+        formatDate={formatDate}
+        formatCreatedAt={formatCreatedAt}
+        formatDuration={formatDuration}
         onClose={() => setDetailsId(null)}
-        closeIcon="arrow-down"
-        variant="drawer"
-        className="nexo-task-details-modal"
-      >
-        {detailsItem && (() => {
-          const detailsProgress = planTimeMetrics(detailsItem, sessions);
-          return (
-            <div className="nexo-task-details">
-              <div className="nexo-task-details-heading">
-                <span className="nexo-task-details-check">{detailsItem.completed ? 'Concluída' : 'Pendente'}</span>
-                <h2>{detailsItem.title}</h2>
-              </div>
-              <p className="nexo-task-details-notes">{detailsItem.notes || 'Sem notas adicionadas.'}</p>
-              <dl className="nexo-task-details-grid">
-                <div><dt><CalendarBlank size={14} /> Criada em</dt><dd>{formatCreatedAt(detailsItem.createdAt)}</dd></div>
-                <div><dt>Data da tarefa</dt><dd>{formatDate(detailsItem.date)}</dd></div>
-                <div><dt>Prioridade</dt><dd>{priorityLabel(detailsItem.priority)}</dd></div>
-                <div><dt><Clock size={14} /> Duração</dt><dd>{detailsItem.targetMinutes} min</dd></div>
-                <div><dt>Tempo concluído</dt><dd>{formatDuration(detailsProgress.recordedSeconds)}</dd></div>
-                <div><dt>Progresso</dt><dd>{detailsProgress.percent}%</dd></div>
-              </dl>
-              <div className="nexo-task-details-progress">
-                <span style={{ width: `${detailsProgress.percent}%` }} />
-              </div>
-              <div className="nexo-task-details-actions">
-                <button type="button" className="secondary" onClick={() => edit(detailsItem)}>
-                  <PencilSimple size={15} /> Editar
-                </button>
-                <button type="button" className="secondary" onClick={() => setDetailsId(null)}>
-                  Fechar
-                </button>
-              </div>
-            </div>
-          );
-        })()}
-      </Modal>
+        onEdit={edit}
+      />
     </section>
   );
 }
