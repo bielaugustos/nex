@@ -5,6 +5,7 @@ import {
   ArrowCounterClockwise, ArrowRight, Coffee, Microphone, Pause, PencilSimple, Play, Stop, NotePencil, Plus, Check, Trash,
 } from '@phosphor-icons/react';
 import FocusPlanner from '../components/FocusPlanner.jsx';
+import PlanningToggle from '../components/PlanningToggle.jsx';
 import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
 import GoalSelector from '../components/GoalSelector';
@@ -140,12 +141,38 @@ export default function Focus({ onNotice }) {
   const [planningEnabled, setPlanningEnabled] = useState(false);
   const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
   const [cycleModePage, setCycleModePage] = useState(0);
+  const planningScrollInitialized = useRef(false);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
 
   useEffect(() => {
     const timer = setInterval(() => setVoiceInputMode((current) => !current), 4800);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!planningScrollInitialized.current) {
+      planningScrollInitialized.current = true;
+      return;
+    }
+
+    const target = document.querySelector(
+      planningEnabled ? '.nexo-planner-create > button' : '.focus-action-widget',
+    );
+    if (!target) return;
+
+    if (planningEnabled) {
+      target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      return;
+    }
+
+    window.scrollTo({
+      top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - 24),
+      behavior: 'smooth',
+    });
+  }, [planningEnabled]);
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
@@ -920,17 +947,6 @@ export default function Focus({ onNotice }) {
       )}
       </>), cyclePortalTarget)}
 
-      <div hidden={isSessionActive || !planningEnabled}>
-        <FocusPlanner
-          items={planItems}
-          setItems={setPlanItems}
-          sessions={sessions}
-          selectedId={selectedPlanId}
-          setSelectedId={setSelectedPlanId}
-          disabled={isSessionActive || isBreak}
-        />
-      </div>
-
       <div
         className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
         aria-hidden={isSessionActive}
@@ -1017,17 +1033,21 @@ export default function Focus({ onNotice }) {
               <span aria-hidden="true"><i /></span>
             </label>
           </article>
-          <article className="focus-feature-card">
-            <span>planejamento</span>
-            <label className="ios-focus-toggle">
-              <input
-                type="checkbox"
-                checked={planningEnabled}
-                onChange={(event) => setPlanningEnabled(event.target.checked)}
-              />
-              <span aria-hidden="true"><i /></span>
-            </label>
-          </article>
+          <PlanningToggle
+            enabled={planningEnabled}
+            onChange={setPlanningEnabled}
+          />
+        </div>
+
+        <div hidden={isSessionActive || !planningEnabled}>
+          <FocusPlanner
+            items={planItems}
+            setItems={setPlanItems}
+            sessions={sessions}
+            selectedId={selectedPlanId}
+            setSelectedId={setSelectedPlanId}
+            disabled={isSessionActive || isBreak}
+          />
         </div>
 
         {!isSessionActive && !isBreak && (

@@ -5,11 +5,15 @@ export const localDate = (date = new Date()) => {
 
 export function createPlanItem(input) {
   const title = String(input.title || '').trim();
+  const notes = String(input.notes || '').trim();
   const date = String(input.date || '');
   const targetMinutes = Number(input.targetMinutes);
 
   if (!title || title.length > 120) {
     throw new Error('Informe um título de até 120 caracteres');
+  }
+  if (notes.length > 2000) {
+    throw new Error('As notas devem ter até 2000 caracteres');
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || localDate(`${date}T12:00:00`) !== date) {
     throw new Error('Data inválida');
@@ -24,6 +28,7 @@ export function createPlanItem(input) {
   return {
     id: input.id || (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`),
     title,
+    notes,
     date,
     targetMinutes,
     priority: input.priority,

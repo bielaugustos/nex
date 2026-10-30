@@ -103,7 +103,7 @@ export default function App() {
         </main>
         <Toast
           notice={notice}
-          duration={notice?.variant === 'reminder' ? 30000 : tab === 'Vagas' ? 5000 : 4000}
+          duration={tab === 'Vagas' ? 5000 : 4000}
           onDismiss={() => setNotice('')}
         />
       </div>
