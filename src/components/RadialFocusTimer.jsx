@@ -107,8 +107,6 @@ export default function RadialFocusTimer({
     return {
       color,
       radius,
-      circumference,
-      dashOffset: circumference * (1 - progress),
       progress,
       path: createWavePath(radius, index),
     };
@@ -146,7 +144,7 @@ export default function RadialFocusTimer({
                 strokeWidth="10"
                 strokeLinecap="round"
                 pathLength="1"
-                strokeDasharray={`${ring.progress} ${1 - ring.progress}`}
+                strokeDasharray={`${ring.progress} 1`}
                 strokeDashoffset="0"
               />
             );

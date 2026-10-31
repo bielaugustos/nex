@@ -21,7 +21,7 @@
 .focus-settings-modal.dialog-drawer .focus-settings-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:28px;padding-right:44px}
 .focus-settings-modal.dialog-drawer .focus-settings-header h2{margin:0 0 9px}
 .focus-settings-modal.dialog-drawer .focus-settings-header p{margin:0;color:#8A8A8E;font-size:10px;line-height:1.5}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings{flex:0 0 auto;margin:0;padding:0;border:0}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings{flex:0 0 auto;margin:12px 0 0;padding:0;border:0}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings>div{display:flex;gap:8px}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button{position:relative;width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;overflow:hidden}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button.selected{border-color:#ff8a4c;background:var(--color-accent);color:#121212;box-shadow:-2px 2px 0 #121212}
@@ -30,6 +30,8 @@
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button:hover:not(:disabled){transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button:active:not(:disabled){transform:translate(-2px,2px);box-shadow:0 0 0 #121212}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button span{display:none}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:nth-child(2){width:auto;min-width:30px;flex:0 0 auto;padding:0 10px}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:nth-child(2)>span:last-child{display:inline;color:#121212}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button .focus-presentation-icon-box{display:grid;width:16px;height:16px;place-items:center;border:0;border-radius:2px}
 .focus-settings-modal.dialog-drawer .focus-settings-list{gap:26px;margin:0 0 28px}
 .focus-settings-modal.dialog-drawer .focus-settings-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:0 0 26px;border-bottom:0;border-radius:0;background:transparent}
@@ -55,6 +57,10 @@
 .focus-settings-modal.dialog-drawer .focus-settings-actions{margin:0;padding-top:28px;gap:12px}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button{width:34px;min-width:34px;height:34px;padding:0;border-radius:4px}
 .focus-settings-modal.dialog-drawer .focus-settings-item>.wave-divider{grid-column:1 / -1;margin-top:8px;opacity:.2}
+.focus-settings-modal.dialog-drawer .focus-settings-empty-state{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0}
+.focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-empty{margin:0}
+.focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-save{flex:0 0 auto;margin:0;color:#121212}
+.focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-save:hover{color:#121212}
 .focus-settings-modal.dialog-drawer>.focus-settings-save{margin:20px 0 20px auto;color:#121212}
 .focus-settings-modal.dialog-drawer>.focus-settings-save:hover{color:#121212}
 

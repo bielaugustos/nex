@@ -114,12 +114,12 @@ export default function Focus({ onNotice }) {
   const wasBreakRef = useRef(false);
   const [mode, setMode] = useState(() => lastFocusSelection?.mode || 'Foco profundo');
   const [modal, setModal] = useState('');
+  const [focusSettingsSaved, setFocusSettingsSaved] = useState(false);
+  const [goalSettingsSaved, setGoalSettingsSaved] = useState(false);
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
-  const [welcomeName, setWelcomeName] = useState('Conhecer o app');
+  const [welcomeName, setWelcomeName] = useState('conhecer o app');
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
-  const [durationOpen, setDurationOpen] = useState(false);
   const [voiceInputMode, setVoiceInputMode] = useState(false);
-  const durationSelectRef = useRef(null);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
   const welcomeSelection = focusTimer.selection?.onboarding === true;
   const [sessionTitle, setSessionTitle] = useState('');
@@ -459,22 +459,6 @@ export default function Focus({ onNotice }) {
     setWelcome({ status: 'skipped' });
   };
 
-  useEffect(() => {
-    if (!durationOpen) return undefined;
-    const closeOnOutsidePress = (event) => {
-      if (!durationSelectRef.current?.contains(event.target)) setDurationOpen(false);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setDurationOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsidePress);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsidePress);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [durationOpen]);
-
   const complete = () => {
     if (onboardingActive && welcomeSelection && rating == null) return;
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
@@ -497,7 +481,10 @@ export default function Focus({ onNotice }) {
       planItemId: selection?.planItemId || null,
     });
     saveSession(onboardingActive && welcomeSelection ? { ...session, onboarding: true } : session);
-    if (onboardingActive && welcomeSelection) setWelcome({ status: 'done' });
+    if (onboardingActive && welcomeSelection) {
+      setWelcome({ status: 'done' });
+      setNewFocusPresentation('drawer');
+    }
     setLastFocusSelection({
       mode: selectedMode,
       goal: selectedGoal,
@@ -529,7 +516,7 @@ export default function Focus({ onNotice }) {
       {onboardingActive && (
         <div className="nexo-welcome-shell">
           <section className="nexo-welcome" aria-label="Primeira experiência de foco">
-            <div className="nexo-welcome-kicker">NEXO · PRIMEIROS PASSOS</div>
+            <img className="nexo-welcome-animation" src="/sprite-animation.gif" alt="Nexo" />
             {welcome?.status === 'starting' ? (
               <p role="status">Preparando sua primeira sessão…</p>
             ) : welcome?.status !== 'running' ? (
@@ -546,57 +533,9 @@ export default function Focus({ onNotice }) {
                     onChange={(event) => setWelcomeName(event.target.value)}
                     required
                     autoComplete="off"
-                    placeholder="Conhecer o aplicativo"
-                    aria-label="Conhecer o aplicativo"
+                    placeholder="conhecer o aplicativo"
+                    aria-label="conhecer o aplicativo"
                   />
-                  <label htmlFor="nexo-welcome-minutes">Duração da primeira sessão</label>
-                  <div
-                    ref={durationSelectRef}
-                    className={`nexo-welcome-select${durationOpen ? ' is-open' : ''}`}
-                  >
-                    <button
-                      id="nexo-welcome-minutes"
-                      className="nexo-welcome-select-trigger"
-                      type="button"
-                      aria-haspopup="listbox"
-                      aria-expanded={durationOpen}
-                      onClick={() => setDurationOpen((open) => !open)}
-                    >
-                      {welcomeMinutes === 1
-                        ? '1 minuto · experimentar'
-                        : welcomeMinutes === 5
-                          ? '5 minutos · começar com calma'
-                          : '25 minutos · concentração completa'}
-                    </button>
-                    <div
-                      className={`nexo-welcome-select-menu${durationOpen ? ' is-visible' : ''}`}
-                      role="listbox"
-                      aria-labelledby="nexo-welcome-minutes"
-                      aria-hidden={!durationOpen}
-                      inert={!durationOpen ? '' : undefined}
-                    >
-                      {[
-                        [1, '1 minuto · experimentar'],
-                        [5, '5 minutos · começar com calma'],
-                        [25, '25 minutos · concentração completa'],
-                      ].map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          role="option"
-                          aria-selected={welcomeMinutes === value}
-                          tabIndex={durationOpen ? 0 : -1}
-                          className={welcomeMinutes === value ? 'is-selected' : ''}
-                          onClick={() => {
-                            setWelcomeMinutes(value);
-                            setDurationOpen(false);
-                          }}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <details className="nexo-welcome-accordion">
                     <summary>Como funciona a primeira sessão?</summary>
                     <div className="nexo-welcome-accordion-content">
@@ -604,19 +543,32 @@ export default function Focus({ onNotice }) {
                       <p>Seu registro fica salvo no aplicativo para acompanhar seu progresso depois.</p>
                     </div>
                   </details>
+                  <label htmlFor="nexo-welcome-minutes">Duração da primeira sessão</label>
+                  <div className="nexo-welcome-native-select-wrap">
+                    <select
+                      id="nexo-welcome-minutes"
+                      className="nexo-welcome-native-select"
+                      value={welcomeMinutes}
+                      onChange={(event) => setWelcomeMinutes(Number(event.target.value))}
+                    >
+                      <option value="1">1 minuto · experimentar</option>
+                      <option value="5">5 minutos · começar com calma</option>
+                      <option value="25">25 minutos · concentração completa</option>
+                    </select>
+                  </div>
                   <button
                     type="submit"
-                    className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+                    className="primary start nexo-welcome-start-button"
                     disabled={!welcomeName.trim()}
                     aria-label="Iniciar primeira sessão"
                   >
                     Iniciar primeira sessão
-                    <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+                    <span className="start-icon">
                       <Play size={11} aria-hidden="true" />
                     </span>
                   </button>
                 </form>
-                <button type="button" className="nexo-welcome-skip" onClick={skipWelcome}>Pular introdução e abrir o aplicativo</button>
+                <button type="button" className="nexo-welcome-skip" onClick={skipWelcome}>pular introdução e abrir o aplicativo</button>
               </>
             ) : (
               <>
@@ -643,10 +595,10 @@ export default function Focus({ onNotice }) {
                     <button className="primary" type="button" onClick={() => setModal('finish')}>Avaliar minha primeira sessão</button>
                   ) : (
                     <>
-                      <button className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
+                      <button className="primary start nexo-welcome-start-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
                         {focusTimer.running ? 'Pausar sessão' : 'Retomar sessão'}
                       </button>
-                      <button className="secondary" type="button" onClick={openFinishDialog}>Finalizar e avaliar</button>
+                      <button className="secondary" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
                     </>
                   )}
                 </div>
@@ -954,7 +906,10 @@ export default function Focus({ onNotice }) {
             mode={activeMode}
             onModeChange={handleModeChange}
             onNewMode={() => setModal('new-focus')}
-            onManageModes={() => setModal('focus-settings')}
+            onManageModes={() => {
+              setFocusSettingsSaved(false);
+              setModal('focus-settings');
+            }}
             modeColors={colors}
             modeIcons={icons}
             durations={durations}
@@ -971,7 +926,10 @@ export default function Focus({ onNotice }) {
             }
           }}
           onNewGoal={() => setModal('new-goal')}
-          onManageGoals={() => setModal('goal-settings')}
+          onManageGoals={() => {
+            setGoalSettingsSaved(false);
+            setModal('goal-settings');
+          }}
         />
 
         {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
@@ -1078,7 +1036,7 @@ export default function Focus({ onNotice }) {
 
         {focusTimer.elapsed > 0 && !focusTimer.running && !focusTimer.paused && (
           <button className="link-center" onClick={() => setModal('finish')}>
-            Finalizar e registrar sessão
+            finalizar e registrar sessão
           </button>
         )}
       </div>
@@ -1131,8 +1089,11 @@ export default function Focus({ onNotice }) {
       />
       <Modal
         open={modal === 'focus-settings'}
-        onClose={() => setModal('')}
-        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        onClose={() => {
+          setFocusSettingsSaved(false);
+          setModal('');
+        }}
+        variant={focusSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="arrow-down"
         className="focus-settings-modal"
       >
@@ -1140,6 +1101,7 @@ export default function Focus({ onNotice }) {
           modes={customModes}
           newFocusPresentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
           onNewFocusPresentationChange={setNewFocusPresentation}
+          onSaved={() => setFocusSettingsSaved(true)}
           onSave={(updatedModes) => {
             const previousMode = customModes.find((item) => item.name === mode);
             setCustomModes(updatedModes);
@@ -1158,14 +1120,14 @@ export default function Focus({ onNotice }) {
       <Modal
         open={modal === 'new-goal'}
         onClose={() => { setGoalCreated(false); setModal(''); }}
-        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant={goalCreated ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="arrow-down"
         className="goal-create-modal"
       >
         {goalCreated ? (
           <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
             <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>Objetivo criado</strong>
+            <strong>atividade criada</strong>
           </div>
         ) : (
           <NewGoalDialog
@@ -1179,13 +1141,17 @@ export default function Focus({ onNotice }) {
       </Modal>
       <Modal
         open={modal === 'goal-settings'}
-        onClose={() => setModal('')}
-        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        onClose={() => {
+          setGoalSettingsSaved(false);
+          setModal('');
+        }}
+        variant={goalSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
           goals={customGoals}
+          onSaved={() => setGoalSettingsSaved(true)}
           onSave={(updatedGoals) => {
             setCustomGoals(updatedGoals);
             if (goal && !defaultGoals.some((item) => item.name === goal) && !updatedGoals.some((item) => item.name === goal)) {

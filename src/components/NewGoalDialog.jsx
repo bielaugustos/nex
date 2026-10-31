@@ -18,7 +18,6 @@ export default function NewGoalDialog({ name, color, onNameChange, onColorChange
         />
       </label>
       <fieldset className="focus-colors">
-        <legend>Cor</legend>
         <div className="focus-color-options">
           {focusColors.map((item) => (
             <button

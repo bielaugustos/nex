@@ -1,10 +1,11 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Trash } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
+import { WaveDivider } from './WaveDivider.jsx';
 import { focusIconOptions, focusIcons } from './focusIcons';
 import { focusColors } from './focusColors';
 
-export default function FocusSettingsItem({ item, index, update, move, remove }) {
+export default function FocusSettingsItem({ item, index, showDivider, update, move, remove }) {
   const SelectedIcon = focusIcons[item.icon] || focusIcons.target;
 
   return (
@@ -41,7 +42,13 @@ export default function FocusSettingsItem({ item, index, update, move, remove })
                 <button type="button" onClick={() => move(index, 1)} aria-label="Mover para baixo">
                   <ArrowDown size={15} />
                 </button>
-                <button type="button" onClick={remove} aria-label="Excluir foco">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(`Excluir o foco "${item.name}"?`)) remove();
+                  }}
+                  aria-label="Excluir foco"
+                >
                   <Trash size={15} />
                 </button>
               </div>
@@ -79,6 +86,7 @@ export default function FocusSettingsItem({ item, index, update, move, remove })
           </div>
         </div>
       </div>
+      {showDivider && <WaveDivider color="#8A8A8E" waves={18} amplitude={9} strokeWidth={2} />}
     </div>
   );
 }

@@ -32,4 +32,11 @@ describe('focus clock', () => {
     const stored = JSON.parse(JSON.stringify(startTimer(idle, 100000)));
     expect(settleTimer(stored, 130000).seconds).toBe(30);
   });
+
+  it('uses the remaining duration when an idle timer has a stale total', () => {
+    const stale = { ...idle, seconds: 60, totalDuration: 1500 };
+    const started = startTimer(stale, 100000);
+    expect(started.totalDuration).toBe(60);
+    expect(settleTimer(started, 110000).elapsed).toBe(10);
+  });
 });

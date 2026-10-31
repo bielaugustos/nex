@@ -112,6 +112,49 @@
   .focus-settings-modal:not(.dialog-drawer) .focus-settings-misc-preview{grid-column:1 / -1}
   .focus-settings-modal:not(.dialog-drawer) .focus-settings-actions{grid-column:2;grid-row:2}
 }
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-header{margin-bottom:20px;padding-right:44px}
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings{margin-top:12px}
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:nth-child(2)>.focus-presentation-icon-box{position:relative;z-index:1;display:grid}
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:nth-child(2)>span:last-child{position:relative;z-index:1;display:inline;color:#121212}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-header h2{margin:0 0 9px;font-size:12px;font-weight:600;color:#8A8A8E}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-header p{margin:0;color:#8A8A8E;font-size:10px;line-height:1.5}
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding){width:30px;height:30px;margin:0;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button{border:2px solid #FFA76E;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button.selected,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button.selected,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:nth-child(2).selected{border-color:#FFA76E;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:not(.selected),
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:not(.selected){border-color:#A8A8AC;background:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:hover,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:hover{background:#FF701F;color:#121212;box-shadow:-1px 1px 0 #1e1e1e}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:not(.selected):hover,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:not(.selected):hover{background:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button:active,
+.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:active{box-shadow:0 0 0 #1e1e1e}
+.focus-settings-modal:not(.dialog-drawer)>.focus-settings-save{color:#121212}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-empty-state{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-empty-state .focus-settings-empty{margin:0}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-empty-state .focus-settings-save{flex:0 0 auto;margin:0;color:#121212}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-duration-field .duration-stepper{margin-top:12px}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-personalization{margin-top:24px}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-colors{display:grid;grid-template-columns:repeat(5,28px);justify-items:start;column-gap:12px}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options{display:grid;grid-template-columns:repeat(5,34px);justify-items:start;column-gap:12px}
+.focus-settings-modal:not(.dialog-drawer):has(.focus-settings-success){width:min(220px,calc(100vw - 24px));aspect-ratio:1;box-sizing:border-box;padding:24px}
+.focus-settings-modal:not(.dialog-drawer):has(.focus-settings-success) .focus-settings-success{min-height:0;height:100%}
+.focus-settings-modal:has(.focus-settings-success)>.close{display:none!important}
+.goal-create-modal:not(.dialog-drawer):has(.focus-settings-success){width:min(220px,calc(100vw - 24px));aspect-ratio:1;box-sizing:border-box;overflow:hidden;padding:0}
+.goal-create-modal:not(.dialog-drawer):has(.focus-settings-success) .focus-settings-success{min-height:0;height:100%}
+.goal-create-modal:has(.focus-settings-success)>.close{display:none!important}
+.focus-settings-modal .focus-settings-success span,
+.new-focus-dialog .focus-settings-success span,
+.goal-create-modal .focus-settings-success span{width:38px;height:38px;border-radius:8px;background:var(--color-accent)}
+.focus-settings-modal .focus-settings-success strong,
+.new-focus-dialog .focus-settings-success strong,
+.goal-create-modal .focus-settings-success strong{font-size:12px}
 .goal-create-modal{font-family:var(--font-family);font-variant-ligatures:common-ligatures;font-feature-settings:"liga" 1}
 .goal-create-modal:not(.dialog-drawer){overflow:visible;max-height:none}
 .goal-create-modal h2{font-family:var(--font-family);font-size:24px;line-height:1.2;font-weight:700;letter-spacing:normal}
@@ -121,9 +164,21 @@
 .goal-create-modal .nexo-welcome-neobrutalist-input{display:block;width:100%;box-sizing:border-box;margin-top:7px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400}
 .goal-create-modal .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
 .goal-create-modal .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
+.goal-create-modal:not(.dialog-drawer) .focus-create-intro h2{margin:0 0 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-style:normal;font-weight:700;line-height:1.2}
+.goal-create-modal:not(.dialog-drawer) .focus-create-intro + label{display:block;margin:20px 0 15px;font-size:13px;font-weight:700}
+.goal-create-modal:not(.dialog-drawer) .focus-create-intro + label .nexo-welcome-neobrutalist-input{border:0;background:#232325;box-shadow:none;color:#8A8A8E}
+.goal-create-modal:not(.dialog-drawer) .focus-create-intro + label .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}
+.goal-create-modal:not(.dialog-drawer) .focus-colors{margin:24px 0 0}
+.goal-create-modal:not(.dialog-drawer) .focus-color-options{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;column-gap:8px}
+.goal-create-modal:not(.dialog-drawer) .focus-color-option{border-radius:4px}
+.goal-create-modal:not(.dialog-drawer) .focus-settings-save{display:flex;width:max-content;min-width:0;margin:20px 0 0 auto;padding:7px 14px;color:#121212}
 .goal-create-modal .close:not(.close-onboarding){width:30px;height:30px;right:16px;top:16px;padding:0;display:grid;place-items:center;border:3px solid var(--color-bg);border-radius:6px;background:#1e1e1e;color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg)}
 .goal-create-modal .close:not(.close-onboarding):hover{border-color:var(--color-bg);background:#1e1e1e;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
 .goal-create-modal .close:not(.close-onboarding):active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.goal-create-modal:not(.dialog-drawer) .close:not(.close-onboarding){margin:0;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
+.goal-create-modal:not(.dialog-drawer) .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.goal-create-modal:not(.dialog-drawer) .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.goal-create-modal:not(.dialog-drawer) .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
 .goal-create-modal.dialog-drawer{width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;background:#1E1E1E;animation:new-focus-drawer-in .28s cubic-bezier(.22,1,.36,1);padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .goal-create-modal.dialog-drawer .focus-create-intro h2,.goal-create-modal.dialog-drawer .focus-create-intro p,.goal-create-modal.dialog-drawer label{color:#8A8A8E}
 .goal-create-modal.dialog-drawer .focus-create-intro h2{font-size:12px;font-weight:600;margin:0 0 12px}
@@ -135,10 +190,21 @@
 .goal-create-modal.dialog-drawer .focus-create-intro p{margin:0;font-size:10px}
 .goal-create-modal.dialog-drawer .focus-create-intro + label .nexo-welcome-neobrutalist-input{border:0;background:#232325;box-shadow:none;color:#8A8A8E}
 .goal-create-modal.dialog-drawer .focus-create-intro + label .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}
-.goal-create-modal.dialog-drawer .focus-colors{margin:0}
+.goal-create-modal.dialog-drawer .focus-colors{margin:14px 0 0}
 .goal-create-modal.dialog-drawer .focus-colors legend{color:#8A8A8E;font-size:12px;font-weight:600}
+.goal-create-modal.dialog-drawer .focus-color-options{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;column-gap:8px}
 .goal-create-modal.dialog-drawer .focus-color-option{border-radius:4px}
 .goal-create-modal.dialog-drawer .focus-settings-save{margin-top:32px;color:#121212}
+.goal-settings-modal.dialog-drawer .focus-settings-item{display:block}
+.goal-settings-modal.dialog-drawer .goal-settings-fields{display:flex;flex-direction:column;gap:16px}
+.goal-settings-modal.dialog-drawer .goal-settings-name-field{display:block;color:#8A8A8E;font-size:12px;font-weight:600}
+.goal-settings-modal.dialog-drawer .goal-settings-fields>.focus-settings-colors{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px}
+.goal-settings-modal.dialog-drawer .focus-settings-colors .focus-settings-actions{display:flex;flex:0 0 28px;margin:0;padding:0}
+.goal-settings-modal.dialog-drawer .focus-settings-colors .focus-settings-actions button{width:28px;min-width:28px;height:28px;padding:0;border:0;border-radius:4px;background:#EF4444;color:#fff}
+.goal-settings-modal.dialog-drawer .focus-settings-colors .focus-settings-actions button:hover{background:#dc2626;color:#fff}
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions{display:flex;grid-column:auto;grid-row:auto;justify-self:start;align-self:center;flex:0 0 28px;margin:0;padding:0}
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions button{width:28px;min-width:28px;height:28px;padding:0;border:0;border-radius:4px;background:#EF4444;color:#fff}
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions button:hover{background:#dc2626;color:#fff}
 .dialog-drawer .focus-settings-save{display:flex;width:max-content;min-width:0;margin:4px 0 0 auto;padding:7px 14px}
 .dialog-drawer .session-actions{justify-content:flex-start}
 .dialog-drawer .session-actions .secondary{margin-left:0}

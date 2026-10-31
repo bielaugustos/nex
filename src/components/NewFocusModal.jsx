@@ -88,7 +88,7 @@ export default function NewFocusModal({
         aria-label={created ? 'Foco criado' : undefined}
       >
         {created ? (
-          <div className="new-focus-success" role="status" aria-live="polite">
+          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
             <span><Check size={30} weight="bold" aria-hidden="true" /></span>
             <strong>Foco criado</strong>
           </div>

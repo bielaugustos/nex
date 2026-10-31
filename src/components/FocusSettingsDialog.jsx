@@ -3,7 +3,7 @@ import { CaretLineDown, Check, Square } from '@phosphor-icons/react';
 import FocusSettingsItem from './FocusSettingsItem.jsx';
 
 export default function FocusSettingsDialog({
-  modes, onSave, onClose, newFocusPresentation, onNewFocusPresentationChange,
+  modes, onSave, onClose, onSaved, newFocusPresentation, onNewFocusPresentationChange,
 }) {
   const [draft, setDraft] = React.useState(() => modes.map((item) => ({ ...item })));
   const [saved, setSaved] = React.useState(false);
@@ -29,7 +29,7 @@ export default function FocusSettingsDialog({
       {saved ? (
         <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
           <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-          <strong>Foco editado</strong>
+          <strong>foco editado</strong>
         </div>
       ) : (
         <>
@@ -49,7 +49,7 @@ export default function FocusSettingsDialog({
               onClick={() => onNewFocusPresentationChange('modal')}
               >
               <Square size={18} weight="bold" aria-hidden="true" />
-              <span>Caixa central</span>
+              <span>caixa central</span>
               </button>
               <button
               type="button"
@@ -62,36 +62,53 @@ export default function FocusSettingsDialog({
               <span className="focus-presentation-icon-box">
                 <CaretLineDown size={14} weight="bold" aria-hidden="true" />
               </span>
-              <span>Drawer</span>
+              <span>drawer</span>
               </button>
             </div>
             </div>
           </div>
-          <button
-            className="primary start focus-settings-save"
-            onClick={() => {
-              onSave(draft);
-              setSaved(true);
-              window.setTimeout(onClose, 1100);
-            }}
-          >
-            salvar ajustes
-          </button>
           {draft.length === 0 ? (
-            <p className="focus-settings-empty">Crie um foco personalizado para editá-lo aqui.</p>
-          ) : (
-            <div className="focus-settings-list">
-              {draft.map((item, index) => (
-                <FocusSettingsItem
-                  key={item.id ?? `focus-${index}`}
-                  item={item}
-                  index={index}
-                  update={update}
-                  move={move}
-                  remove={() => setDraft((items) => items.filter((_, itemIndex) => itemIndex !== index))}
-                />
-              ))}
+            <div className="focus-settings-empty-state">
+              <p className="focus-settings-empty">crie um foco personalizado para editá-lo aqui.</p>
+              <button
+                className="primary start focus-settings-save"
+                onClick={() => {
+                  onSave(draft);
+                  setSaved(true);
+                  onSaved?.();
+                  window.setTimeout(onClose, 1100);
+                }}
+              >
+                salvar ajustes
+              </button>
             </div>
+          ) : (
+            <>
+              <button
+                className="primary start focus-settings-save"
+                onClick={() => {
+                  onSave(draft);
+                  setSaved(true);
+                  onSaved?.();
+                  window.setTimeout(onClose, 1100);
+                }}
+              >
+                salvar ajustes
+              </button>
+              <div className="focus-settings-list">
+                {draft.map((item, index) => (
+                  <FocusSettingsItem
+                    key={item.id ?? `focus-${index}`}
+                    item={item}
+                    index={index}
+                    showDivider={index < draft.length - 1}
+                    update={update}
+                    move={move}
+                    remove={() => setDraft((items) => items.filter((_, itemIndex) => itemIndex !== index))}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </>
       )}

@@ -37,7 +37,9 @@ export function pauseTimer(timer, now = Date.now()) {
 
 export function startTimer(timer, now = Date.now()) {
   if (timer.running || timer.finished || Number(timer.seconds) <= 0) return timer;
-  const total = normalizeDuration(timer.totalDuration || timer.seconds);
+  const total = !timer.paused && Number(timer.elapsed) <= 0
+    ? normalizeDuration(timer.seconds)
+    : normalizeDuration(timer.totalDuration || timer.seconds);
 
   return {
     ...timer,
