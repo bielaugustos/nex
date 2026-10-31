@@ -4,3 +4,5 @@
 .session-history-mode,.session-history-goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-history-elapsed{flex-shrink:0;white-space:nowrap}
 .session-history-line i{font-style:normal;color:var(--color-text-secondary)}
+.cycle-history-line{margin-top:4px}
+.cycle-current-summary{margin:4px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;text-align:center;text-transform:lowercase}

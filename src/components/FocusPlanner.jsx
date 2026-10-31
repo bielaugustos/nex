@@ -20,6 +20,7 @@ export default function FocusPlanner({
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
+  const [quickTitle, setQuickTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [targetMinutes, setTargetMinutes] = useState(25);
   const [priority, setPriority] = useState('media');
@@ -54,6 +55,23 @@ export default function FocusPlanner({
       setNotes('');
       setError('');
       setEditorOpen(false);
+    } catch (caughtError) {
+      setError(caughtError.message);
+    }
+  };
+
+  const addQuickTask = (event) => {
+    event.preventDefault();
+    try {
+      const item = createPlanItem({
+        title: quickTitle,
+        date: filters.date,
+        targetMinutes: 25,
+        priority: 'media',
+      });
+      setItems((previous) => [...previous, item]);
+      setQuickTitle('');
+      setError('');
     } catch (caughtError) {
       setError(caughtError.message);
     }
@@ -228,11 +246,17 @@ export default function FocusPlanner({
 
       <div className="nexo-planner-create" aria-label="Criar tarefa">
         <ArrowDownRight size={22} aria-hidden="true" />
-        <button
-          type="button"
-          className="primary start"
-          onClick={openCreate}
-        >
+        <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
+          <input
+            type="text"
+            value={quickTitle}
+            onChange={(event) => setQuickTitle(event.target.value)}
+            maxLength="120"
+            placeholder="nome da tarefa"
+            aria-label="Nome da nova tarefa"
+          />
+        </form>
+        <button type="button" className="primary start" onClick={openCreate}>
           nova tarefa
         </button>
       </div>

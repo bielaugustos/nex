@@ -34,16 +34,6 @@ export default function FilterBar({
         />
       </label>
       <div className="nexo-filter-period-row">
-        <ChoiceGroup
-          label="Período"
-          variant="segmented"
-          value={filters.period}
-          onChange={(value) => setFilter('period', value)}
-          options={[
-            { value: 'dia', label: 'dia' },
-            { value: 'semana', label: 'semana' },
-          ]}
-        />
         <DateStepper value={filters.date} onChange={(value) => setFilter('date', value)} />
       </div>
       <div className="nexo-filter-shortcuts">

@@ -54,12 +54,13 @@ export function nextCycleAfterFocus(cycle, actualSeconds) {
   if (!cycle.enabled || actualSeconds <= 0) return cycle;
   const completedFocus = (cycle.completedFocus || 0) + 1;
   const routine = normalizeRoutine(cycle.routine);
-  const breakMinutes = completedFocus % routine.focusCount === 0
+  const sequenceComplete = completedFocus >= routine.focusCount;
+  const breakMinutes = sequenceComplete
     ? routine.longBreakMinutes
     : routine.shortBreakMinutes;
   return {
     ...cycle,
-    completedFocus,
+    completedFocus: sequenceComplete && breakMinutes === 0 ? 0 : completedFocus,
     pendingBreak: breakMinutes > 0,
   };
 }

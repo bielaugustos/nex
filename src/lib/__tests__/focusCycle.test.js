@@ -25,6 +25,34 @@ describe('ciclos de foco e descanso', () => {
     expect(nextCycleAfterFocus(cycle, 90).pendingBreak).toBe(true);
   });
 
+  it('fecha a sequência e permite iniciar uma nova após a pausa longa', () => {
+    const cycle = {
+      enabled: true,
+      phase: 'focus',
+      completedFocus: 3,
+      routine: ROUTINE_PRESETS.classic,
+    };
+
+    expect(nextCycleAfterFocus(cycle, 90)).toMatchObject({
+      completedFocus: 4,
+      pendingBreak: true,
+    });
+  });
+
+  it('reinicia a contagem ao fechar sequência sem pausa longa', () => {
+    const cycle = {
+      enabled: true,
+      phase: 'focus',
+      completedFocus: 2,
+      routine: { ...ROUTINE_PRESETS.regular, longBreakMinutes: 0 },
+    };
+
+    expect(nextCycleAfterFocus(cycle, 90)).toMatchObject({
+      completedFocus: 0,
+      pendingBreak: false,
+    });
+  });
+
   it('calcula descansos curtos e longos por modelo', () => {
     expect(plannedBreakMinutes({
       routine: ROUTINE_PRESETS.classic,

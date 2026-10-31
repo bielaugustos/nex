@@ -316,12 +316,19 @@ export function NexoProvider({ children }) {
   const resetRoutineProgress = () => {
     if (focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0 || cycle.phase === 'break') return;
     setCycle((previous) => ({ ...previous, completedFocus: 0, pendingBreak: false }));
+    resetCycleHistory(cycle.preset);
   };
 
   const recordCycleEvent = (event) => {
     const normalized = createCycleEvent(event);
     setStoredCycleHistory((previous) => appendCycleEvent(previous, normalized));
     return normalized;
+  };
+  const resetCycleHistory = (routineId) => {
+    const targetRoutineId = routineId || null;
+    setStoredCycleHistory((previous) => (
+      previous.filter((event) => event.routineId !== targetRoutineId)
+    ));
   };
   const currentRoutineName = cycle.routine?.name
     || cycle.routine?.label
@@ -330,8 +337,16 @@ export function NexoProvider({ children }) {
 
   const beginBreak = () => {
     if (!canBeginPlannedBreak(cycle, focusTimer)) return;
-    const duration = breakSeconds(plannedBreakMinutes(cycle));
-    setCycle((previous) => ({ ...previous, phase: 'break', pendingBreak: false }));
+    const breakMinutes = plannedBreakMinutes(cycle);
+    const duration = breakSeconds(breakMinutes);
+    const routine = normalizeRoutine(cycle.routine);
+    const sequenceComplete = (cycle.completedFocus || 0) >= routine.focusCount;
+    setCycle((previous) => ({
+      ...previous,
+      phase: 'break',
+      pendingBreak: false,
+      ...(sequenceComplete ? { completedFocus: 0 } : {}),
+    }));
     setFocusTimer({
       ...initialFocusTimer,
       seconds: duration,
@@ -521,6 +536,7 @@ export function NexoProvider({ children }) {
     cycle,
     cycleHistory,
     recordCycleEvent,
+    resetCycleHistory,
     configureCycle,
     beginBreak,
     endBreak,

@@ -665,7 +665,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .rule-entry-actions button span{display:none}
 .rule-entry-actions button:hover{border-color:var(--color-bg);background:#333;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
 .rule-entry-actions .entry-action-delete{background:#EF4444;color:#fff}
-.rule-entry-actions .entry-action-delete:hover{background:#dc2626;color:#fff}
+.rule-entry-actions .entry-action-delete:hover{background:#EF4444;color:#fff}
 .rule-entry-actions button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 
 .entry p{font-size:10px;font-style:italic;color:var(--color-text-secondary);line-height:1.6;margin:12px 0 0}

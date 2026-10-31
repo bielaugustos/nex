@@ -10,6 +10,25 @@
 .cycle-routine-modal .cycle-routine-form-actions .nexo-welcome-neobrutalist-button{order:1;color:#1e1e1e;box-shadow:-4px 4px 0 #1e1e1e}
 .cycle-routine-modal .cycle-routine-form-actions .nexo-welcome-neobrutalist-button:hover{box-shadow:-2px 2px 0 #1e1e1e}
 .cycle-routine-modal .cycle-routine-form-actions .nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #1e1e1e}
+.cycle-routine-modal:not(.dialog-drawer) h2{margin:0 0 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-style:normal;font-weight:700;line-height:1.2;color:#8A8A8E}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-description{margin:-8px 0 0;color:var(--color-text-secondary);font-size:11px;line-height:1.5}
+.cycle-routine-modal:not(.dialog-drawer) .close:not(.close-onboarding){width:30px;height:30px;margin:0;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
+.cycle-routine-modal:not(.dialog-drawer) .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.cycle-routine-modal:not(.dialog-drawer) .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.cycle-routine-modal:not(.dialog-drawer) .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-name-input{border:0;background:#232325;box-shadow:none;color:#8A8A8E}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-name-input::placeholder{color:#8A8A8E}
+.cycle-routine-modal:not(.dialog-drawer) .duration-stepper-value{background:#2c2c2e}
+.cycle-routine-modal:not(.dialog-drawer) .duration-stepper-value input{width:40px;min-width:40px;height:28px;min-height:28px;margin:0 4px 0 0;border:0;background:#121212;box-shadow:none;border-radius:12px;align-self:center;text-align:center}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-form>label:first-child,
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-form-actions,
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-preview,
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-error{grid-column:1 / -1}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-form-actions .focus-settings-save{width:max-content;min-width:0;flex:0 0 auto;margin:4px 0 0 auto;padding:7px 14px;color:#121212}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-preview{margin-top:-32px;padding-top:0;border-top:0}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-preview-progress{border:0;background:transparent}
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-preview-library{border:0;margin-top:14px}
 .cycle-routine-preview{display:grid;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--color-border);color:var(--color-text-secondary);font-size:10px}
 .cycle-routine-preview>strong{font-size:11px;color:var(--color-text)}
 .cycle-routine-preview-progress,.cycle-routine-preview-library{padding:10px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-alt)}
@@ -263,6 +282,7 @@
 .start-play-button:active{transform:translate(-2px,2px) scale(.86);box-shadow:0 0 0 #1e1e1e}
 .focus-play-button,.focus-play-button:hover{background:#1e1e1e;border-color:#4A4A4A;color:#F5F5F5}
 .cycle-break-stop-button,.cycle-break-stop-button:hover{background:#EF4444;border-color:#F87171}
+.cycle-end-cycle-button,.cycle-end-cycle-button:hover{background:#1e1e1e;border-color:#4A4A4A;color:#F5F5F5}
 
 .focus-coming-soon-input{width:min(100%,300px);min-height:42px;margin:20px auto 8px;padding:10px 14px;border:0;border-radius:12px;background:var(--color-surface-card);color:var(--color-text-secondary);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;opacity:.8;cursor:text;transition:color .2s ease,transform .2s ease}
 .focus-coming-soon-input[hidden]{display:none}
@@ -422,7 +442,6 @@
 .cycle-routine-card-actions .secondary:hover:not(:disabled){border-color:var(--color-accent);color:var(--color-text)}
 .cycle-stepper{width:100%;min-height:64px;margin:0;display:flex;align-items:center;justify-content:center;gap:14px;background:transparent;border:0;border-radius:17px;color:#fff;font-family:var(--font-family);font-weight:800}
 .cycle-stepper-preview{min-width:0;width:100%;display:grid;gap:8px}
-.cycle-stepper-label{font-size:10px;font-weight:800;letter-spacing:.4px;color:#fff;text-transform:uppercase}
 .cycle-stepper-progress{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
 .cycle-stepper-progress strong{font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
 .cycle-stepper-progress span{font-size:10px;color:#c7c7ca;font-weight:700}
@@ -473,13 +492,15 @@
 .cycle-routine-card.is-selected .cycle-routine-card-heading strong,.cycle-routine-card.is-selected p{color:#fff}
 .cycle-routine-card-heading .cycle-routine-in-use{width:50px!important;height:6px!important;flex:0 0 50px!important;border-radius:999px!important;background:linear-gradient(90deg,#ff7015 0 60%,#ffb078 60%)!important;box-shadow:none!important}
 .cycle-routine-card-actions{position:static;grid-column:2;grid-row:1;align-self:center;right:auto!important;top:auto;transform:none;align-items:center;gap:12px;margin:0}
-.cycle-routine-card.is-selected .cycle-routine-card-heading{grid-column:1}
-.cycle-routine-card.is-selected{grid-template-columns:minmax(0,1fr) auto}
+.cycle-routine-card.is-selected.has-actions .cycle-routine-card-heading{grid-column:1}
+.cycle-routine-card.is-selected.has-actions{grid-template-columns:minmax(0,1fr) auto}
 .cycle-routine-card-actions.rule-entry-actions{display:flex;gap:8px}
 .cycle-routine-card-actions.rule-entry-actions button{box-sizing:border-box;width:24px;min-width:24px;height:24px;margin:0;padding:2px;display:grid;place-items:center;border:1px solid #121212;border-radius:2px;background:#2a2a2a;color:var(--color-text);box-shadow:-3px 3px 0 #121212;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .cycle-routine-card-actions.rule-entry-actions button:hover:not(:disabled){background:#333;color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
 .cycle-routine-card-actions.rule-entry-actions .entry-action-delete{background:#ef4444;color:#fff}
-.cycle-routine-card-actions.rule-entry-actions .entry-action-delete:hover:not(:disabled){background:#dc2626;color:#fff!important}
+.cycle-routine-card-actions.rule-entry-actions .entry-action-delete:hover:not(:disabled){background:#EF4444;color:#fff!important}
+.cycle-routine-card-actions.rule-entry-actions .entry-action-delete{width:24px;min-width:24px;height:24px;padding:2px;border:1px solid #121212;border-radius:2px;background:#EF4444;color:#fff;box-shadow:-3px 3px 0 #121212}
+.cycle-routine-card-actions.rule-entry-actions .entry-action-delete:hover:not(:disabled){background:#EF4444;color:#fff;box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
 .cycle-routine-card-actions.rule-entry-actions button:active:not(:disabled){box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 .cycle-routine-card-actions.rule-entry-actions button:disabled{opacity:.55;cursor:not-allowed}
 .cycle-routine-card-actions .cycle-library-use-button{width:38px;min-width:38px;height:38px;min-height:38px;padding:7px;border:3px solid var(--color-bg);border-radius:6px;background:#2a2a2a!important;color:var(--color-text)!important;box-shadow:-4px 4px 0 var(--color-bg)}
@@ -496,7 +517,7 @@
 .cycle-stepper-progress strong{font-size:10px;font-weight:400}
 .cycle-stepper-progress span,.cycle-stepper-progress small{font-size:10px;font-weight:400;color:var(--color-text)}
 .cycle-stepper-progress small{margin-left:0}
-.cycle-stepper-dots{flex-wrap:wrap;max-width:100%;column-gap:15px;row-gap:8px}
+.cycle-stepper-dots{flex-wrap:wrap;max-width:100%;column-gap:10px;row-gap:10px}
 .cycle-stepper-dot{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:2px;background:#242426}
 .cycle-stepper-dot.is-selected{border:0;background:#242426}
 .cycle-stepper-dot.is-complete{border:0;border-radius:2px;background:#FA7321;transform:none}

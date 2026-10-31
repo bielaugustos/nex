@@ -100,6 +100,33 @@
   opacity: .45;
 }
 
+.nexo-planner-quick-create {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+.nexo-planner-quick-create input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  box-sizing: border-box;
+  padding: 0 11px;
+  border: 1px solid var(--planner-line);
+  border-radius: 10px;
+  background: var(--planner-card);
+  color: #f5f5f5;
+  font-size: 12px !important;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+}
+
+.nexo-planner-quick-create input::placeholder {
+  color: var(--planner-muted);
+  font-size: 12px !important;
+}
+
 .nexo-planner-create > button {
   width: fit-content;
   height: 38px;
@@ -191,7 +218,7 @@
 
 .nexo-filter-period-row {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   align-items: stretch;
 }
@@ -842,6 +869,537 @@
 
 .nexo-filter-sheet-footer {
   border-top: 1px solid var(--planner-line);
+}
+
+.nexo-filter-sheet {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  border: 1px solid #3a3a3c;
+  border-right: 0;
+  border-top: 0;
+  border-left: 0;
+  border-radius: 0 0 18px 18px;
+  background: #1E1E1E;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 38%);
+}
+
+.nexo-filter-sheet-content {
+  padding: 12px max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+}
+
+.nexo-filter-sheet-grabber {
+  background: #5a5a5e;
+}
+
+.nexo-filter-sheet-header,
+.nexo-filter-sheet-footer {
+  margin-bottom: 24px;
+  padding: 0;
+}
+
+.nexo-filter-sheet-header {
+  justify-content: flex-end;
+}
+
+.nexo-filter-sheet-header h2 {
+  color: #a1a1a6;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-transform: lowercase;
+}
+
+.nexo-filter-sheet-header button {
+  border-radius: 8px;
+  color: #8e8e93;
+}
+
+.nexo-filter-sheet-header .nexo-filter-clear {
+  color: #ff9f0a;
+  font-size: 13px;
+  border: 1px solid #454549;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-header .nexo-filter-clear:hover:not(:disabled),
+.nexo-filter-sheet-header > button[aria-label="Fechar filtros"]:hover {
+  background: #2c2c2e;
+  box-shadow: none;
+  transform: none;
+}
+
+.nexo-filter-sheet-header > button[aria-label="Fechar filtros"] {
+  position: relative;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border: 2px solid #121212;
+  border-radius: 4px;
+  background: #1e1e1e;
+  box-shadow: -2px 2px 0 #121212;
+  overflow: hidden;
+}
+
+.nexo-filter-sheet-header > button[aria-label="Fechar filtros"]::before {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 20px;
+  height: 11px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 18%);
+  content: '';
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nexo-filter-sheet-header > button[aria-label="Fechar filtros"] svg {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-filter-sheet-header > button[aria-label="Fechar filtros"]:hover {
+  background: #1e1e1e;
+  box-shadow: -1px 1px 0 #121212;
+  transform: translate(-1px, 1px);
+}
+
+.nexo-filter-sheet-scroll {
+  gap: 0;
+  padding: 0 0 12px;
+}
+
+.nexo-filter-sort-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.nexo-filter-duration-priority-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.nexo-filter-range-row > input[type='range'] {
+  width: 100%;
+  max-width: none;
+  height: 6px;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  accent-color: #FA7321;
+  justify-self: start;
+}
+
+.nexo-filter-range-row > input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #FA7321 0 var(--duration-progress),
+    #1e1e1e var(--duration-progress) 100%
+  );
+}
+
+.nexo-filter-range-row > input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #FA7321;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nexo-filter-range-row > input[type='range']::-moz-range-track {
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #1e1e1e;
+}
+
+.nexo-filter-range-row > input[type='range']::-moz-range-progress {
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #FA7321;
+}
+
+.nexo-filter-range-row > input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #FA7321;
+}
+
+.nexo-filter-sheet-section {
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 0;
+}
+
+.nexo-filter-sheet-section h3 {
+  color: #a1a1a6;
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-transform: lowercase;
+}
+
+.nexo-filter-sheet-section-heading strong {
+  color: #FA7321;
+  font-size: 8px;
+  font-weight: 500;
+}
+
+.nexo-filter-sheet-section > .nexo-choice-group .nexo-choice-option {
+  border: 1px solid #444448;
+  border-radius: 8px;
+  background: #2c2c2e;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-section > .nexo-choice-group .nexo-choice-option.is-selected,
+.nexo-filter-sheet-section > .nexo-choice-group .nexo-choice-option.is-selected:hover {
+  border-color: #ff9f0a;
+  background: rgb(255 159 10 / 16%);
+  color: #f5f5f5;
+}
+
+.nexo-filter-sheet-section > .nexo-choice-group .nexo-choice-option.is-selected::before,
+.nexo-filter-sheet-footer button.primary::before {
+  display: none;
+}
+
+.nexo-filter-sheet-section > .nexo-choice-group .nexo-choice-option:hover {
+  background: #363638;
+  box-shadow: none;
+  transform: none;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group,
+.nexo-filter-sheet-direction .nexo-filter-direction {
+  border: 1px solid #444448;
+  border-radius: 8px;
+  background: #2a2a2c;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option.is-selected,
+.nexo-filter-sheet-direction .nexo-filter-direction button.is-selected {
+  border: 1px solid #ff9f0a;
+  background: rgb(255 159 10 / 16%);
+  color: #f5f5f5;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group {
+  gap: 6px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  flex-wrap: wrap;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option {
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--planner-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--planner-muted);
+  font-size: 10px;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option.is-selected {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option:focus,
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option:focus-visible {
+  outline: none;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option.is-selected:hover,
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option.is-selected:active {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option:hover {
+  background: #2c2c2e;
+  box-shadow: none;
+  transform: none;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction {
+  gap: 6px;
+  margin-top: -18px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-direction {
+  gap: 0;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button {
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 1px solid var(--planner-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--planner-muted);
+  font-size: 10px;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button.is-selected {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button:focus,
+.nexo-filter-sheet-direction .nexo-filter-direction button:focus-visible {
+  outline: none;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button.is-selected:hover,
+.nexo-filter-sheet-direction .nexo-filter-direction button.is-selected:active {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button:hover {
+  background: #2c2c2e;
+  box-shadow: none;
+  transform: none;
+}
+
+.nexo-filter-range-row {
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #29292b;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button,
+.nexo-filter-range-row .nexo-number-stepper input {
+  border-color: #444448;
+  box-shadow: none;
+}
+
+.nexo-filter-range-row .nexo-number-stepper {
+  display: grid;
+  grid-template-columns: 46px 46px;
+  grid-template-rows: 38px 38px;
+  align-items: center;
+  justify-content: start;
+  gap: 12px 0;
+  width: 92px;
+  height: auto;
+  min-height: 88px;
+  background: transparent;
+  overflow: visible;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button {
+  width: 46px;
+  min-width: 46px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #242426;
+  color: #8a8a8e;
+  box-shadow: none;
+  font-size: 20px;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button:first-of-type {
+  grid-column: 1;
+  grid-row: 2;
+  order: 2;
+  border-radius: 12px 0 0 12px;
+}
+
+.nexo-filter-range-row .nexo-number-stepper input {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  order: 1;
+  width: 84px;
+  min-width: 84px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #232325;
+  color: #fff;
+  font-size: 12px !important;
+  text-align: center;
+  box-shadow: none;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button:nth-of-type(2) {
+  grid-column: 2;
+  grid-row: 2;
+  order: 3;
+  border-radius: 0 12px 12px 0;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button:hover:not(:disabled) {
+  background: #303033;
+  color: #b8b8bc;
+}
+
+.nexo-filter-range-row .nexo-number-stepper button:focus,
+.nexo-filter-range-row .nexo-number-stepper button:focus-visible,
+.nexo-filter-range-row .nexo-number-stepper input:focus,
+.nexo-filter-range-row .nexo-number-stepper input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button {
+  border: 1px solid #36363a;
+  border-radius: 7px;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button.is-selected {
+  background: rgb(255 159 10 / 16%);
+  color: #f5f5f5;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets {
+  gap: 6px;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--planner-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--planner-muted);
+  font-size: 10px;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button.is-selected {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button:focus,
+.nexo-filter-sheet-duration .nexo-filter-presets button:focus-visible {
+  outline: none;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button.is-selected:hover,
+.nexo-filter-sheet-duration .nexo-filter-presets button.is-selected:active {
+  border-color: var(--planner-orange);
+  background: var(--planner-orange);
+  color: #121212;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button:hover {
+  background: #2c2c2e;
+}
+
+.nexo-filter-sheet-footer {
+  margin: 0 -20px;
+  padding: 16px 20px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgb(30 30 30 / 0%), #1E1E1E 28%);
+  border-top: 0;
+  align-items: center;
+}
+
+.nexo-filter-sheet-footer button {
+  width: fit-content;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  align-self: center;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.nexo-filter-sheet-footer button.primary {
+  border: 2px solid #ffa76e;
+  background: #ff701f;
+  box-shadow: -2px 2px 0 #1e1e1e;
+  color: #121212;
+  font-weight: 400;
+  flex: 0 0 auto;
+}
+
+.nexo-filter-sheet-footer button.primary:hover,
+.nexo-filter-sheet-footer button.primary:active {
+  background: #ff701f;
+}
+
+.nexo-filter-sheet-footer button.primary:hover {
+  box-shadow: -1px 1px 0 #1e1e1e;
+  transform: translate(-1px, 1px);
+}
+
+.nexo-filter-sheet-footer button.primary:active {
+  box-shadow: 0 0 0 #1e1e1e;
+  transform: translate(-2px, 2px);
+}
+
+.nexo-filter-sheet .nexo-filter-sheet-priority {
+  gap: 13px;
+  margin-top: 8px;
+  padding: 20px 0;
+  border-top: 0;
+}
+
+.nexo-filter-sheet .nexo-filter-sheet-priority legend {
+  position: relative;
+  top: 16px;
+  margin: 0;
+  padding: 0;
+  color: #a1a1a6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: normal;
+  text-transform: lowercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -16,6 +16,7 @@ import FocusSettingsDialog from '../components/FocusSettingsDialog';
 import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
 import SessionHistorySummary from '../components/SessionHistorySummary';
+import CycleHistorySummary from '../components/CycleHistorySummary';
 import CycleStepper from '../components/CycleStepper';
 import CycleRoutineDialog from '../components/CycleRoutineDialog';
 import FocusPagination from '../components/FocusPagination.jsx';
@@ -80,7 +81,9 @@ export default function Focus({ onNotice }) {
     saveSession,
     focusTimer,
     cycle,
+    cycleHistory,
     configureCycle,
+    resetCycleHistory,
     beginBreak,
     endBreak,
     resetRoutineProgress,
@@ -136,6 +139,7 @@ export default function Focus({ onNotice }) {
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
   const [goalCreated, setGoalCreated] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
+  const [isEditingRoutine, setIsEditingRoutine] = useState(false);
   const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
   const [planningEnabled, setPlanningEnabled] = useState(false);
@@ -206,6 +210,33 @@ export default function Focus({ onNotice }) {
     cycleModePage * cycleModePageSize,
     (cycleModePage + 1) * cycleModePageSize,
   );
+
+  const removeCycleRoutine = (item) => {
+    if (!item.preset.startsWith('custom:')) return;
+    if (!window.confirm('Excluir esta rotina?')) return;
+    deleteCustomRoutine(item.id);
+
+    if (cycle.preset !== item.preset) return;
+
+    const fallback = cycleLibraryItems.find((candidate) => candidate.preset !== item.preset);
+    if (fallback) {
+      configureCycle({
+        preset: fallback.preset,
+        routine: fallback,
+        completedFocus: 0,
+        pendingBreak: false,
+      });
+      setFocusTimerDuration(fallback.focusMinutes * 60);
+    } else {
+      configureCycle({
+        enabled: false,
+        preset: item.preset,
+        routine: item,
+        completedFocus: 0,
+        pendingBreak: false,
+      });
+    }
+  };
 
   useEffect(() => {
     setCycleModePage((current) => Math.min(current, cycleModePages - 1));
@@ -345,7 +376,14 @@ export default function Focus({ onNotice }) {
 
   const endFocusCycle = () => {
     endBreak();
-    configureCycle({ enabled: false, completedFocus: 0, pendingBreak: false });
+    resetCycleHistory(cycle.preset);
+    configureCycle({
+      enabled: false,
+      completedFocus: 0,
+      pendingBreak: false,
+      cycleStartFocusName: null,
+      cycleStartCategory: null,
+    });
   };
 
   const startPlannedBreak = () => {
@@ -411,6 +449,7 @@ export default function Focus({ onNotice }) {
       setRoutineSaved(true);
       window.setTimeout(() => {
         setRoutineSaved(false);
+        setIsEditingRoutine(false);
         setEditingRoutine(null);
       }, 1100);
     } catch (error) {
@@ -667,6 +706,17 @@ export default function Focus({ onNotice }) {
           >
             <Play size={14} weight="fill" aria-hidden="true" />
           </button>
+          {cycle.enabled && !isSessionActive && !isBreak && (
+            <button
+              type="button"
+              className="start-play-button cycle-end-cycle-button"
+              aria-label="Encerrar ciclo"
+              title="Encerrar ciclo"
+              onClick={endFocusCycle}
+            >
+              <Stop size={14} weight="fill" aria-hidden="true" />
+            </button>
+          )}
           {isBreak && (
             <button
               type="button"
@@ -680,6 +730,18 @@ export default function Focus({ onNotice }) {
           )}
         </div>
         <SessionHistorySummary sessions={sessions} goals={allGoals} />
+        <CycleHistorySummary
+          cycleHistory={cycleHistory}
+          cycleEnabled={cycle.enabled}
+          routineId={cycle.preset}
+          routineFocusCount={cycle.routine?.focusCount}
+        />
+        {cycle.enabled && (
+          <p className="cycle-current-summary" aria-label="Ciclo atual">
+            ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
+            {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
+          </p>
+        )}
         <div className="focus-widget-ghosts" aria-hidden="true">
           <span /><span /><span /><span /><span /><span />
         </div>
@@ -749,6 +811,7 @@ export default function Focus({ onNotice }) {
                       onClick={() => {
                         if (isNew) {
                           setRoutineError('');
+                          setIsEditingRoutine(false);
                           setEditingRoutine({
                             name: '',
                             focusMinutes: 25,
@@ -795,7 +858,7 @@ export default function Focus({ onNotice }) {
                 <div className="cycle-routine-list">
                   {cycleLibraryItems.map((item) => (
                     <article
-                      className={`cycle-routine-card${cycle.preset === item.preset ? ' is-selected' : ''}`}
+                      className={`cycle-routine-card${cycle.preset === item.preset ? ' is-selected' : ''}${cycle.preset === item.preset && item.preset.startsWith('custom:') ? ' has-actions' : ''}`}
                       key={item.id}
                     >
                       <div className="cycle-routine-card-heading">
@@ -809,7 +872,7 @@ export default function Focus({ onNotice }) {
                         <br />
                         · {item.focusCount} atividades
                       </p>
-                      {cycle.preset === item.preset && (
+                      {cycle.preset === item.preset && item.preset.startsWith('custom:') && (
                         <div className="cycle-routine-card-actions rule-entry-actions">
                           <button
                             type="button"
@@ -818,6 +881,7 @@ export default function Focus({ onNotice }) {
                             disabled={isSessionActive || cycle.pendingBreak}
                             onClick={() => {
                               setRoutineError('');
+                              setIsEditingRoutine(true);
                               setEditingRoutine({
                                 ...item,
                                 name: item.name || item.label,
@@ -825,30 +889,22 @@ export default function Focus({ onNotice }) {
                               });
                             }}
                           >
-                            <PencilSimple size={18} aria-hidden="true" />
+                            <PencilSimple size={15} aria-hidden="true" />
                           </button>
-                          <button
-                            type="button"
-                            className="entry-action-delete"
-                            aria-label={`Remover rotina ${item.name || item.label}`}
-                            title="Remover rotina"
-                            disabled={isSessionActive || cycle.pendingBreak || !item.preset.startsWith('custom:')}
-                            onClick={() => {
-                              if (!item.preset.startsWith('custom:')) return;
-                              if (!window.confirm('Excluir esta rotina personalizada?')) return;
-                              deleteCustomRoutine(item.id);
-                              configureCycle({
-                                enabled: true,
-                                preset: 'classic',
-                                routine: ROUTINE_PRESETS.classic,
-                                completedFocus: 0,
-                                pendingBreak: false,
-                              });
-                              setFocusTimerDuration(ROUTINE_PRESETS.classic.focusMinutes * 60);
-                            }}
-                          >
-                            <Trash size={18} aria-hidden="true" />
-                          </button>
+                          {item.preset.startsWith('custom:') && (
+                            <button
+                              type="button"
+                              className="entry-action-delete"
+                              aria-label={`Remover rotina ${item.name || item.label}`}
+                              title="Remover rotina"
+                              disabled={isSessionActive || cycle.pendingBreak}
+                              onClick={() => {
+                                removeCycleRoutine(item);
+                              }}
+                            >
+                              <Trash size={15} aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
                       )}
                     </article>
@@ -972,6 +1028,8 @@ export default function Focus({ onNotice }) {
                     ...(enabled ? {
                       routine,
                       preset: cycle.preset || 'classic',
+                      cycleStartFocusName: cycle.cycleStartFocusName || mode || 'Foco profundo',
+                      cycleStartCategory: cycle.cycleStartCategory || goal || 'Fundação',
                     } : {}),
                   });
                   if (enabled) {
@@ -1146,7 +1204,7 @@ export default function Focus({ onNotice }) {
           setModal('');
         }}
         variant={goalSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="caret"
+        closeIcon="arrow-down"
         className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
@@ -1165,6 +1223,7 @@ export default function Focus({ onNotice }) {
         open={Boolean(editingRoutine)}
         onClose={() => {
           setRoutineSaved(false);
+          setIsEditingRoutine(false);
           setEditingRoutine(null);
         }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
@@ -1174,12 +1233,13 @@ export default function Focus({ onNotice }) {
         {routineSaved ? (
           <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
             <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>{editingRoutine?.id ? 'Rotina editada' : 'Rotina criada'}</strong>
+            <strong>{isEditingRoutine ? 'Rotina editada' : 'Rotina criada'}</strong>
           </div>
         ) : editingRoutine && (
           <CycleRoutineDialog
             routine={editingRoutine}
             error={routineError}
+            isEditing={isEditingRoutine}
             onChange={(changes) => setEditingRoutine((current) => ({ ...current, ...changes }))}
             onSave={saveRoutine}
           />
