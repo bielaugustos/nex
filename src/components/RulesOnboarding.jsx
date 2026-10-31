@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BellRinging, CheckCircle, Timer } from '@phosphor-icons/react';
+import { BellRinging, CheckCircle, Play, Timer } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
 import '../styles/rulesOnboarding31_3.css';
 
@@ -65,13 +65,12 @@ export default function RulesOnboarding({ onFinish }) {
 
   return (
     <section className="rules-onboarding" aria-label="Conhecendo as Regras">
-      <div className="rules-onboarding-heading">
-        <span className="rules-onboarding-step">NEXO · PRIMEIROS PASSOS</span>
-      </div>
+      <img className="nexo-welcome-animation" src="/sprite-animation.gif" alt="Nexo" />
       {status === 'intro' ? (
         <>
           <h2>Uma ação. Um lembrete. Menos coisas para lembrar.</h2>
-          <p>Imagine colocar um bolo no forno. Você decide quando começar a contagem e o aplicativo pode avisar quando o tempo terminar.</p>
+          <p>Imagine colocar um bolo no forno.</p>
+          <p>Você decide quando começar a contagem e o aplicativo pode avisar quando o tempo terminar.</p>
           <div className="rules-onboarding-steps">
             <div><CheckCircle size={18} /> <span>1. Preparar e colocar o bolo no forno</span></div>
             <div><Timer size={18} /> <span>2. Iniciar um exemplo de 1 minuto</span></div>
@@ -80,15 +79,15 @@ export default function RulesOnboarding({ onFinish }) {
           <p className="rules-onboarding-caption">É uma demonstração. Nenhuma regra permanente será criada.</p>
           <button
             type="button"
-            className="rules-onboarding-primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+            className="rules-onboarding-primary start nexo-welcome-start-button"
             onClick={begin}
           >
-            Experimentar o lembrete
-            <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-              <BellRinging size={11} aria-hidden="true" />
+            iniciar demonstração
+            <span className="start-icon">
+              <Play size={11} aria-hidden="true" />
             </span>
           </button>
-          <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-skip" onClick={finish}>Pular apresentação</button>
+          <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-skip" onClick={finish}>pular apresentação</button>
         </>
       ) : isReady ? (
         <>
@@ -97,11 +96,11 @@ export default function RulesOnboarding({ onFinish }) {
           <p className="rules-onboarding-caption">A contagem demonstrativa acabou. Agora você pode criar regras reais usando os gatilhos disponíveis.</p>
           <button
             type="button"
-            className="rules-onboarding-primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+            className="rules-onboarding-primary start nexo-welcome-start-button"
             onClick={finish}
           >
-            Explorar minhas regras
-            <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
+            explorar minhas regras
+            <span className="start-icon">
               <CheckCircle size={11} aria-hidden="true" />
             </span>
           </button>
@@ -114,7 +113,7 @@ export default function RulesOnboarding({ onFinish }) {
             {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
           </div>
           <p className="rules-onboarding-caption">{notificationMessage || 'A notificação nativa depende das permissões e do navegador.'}</p>
-          <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-end" onClick={finish}>Encerrar demonstração</button>
+          <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-end" onClick={finish}>encerrar demonstração</button>
         </>
       )}
     </section>

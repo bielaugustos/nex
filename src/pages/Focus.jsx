@@ -561,7 +561,8 @@ export default function Focus({ onNotice }) {
             ) : welcome?.status !== 'running' ? (
               <>
                 <h1>Um minuto pode ser o começo.</h1>
-                <p>O app conecta suas sessões, regras, notas e oportunidades. Comece com uma atividade real, depois você verá seu progresso no painel.</p>
+                <p>O app conecta suas sessões, regras, notas e oportunidades.</p>
+                <p>Comece com uma atividade real, depois você verá seu progresso no painel.</p>
                 <form className="nexo-welcome-form" onSubmit={(event) => { event.preventDefault(); beginWelcome(); }}>
                   <label htmlFor="nexo-welcome-app">O que você quer realizar?</label>
                   <input
@@ -1152,7 +1153,7 @@ export default function Focus({ onNotice }) {
           setModal('');
         }}
         variant={focusSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="arrow-down"
+        closeIcon="caret"
         className="focus-settings-modal"
       >
         <FocusSettingsDialog
@@ -1226,7 +1227,7 @@ export default function Focus({ onNotice }) {
           setIsEditingRoutine(false);
           setEditingRoutine(null);
         }}
-        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant={routineSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="cycle-routine-modal"
       >

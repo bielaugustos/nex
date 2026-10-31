@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CaretDown, Check, Plus, Target, X } from '@phosphor-icons/react';
+import { ArrowRight, Check, Plus, Target, X } from '@phosphor-icons/react';
 
 const triggerLabels = {
   focus_start: 'Ao iniciar o foco',
@@ -26,12 +26,12 @@ export default function RuleFormDialog({
     <>
       <h2>{isEditing ? 'Editar regra' : 'Nova regra'}</h2>
       <label>
-        Nome da regra
+        Nome
         <input
           className="rule-form-input rule-form-field"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
-          placeholder="Ex.: Modo Zen"
+          placeholder="ex: modo zen"
         />
       </label>
       <label>
@@ -48,17 +48,17 @@ export default function RuleFormDialog({
       <label>
         Gatilho
         <select className="rule-form-select rule-form-field" value={trigger} onChange={(e) => onTriggerChange(e.target.value)}>
-          <option value="focus_start">Ao iniciar o foco</option>
-          <option value="focus_end">Ao concluir o foco</option>
-          <option value="focus_elapsed">Após tempo de foco</option>
-          <option value="cycle_focus_count">A cada número de focos registrados</option>
-          <option value="break_end">Ao concluir um descanso</option>
-          <option value="manual">Manual</option>
+          <option value="focus_start">ao iniciar o foco</option>
+          <option value="focus_end">ao concluir o foco</option>
+          <option value="focus_elapsed">após tempo de foco</option>
+          <option value="cycle_focus_count">a cada número de focos registrados</option>
+          <option value="break_end">ao concluir um descanso</option>
+          <option value="manual">manual</option>
         </select>
       </label>
       {(trigger === 'cycle_focus_count' || trigger === 'break_end') && (
         <p className="rule-trigger-hint">
-          Disponível somente para modelos de rotina/ciclos ativos. A regra considera apenas eventos concluídos no histórico.
+          disponível somente para modelos de rotina/ciclos ativos. A regra considera apenas eventos concluídos no histórico.
         </p>
       )}
       {trigger === 'focus_elapsed' && (
@@ -94,7 +94,7 @@ export default function RuleFormDialog({
           className="rule-form-field"
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          placeholder="Quando... então..."
+          placeholder="quando... então..."
         />
       </label>
       <section className="rule-form-toast-preview" aria-live="polite" aria-label="Prévia do aviso da regra">
@@ -103,11 +103,8 @@ export default function RuleFormDialog({
             <span className="rule-form-toast-context-icon">
               <Target size={20} aria-hidden="true" />
             </span>
-            <button type="button" className="rule-form-toast-icon-button">
-              <CaretDown size={16} weight="bold" aria-hidden="true" />
-            </button>
-            <button type="button" className="rule-form-toast-icon-button">
-              <X size={16} aria-hidden="true" />
+            <button type="button" className="rule-form-toast-icon-button rule-form-toast-close-button">
+              <X size={15} aria-hidden="true" />
             </button>
           </div>
           <div className="rule-form-toast-primary-actions">

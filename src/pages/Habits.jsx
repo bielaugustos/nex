@@ -128,14 +128,14 @@ export default function Habits() {
 
   if (rulesIntro?.status !== 'finished') {
     return (
-      <div className="rules-onboarding-shell">
+      <div className="rules-onboarding-shell rules-page">
         <RulesOnboarding onFinish={() => setRulesIntro({ status: 'finished', endsAt: null })} />
       </div>
     );
   }
 
   return (
-    <>
+    <div className="rules-page">
       <div className="section-head">
         <h3>REGRAS ATIVAS</h3>
         <button className="text-action" onClick={handleNewRule}>
@@ -213,8 +213,8 @@ export default function Habits() {
         {visibleExamples.map((example) => (
           <article className="rule-example" key={example.category}>
             <b>{example.category}</b>
-            <span><strong>Gatilho:</strong> {example.trigger}</span>
-            <span><strong>Ação:</strong> {example.action}</span>
+            <span><strong>gatilho:</strong> {example.trigger}</span>
+            <span><strong>ação:</strong> {example.action}</span>
           </article>
         ))}
       </div>
@@ -239,6 +239,7 @@ export default function Habits() {
         onClose={handleClose}
         variant="drawer"
         closeIcon="caret"
+        className="rule-form-drawer"
       >
         <RuleFormDialog
           name={ruleName}
@@ -266,6 +267,6 @@ export default function Habits() {
           onClose={handleClose}
         />
       </Modal>
-    </>
+    </div>
   );
 }

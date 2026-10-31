@@ -16,14 +16,14 @@
 .focus-settings-modal.dialog-drawer .duration-stepper-value input:focus-visible,
 .focus-settings-modal.dialog-drawer .duration-stepper-controls button:focus,
 .focus-settings-modal.dialog-drawer .duration-stepper-controls button:focus-visible{outline:none!important;box-shadow:none!important}
-.focus-settings-modal.dialog-drawer .focus-settings-actions button{border:0;background:#2B2B2B;box-shadow:none;color:#8A8A8E}
+.focus-settings-modal.dialog-drawer .focus-settings-actions button{border:0;background:#2C2C2E;box-shadow:none;color:#8A8A8E}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button:nth-child(3){background:#EF4444;color:#fff}
 .focus-settings-modal.dialog-drawer .focus-settings-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:28px;padding-right:44px}
 .focus-settings-modal.dialog-drawer .focus-settings-header h2{margin:0 0 9px}
 .focus-settings-modal.dialog-drawer .focus-settings-header p{margin:0;color:#8A8A8E;font-size:10px;line-height:1.5}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings{flex:0 0 auto;margin:12px 0 0;padding:0;border:0}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings>div{display:flex;gap:8px}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button{position:relative;width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;overflow:hidden}
+.focus-settings-modal.dialog-drawer .focus-presentation-settings button{position:relative;width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:2px solid #121212;border-radius:4px;background:#2C2C2E;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;overflow:hidden}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button.selected{border-color:#ff8a4c;background:var(--color-accent);color:#121212;box-shadow:-2px 2px 0 #121212}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button::before{content:'';position:absolute;top:3px;left:3px;right:3px;height:9px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button>svg,.focus-settings-modal.dialog-drawer .focus-presentation-settings button>.focus-presentation-icon-box{position:relative;z-index:1}

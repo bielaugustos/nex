@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, Hand, HandGrabbing, Target } from '@phosphor-icons/react';
+import { CaretDown, Hand, HandGrabbing, Target } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 import { focusIconOptions, focusIcons } from './focusIcons';
 import { focusColors } from './focusColors';
@@ -21,7 +21,7 @@ export default function NewFocusDialog({
             aria-label="Fechar novo foco"
             onClick={onClose}
           >
-            <ArrowDown size={18} weight="bold" aria-hidden="true" />
+            <CaretDown size={15} aria-hidden="true" />
           </button>
         </div>
         <p>defina uma atividade para começar.</p>

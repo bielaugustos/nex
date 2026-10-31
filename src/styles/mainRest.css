@@ -104,6 +104,7 @@
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-actions{display:flex;flex:0 0 100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:0}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button,
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-actions button{width:30px;min-width:30px;height:30px;margin:0!important;padding:0;border:0;border-radius:4px;background:#2B2B2B;color:#8A8A8E;box-shadow:none}
+.focus-settings-modal.dialog-drawer .focus-settings-actions button{background:#2C2C2E}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button:nth-child(3),
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-actions button:nth-child(3){background:#EF4444;color:#fff}
 .focus-settings-modal.dialog-drawer .focus-settings-personalization,
@@ -141,17 +142,15 @@
 .focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding) svg{position:relative;z-index:1}
 .focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button,
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button{border:2px solid #FFA76E;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button.selected,
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button.selected,
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:nth-child(2).selected{border-color:#FFA76E;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button:not(.selected),
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:not(.selected){border-color:#A8A8AC;background:#8A8A8E}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button:hover,
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:hover{background:#FF701F;color:#121212;box-shadow:-1px 1px 0 #1e1e1e}
-.focus-settings-modal.dialog-drawer .focus-presentation-settings button:not(.selected):hover,
-.focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:not(.selected):hover{background:#8A8A8E}
+.focus-settings-modal .focus-presentation-settings button.selected{border:2px solid #FFA76E!important;background:#FF701F!important;color:#121212!important;box-shadow:-2px 2px 0 #1e1e1e!important}
+.focus-settings-modal .focus-presentation-settings button:not(.selected){border:0!important;background:#2C2C2E!important;color:#8A8A8E!important;box-shadow:none!important}
+.focus-settings-modal .focus-presentation-settings button.selected:hover{background:#FF701F!important;color:#121212!important;box-shadow:-1px 1px 0 #1e1e1e!important}
+.focus-settings-modal .focus-presentation-settings button:not(.selected):hover{background:#2C2C2E!important;color:#8A8A8E!important;box-shadow:none!important}
+.focus-settings-modal .focus-presentation-settings button:not(.selected)>span:last-child{color:#8A8A8E!important}
+.focus-settings-modal .focus-presentation-settings button{position:relative;overflow:hidden}
+.focus-settings-modal .focus-presentation-settings button::before{position:absolute;top:3px;left:3px;right:3px;height:9px;border-radius:4px;background:rgba(255,255,255,.18);content:'';pointer-events:none}
+.focus-settings-modal .focus-presentation-settings button>svg,
+.focus-settings-modal .focus-presentation-settings button>.focus-presentation-icon-box{position:relative;z-index:1}
 .focus-settings-modal.dialog-drawer .focus-presentation-settings button:active,
 .focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings button:active{box-shadow:0 0 0 #1e1e1e}
 .focus-settings-modal:not(.dialog-drawer)>.focus-settings-save{color:#121212}
@@ -165,14 +164,19 @@
 .focus-settings-modal:not(.dialog-drawer):has(.focus-settings-success){width:min(220px,calc(100vw - 24px));aspect-ratio:1;box-sizing:border-box;padding:24px}
 .focus-settings-modal:not(.dialog-drawer):has(.focus-settings-success) .focus-settings-success{min-height:0;height:100%}
 .focus-settings-modal:has(.focus-settings-success)>.close{display:none!important}
+.cycle-routine-modal:not(.dialog-drawer):has(.focus-settings-success){width:min(220px,calc(100vw - 24px));aspect-ratio:1;box-sizing:border-box;padding:24px}
+.cycle-routine-modal:not(.dialog-drawer):has(.focus-settings-success) .focus-settings-success{min-height:0;height:100%}
+.cycle-routine-modal:has(.focus-settings-success)>.close{display:none!important}
 .goal-create-modal:not(.dialog-drawer):has(.focus-settings-success){width:min(220px,calc(100vw - 24px));aspect-ratio:1;box-sizing:border-box;overflow:hidden;padding:0}
 .goal-create-modal:not(.dialog-drawer):has(.focus-settings-success) .focus-settings-success{min-height:0;height:100%}
 .goal-create-modal:has(.focus-settings-success)>.close{display:none!important}
 .focus-settings-modal .focus-settings-success span,
 .new-focus-dialog .focus-settings-success span,
+.cycle-routine-modal .focus-settings-success span,
 .goal-create-modal .focus-settings-success span{width:38px;height:38px;border-radius:8px;background:var(--color-accent)}
 .focus-settings-modal .focus-settings-success strong,
 .new-focus-dialog .focus-settings-success strong,
+.cycle-routine-modal .focus-settings-success strong,
 .goal-create-modal .focus-settings-success strong{font-size:12px}
 .goal-create-modal{font-family:var(--font-family);font-variant-ligatures:common-ligatures;font-feature-settings:"liga" 1}
 .goal-create-modal:not(.dialog-drawer){overflow:visible;max-height:none}
@@ -508,6 +512,14 @@
 .cycle-routine-card-actions .cycle-library-use-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 .cycle-routine-card-actions .cycle-library-delete-button{background:#ef4444!important;color:#fff!important}
 .cycle-routine-card-actions .cycle-library-delete-button:hover{background:#dc2626!important;color:#fff!important}
+.cycle-mode-options{box-sizing:border-box;width:100%;min-width:0;max-width:100%}
+.cycle-mode-option{box-sizing:border-box;min-width:0;max-width:100%;flex:0 1 auto}
+.cycle-mode-option>span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cycle-routine-list{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
+.cycle-routine-card{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
+.cycle-routine-card-heading{min-width:0;max-width:100%}
+.cycle-routine-card-heading strong{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cycle-routine-card p{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .wave-divider{display:block;width:100vw;height:28px;margin:0 0 0 calc(50% - 50vw);overflow:visible}
 .cycle-stepper{box-sizing:border-box;justify-self:start;justify-items:start;width:100%!important;max-width:none;min-height:0;margin:0!important;gap:18px;background:transparent;border-radius:0;color:var(--color-text);font-family:'DM Sans',sans-serif;font-weight:400;text-align:left}
 .cycle-stepper-preview{width:100%;margin:0!important;padding:0!important;gap:12px}
