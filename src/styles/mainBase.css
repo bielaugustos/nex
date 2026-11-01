@@ -601,36 +601,18 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-history-toggle svg{transition:transform .25s ease}
 .cycle-history-toggle.is-expanded svg{transform:rotate(180deg)}
 
-.diary-data-management{position:relative;margin-top:32px;padding:22px;background:linear-gradient(145deg,#28282b 0%,#202023 65%,#29211e 100%);border:1px solid #454047;border-radius:26px;overflow:hidden;box-shadow:none}
-.diary-data-doodle{position:absolute;top:16px;right:48px;width:48px;height:48px;fill:none;stroke:#ff9d00;opacity:.8;transform:rotate(-12deg);pointer-events:none;filter:drop-shadow(0 0 8px rgb(255 107 0 / 50%))}
-
-.diary-data-management:after{content:'';position:absolute;right:-42px;top:-58px;width:150px;height:150px;border-radius:50%;background:#ff70151c;pointer-events:none}
-
-.diary-data-heading{position:relative;z-index:1;display:flex;align-items:center;gap:11px}
-
-.diary-data-icon{width:42px;height:42px;border:1px solid #ff701566;border-radius:14px;background:#ff70151c;color:var(--color-accent);display:grid;place-items:center;flex:0 0 42px}
-
-.diary-data-eyebrow{display:block;margin-bottom:3px;color:var(--color-accent);font-size:8px;font-weight:800;letter-spacing:1.1px}
-
-.diary-data-management h3{margin:0;color:var(--color-text);font-size:16px}
-
-.diary-data-sparkle{margin-left:auto;color:#ffc078}
-
-.diary-data-management p.diary-data-description{position:relative;z-index:1;margin:16px 0 18px;color:#b6b2b8;font-size:11px;line-height:1.55;max-width:34ch}
-
-.diary-data-management .session-actions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px}
-
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{width:auto;min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:var(--color-bg);background:#ea6317;color:#121212;box-shadow:-2px 2px 0 var(--color-bg)}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg)}
-.diary-data-management .diary-data-export{border-color:#ff701599;background:#ff70151c;color:#ffb078}
-.diary-data-management .diary-data-delete{color:#fca5a5}
-
-.diary-data-management .diary-data-demo{background:transparent;color:#9d989f}
-
-.diary-data-management .session-actions .secondary:hover{border-color:var(--color-accent);background:#ff70152b;color:#ffd0ae}
-
-.diary-data-management .session-actions .diary-data-delete:hover{border-color:#f87171;background:#7f1d1d;color:#fecaca}
+.diary-data-management{position:relative;margin-top:32px;padding:0;background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.diary-data-management h3{margin:0 0 34px;color:#8A8A8E;font-size:12px;font-weight:700}
+.diary-data-management p.diary-data-description{margin-top:0;margin-bottom:32px;color:#8A8A8E;font-size:12px;line-height:1.7;max-width:62ch}
+.diary-data-management .session-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center;margin-top:0}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;width:160px;min-height:38px;height:38px;justify-self:center;margin:0;padding:7px 14px;border:3px solid #8A8A8E;border-radius:6px;background:transparent;color:#8A8A8E;box-shadow:-4px 4px 0 #28282b;font-size:12px;font-weight:400}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button::before{content:'';position:absolute;z-index:0;top:7px;left:8%;right:8%;height:28%;border-radius:12px;background:rgba(255,255,255,.16);pointer-events:none}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button>*{position:relative;z-index:1}
+.diary-data-management .diary-data-button .nexo-welcome-neobrutalist-icon-small{width:auto;height:auto;border-radius:0;background:transparent;color:currentColor}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:#b6b2b8;background:#1e1e1e;color:#b6b2b8;box-shadow:-2px 2px 0 #28282b;transform:translate(-2px,2px)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #28282b;transform:translate(-4px,4px)}
+.diary-data-management .diary-data-delete{grid-column:1 / -1;justify-self:center;width:200px!important;max-width:200px;white-space:nowrap;background:#f0444b!important;border-color:#ff8b8f!important;color:#121212!important}
+.diary-data-management .session-actions .diary-data-delete:hover{background:#f0444b!important;border-color:#ffb0b3!important;color:#121212!important}
 
 .diary-data-management .diary-data-status{position:relative;z-index:1;margin:14px 0 0;color:var(--color-accent)}
 

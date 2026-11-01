@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  CloudArrowUp, DownloadSimple, Trash, UploadSimple, Sparkle,
+  DownloadSimple, Trash, UploadSimple,
 } from '@phosphor-icons/react';
 import { buildBackup, clearNexoData, restoreBackup } from '../lib/backup.js';
 
@@ -54,45 +54,23 @@ export default function DataManagement() {
 
   return (
     <section className="diary-data-management" aria-label="Gerenciamento de dados">
-      <svg
-        className="diary-data-doodle"
-        viewBox="0 0 24 24"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <rect x="5" y="11" width="14" height="10" rx="3" />
-        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        <path d="M4 4l2 2" />
-        <path d="M20 4l-2 2" />
-      </svg>
-      <div className="diary-data-heading">
-        <div className="diary-data-icon" aria-hidden="true">
-          <CloudArrowUp size={22} weight="duotone" />
-        </div>
-        <div>
-          <span className="diary-data-eyebrow">PRIVACIDADE E CONTROLE</span>
-          <h3>Seus dados</h3>
-        </div>
-        <Sparkle className="diary-data-sparkle" size={17} weight="fill" aria-hidden="true" />
-      </div>
-      <p className="diary-data-description">Tudo fica salvo neste navegador. Faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
+      <h3>privacidade e controle</h3>
+      <p className="diary-data-description">tudo fica salvo neste navegador, faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
       <div className="session-actions">
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={exportData}>
-          Exportar JSON
+          exportar json
           <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
             <DownloadSimple size={13} aria-hidden="true" />
           </span>
         </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => fileRef.current?.click()}>
-          Importar JSON
+          importar json
           <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
             <UploadSimple size={13} aria-hidden="true" />
           </span>
         </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-delete" onClick={deleteAllData}>
-          Excluir dados pessoais
+          excluir dados pessoais
           <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
             <Trash size={13} aria-hidden="true" />
           </span>

@@ -12,5 +12,5 @@
 .nexo-account-panel .nexo-account-modes .nexo-account-secondary[aria-pressed="true"]{background:var(--color-accent,#f97316);color:#121212;box-shadow:-3px 3px 0 var(--color-bg,#121212)}
 .nexo-account-panel .nexo-account-modes .nexo-account-secondary[aria-pressed="true"]:hover{background:var(--color-accent,#f97316);color:#121212;box-shadow:-2px 2px 0 var(--color-bg,#121212)}
 .nexo-account-modes [aria-pressed="true"]{color:var(--color-accent,#f97316);text-decoration-thickness:2px}
-.nexo-account-trigger .nexo-account-trigger-label{font-size:12px}
+.nexo-account-trigger .nexo-account-trigger-label{font-size:10px}
 .nexo-account-trigger .nexo-account-trigger-status{font-size:10px}

@@ -6,7 +6,6 @@ import AccountCloudRestore from './AccountCloudRestore32_3_4.jsx';
 import AccountDefinitiveRestore32_4_2 from './AccountDefinitiveRestore32_4_2.jsx';
 import AccountAssistedUpload32_4_4 from './AccountAssistedUpload32_4_4.jsx';
 import AccountSyncQueue32_4_5 from './AccountSyncQueue32_4_5.jsx';
-import AccountRevisionEditor from './AccountRevisionEditor32_3_8.jsx';
 import '../styles/nexoAccount.css';
 import '../styles/nexoAccount.status34_81.css';
 
@@ -159,13 +158,13 @@ export default function NexoAccount() {
     <section className="nexo-account">
       <button
         type="button"
-        className="nexo-account-trigger"
+        className={`nexo-account-trigger${open ? ' is-open' : ''}`}
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls="nexo-account-panel"
       >
         <span className="nexo-account-trigger-label">
-          <span>{session?.user ? 'Minha conta' : 'Conta na nuvem'}</span>
+          <span>{session?.user ? 'minha conta' : 'conta na nuvem'}</span>
           <small
             className={`nexo-account-trigger-status${session?.user ? ' is-online' : ''}`}
             aria-label={`Estado da conta: ${accountStatus}`}
@@ -177,9 +176,9 @@ export default function NexoAccount() {
       </button>
       {open && (
         <div className="nexo-account-panel" id="nexo-account-panel">
-          <h2>Conta na nuvem</h2>
+          <h2>conta na nuvem</h2>
           <p role="status" className="nexo-account-session-status">
-            Estado: <strong className={session?.user ? 'is-online' : 'is-offline'}>{accountStatus}</strong>
+            estado: <strong className={session?.user ? 'is-online' : 'is-offline'}>{accountStatus.toLocaleLowerCase('pt-BR')}</strong>
           </p>
           {!isSupabaseConfigured ? (
             <p>A conexão com o Supabase ainda não está configurada neste ambiente. Você pode continuar usando o NEXO localmente.</p>
@@ -195,12 +194,11 @@ export default function NexoAccount() {
               <AccountDefinitiveRestore32_4_2 key={`definitive-${session.user.id}`} userId={session.user.id} />
               <AccountAssistedUpload32_4_4 key={`upload-${session.user.id}`} userId={session.user.id} />
               <AccountSyncQueue32_4_5 key={`queue-${session.user.id}`} userId={session.user.id} />
-              <AccountRevisionEditor key={`revision-${session.user.id}`} userId={session.user.id} />
               <button type="button" onClick={signOut} disabled={busy}>Sair da conta</button>
             </>
           ) : (
             <>
-              <p>Acesse com seu e-mail. Você pode experimentar o aplicativo sem criar uma conta.</p>
+              <p>você pode experimentar o aplicativo sem criar uma conta.</p>
               <div className="nexo-account-modes" role="group" aria-label="Forma de acesso">
                 <button
                   type="button"
@@ -208,7 +206,7 @@ export default function NexoAccount() {
                   aria-pressed={authMode === 'link'}
                   onClick={() => { setAuthMode('link'); setMessage(''); }}
                 >
-                  Link por e-mail
+                  convite por email
                 </button>
                 <button
                   type="button"
@@ -216,7 +214,7 @@ export default function NexoAccount() {
                   aria-pressed={authMode === 'password'}
                   onClick={() => { setAuthMode('password'); setMessage(''); }}
                 >
-                  E-mail e senha
+                  email e senha
                 </button>
                 <button
                   type="button"
@@ -224,11 +222,11 @@ export default function NexoAccount() {
                   aria-pressed={authMode === 'register'}
                   onClick={() => { setAuthMode('register'); setMessage(''); }}
                 >
-                  Criar conta
+                  criar conta
                 </button>
               </div>
               <div className="nexo-account-form">
-                <label htmlFor="nexo-account-email">Seu e-mail</label>
+                <label htmlFor="nexo-account-email">seu email</label>
                 <input
                   id="nexo-account-email"
                   ref={emailInputRef}
@@ -248,6 +246,7 @@ export default function NexoAccount() {
                       autoComplete="current-password"
                       required
                       value={password}
+                      placeholder="sua senha"
                       onChange={(event) => setPassword(event.target.value)}
                     />
                   </>
@@ -266,10 +265,10 @@ export default function NexoAccount() {
                   {busy
                     ? 'Aguarde…'
                     : authMode === 'register'
-                      ? 'Criar conta'
+                      ? 'criar conta'
                       : authMode === 'password'
-                        ? 'Entrar na conta'
-                        : 'Enviar link de acesso'}
+                        ? 'entrar na conta'
+                        : 'enviar link de acesso'}
                 </button>
                 {authMode === 'password' && (
                   <>
@@ -280,7 +279,7 @@ export default function NexoAccount() {
                       onClick={recoverPassword}
                       disabled={busy}
                     >
-                      Esqueci minha senha
+                      esqueci minha senha
                     </button>
                   </>
                 )}
