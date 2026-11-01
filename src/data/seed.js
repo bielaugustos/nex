@@ -4,8 +4,8 @@ export const initialRules = [
 ];
 
 export const templates = [
-  { name: 'Modo Zen', description: 'Desativar Wi-Fi e bloquear redes sociais.' },
-  { name: 'Pausa para Café', description: 'Timer de 5min após 50min de foco.' },
+  { name: 'modo zen', description: 'desativar wi-fi e bloquear redes sociais.' },
+  { name: 'pausa para café', description: 'timer de 5min após 50min de foco.' },
 ];
 
 export const initialSessions = [];

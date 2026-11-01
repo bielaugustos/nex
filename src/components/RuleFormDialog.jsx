@@ -14,8 +14,8 @@ export default function RuleFormDialog({
   name, description, category, categories, trigger, action, afterMinutes, afterFocuses, isEditing = false, onNameChange,
   onDescriptionChange, onCategoryChange, onTriggerChange, onActionChange, onAfterMinutesChange, onAfterFocusesChange, onSave, onClose,
 }) {
-  const actionLabel = action === 'checklist' ? 'Confirmação' : 'Lembrete';
-  const triggerLabel = triggerLabels[trigger] || 'Gatilho personalizado';
+  const actionLabel = action === 'checklist' ? 'confirmação' : 'lembrete';
+  const triggerLabel = triggerLabels[trigger] || 'gatilho personalizado';
   const triggerDetails = trigger === 'focus_elapsed'
     ? `após ${afterMinutes || '—'} min`
     : trigger === 'cycle_focus_count'
@@ -84,8 +84,8 @@ export default function RuleFormDialog({
       <label>
         Ação
         <select className="rule-form-select rule-form-field" value={action} onChange={(e) => onActionChange(e.target.value)}>
-          <option value="reminder">Lembrete</option>
-          <option value="checklist">Confirmação</option>
+          <option value="reminder">lembrete</option>
+          <option value="checklist">confirmação</option>
         </select>
       </label>
       <label>
@@ -110,7 +110,7 @@ export default function RuleFormDialog({
           <div className="rule-form-toast-primary-actions">
             <button type="button" className="rule-form-toast-open">
               <ArrowRight size={14} aria-hidden="true" />
-              <span>Abrir</span>
+              <span>abrir</span>
             </button>
             {action === 'checklist' && (
               <button type="button" className="rule-form-toast-open">
@@ -145,7 +145,7 @@ export default function RuleFormDialog({
           onClose();
         }}
       >
-        {isEditing ? 'Salvar alterações' : 'Criar regra'}
+        {isEditing ? 'salvar alterações' : 'criar regra'}
       </button>
     </>
   );

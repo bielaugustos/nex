@@ -60,9 +60,8 @@ export default function Habits() {
         Number(focuses),
       );
       setNotice({
-        variant: 'info',
-        title: 'Regra criada',
-        message: 'Regra criada',
+        variant: 'reminder',
+        title: 'regra criada',
       });
     }
   };
