@@ -491,9 +491,9 @@
 .cycle-routine-card:last-child{min-height:0;padding-bottom:0}
 .cycle-routine-card:not(:last-child)::after{content:'';position:absolute;left:50%;bottom:0;width:100vw;height:1px;background:#28282b;transform:translateX(-50%)}
 .cycle-routine-card-heading{grid-column:1/-1;justify-content:flex-start;gap:14px}
-.cycle-routine-card-heading strong{font-size:12px;font-weight:400;line-height:1.2;color:#8a8a8e}
-.cycle-routine-card p{font-size:10px;line-height:1.55;color:#8a8a8e}
-.cycle-routine-card.is-selected .cycle-routine-card-heading strong,.cycle-routine-card.is-selected p{color:#fff}
+.cycle-routine-card-heading strong{font-size:12px;font-weight:500;line-height:24px;color:#8a8a8e}
+.cycle-routine-card p{font-size:10px;font-weight:400;line-height:24px;color:#8a8a8e}
+.cycle-routine-card.is-selected .cycle-routine-card-heading strong{color:#fff}
 .cycle-routine-card-heading .cycle-routine-in-use{width:50px!important;height:6px!important;flex:0 0 50px!important;border-radius:999px!important;background:linear-gradient(90deg,#ff7015 0 60%,#ffb078 60%)!important;box-shadow:none!important}
 .cycle-routine-card-actions{position:static;grid-column:2;grid-row:1;align-self:center;right:auto!important;top:auto;transform:none;align-items:center;gap:12px;margin:0}
 .cycle-routine-card.is-selected.has-actions .cycle-routine-card-heading{grid-column:1}

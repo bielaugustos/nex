@@ -28,7 +28,7 @@
 .nexo-planner-heading h2 {
   margin: 0;
   color: var(--planner-muted);
-  font-size: 12px;
+  font-size: 12px !important;
   font-weight: 800;
   text-transform: lowercase;
 }
@@ -115,7 +115,7 @@
   padding: 0 11px;
   border: 1px solid var(--planner-line);
   border-radius: 10px;
-  background: var(--planner-card);
+  background: #000;
   color: #f5f5f5;
   font-size: 12px !important;
   line-height: 1;
@@ -598,7 +598,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .nexo-filter-sheet-section-heading strong {
@@ -831,7 +831,7 @@
   z-index: 2;
   margin: 0 -16px;
   padding: 16px 16px max(16px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgb(28 28 30 / 0%), #1c1c1e 28%);
+  background: #121212;
 }
 
 .nexo-filter-sheet-footer button {
@@ -841,7 +841,7 @@
 }
 
 .nexo-filter-sheet-footer button:first-child {
-  color: #aeaeb2;
+  color: #121212 !important;
 }
 
 .nexo-filter-sheet-footer button.primary {
@@ -880,7 +880,7 @@
   border-top: 0;
   border-left: 0;
   border-radius: 0 0 18px 18px;
-  background: #1E1E1E;
+  background: #121212;
   box-shadow: 0 18px 48px rgb(0 0 0 / 38%);
 }
 
@@ -1340,7 +1340,7 @@
 .nexo-filter-sheet-footer {
   margin: 0 -20px;
   padding: 16px 20px max(16px, env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgb(30 30 30 / 0%), #1E1E1E 28%);
+  background: #121212;
   border-top: 0;
   align-items: center;
 }
@@ -1382,6 +1382,187 @@
   transform: translate(-2px, 2px);
 }
 
+.nexo-filter-sheet-scroll {
+  display: grid;
+  gap: 0;
+  padding-bottom: 0;
+}
+
+.nexo-filter-sheet-scroll > .nexo-filter-sheet-section {
+  margin: 0;
+  padding: 20px 0;
+  border-bottom: 1px solid #29292b;
+}
+
+.nexo-filter-sheet-scroll > .nexo-filter-sheet-section:first-child {
+  padding-top: 8px;
+}
+
+.nexo-filter-sheet-scroll > .nexo-filter-sheet-section:last-child {
+  border-bottom: 0;
+}
+
+.nexo-filter-sheet-priority > .nexo-choice-group {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow: visible;
+}
+
+.nexo-filter-sheet-priority > .nexo-choice-group .nexo-choice-option {
+  flex: 0 0 auto;
+  min-width: 88px;
+}
+
+.nexo-filter-sheet-priority {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  column-gap: 22px;
+}
+
+.nexo-filter-sheet-priority legend {
+  grid-column: 1 / -1;
+  margin: 0 0 12px;
+}
+
+.nexo-filter-sheet-priority label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--planner-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.nexo-filter-sheet-priority input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid #f5f5f5;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.nexo-filter-sheet-priority input:checked {
+  border: 5px solid #f5f5f5;
+  background: var(--planner-orange);
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row {
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'] {
+  display: block;
+  height: 28px;
+  margin: 8px 0 12px;
+  border-radius: 999px;
+  background: #29292b;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-runnable-track {
+  height: 28px;
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at var(--duration-progress) 50%,
+      #fa7321 0 14px,
+      transparent 14px
+    ),
+    linear-gradient(
+      90deg,
+      #fa7321 0 var(--duration-progress),
+      #29292b var(--duration-progress) 100%
+  );
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f5f5;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-track {
+  height: 28px;
+  border-radius: 999px;
+  background: #29292b;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-progress {
+  height: 28px;
+  border-radius: 999px;
+  background: #fa7321;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f5f5;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row .nexo-number-stepper {
+  display: none;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-presets button {
+  flex: 1;
+  min-width: 0;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.nexo-filter-sheet-sort > .nexo-choice-group .nexo-choice-option {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.nexo-filter-sheet-direction h3 {
+  margin-bottom: 8px;
+}
+
+.nexo-filter-sheet-direction .nexo-filter-direction button {
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px;
+}
+
 .nexo-filter-sheet .nexo-filter-sheet-priority {
   gap: 13px;
   margin-top: 8px;
@@ -1400,6 +1581,53 @@
   letter-spacing: .04em;
   line-height: normal;
   text-transform: lowercase;
+}
+
+.nexo-filter-sheet .nexo-filter-sheet-priority {
+  grid-template-columns: repeat(3, max-content);
+  column-gap: 22px;
+  margin-top: 0;
+  padding: 20px 0;
+}
+
+.nexo-filter-sheet .nexo-filter-sheet-priority legend {
+  top: 0;
+  margin: 0 0 12px;
+}
+
+.nexo-filter-sheet .nexo-filter-sheet-priority label:first-of-type {
+  margin-top: 0;
+}
+
+.nexo-planner-quick-create input {
+  background: #000 !important;
+  background-color: #000 !important;
+  background-image: none !important;
+  border: 0;
+}
+
+.nexo-filter-sheet {
+  max-height: calc(100dvh - 16px);
+  border: 0;
+}
+
+.nexo-filter-sheet-content {
+  padding: max(64px, calc(env(safe-area-inset-top, 0px) + 32px))
+    max(24px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+}
+
+.nexo-filter-sheet-header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.nexo-filter-sheet-header h2 {
+  position: static;
+  margin: 0;
+  transform: none;
+  text-align: left;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1425,20 +1653,20 @@
   display: grid;
 }
 
-.nexo-planner > .wave-divider.nexo-planner-list-divider {
-  position: relative;
-  left: 50%;
-  order: 7;
-  width: 100vw;
-  height: 30px;
-  margin: 0 0 4px;
-  transform: translateX(-50%);
-  opacity: 1;
-}
-
 .nexo-planner-item {
   position: relative;
-  padding: 30px 2px;
+  padding: 10px 2px;
+}
+
+.nexo-planner-item:first-child::before {
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 100vw;
+  height: 1px;
+  background: rgba(138, 138, 142, .1);
+  content: '';
+  transform: translateX(50%);
 }
 
 .nexo-planner-item::after {
@@ -1447,7 +1675,7 @@
   bottom: 0;
   width: 100vw;
   height: 1px;
-  background: var(--planner-line);
+  background: rgba(138, 138, 142, .1);
   content: '';
   transform: translateX(50%);
 }
@@ -1458,8 +1686,74 @@
 
 .nexo-planner-item-top {
   display: grid;
-  gap: 7px;
+  gap: 12px;
+}
+
+.nexo-planner-item-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
   padding-right: 140px;
+}
+
+.nexo-planner-item-title strong {
+  min-width: 0;
+}
+
+.nexo-planner-title-toggle {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.2;
+  -webkit-text-size-adjust: none;
+  text-align: left;
+}
+
+.nexo-planner-title-toggle:hover:not(:disabled) {
+  color: var(--planner-orange);
+}
+
+.nexo-planner-title-toggle strong {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.2;
+}
+
+.nexo-planner-quick-title {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.2;
+  -webkit-text-size-adjust: none;
+}
+
+.nexo-planner-inline-title-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nexo-planner-inline-title-form input {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 4px;
+  outline: 0 !important;
+  background: #000 !important;
+  box-shadow: none !important;
+  color: #f5f5f5;
+  font-family: inherit;
+  font-size: 12px !important;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 .nexo-planner-item-meta {
@@ -1472,12 +1766,13 @@
 .nexo-planner-item-meta > span {
   color: #f5f5f5;
   font-size: 11px;
+  white-space: nowrap;
 }
 
 .nexo-planner-item-top strong {
   overflow-wrap: anywhere;
   color: #f5f5f5;
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -1502,6 +1797,10 @@
   border-radius: 4px;
   background: transparent;
   cursor: pointer;
+}
+
+.nexo-planner-item-title .nexo-planner-check {
+  flex: 0 0 18px;
 }
 
 .nexo-planner-check.is-completed {
@@ -1596,7 +1895,7 @@
 
 .nexo-planner-item > .nexo-planner-actions {
   position: absolute;
-  top: 55px;
+  top: 10px;
   right: 2px;
   display: flex;
   justify-content: flex-end;
@@ -2122,6 +2421,50 @@
   resize: vertical;
 }
 
+.nexo-task-notes-editor {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--planner-line);
+  border-radius: 8px;
+  background: var(--planner-card);
+}
+
+.nexo-task-notes-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--planner-line);
+}
+
+.nexo-task-notes-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--planner-muted);
+}
+
+.nexo-task-notes-toolbar button:hover {
+  background: var(--planner-line);
+  color: #f5f5f5;
+}
+
+.nexo-task-notes-editor textarea {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.nexo-task-notes-editor textarea:focus {
+  outline: 0;
+}
+
 .nexo-task-editor-row {
   display: grid;
   grid-template-columns: minmax(130px, .8fr) minmax(0, 1fr);
@@ -2557,7 +2900,10 @@
   max-height: calc(100dvh - 16px);
   box-sizing: border-box;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   isolation: isolate;
   margin: 0;
   padding: max(64px, env(safe-area-inset-top)) 24px 32px;
@@ -2658,7 +3004,29 @@
   color: var(--planner-muted);
   font-size: 13px;
   line-height: 1.6;
-  white-space: pre-wrap;
+}
+
+.nexo-task-details-notes p {
+  margin: 0;
+  min-height: 1.6em;
+}
+
+.nexo-task-details-notes ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.nexo-task-details-notes strong {
+  color: #f5f5f5;
+  font-weight: 700;
+}
+
+.nexo-task-details-notes em {
+  font-style: italic !important;
+}
+
+.nexo-task-details-notes del {
+  opacity: .75;
 }
 
 .nexo-task-details-grid {

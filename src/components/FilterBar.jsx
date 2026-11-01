@@ -45,6 +45,7 @@ export default function FilterBar({
             { value: 'pendentes', label: 'pendentes' },
             { value: 'concluidas', label: 'concluídos' },
             { value: 'todas', label: 'todas' },
+            { value: 'vinculadas', label: 'vinculadas' },
           ]}
         />
         <button

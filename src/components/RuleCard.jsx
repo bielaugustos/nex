@@ -1,16 +1,32 @@
 import React from 'react';
-import {
-  MusicNoteSimple, BellSlash, PencilSimple, Trash,
-} from '@phosphor-icons/react';
-import IconTile from './IconTile';
+import { PencilSimple, Trash } from '@phosphor-icons/react';
 import Toggle from './Toggle';
 
 export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
   return (
     <div className="rule" key={rule.id}>
-      <IconTile>
-        {rule.icon === 'music' ? <MusicNoteSimple /> : <BellSlash />}
-      </IconTile>
+      <div className="entry-actions rule-entry-actions">
+        <button
+          className="entry-action-edit"
+          type="button"
+          onClick={() => onEdit(rule)}
+          aria-label={`Editar ${rule.name}`}
+          title="Editar regra"
+        >
+          <PencilSimple size={15} aria-hidden="true" />
+          <span>Editar</span>
+        </button>
+        <button
+          className="entry-action-delete"
+          type="button"
+          onClick={() => onDelete(rule.id)}
+          aria-label={`Excluir ${rule.name}`}
+          title="Excluir regra"
+        >
+          <Trash size={15} aria-hidden="true" />
+          <span>Excluir</span>
+        </button>
+      </div>
       <div className="rule-info">
         <b>{rule.name}</b>
         <p>{rule.description}</p>
@@ -38,28 +54,6 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
           onChange={() => onToggle(rule.id)}
           label={`Alternar ${rule.name}`}
         />
-        <div className="entry-actions rule-entry-actions">
-          <button
-            className="entry-action-edit"
-            type="button"
-            onClick={() => onEdit(rule)}
-            aria-label={`Editar ${rule.name}`}
-            title="Editar regra"
-          >
-            <PencilSimple size={17} aria-hidden="true" />
-            <span>Editar</span>
-          </button>
-          <button
-            className="entry-action-delete"
-            type="button"
-            onClick={() => onDelete(rule.id)}
-            aria-label={`Excluir ${rule.name}`}
-            title="Excluir regra"
-          >
-            <Trash size={17} aria-hidden="true" />
-            <span>Excluir</span>
-          </button>
-        </div>
       </div>
     </div>
   );

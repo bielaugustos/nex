@@ -3,6 +3,68 @@ import { ArrowDown, PencilSimple } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 import { planTimeMetrics } from '../models/plan.js';
 
+function renderInlineMarkdown(text) {
+  const parts = [];
+  const pattern = /(\*\*([^*]+?)\*\*|~~(.+?)~~|\*([^*]+?)\*)/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
+    if (match[2]) {
+      parts.push(<strong key={`${match.index}-bold`}>{match[2]}</strong>);
+    } else if (match[3]) {
+      parts.push(<del key={`${match.index}-strike`}>{match[3]}</del>);
+    } else {
+      parts.push(
+        <em className="nexo-task-details-markdown-italic" key={`${match.index}-italic`}>
+          {match[4]}
+        </em>,
+      );
+    }
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+  return parts;
+}
+
+function renderMarkdownNotes(notes) {
+  const lines = notes.split('\n');
+  const blocks = [];
+  let bulletItems = [];
+
+  const flushBullets = () => {
+    if (bulletItems.length === 0) return;
+    blocks.push(
+      <ul key={`list-${blocks.length}`}>
+        {bulletItems.map((content, index) => (
+          <li key={`item-${index}`}>{renderInlineMarkdown(content)}</li>
+        ))}
+      </ul>,
+    );
+    bulletItems = [];
+  };
+
+  lines.forEach((line) => {
+    const bullet = line.match(/^\s*(?:[•*-])\s+(.+)$/);
+    if (bullet) {
+      bulletItems.push(bullet[1]);
+      return;
+    }
+
+    flushBullets();
+    blocks.push(
+      <p key={`line-${blocks.length}`}>
+        {line ? renderInlineMarkdown(line) : '\u00a0'}
+      </p>,
+    );
+  });
+
+  flushBullets();
+  return blocks;
+}
+
 export default function TaskDetailsDrawer({
   item,
   sessions,
@@ -71,7 +133,9 @@ export default function TaskDetailsDrawer({
             </span>
             <h2 id="nexo-task-details-title">{item.title}</h2>
           </div>
-          <p className="nexo-task-details-notes">{item.notes || 'Sem notas adicionadas.'}</p>
+          <div className="nexo-task-details-notes">
+            {item.notes ? renderMarkdownNotes(item.notes) : <p>sem notas adicionadas.</p>}
+          </div>
           <dl className="nexo-task-details-grid">
             <div><dt>Criada em</dt><dd>{formatCreatedAt(item.createdAt)}</dd></div>
             <div><dt>Data da tarefa</dt><dd>{formatDate(item.date)}</dd></div>

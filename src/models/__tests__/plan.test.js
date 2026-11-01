@@ -109,6 +109,20 @@ describe('planejamento diário e semanal', () => {
     }).map((item) => item.id)).toEqual(['a']);
   });
 
+  it('filtra todas as atividades vinculadas ao foco', () => {
+    const items = [
+    createPlanItem({ id: 'a', title: 'A', date: '2026-10-20', targetMinutes: 15, priority: 'alta' }),
+    createPlanItem({ id: 'b', title: 'B', date: '2026-10-20', targetMinutes: 15, priority: 'media' }),
+    createPlanItem({ id: 'c', title: 'C', date: '2026-10-20', targetMinutes: 15, priority: 'baixa' }),
+    ];
+
+    expect(applyFilters(items, {
+    date: '2026-10-20',
+    status: 'vinculadas',
+    linkedIds: ['a', 'c'],
+    }).map((item) => item.id)).toEqual(['a', 'c']);
+  });
+
   it('ordena de forma estável e considera a semana iniciando na segunda', () => {
     const items = [
       createPlanItem({ id: 'a', title: 'Álgebra', date: '2026-10-17', targetMinutes: 20, priority: 'media' }),

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CirclesThreePlus } from '@phosphor-icons/react';
+import ActiveRulesSelector from '../components/ActiveRulesSelector.jsx';
 import RuleCard from '../components/RuleCard';
 import RulesOnboarding from '../components/RulesOnboarding.jsx';
 import TemplateCard from '../components/TemplateCard';
@@ -7,17 +7,11 @@ import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
+import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
-const ruleExamples = [
-  { category: 'Fundação', trigger: 'Ao iniciar uma sessão de foco', action: 'Ativar Não Perturbe e abrir o editor.' },
-  { category: 'Escrita', trigger: 'Quando o objetivo for Escrita', action: 'Tocar uma playlist sem letras.' },
-  { category: 'Estudo', trigger: 'Após 50 minutos de foco', action: 'Fazer uma pausa de 5 minutos.' },
-  { category: 'Programação', trigger: 'Ao iniciar uma tarefa de Programação', action: 'Abrir o quadro de referências.' },
-];
-
 export default function Habits() {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
@@ -25,7 +19,6 @@ export default function Habits() {
   const [customGoals] = useStored('focus-goals', []);
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [modal, setModal] = useState('');
-  const [category, setCategory] = useState('Todas');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
   const [ruleDescription, setRuleDescription] = useState('');
@@ -34,6 +27,7 @@ export default function Habits() {
   const [afterMinutes, setAfterMinutes] = useState('25');
   const [afterFocuses, setAfterFocuses] = useState('1');
   const [editingRuleId, setEditingRuleId] = useState(null);
+  const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const categories = ['Todas', ...defaultCategories, ...customGoals
     .map((goal) => goal.name)
     .filter((name) => name && !defaultCategories.includes(name))];
@@ -113,18 +107,31 @@ export default function Habits() {
   };
 
   const handleTemplateSelect = (template) => {
+    const existingRule = rules.find((rule) => (
+      String(rule.name || '').trim().toLocaleLowerCase('pt-BR')
+      === template.name.trim().toLocaleLowerCase('pt-BR')
+    ));
+
+    if (existingRule) {
+      const nextEnabled = !existingRule.enabled;
+      toggleRule(existingRule.id);
+      setSelectedTemplateName(nextEnabled ? template.name : '');
+      return;
+    }
+
+    setSelectedTemplateName(template.name);
     handleClose();
     setRuleName(template.name);
     setRuleDescription(template.description);
+    if (template.name === 'Modo Zen' || template.name === 'Pausa para Café') {
+      setRuleCategory('Todas');
+      setRuleTrigger('focus_start');
+      setRuleAction('reminder');
+    }
     setModal('rule');
   };
 
-  const visibleRules = category === 'Todas'
-    ? rules
-    : rules.filter((rule) => (rule.category || 'Fundação') === category);
-  const visibleExamples = category === 'Todas'
-    ? ruleExamples
-    : ruleExamples.filter((example) => example.category === category);
+  const visibleRules = rules;
 
   if (rulesIntro?.status !== 'finished') {
     return (
@@ -136,37 +143,38 @@ export default function Habits() {
 
   return (
     <div className="rules-page">
-      <div className="section-head">
-        <h3>REGRAS ATIVAS</h3>
-        <button className="text-action" onClick={handleNewRule}>
-          + Nova Regra
-        </button>
-      </div>
+      <ActiveRulesSelector
+        rules={rules}
+        onToggle={toggleRule}
+        onNewRule={handleNewRule}
+      />
 
       <section className="habits-summary-card">
         <div className="habits-summary-top">
-          <div className="habits-summary-icon" aria-hidden="true">
-            <CirclesThreePlus size={22} weight="regular" />
-          </div>
           <span className="habits-summary-count">
             {rules.filter((rule) => rule.enabled).length}
           </span>
         </div>
-        <h2>HABITOS E COMPORTAMENTOS</h2>
-        <h3>Regras</h3>
+        <h2>avisos e notificações</h2>
         <p>Pequenas decisões prévias que eliminam a fadiga mental. Transforme intenções profissionais em ações automáticas diárias.</p>
       </section>
 
-      <div className="category-filter" aria-label="Filtrar regras por categoria">
-        {categories.map((item) => (
-          <button
-            key={item}
-            className={category === item ? 'category-filter-option selected' : 'category-filter-option'}
-            onClick={() => setCategory(item)}
-            type="button"
-          >
-            {item}
-          </button>
+      <p className="hint">
+        ex: ao iniciar uma atividade / ativar o não perturbe e focar
+      </p>
+
+      <h3 className="models-title">MODELOS</h3>
+      <div className="templates">
+        {templates.map((t) => (
+          <TemplateCard
+            key={t.name}
+            template={t}
+            selected={rules.find((rule) => (
+              String(rule.name || '').trim().toLocaleLowerCase('pt-BR')
+              === t.name.trim().toLocaleLowerCase('pt-BR')
+            ))?.enabled ?? selectedTemplateName === t.name}
+            onSelect={handleTemplateSelect}
+          />
         ))}
       </div>
 
@@ -181,12 +189,13 @@ export default function Habits() {
           />
         ))}
       </div>
+      <WaveDivider color="#1e1e1e" waves={18} amplitude={9} strokeWidth={2} />
 
-      <h3 className="models-title">ATIVIDADE RECENTE</h3>
-      <div className="rules">
+      <h3 className="models-title recent-rules-title">RECENTE</h3>
+      <div className="rules recent-rules">
         {ruleEvents.length === 0 ? (
           <p className="hint">Nenhum lembrete disparado ainda.</p>
-        ) : ruleEvents.slice(0, 5).map((event) => (
+        ) : ruleEvents.slice(0, 2).map((event) => (
           <article className="rule" key={event.id}>
             <div className="rule-info">
               <b>{event.ruleName}</b>
@@ -207,29 +216,7 @@ export default function Habits() {
           </article>
         ))}
       </div>
-
-      <h3 className="models-title">EXEMPLOS DE GATILHOS E AÇÕES</h3>
-      <div className="rule-examples">
-        {visibleExamples.map((example) => (
-          <article className="rule-example" key={example.category}>
-            <b>{example.category}</b>
-            <span><strong>gatilho:</strong> {example.trigger}</span>
-            <span><strong>ação:</strong> {example.action}</span>
-          </article>
-        ))}
-      </div>
-
-      <h3 className="models-title">MODELOS</h3>
-      <div className="templates">
-        {templates.map((t) => (
-          <TemplateCard key={t.name} template={t} onSelect={handleTemplateSelect} />
-        ))}
-      </div>
-
-      <p className="hint">
-        As regras são simulações locais. Integrações com dispositivos e Spotify
-        serão adicionadas em etapas futuras.
-      </p>
+      <WaveDivider color="#F97316" waves={18} amplitude={9} strokeWidth={2} />
 
       <DataManagement />
       <NexoAccount />

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowCounterClockwise, ArrowDown } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwise, ArrowDown, ListBullets, TextB, TextItalic, TextStrikethrough,
+} from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
@@ -16,6 +18,7 @@ export default function TaskEditorDrawer({
   onFieldChange,
 }) {
   const drawerRef = useRef(null);
+  const notesRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -59,6 +62,46 @@ export default function TaskEditorDrawer({
   }, [open]);
 
   if (!open) return null;
+
+  const applyNotesShortcut = (type) => {
+    const textarea = notesRef.current;
+    if (!textarea) return;
+
+    const value = textarea.value;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = value.slice(start, end);
+    const shortcut = {
+      bold: ['**', '**'],
+      italic: ['*', '*'],
+      strike: ['~~', '~~'],
+    }[type];
+
+    if (type === 'bullets') {
+      const replacement = selected
+        ? selected.split('\n').map((line) => `• ${line}`).join('\n')
+        : '• ';
+      const nextValue = `${value.slice(0, start)}${replacement}${value.slice(end)}`;
+      const nextCursor = start + replacement.length;
+      onFieldChange('notes', nextValue);
+      requestAnimationFrame(() => {
+        textarea.focus();
+        textarea.setSelectionRange(nextCursor, nextCursor);
+      });
+      return;
+    }
+
+    const [prefix, suffix] = shortcut;
+    const replacement = `${prefix}${selected || 'texto'}${suffix}`;
+    const nextValue = `${value.slice(0, start)}${replacement}${value.slice(end)}`;
+    const selectionStart = start + prefix.length;
+    const selectionEnd = selectionStart + (selected ? selected.length : 5);
+    onFieldChange('notes', nextValue);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(selectionStart, selectionEnd);
+    });
+  };
 
   return createPortal((
     <div
@@ -138,12 +181,53 @@ export default function TaskEditorDrawer({
           )}
           <label>
             Notas
-            <textarea
-              value={editorValues.notes}
-              onChange={(event) => onFieldChange('notes', event.target.value)}
-              maxLength="2000"
-              placeholder="conte um pouco mais sobre o assunto..."
-            />
+            <div className="nexo-task-notes-editor">
+              <div className="nexo-task-notes-toolbar" role="toolbar" aria-label="Atalhos de formatação das notas">
+                <button
+                  type="button"
+                  aria-label="Aplicar negrito"
+                  title="Negrito"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyNotesShortcut('bold')}
+                >
+                  <TextB size={16} weight="bold" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Aplicar itálico"
+                  title="Itálico"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyNotesShortcut('italic')}
+                >
+                  <TextItalic size={16} weight="bold" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Aplicar tachado"
+                  title="Tachado"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyNotesShortcut('strike')}
+                >
+                  <TextStrikethrough size={16} weight="bold" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Inserir lista com marcadores"
+                  title="Lista com marcadores"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => applyNotesShortcut('bullets')}
+                >
+                  <ListBullets size={16} weight="bold" aria-hidden="true" />
+                </button>
+              </div>
+              <textarea
+                ref={notesRef}
+                value={editorValues.notes}
+                onChange={(event) => onFieldChange('notes', event.target.value)}
+                maxLength="2000"
+                placeholder="conte um pouco mais sobre o assunto..."
+              />
+            </div>
           </label>
           {error && <p className="nexo-task-editor-error" role="alert">{error}</p>}
           <div className="nexo-task-editor-actions">

@@ -107,7 +107,7 @@ export default function Focus({ onNotice }) {
   });
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
   const [planItems, setPlanItems] = useStored('plan-items', []);
-  const [selectedPlanId, setSelectedPlanId] = useState(null);
+  const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
   const timerFocusRef = useRef(null);
@@ -349,9 +349,9 @@ export default function Focus({ onNotice }) {
         focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
         category: goal || 'Fundação',
         goalColor: sessionGoalColor,
-        planItemId: planItems.some((item) => item.id === selectedPlanId && !item.completed)
-          ? selectedPlanId
-          : null,
+        planItemId: selectedPlanIds.find((id) => (
+          planItems.some((item) => item.id === id && !item.completed)
+        )) || null,
       });
       if (!mode) setMode('Foco profundo');
     }
@@ -1064,8 +1064,8 @@ export default function Focus({ onNotice }) {
             items={planItems}
             setItems={setPlanItems}
             sessions={sessions}
-            selectedId={selectedPlanId}
-            setSelectedId={setSelectedPlanId}
+            selectedIds={selectedPlanIds}
+            setSelectedIds={setSelectedPlanIds}
             disabled={isSessionActive || isBreak}
           />
         </div>

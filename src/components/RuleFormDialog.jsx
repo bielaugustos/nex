@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Plus, Target, X } from '@phosphor-icons/react';
+import { ArrowRight, Check, Target, X } from '@phosphor-icons/react';
 
 const triggerLabels = {
   focus_start: 'Ao iniciar o foco',
@@ -108,12 +108,12 @@ export default function RuleFormDialog({
             </button>
           </div>
           <div className="rule-form-toast-primary-actions">
-            <button type="button">
+            <button type="button" className="rule-form-toast-open">
               <ArrowRight size={14} aria-hidden="true" />
-              Abrir
+              <span>Abrir</span>
             </button>
             {action === 'checklist' && (
-              <button type="button" className="rule-form-toast-complete">
+              <button type="button" className="rule-form-toast-open">
                 <Check size={14} aria-hidden="true" />
                 Concluído
               </button>
@@ -136,7 +136,7 @@ export default function RuleFormDialog({
         </div>
       </section>
       <button
-        className="primary focus-settings-save rule-form-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        className="primary start focus-settings-save rule-form-save"
         disabled={!name.trim()
           || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
           || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
@@ -146,9 +146,6 @@ export default function RuleFormDialog({
         }}
       >
         {isEditing ? 'Salvar alterações' : 'Criar regra'}
-        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-          {isEditing ? <Check size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
-        </span>
       </button>
     </>
   );

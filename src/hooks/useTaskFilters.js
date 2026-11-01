@@ -32,7 +32,9 @@ function readFilters() {
     q: params.get('q') || '',
     period: period === 'semana' ? 'semana' : DEFAULTS.period,
     date: isValidDate(params.get('date')) ? params.get('date') : DEFAULTS.date,
-    status: ['pendentes', 'concluidas', 'todas'].includes(status) ? status : DEFAULTS.status,
+    status: ['pendentes', 'concluidas', 'todas', 'vinculadas'].includes(status)
+      ? status
+      : DEFAULTS.status,
     priority: (priority || '').split(',').filter((item) => ['alta', 'media', 'baixa'].includes(item)),
     maxMinutes: max && /^\d+$/.test(max) ? Math.max(5, Number(max)) : DEFAULTS.maxMinutes,
     sort: {

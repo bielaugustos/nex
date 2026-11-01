@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowDownRight, CaretDown, Check, Info, PencilSimple, Target, Trash,
 } from '@phosphor-icons/react';
-import WaveDivider from './WaveDivider.jsx';
 import FilterBar from './FilterBar.jsx';
 import TaskEditorDrawer from './TaskEditorDrawer.jsx';
 import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
@@ -16,7 +15,7 @@ import '../styles/focusPlanner.css';
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
 
 export default function FocusPlanner({
-  items, setItems, sessions, selectedId, setSelectedId, disabled,
+  items, setItems, sessions, selectedIds, setSelectedIds, disabled,
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
@@ -31,10 +30,13 @@ export default function FocusPlanner({
   const [priorityMenu, setPriorityMenu] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [detailsId, setDetailsId] = useState(null);
+  const [expandedItemId, setExpandedItemId] = useState(null);
+  const [inlineEditingId, setInlineEditingId] = useState(null);
+  const [inlineTitle, setInlineTitle] = useState('');
   const {
     filters, query, setFilter, reset, activeCount,
   } = useTaskFilters();
-  const visible = applyFilters(items, filters);
+  const visible = applyFilters(items, { ...filters, linkedIds: selectedIds });
   const pendingPeriodItems = visible.filter((item) => !item.completed);
   const summary = summarizePlan(visible, sessions);
   const timeGoals = summarizeTimeGoals(visible, sessions);
@@ -153,8 +155,65 @@ export default function FocusPlanner({
   };
 
   const toggleSelection = (id) => {
-    setSelectedId(selectedId === id ? null : id);
+    setSelectedIds((current) => (
+      current.includes(id)
+        ? current.filter((selectedId) => selectedId !== id)
+        : [...current, id]
+    ));
   };
+
+  const startInlineTitleEdit = (item) => {
+    setExpandedItemId(item.id);
+    setInlineEditingId(item.id);
+    setInlineTitle(item.title);
+    setError('');
+  };
+
+  const cancelInlineTitleEdit = () => {
+    setInlineEditingId(null);
+    setInlineTitle('');
+    setExpandedItemId(null);
+    setError('');
+  };
+
+  const saveInlineTitle = (event, item) => {
+    event.preventDefault();
+    try {
+      const next = createPlanItem({ ...item, title: inlineTitle });
+      setItems((previous) => previous.map((current) => (
+        current.id === item.id ? next : current
+      )));
+      cancelInlineTitleEdit();
+    } catch (caughtError) {
+      setError(caughtError.message);
+    }
+  };
+
+  useEffect(() => {
+    if (!inlineEditingId) return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      if (
+        event.target?.closest?.('.nexo-planner-inline-title-form')
+        || event.target?.closest?.('.nexo-planner-actions')
+      ) return;
+      const item = items.find((current) => current.id === inlineEditingId);
+      if (!item) return;
+
+      try {
+        const next = createPlanItem({ ...item, title: inlineTitle });
+        setItems((previous) => previous.map((current) => (
+          current.id === item.id ? next : current
+        )));
+        cancelInlineTitleEdit();
+      } catch (caughtError) {
+        setError(caughtError.message);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [inlineEditingId, inlineTitle, items]);
 
   const toggleCompleted = (item) => {
     setItems((previous) => previous.map((current) => (
@@ -165,9 +224,11 @@ export default function FocusPlanner({
   };
 
   const remove = (item) => {
-    if (disabled && selectedId === item.id) return;
+    if (disabled && selectedIds.includes(item.id)) return;
     if (!globalThis.confirm?.(`Excluir a atividade "${item.title}"?`)) return;
-    if (selectedId === item.id) setSelectedId(null);
+    if (selectedIds.includes(item.id)) {
+      setSelectedIds((current) => current.filter((selectedId) => selectedId !== item.id));
+    }
     setItems((previous) => previous.filter((current) => current.id !== item.id));
   };
 
@@ -208,7 +269,7 @@ export default function FocusPlanner({
                   <input
                     type="checkbox"
                     checked={false}
-                    disabled={disabled && selectedId === item.id}
+                    disabled={disabled && selectedIds.includes(item.id)}
                     onChange={() => toggleCompleted(item)}
                     aria-label={`Concluir ${item.title}`}
                   />
@@ -218,12 +279,12 @@ export default function FocusPlanner({
                   </div>
                   <button
                     type="button"
-                    className={`nexo-planner-icon-button nexo-planner-primary-action nexo-planner-quick-link${selectedId === item.id ? ' selected active is-selected' : ''}`}
+                    className={`nexo-planner-icon-button nexo-planner-primary-action nexo-planner-quick-link${selectedIds.includes(item.id) ? ' selected active is-selected' : ''}`}
                     disabled={disabled || item.completed}
-                    aria-label={selectedId === item.id ? `Desvincular ${item.title} do foco` : `Vincular ${item.title} ao foco`}
+                    aria-label={selectedIds.includes(item.id) ? `Desvincular ${item.title} do foco` : `Vincular ${item.title} ao foco`}
                     onClick={() => toggleSelection(item.id)}
                   >
-                    <Target size={18} weight={selectedId === item.id ? 'fill' : 'regular'} aria-hidden="true" />
+                    <Target size={18} weight={selectedIds.includes(item.id) ? 'fill' : 'regular'} aria-hidden="true" />
                   </button>
                 </li>
               ))}
@@ -252,7 +313,7 @@ export default function FocusPlanner({
             value={quickTitle}
             onChange={(event) => setQuickTitle(event.target.value)}
             maxLength="120"
-            placeholder="nome da tarefa"
+            placeholder="digite o nome da tarefa"
             aria-label="Nome da nova tarefa"
           />
         </form>
@@ -279,18 +340,21 @@ export default function FocusPlanner({
         <p className="nexo-planner-muted" hidden>Nenhuma atividade corresponde aos filtros deste período.</p>
       ) : (
         <>
-        <WaveDivider color="#8a8a8e" waves={18} amplitude={9} strokeWidth={2} />
         <div className="nexo-planner-items">
           {visible.map((item) => {
             const progress = planTimeMetrics(item, sessions);
-            const isSelected = selectedId === item.id;
+            const isSelected = selectedIds.includes(item.id);
             const isLinkedActive = disabled && isSelected;
+            const isExpanded = expandedItemId === item.id;
             const status = item.completed
               ? 'Concluída'
               : item.date < localDate() ? 'Atrasada' : 'Pendente';
 
             return (
-              <article className="nexo-planner-item" key={item.id}>
+              <article
+                className={`nexo-planner-item${item.completed ? ' is-completed' : ''}${isSelected ? ' is-selected' : ''}${isExpanded ? ' is-expanded' : ''}`}
+                key={item.id}
+              >
                 {editingId === item.id && draft && !editorOpen ? (
                   <form className="nexo-planner-edit" onSubmit={saveEdit}>
                     <label>
@@ -379,8 +443,7 @@ export default function FocusPlanner({
                 ) : (
                   <>
                     <div className="nexo-planner-item-top">
-                      <strong className={item.completed ? 'is-completed' : ''}>{item.title}</strong>
-                      <div className="nexo-planner-item-meta">
+                      <div className="nexo-planner-item-title">
                         <button
                           type="button"
                           className={`nexo-planner-check${item.completed ? ' is-completed' : ''}`}
@@ -392,12 +455,50 @@ export default function FocusPlanner({
                         >
                           {item.completed && <Check size={13} weight="bold" aria-hidden="true" />}
                         </button>
-                        <span>
-                          {formatDate(item.date)}
-                          {' · '}
-                          <b className={`nexo-planner-priority is-${item.priority}`}>{priorityLabel(item.priority).toLowerCase()}</b>
-                        </span>
+                        {inlineEditingId === item.id ? (
+                          <form
+                            className="nexo-planner-inline-title-form"
+                            onSubmit={(event) => saveInlineTitle(event, item)}
+                          >
+                            <input
+                              value={inlineTitle}
+                              maxLength="120"
+                              autoFocus
+                              aria-label={`Editar título de ${item.title}`}
+                              style={{ fontSize: '12px', fontWeight: 400, lineHeight: 1.2 }}
+                              onKeyDown={(event) => {
+                                if (event.key === 'Escape') {
+                                  event.preventDefault();
+                                  cancelInlineTitleEdit();
+                                }
+                              }}
+                              onChange={(event) => setInlineTitle(event.target.value)}
+                            />
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            className="nexo-planner-title-toggle"
+                            disabled={isLinkedActive}
+                            aria-expanded={isExpanded}
+                            onClick={() => startInlineTitleEdit(item)}
+                          >
+                            <strong className={item.completed ? 'is-completed' : ''}>{item.title}</strong>
+                          </button>
+                        )}
                       </div>
+                      {isExpanded && (
+                        <div className="nexo-planner-item-meta">
+                          <span>
+                            {formatDate(item.date)}
+                            {' • '}
+                            <b className={`nexo-planner-priority is-${item.priority}`}>{priorityLabel(item.priority).toLowerCase()}</b>
+                            {' • '}
+                            {Math.floor(progress.recordedSeconds / 60)}min/{item.targetMinutes}min
+                            {!progress.reached && ` · faltam ${Math.ceil(progress.remainingSeconds / 60)}min`}
+                          </span>
+                        </div>
+                      )}
                       <span className={`nexo-planner-status${item.completed ? ' is-completed' : ''}`}>{status}</span>
                     </div>
                     <div
@@ -410,66 +511,59 @@ export default function FocusPlanner({
                     >
                       <span style={{ width: `${progress.percent}%` }} />
                     </div>
-                    <small className="nexo-planner-item-time">
-                      {Math.floor(progress.recordedSeconds / 60)}min/{item.targetMinutes}min
-                      {!progress.reached && ` · faltam ${Math.ceil(progress.remainingSeconds / 60)}min`}
-                    </small>
-                    <p className="nexo-planner-item-notes">{item.notes || 'Sem notas adicionadas.'}</p>
-                    <div className="nexo-planner-actions">
-                      <button
-                        type="button"
-                        className={`nexo-planner-icon-button nexo-planner-link-action${isSelected ? ' selected' : ''}`}
-                        disabled={disabled || item.completed}
-                        onClick={() => toggleSelection(item.id)}
-                        aria-pressed={isSelected}
-                        aria-label={isSelected ? `Desvincular ${item.title}` : `Vincular ${item.title}`}
-                        title={isSelected ? 'Desvincular atividade' : 'Vincular atividade'}
-                      >
-                        <Target size={18} weight={isSelected ? 'fill' : 'regular'} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="nexo-planner-icon-button nexo-planner-info-button"
-                        onClick={() => setDetailsId(item.id)}
-                        aria-label={`Ver informações de ${item.title}`}
-                        title="Ver informações"
-                      >
-                        <Info size={18} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="nexo-planner-icon-button nexo-planner-edit-button"
-                        disabled={isLinkedActive}
-                        onClick={() => edit(item)}
-                        aria-label={`Editar ${item.title}`}
-                        title="Editar"
-                      >
-                        <PencilSimple size={18} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="nexo-planner-icon-button danger nexo-planner-delete-button"
-                        disabled={isLinkedActive}
-                        onClick={() => remove(item)}
-                        aria-label={`Excluir ${item.title}`}
-                        title="Excluir"
-                      >
-                        <Trash size={18} aria-hidden="true" />
-                      </button>
-                    </div>
+                    {isExpanded && (
+                      <>
+                        <p className="nexo-planner-item-notes">{item.notes || 'sem notas adicionadas.'}</p>
+                        <div className="nexo-planner-actions">
+                          <button
+                            type="button"
+                            className={`nexo-planner-icon-button nexo-planner-link-action${isSelected ? ' selected' : ''}`}
+                            disabled={disabled || item.completed}
+                            onClick={() => toggleSelection(item.id)}
+                            aria-pressed={isSelected}
+                            aria-label={isSelected ? `Desvincular ${item.title}` : `Vincular ${item.title}`}
+                            title={isSelected ? 'Desvincular atividade' : 'Vincular atividade'}
+                          >
+                            <Target size={18} weight={isSelected ? 'fill' : 'regular'} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="nexo-planner-icon-button nexo-planner-info-button"
+                            onClick={() => setDetailsId(item.id)}
+                            aria-label={`Ver informações de ${item.title}`}
+                            title="Ver informações"
+                          >
+                            <Info size={18} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="nexo-planner-icon-button nexo-planner-edit-button"
+                            disabled={isLinkedActive}
+                            onClick={() => edit(item)}
+                            aria-label={`Editar detalhes de ${item.title}`}
+                            title="Editar tarefa"
+                          >
+                            <PencilSimple size={18} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="nexo-planner-icon-button danger nexo-planner-delete-button"
+                            disabled={isLinkedActive}
+                            onClick={() => remove(item)}
+                            aria-label={`Excluir ${item.title}`}
+                            title="Excluir"
+                          >
+                            <Trash size={18} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
               </article>
             );
           })}
         </div>
-        <WaveDivider
-          className="nexo-planner-list-divider"
-          color="#FF701F"
-          waves={18}
-          amplitude={9}
-          strokeWidth={2}
-        />
         </>
       )}
 

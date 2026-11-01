@@ -85,6 +85,12 @@ export function applyFilters(tasks, filters = {}) {
     .map((task, index) => ({ task, index }))
     .filter(({ task }) => {
       if (!days.includes(task.date)) return false;
+      if (
+        status === 'vinculadas'
+        && !(Array.isArray(filters.linkedIds)
+          ? filters.linkedIds.includes(task.id)
+          : task.id === filters.linkedId)
+      ) return false;
       if (status === 'pendentes' && task.completed) return false;
       if (status === 'concluidas' && !task.completed) return false;
       if (priorities.length && !priorities.includes(task.priority)) return false;
