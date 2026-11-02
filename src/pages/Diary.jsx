@@ -116,16 +116,16 @@ export default function Diary() {
     <>
       <header className="diary-workspace-header">
         <div>
-          <span className="diary-workspace-eyebrow">MEU DIÁRIO</span>
-          <h2>Seu espaço, no seu ritmo.</h2>
-          <p>Registre momentos, acompanhe sua evolução e planeje o próximo passo.</p>
+          <span className="diary-workspace-eyebrow">meu diário</span>
+          <h2>seu espaço, no seu ritmo.</h2>
+          <p>registre momentos, acompanhe sua evolução e planeje o próximo passo.</p>
         </div>
       </header>
       <nav className="diary-workspace-tabs" aria-label="Visualizações do Diário">
         {[
-          ['registros', 'Registros'],
-          ['analises', 'Análises'],
-          ['revisoes', 'Revisões'],
+          ['registros', 'registros'],
+          ['analises', 'análise'],
+          ['revisoes', 'feedback'],
         ].map(([key, label]) => (
           <button
             key={key}
@@ -141,7 +141,6 @@ export default function Diary() {
 
       {view === 'registros' && (
         <div className="diary-workspace-content" id="diary-registros">
-          <p className="diary-workspace-intro">Suas anotações e sessões organizadas por dia.</p>
           <DiaryNotes
             entries={diaryEntries}
             setEntries={setDiaryEntries}
@@ -173,8 +172,8 @@ export default function Diary() {
             }}
           />
           <details className="diary-workspace-details recent-sessions-details">
-            <summary>Ver todas as sessões recentes</summary>
-            <h3 className="recent-title">SESSÕES RECENTES</h3>
+            <summary>ver todos os registros recentes</summary>
+            <h3 className="recent-title">registros recentes</h3>
             <div className="timeline">
               {sessions.map((session) => (
                 <SessionEntry
@@ -192,16 +191,16 @@ export default function Diary() {
 
       {view === 'analises' && (
         <div className="diary-workspace-content" id="diary-analises">
-          <p className="diary-workspace-intro">Indicadores para entender seus padrões, sem sobrecarregar a rotina.</p>
+          <p className="diary-workspace-intro">indicadores para entender seus padrões, sem sobrecarregar a rotina.</p>
           <NexoPlusOffer />
           <WeeklyStats seconds={weeklySeconds} trend={ratingSummary} bars={bars} activity={activity} />
           <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
           <AttentionConsistency sessions={sessions} />
           <details className="diary-workspace-details session-summary-details">
-            <summary>Mais indicadores de sessões</summary>
+            <summary><mark></mark>ais indicadores de registros</summary>
             <section className="diary-summary" aria-label="Resumo das sessões">
               <div className="diary-summary-item">
-                <span>Sessões</span>
+                <span>registro</span>
                 <strong>{sessions.length}</strong>
                 <small>{evaluatedSessions.length} avaliadas</small>
               </div>
@@ -209,14 +208,14 @@ export default function Diary() {
                 <DotsThreeVertical size={18} weight="bold" />
               </span>
               <div className="diary-summary-item">
-                <span>Atenção média</span>
+                <span>atenção média</span>
                 <strong>{averageRating.toFixed(1)}/5</strong>
-                <small>Autoavaliação</small>
+                <small>autoavaliação</small>
               </div>
             </section>
           </details>
           <details className="diary-workspace-details cycle-history-details">
-            <summary>Histórico de ciclos e descansos</summary>
+            <summary>histórico de ciclos e descansos</summary>
             <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
               <div className="cycle-history-heading">
                 <h3>HISTÓRICO DE CICLOS</h3>
