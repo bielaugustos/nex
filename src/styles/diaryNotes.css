@@ -1,8 +1,49 @@
-.diary-notes{scroll-margin-top:76px;margin:24px 0;padding:20px;border:0;border-radius:22px;background:linear-gradient(145deg,var(--color-surface-alt),var(--color-surface));color:var(--color-text);box-shadow:none}
+.diary-notes{scroll-margin-top:76px;margin:0 0 24px;padding:0 20px 20px;border:0;border-radius:22px;background:transparent;color:var(--color-text);box-shadow:none}
 .diary-notes-heading,.diary-note-meta,.diary-notes-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .diary-notes-heading h3{margin:0;color:#8A8A8E;font-size:12px;letter-spacing:.8px;text-transform:uppercase}
 .diary-notes-heading p,.diary-notes-empty{margin:6px 0 0;color:var(--color-text-secondary);font-size:11px;line-height:1.45}
 .diary-notes-empty{margin-top:18px;text-align:center}
+.diary-notes-history{display:grid;gap:7px;max-height:360px;margin-top:0;overflow-y:auto;padding:2px 4px 2px 0}
+.diary-notes-message{width:fit-content;max-width:min(78%,320px);margin:0;justify-self:end;padding:6px 11px;border-radius:6px;background:#232325;color:var(--color-text);font-size:9px;line-height:1.25}
+.diary-notes-message.is-reply{justify-self:start;border:0;background:#FFD23F;color:#121212}
+.diary-notes-message.is-highlighted{outline:2px solid var(--color-accent);outline-offset:3px}
+.diary-notes-message strong{display:block;font-size:9px;font-weight:700}
+.diary-notes-message-quote{width:100%;margin:4px 0 6px;padding:4px 6px;border:0;border-left:2px solid currentColor;border-radius:0;background:transparent;color:inherit;text-align:left;opacity:.7;cursor:pointer}
+.diary-notes-message-quote:hover{opacity:1}
+.diary-notes-message-quote span{display:block;font-size:8px;font-weight:700}
+.diary-notes-message-quote p{margin:2px 0 0;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diary-notes-message p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.diary-notes-message-footer{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:4px}
+.diary-notes-message-actions{display:flex;align-items:center;gap:6px}
+.diary-notes-message time{font-size:8px;opacity:.7;text-align:right}
+.diary-notes-message-reply,.diary-notes-message-copy,.diary-notes-message-delete{width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:currentColor;display:grid;place-items:center;cursor:pointer;opacity:.7}
+.diary-notes-message-reply:hover,.diary-notes-message-copy:hover,.diary-notes-message-delete:hover{opacity:1;background:#ffffff22}
+.diary-notes-message-empty{width:auto;color:var(--color-text-secondary);background:var(--color-surface);box-shadow:none;text-align:center}
+.diary-notes-message-empty:nth-child(even){background:var(--color-surface);color:var(--color-text-secondary)}
+.diary-notes-search{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:0;border-radius:6px;background:#2c2c2d;color:var(--color-text-secondary)}
+.diary-notes-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--color-text);font:inherit;font-size:10px;appearance:none}
+.diary-notes-search input::-webkit-search-cancel-button{display:none}
+.diary-notes-search:focus-within{outline:3px solid var(--color-accent);outline-offset:3px}
+.diary-notes-search input:focus-visible{outline:0}
+.diary-notes-search input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:10px}
+.diary-notes-search-clear{width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:#8a8a8e;display:grid;place-items:center;flex:0 0 auto;cursor:pointer}
+.diary-notes-search-clear:hover{background:transparent;color:var(--color-text)}
+.diary-notes-search-icon{width:22px;height:22px;padding:0;border:2px solid #8a8a8e;border-radius:6px;background:var(--color-surface);color:#8a8a8e;display:grid;place-items:center;flex:0 0 auto;position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease;box-shadow:-2px 2px 0 #FA7321}
+.diary-notes-search-icon::before{content:'';position:absolute;top:3px;left:3px;right:3px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
+.diary-notes-search-icon svg{position:relative;z-index:1}
+.diary-notes-search-loupe svg{transform:scaleX(-1)}
+.diary-notes-search:hover .diary-notes-search-icon{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #FA7321}
+.diary-notes-search:active .diary-notes-search-icon{transform:translate(-2px,2px);box-shadow:0 0 0 #FA7321}
+.diary-notes-tool-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.diary-notes-message-button{display:inline-flex;align-items:center;justify-content:space-between;gap:7px;width:max-content;min-height:26px;margin:0;padding:4px 8px;border:2px solid #ffa76e;border-radius:6px;background:#ff701f;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;font-size:8px;font-weight:400;line-height:1;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease}
+.diary-notes-message-button.is-active::before{content:'';position:absolute;top:3px;left:8px;right:8px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
+.diary-notes-message-button.is-active>*{position:relative;z-index:1}
+.diary-notes-message-button.is-secondary{border-color:#8a8a8e;background:#232325;color:#8a8a8e}
+.diary-notes-message-button:hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
+.diary-notes-message-button.is-secondary:hover{background:#2c2c2d;color:#f5f5f5}
+.diary-notes-message-button:disabled,.diary-notes-message-button:disabled:hover{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.diary-notes-message-button:active{transform:translate(-2px,2px);box-shadow:0 0 0 #1e1e1e}
+.diary-notes-search-button svg{transform:scaleX(-1)}
 .diary-notes-heading .nexo-welcome-neobrutalist-button{width:auto;min-height:38px;margin:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-size:12px;font-weight:400}
 .diary-notes-heading .diary-notes-toggle{width:38px;min-width:38px;height:38px;padding:7px}
 .diary-notes-heading .nexo-welcome-neobrutalist-button:hover{border-color:var(--color-bg);background:#ea6317;color:#121212;box-shadow:-2px 2px 0 var(--color-bg)}
