@@ -17,6 +17,9 @@ export default function FinishSessionDialog({
   requireRating = false,
 }) {
   const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
+  const normalizedTitle = String(title || '').toLocaleLowerCase('pt-BR');
+  const normalizedGoal = String(goal || 'Sem objetivo').toLocaleLowerCase('pt-BR');
+  const normalizedMode = String(mode || 'foco profundo').toLocaleLowerCase('pt-BR');
 
   return (
     <>
@@ -24,16 +27,16 @@ export default function FinishSessionDialog({
       <p className="finish-session-summary">
         <span>{Math.floor(seconds / 60)}m {String(seconds % 60).padStart(2, '0')}s realizados</span>
         <span aria-hidden="true">·</span>
-        <strong style={{ '--session-goal-color': goalColor }}>{goal || 'Sem objetivo'}</strong>
+        <strong style={{ '--session-goal-color': goalColor }}>{normalizedGoal}</strong>
         <span aria-hidden="true">·</span>
-        <span>modo {mode || 'foco profundo'}</span>
+        <span>modo {normalizedMode}</span>
       </p>
       <label>
         título
         <input
           className="nexo-welcome-neobrutalist-input"
-          value={title}
-          onChange={(e) => onTitleChange(e.target.value)}
+          value={normalizedTitle}
+          onChange={(e) => onTitleChange(e.target.value.toLocaleLowerCase('pt-BR'))}
           placeholder="conhecer o aplicativo"
         />
       </label>

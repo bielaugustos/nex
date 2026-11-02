@@ -42,7 +42,9 @@ export default function RuleFormDialog({
           disabled={trigger === 'cycle_focus_count' || trigger === 'break_end'}
           onChange={(e) => onCategoryChange(e.target.value)}
         >
-          {categories.map((item) => <option key={item} value={item}>{item}</option>)}
+          {categories.map((item) => (
+            <option key={item} value={item}>{item.toLocaleLowerCase('pt-BR')}</option>
+          ))}
         </select>
       </label>
       <label>
@@ -123,7 +125,7 @@ export default function RuleFormDialog({
         <div className="rule-form-toast-copy">
           <div className="rule-form-toast-title-row">
             <span className="rule-form-toast-context">
-              1 <span aria-hidden="true">·</span> <em>{category || 'Todas'}</em>
+              1 <span aria-hidden="true">·</span> <em>{(category || 'Todas').toLocaleLowerCase('pt-BR')}</em>
             </span>
             <ArrowRight className="rule-form-toast-title-arrow" size={18} aria-hidden="true" />
             <strong>Regra: {name.trim() || 'Sua regra'}</strong>
