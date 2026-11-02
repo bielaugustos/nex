@@ -65,7 +65,6 @@ export default function RulesOnboarding({ onFinish }) {
 
   return (
     <section className="rules-onboarding" aria-label="Conhecendo as Regras">
-      <img className="nexo-welcome-animation" src="/sprite-animation.gif" alt="Nexo" />
       {status === 'intro' ? (
         <>
           <h2>Uma ação. Um lembrete. Menos coisas para lembrar.</h2>

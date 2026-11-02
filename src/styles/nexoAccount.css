@@ -35,7 +35,9 @@
 .nexo-account-revision select,.nexo-account-revision textarea{min-width:0;width:100%;box-sizing:border-box;background:var(--color-bg,#18181b);color:inherit;border:0;border-radius:6px;padding:10px 12px;font:inherit;font-size:12px}
 .nexo-account-revision textarea{resize:vertical}
 
-.nexo-account-trigger.is-open{display:none}
+.nexo-account-trigger.is-open{display:flex}
+.nexo-account-trigger.is-open + .nexo-account-panel{margin-top:12px}
+.nexo-account-trigger.is-open + .nexo-account-panel h2{margin-top:0}
 .nexo-account-panel{margin-top:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;gap:26px;text-align:left}
 .nexo-account-panel button{text-transform:lowercase;font-size:12px}
 .nexo-account-panel h2{margin-top:48px;color:#8A8A8E;font-size:12px;font-weight:700}

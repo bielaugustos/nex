@@ -120,7 +120,7 @@ export default function Focus({ onNotice }) {
   const [focusSettingsSaved, setFocusSettingsSaved] = useState(false);
   const [goalSettingsSaved, setGoalSettingsSaved] = useState(false);
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
-  const [welcomeName, setWelcomeName] = useState('conhecer o app');
+  const [welcomeName, setWelcomeName] = useState('');
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
   const [voiceInputMode, setVoiceInputMode] = useState(false);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
@@ -479,7 +479,7 @@ export default function Focus({ onNotice }) {
       goalColor: sessionGoalColor,
       sessionId: globalThis.crypto?.randomUUID?.() || `welcome-${Date.now()}`,
     });
-    setSessionTitle(name);
+    setSessionTitle(name.toLocaleLowerCase('pt-BR'));
     setWelcome({ status: 'running' });
     dispatchRuleEvent({
       id: `start:welcome:${Date.now()}`,
@@ -555,7 +555,6 @@ export default function Focus({ onNotice }) {
       {onboardingActive && (
         <div className="nexo-welcome-shell">
           <section className="nexo-welcome" aria-label="Primeira experiência de foco">
-            <img className="nexo-welcome-animation" src="/sprite-animation.gif" alt="Nexo" />
             {welcome?.status === 'starting' ? (
               <p role="status">Preparando sua primeira sessão…</p>
             ) : welcome?.status !== 'running' ? (
@@ -573,8 +572,8 @@ export default function Focus({ onNotice }) {
                     onChange={(event) => setWelcomeName(event.target.value)}
                     required
                     autoComplete="off"
-                    placeholder="conhecer o aplicativo"
-                    aria-label="conhecer o aplicativo"
+                    placeholder="conhecer o app"
+                    aria-label="o que você gostaria de realizar"
                   />
                   <details className="nexo-welcome-accordion">
                     <summary>Como funciona a primeira sessão?</summary>
@@ -636,7 +635,7 @@ export default function Focus({ onNotice }) {
                   ) : (
                     <>
                       <button className="primary start nexo-welcome-start-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
-                        {focusTimer.running ? 'Pausar sessão' : 'Retomar sessão'}
+                        {focusTimer.running ? 'pausar sessão' : 'retomar sessão'}
                       </button>
                       <button className="secondary" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
                     </>
@@ -685,13 +684,13 @@ export default function Focus({ onNotice }) {
               <React.Fragment>
                 {isBreak ? 'Pausar descanso' : (
                   <React.Fragment>
-                    Pausar Sessão <span className="start-icon"><Pause size={19} /></span>
+                    pausar sessão <span className="start-icon"><Pause size={19} /></span>
                   </React.Fragment>
                 )}
               </React.Fragment>
             ) : focusTimer.paused ? (
               <React.Fragment>
-                  {isBreak ? 'Retomar descanso' : 'Retomar Sessão'}
+                  {isBreak ? 'Retomar descanso' : 'retomar sessão'}
               </React.Fragment>
             ) : (
               <React.Fragment>
@@ -754,13 +753,13 @@ export default function Focus({ onNotice }) {
           style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
           onClick={openFinishDialog}
         >
-          Registrar sessão <span className="start-icon"><NotePencil size={19} /></span>
+          registrar sessão <span className="start-icon"><NotePencil size={19} /></span>
         </button>
       )}
 
       {isSessionActive && !isBreak && (
         <button className="link-center" onClick={restart}>
-          Reiniciar sessão
+          reiniciar sessão
         </button>
       )}
 
@@ -1107,7 +1106,7 @@ export default function Focus({ onNotice }) {
         title="Registrar sessão"
         onClose={discard}
         variant="drawer"
-        closeIcon="arrow-down"
+        closeIcon={onboardingActive && welcomeSelection ? 'caret' : 'arrow-down'}
         className="finish-session-drawer"
         onboardingClose={onboardingActive && welcomeSelection}
       >
@@ -1118,11 +1117,19 @@ export default function Focus({ onNotice }) {
         />
         <FinishSessionDialog
           elapsed={focusTimer.elapsed}
-          goal={activeGoal}
+          goal={onboardingActive && welcomeSelection
+            ? activeGoal?.toLocaleLowerCase('pt-BR')
+            : activeGoal}
           goalColor={sessionGoalColor}
-          mode={activeMode || 'Foco profundo'}
-          title={sessionTitle}
-          onTitleChange={setSessionTitle}
+          mode={onboardingActive && welcomeSelection
+            ? (activeMode || 'Foco profundo').toLocaleLowerCase('pt-BR')
+            : (activeMode || 'Foco profundo')}
+          title={onboardingActive && welcomeSelection
+            ? sessionTitle.toLocaleLowerCase('pt-BR')
+            : sessionTitle}
+          onTitleChange={(value) => setSessionTitle(
+            onboardingActive && welcomeSelection ? value.toLocaleLowerCase('pt-BR') : value,
+          )}
           notes={notes}
           onNotesChange={setNotes}
           rating={rating}
