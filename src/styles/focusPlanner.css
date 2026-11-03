@@ -1651,11 +1651,18 @@
 .nexo-planner-items {
   order: 7;
   display: grid;
+  box-sizing: border-box;
+  width: 100vw;
+  padding: 0 10px;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
 }
 
 .nexo-planner-item {
   position: relative;
-  padding: 10px 2px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 0;
 }
 
 .nexo-planner-item:first-child::before {
@@ -1686,7 +1693,7 @@
 
 .nexo-planner-item-top {
   display: grid;
-  gap: 12px;
+  gap: 18px;
 }
 
 .nexo-planner-item-title {
@@ -1896,10 +1903,10 @@
 .nexo-planner-item > .nexo-planner-actions {
   position: absolute;
   top: 10px;
-  right: 2px;
+  right: 0;
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 14px;
   margin: 0;
 }
 

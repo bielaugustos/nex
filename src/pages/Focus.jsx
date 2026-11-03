@@ -75,7 +75,7 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
   );
 }
 
-export default function Focus({ onNotice }) {
+export default function Focus({ onNotice, openPlanningRequest = 0 }) {
   const {
     sessions,
     saveSession,
@@ -143,10 +143,17 @@ export default function Focus({ onNotice }) {
   const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
   const [planningEnabled, setPlanningEnabled] = useState(false);
+  const lastPlanningRequest = useRef(0);
   const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
   const [cycleModePage, setCycleModePage] = useState(0);
   const planningScrollInitialized = useRef(false);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
+
+  useEffect(() => {
+    if (openPlanningRequest <= lastPlanningRequest.current) return;
+    lastPlanningRequest.current = openPlanningRequest;
+    setPlanningEnabled(true);
+  }, [openPlanningRequest]);
 
   useEffect(() => {
     const timer = setInterval(() => setVoiceInputMode((current) => !current), 4800);
