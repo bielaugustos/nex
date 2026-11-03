@@ -27,7 +27,7 @@ const defaultCategoryColors = {
   Programação: '#8b5cf6',
 };
 
-export default function Diary() {
+export default function Diary({ navigate }) {
   const cloudUserId = useCloudReviewIdentity();
   const {
     sessions, updateSession, deleteSession, cycleHistory,
@@ -35,6 +35,7 @@ export default function Diary() {
   const cycleSummary = cycleHistorySummary(cycleHistory);
   const [customGoals] = useStored('focus-goals', []);
   const [diaryEntries, setDiaryEntries] = useStored('diary-entries', []);
+  const [planItems, setPlanItems] = useStored('plan-items', []);
   const [view, setView] = React.useState('registros');
   const [editingSession, setEditingSession] = React.useState(null);
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
@@ -144,6 +145,9 @@ export default function Diary() {
           <DiaryNotes
             entries={diaryEntries}
             setEntries={setDiaryEntries}
+            planItems={planItems}
+            setPlanItems={setPlanItems}
+            onOpenPlanning={() => navigate?.('Foco', { openPlanning: true })}
             cloudUserId={cloudUserId}
             editingEntry={editingDiaryEntry}
             onEditingChange={setEditingDiaryEntry}

@@ -20,10 +20,17 @@ const pages = {
 
 export default function App() {
   const [tab, setTab] = useState('Foco');
+  const [openPlanningRequest, setOpenPlanningRequest] = useState(0);
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
+  const navigate = (nextTab, options = {}) => {
+    setTab(nextTab);
+    if (nextTab === 'Foco' && options.openPlanning) {
+      setOpenPlanningRequest((request) => request + 1);
+    }
+  };
 
   useEffect(() => {
     const target = {
@@ -98,7 +105,11 @@ export default function App() {
             </div>
           )}
           >
-            <Page onNotice={setNotice} />
+            <Page
+              onNotice={setNotice}
+              navigate={navigate}
+              openPlanningRequest={openPlanningRequest}
+            />
           </React.Suspense>
         </main>
         <Toast
