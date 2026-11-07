@@ -42,15 +42,15 @@ export default defineConfig({
         background_color: '#121212',
         icons: [
           {
-            src: '/nex-logo.png',
-            sizes: '192x192',
-            type: 'image/png',
+            src: '/logo.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
             purpose: 'any maskable',
           },
           {
-            src: '/nex-logo.png',
-            sizes: '512x512',
-            type: 'image/png',
+            src: '/logo.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
             purpose: 'any maskable',
           },
         ],

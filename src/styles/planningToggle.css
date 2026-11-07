@@ -1,4 +1,4 @@
-.planning-toggle-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-sizing:border-box;width:97px;height:78px;padding:13px 16px 11px;border-radius:10px;background:#242426;color:#9b9b9f}
+.planning-toggle-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-sizing:border-box;width:120px;height:78px;padding:13px 16px 11px;border-radius:10px;background:#242426;color:#9b9b9f}
 .planning-toggle-card>span{font-size:11px;line-height:1}
 .planning-toggle{display:block;width:64px;height:28px;cursor:pointer}
 .planning-toggle input{position:absolute;width:1px;height:1px;margin:-1px;opacity:0;pointer-events:none}
@@ -8,3 +8,8 @@
 .planning-toggle input:checked + span i{transform:translateX(21px)}
 .planning-toggle input:focus-visible + span{outline:2px solid var(--color-accent);outline-offset:3px}
 .planning-toggle input:disabled + span{opacity:.5;cursor:not-allowed}
+.flashcard-toggle-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-sizing:border-box;width:120px;height:78px;padding:13px 16px 11px;border-radius:10px;background:#242426;color:#9b9b9f}
+.flashcard-toggle-card>span{font-size:11px;line-height:1}
+.rules-toggle-card{margin:0 auto 20px}
+.rules-toggle-cards{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 20px}
+.rules-toggle-cards .rules-toggle-card{margin:0}

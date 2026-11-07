@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Flashcards</title>
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --surface: #17171b;
+    --surface-2: #202026;
+    --border: #2c2c34;
+    --text: #f4f2ee;
+    --muted: #8d8d98;
+    --accent: #ff9a3c;
+    --accent-2: #ff6b2c;
+    --ok: #3ddc97;
+    --ok-bg: #12301f;
+    --err: #ff5d5d;
+    --err-bg: #3a1717;
+    --paper: #f4eedc;
+    --ink: #17140f;
+    --radius: 20px;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; padding: env(safe-area-inset-top) 0 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  [hidden] { display: none !important; }
+
+  .app { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(112px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+
+  /* ---------- placar (faixa) ---------- */
+  .score { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; width: 100%; text-align: left; padding: 0; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; display: grid; gap: 1px; min-width: 0; }
+  .tile:first-child { background: linear-gradient(135deg, rgba(255,154,60,.20), rgba(255,107,44,.05)); border-color: rgba(255,154,60,.4); }
+  .tile small { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+  .tile b { font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left center; }
+  .tile span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- decks ---------- */
+  .decks { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 6px; margin: 0 -16px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .decks::-webkit-scrollbar { display: none; }
+  .chip { scroll-snap-align: start; flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--muted); font-weight: 600; font-size: 14px; transition: .2s var(--ease); }
+  .chip small { font-size: 12px; opacity: .7; font-weight: 500; }
+  .chip.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0d00; border-color: transparent; box-shadow: 0 8px 24px -10px var(--accent-2); }
+  .chip.add { border-style: dashed; color: var(--accent); }
+
+  /* ---------- toggles ---------- */
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; min-height: 56px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; text-align: left; }
+  .toggle span { font-size: 14px; font-weight: 600; }
+  .toggle small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 1px; }
+  .switch { width: 46px; height: 28px; border-radius: 999px; background: var(--surface-2); position: relative; flex: none; transition: .25s var(--ease); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .25s var(--ease); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .toggle[aria-checked="true"] .switch { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .toggle[aria-checked="true"] .switch::after { transform: translateX(18px); }
+
+  /* ---------- progresso ---------- */
+  .pinfo { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: -8px; }
+  .pinfo b { color: var(--text); }
+  .progress { height: 6px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; transition: width .5s var(--ease); }
+
+  /* ---------- card ---------- */
+  .scene { perspective: 1200px; position: relative; }
+  .card { position: relative; width: 100%; min-height: 240px; height: clamp(240px, 36dvh, 320px); transform-style: preserve-3d; transition: transform .6s var(--ease); cursor: pointer; border-radius: 28px; }
+  .card.flipped { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 28px;
+    background: var(--paper); color: var(--ink); display: grid; place-content: center; text-align: center; gap: 10px; padding: 24px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 24px 48px -20px rgba(255,154,60,.35), 0 10px 0 -4px #3a3326; }
+  .face.back { transform: rotateY(180deg); background: #ffe7c2; }
+  .tag { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #7a7260; font-weight: 700; }
+  .word { font-size: clamp(28px, 8vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+  .example { font-size: 14px; color: #5d5646; font-style: italic; max-width: 32ch; margin: 0 auto; overflow-wrap: anywhere; }
+  .hint { font-size: 12px; color: #8a8270; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+  .card.flipped.shake { animation: none; }
+
+  .pop { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font-size: 34px; font-weight: 800; color: var(--accent); text-shadow: 0 4px 20px rgba(0,0,0,.6);
+    pointer-events: none; animation: pop .9s var(--ease) forwards; z-index: 3; }
+  @keyframes pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
+
+  .feedback { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; background: var(--surface); color: var(--muted); transition: .2s; }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+  .feedback.err { background: var(--err-bg); color: var(--err); }
+  .mini { min-height: 32px; padding: 0 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .mini svg { width: 14px; height: 14px; }
+
+  .field { width: 100%; height: 54px; padding: 0 16px; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 16px; font-size: 16px; outline: none; transition: .2s; }
+  textarea.field { height: auto; padding: 14px 16px; resize: vertical; line-height: 1.5; min-height: 140px; }
+  .field::placeholder { color: var(--muted); }
+  .field:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255,154,60,.15); }
+  .field:disabled { opacity: .5; }
+  .main .field { background: var(--surface); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr 54px; gap: 10px; }
+  .btn { height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; font-weight: 600; transition: .15s var(--ease); }
+  .btn:active { transform: scale(.96); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0d00; border-color: transparent; }
+  .btn.danger { color: var(--err); background: var(--err-bg); border-color: transparent; }
+
+  .empty { text-align: center; padding: 40px 20px; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); display: grid; gap: 12px; justify-items: center; }
+  .empty h2 { margin: 0; font-size: 18px; }
+  .empty p { margin: 0; color: var(--muted); font-size: 14px; }
+  .empty .btn { padding: 0 20px; }
+
+  /* ---------- lista ---------- */
+  .list { display: grid; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; cursor: pointer; }
+  .row .t { flex: 1; min-width: 0; }
+  .row b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .row span { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .row .lang { font-size: 11px; color: var(--accent); background: rgba(255,154,60,.12); padding: 4px 8px; border-radius: 99px; font-weight: 700; }
+  .row .ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--muted); }
+  .row .ic:active { background: var(--err-bg); color: var(--err); }
+  .row.learned b { text-decoration: line-through; text-decoration-color: var(--ok); opacity: .7; }
+
+  /* ---------- FAB ---------- */
+  .fab { position: fixed; right: max(16px, calc(50% - 244px)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 62px; height: 62px; border-radius: 20px;
+    display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #1a0d00; box-shadow: 0 14px 30px -8px var(--accent-2); transition: .2s var(--ease); z-index: 5; }
+  .fab:active { transform: scale(.92); }
+  .fab svg { width: 26px; height: 26px; stroke-width: 2.5; }
+
+  /* ---------- bottom sheets ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: .25s; z-index: 10; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-bottom: 0;
+    border-radius: 28px 28px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .35s var(--ease); z-index: 11; display: grid; gap: 14px; max-height: 90dvh; overflow: auto; overscroll-behavior: contain; }
+  .sheet.open { transform: none; }
+  .grab { width: 40px; height: 4px; border-radius: 9px; background: var(--border); margin: 0 auto; }
+  .x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); background: var(--surface-2); }
+  .sheet h2 { margin: 0; font-size: 18px; padding-right: 44px; }
+  .fld { display: grid; gap: 6px; }
+  .fld label, .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .lblrow { display: flex; align-items: center; justify-content: space-between; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .warn { font-size: 12.5px; color: var(--accent); background: rgba(255,154,60,.1); border-radius: 12px; padding: 8px 12px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg); padding: 4px; border-radius: 14px; }
+  .tabs button { height: 40px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 14px; transition: .2s; }
+  .tabs button.on { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
+
+  details.more { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 0 14px; }
+  details.more summary { list-style: none; min-height: 46px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: "+"; font-size: 20px; color: var(--accent); }
+  details.more[open] summary::after { content: "–"; }
+  details.more .inner { display: grid; gap: 12px; padding: 4px 0 14px; }
+
+  .preview { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pv { border-radius: 14px; padding: 12px; background: var(--paper); color: var(--ink); min-height: 74px; display: grid; align-content: center; gap: 3px; text-align: center; }
+  .pv.b { background: #ffe7c2; }
+  .pv small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #7a7260; font-weight: 700; }
+  .pv span { font-weight: 800; font-size: 15px; overflow-wrap: anywhere; }
+  .pv span.ph { color: #a79f8a; font-weight: 600; }
+
+  .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); min-height: 36px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+  /* ---------- placar (sheet) ---------- */
+  .level { background: linear-gradient(135deg, rgba(255,154,60,.22), rgba(255,107,44,.05)); border: 1px solid rgba(255,154,60,.4); border-radius: 20px; padding: 16px; display: grid; gap: 10px; }
+  .level .top { display: flex; align-items: baseline; justify-content: space-between; }
+  .level .lv { font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .level .pts { font-size: 34px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .level .pts small { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .level .hint2 { font-size: 12px; color: var(--muted); }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--surface-2); border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; }
+  .stat small { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+  .stat b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat.ok b { color: var(--ok); } .stat.err b { color: var(--err); }
+  .sub { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 4px 0 -4px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px; background: var(--surface-2); border-radius: 16px; padding: 12px 12px 8px; }
+  .col { display: grid; grid-template-rows: 1fr auto auto; gap: 4px; height: 100%; text-align: center; font-size: 11px; color: var(--muted); }
+  .col .bar { align-self: end; width: 100%; border-radius: 6px; background: var(--border); min-height: 4px; }
+  .col.today .bar { background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+  .col .bar.has { background: var(--accent); opacity: .75; }
+  .col.today .bar.has { opacity: 1; }
+  .col b { color: var(--text); font-size: 11px; }
+  .rank { display: grid; gap: 8px; }
+  .rk { background: var(--surface-2); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; }
+  .rk .l1 { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+  .rk .l1 span { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rk .l2 { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .rk .progress { background: var(--bg); }
+  .medal { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--border); font-size: 11px; font-weight: 800; margin-right: 8px; }
+  .rk:first-child .medal { background: var(--accent); color: #1a0d00; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--surface-2); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 99px; font-size: 14px; opacity: 0; pointer-events: none; transition: .3s var(--ease); z-index: 20; white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (min-width: 720px) { .app { padding-top: 32px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>flash<span>cards</span></h1>
+  </header>
+
+  <button class="score" id="score" aria-label="Abrir placar"></button>
+
+  <nav class="decks" id="decks" aria-label="Decks"></nav>
+
+  <section class="toggles">
+    <button class="toggle" id="tRules" role="switch" aria-checked="false">
+      <span>regras<small>acentos e maiúsculas</small></span><i class="switch"></i>
+    </button>
+    <button class="toggle" id="tCards" role="switch" aria-checked="true">
+      <span>flashcards<small>desligado = lista</small></span><i class="switch"></i>
+    </button>
+  </section>
+
+  <div>
+    <div class="pinfo" id="pinfo"></div>
+    <div style="height:14px"></div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+
+  <section id="stage" class="main"></section>
+</main>
+
+<button class="fab" id="fab" aria-label="Adicionar cartão">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- ===== sheet: cartão ===== -->
+<form class="sheet" id="sheetCard" autocomplete="off" novalidate>
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="cardTitle">Novo cartão</h2>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" class="on" data-tab="one">um cartão</button>
+    <button type="button" data-tab="bulk">em lote</button>
+  </div>
+
+  <div id="paneOne" style="display:grid;gap:14px">
+    <div class="fld">
+      <label for="fWord">palavra ou frase</label>
+      <input class="field" id="fWord" placeholder="ex: incredible" autocapitalize="off">
+    </div>
+    <div class="fld">
+      <div class="lblrow">
+        <label for="fTrans">tradução</label>
+        <button type="button" class="mini" id="swap"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>trocar</button>
+      </div>
+      <input class="field" id="fTrans" placeholder="ex: incrível" autocapitalize="off">
+    </div>
+    <details class="more" id="more">
+      <summary>dica e exemplo (opcional)</summary>
+      <div class="inner">
+        <div class="fld"><label for="fHint">dica (vale −3 pontos ao usar)</label><input class="field" id="fHint" placeholder="ex: começa com “in”"></div>
+        <div class="fld"><label for="fEx">frase de exemplo (aparece no verso)</label><input class="field" id="fEx" placeholder="ex: That movie was incredible."></div>
+      </div>
+    </details>
+    <div>
+      <div class="lbl" style="margin-bottom:6px">prévia</div>
+      <div class="preview" id="pv"></div>
+    </div>
+  </div>
+
+  <div id="paneBulk" style="display:grid;gap:10px" hidden>
+    <div class="fld">
+      <label for="fBulk">um cartão por linha: palavra = tradução</label>
+      <textarea class="field" id="fBulk" placeholder="incredible = incrível&#10;to improve = melhorar&#10;although = embora" autocapitalize="off" spellcheck="false"></textarea>
+    </div>
+    <div class="lbl" id="bInfo">aceita =, ;, | ou tab como separador</div>
+  </div>
+
+  <div class="warn" id="warn" hidden></div>
+
+  <div class="two">
+    <div class="fld">
+      <label for="fLang">idioma</label>
+      <input class="field" id="fLang" list="langs" value="inglês">
+      <datalist id="langs"><option>inglês</option><option>espanhol</option><option>francês</option><option>alemão</option><option>italiano</option><option>japonês</option></datalist>
+    </div>
+    <div class="fld">
+      <label for="fDeck">deck</label>
+      <select class="field" id="fDeck"></select>
+    </div>
+  </div>
+
+  <label class="check" id="keepRow"><input type="checkbox" id="fKeep" checked> manter aberto para adicionar vários</label>
+  <button class="btn primary" type="submit" style="width:100%" id="cSave"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>adicionar</span></button>
+</form>
+
+<!-- ===== sheet: deck ===== -->
+<form class="sheet" id="sheetDeck" autocomplete="off">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="deckTitle">Novo deck</h2>
+  <div class="fld">
+    <label for="dName">nome do deck</label>
+    <input class="field" id="dName" placeholder="ex: Viagem, Verbos, Trabalho" maxlength="30" required>
+  </div>
+  <button class="btn primary" type="submit" style="width:100%" id="dSave">criar deck</button>
+  <div class="two" id="deckExtra" hidden>
+    <button class="btn" type="button" id="dReset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>reiniciar</button>
+    <button class="btn danger" type="button" id="dDelete"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>excluir</button>
+  </div>
+</form>
+
+<!-- ===== sheet: placar ===== -->
+<section class="sheet" id="sheetScore">
+  <div class="grab"></div>
+  <button type="button" class="x" data-close aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2>Placar</h2>
+  <div id="scoreBody" style="display:grid;gap:14px"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const KEY = "flashcards.v2";
+const icon = {
+  redo: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  flip: '<svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>'
+};
+
+/* ---------- estado ---------- */
+const seed = () => {
+  const d = uid();
+  return {
+    decks: [{ id: d, name: "Inglês básico", stats: { c: 0, e: 0, p: 0 }, cards: [
+      { id: uid(), word: "incredible", trans: "incrível", lang: "inglês", learned: false, hint: "começa com “in”", example: "That movie was incredible." },
+      { id: uid(), word: "to improve", trans: "melhorar", lang: "inglês", learned: false },
+      { id: uid(), word: "although", trans: "embora", lang: "inglês", learned: false }
+    ]}],
+    active: d, rules: false, cards: true
+  };
+};
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch { S = seed(); }
+S.stats = S.stats || { points: 0, correct: 0, wrong: 0, best: 0, streak: 0, days: {} };
+S.stats.days = S.stats.days || {};
+if (S.keepOpen === undefined) S.keepOpen = true;
+S.lastLang = S.lastLang || "inglês";
+S.decks.forEach(d => { d.stats = d.stats || { c: 0, e: 0, p: 0 }; });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+let currentId = null, att = { wrong: 0, hint: false, revealed: false, done: false };
+let editingDeck = null, editing = null, mode = "one";
+
+const deck = () => S.decks.find(d => d.id === S.active) || S.decks[0];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const strict = s => s.trim();
+const lenient = s => s.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+const norm = s => S.rules ? strict(s) : lenient(s);
+
+const pad = n => String(n).padStart(2, "0");
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayStats = (k = dayKey(new Date())) => (S.stats.days[k] = S.stats.days[k] || { c: 0, e: 0, p: 0 });
+function dayStreak() {
+  const d = new Date(), act = k => { const x = S.stats.days[k]; return x && x.c + x.e > 0; };
+  if (!act(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0; while (act(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+
+const pending = () => deck() ? deck().cards.filter(c => !c.learned) : [];
+function pickCurrent() {
+  const p = pending();
+  if (!p.length) { currentId = null; return; }
+  if (!p.find(c => c.id === currentId)) currentId = p[0].id;
+}
+
+/* ---------- placar ---------- */
+function renderScore(bump) {
+  const st = S.stats, tot = st.correct + st.wrong, acc = tot ? Math.round(st.correct / tot * 100) + "%" : "—";
+  const lvl = Math.floor(st.points / 100) + 1, td = dayStats();
+  $("#score").innerHTML = `
+    <div class="tile"><small>pontos</small><b>${st.points}</b><span>nível ${lvl}</span></div>
+    <div class="tile"><small>sequência</small><b>${st.streak}</b><span>melhor ${st.best}</span></div>
+    <div class="tile"><small>precisão</small><b>${acc}</b><span>hoje ${td.c}/${td.c + td.e}</span></div>`;
+  if (bump) {
+    const el = $("#score .tile b");
+    el.animate([{ transform: "scale(1.35)", color: "#ff9a3c" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+}
+
+function renderScoreSheet() {
+  const st = S.stats, tot = st.correct + st.wrong, acc = tot ? Math.round(st.correct / tot * 100) : 0;
+  const lvl = Math.floor(st.points / 100) + 1, into = st.points % 100;
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const x = S.stats.days[dayKey(d)] || { c: 0, e: 0, p: 0 };
+    week.push({ c: x.c, today: i === 0, l: d.toLocaleDateString("pt-BR", { weekday: "narrow" }).toUpperCase() });
+  }
+  const max = Math.max(1, ...week.map(w => w.c));
+  const ranked = [...S.decks].sort((a, b) => b.stats.p - a.stats.p);
+  $("#scoreBody").innerHTML = `
+    <div class="level">
+      <div class="top"><span class="lv">nível ${lvl}</span><span class="hint2">${100 - into} pts para o nível ${lvl + 1}</span></div>
+      <div class="pts">${st.points}<small>pontos</small></div>
+      <div class="progress"><i style="width:${into}%"></i></div>
+    </div>
+    <div class="grid4">
+      <div class="stat ok"><small>acertos</small><b>${st.correct}</b></div>
+      <div class="stat err"><small>erros</small><b>${st.wrong}</b></div>
+      <div class="stat"><small>precisão</small><b>${tot ? acc + "%" : "—"}</b></div>
+      <div class="stat"><small>melhor sequência</small><b>${st.best}</b></div>
+      <div class="stat"><small>sequência atual</small><b>${st.streak}</b></div>
+      <div class="stat"><small>dias seguidos</small><b>${dayStreak()}</b></div>
+    </div>
+    <div class="sub">últimos 7 dias · acertos</div>
+    <div class="week">${week.map(w => `
+      <div class="col ${w.today ? "today" : ""}"><div class="bar ${w.c ? "has" : ""}" style="height:${Math.max(4, w.c / max * 100)}%"></div><b>${w.c}</b>${w.l}</div>`).join("")}
+    </div>
+    <div class="sub">ranking de decks</div>
+    <div class="rank">${ranked.map((d, i) => {
+      const t = d.stats.c + d.stats.e, a = t ? Math.round(d.stats.c / t * 100) + "%" : "—";
+      const done = d.cards.filter(c => c.learned).length, pct = d.cards.length ? done / d.cards.length * 100 : 0;
+      return `<div class="rk">
+        <div class="l1"><div><i class="medal">${i + 1}</i>${esc(d.name)}</div><span>${d.stats.p} pts</span></div>
+        <div class="progress"><i style="width:${pct}%"></i></div>
+        <div class="l2"><span>${done}/${d.cards.length} aprendidos</span><span>precisão ${a}</span></div>
+      </div>`;
+    }).join("")}</div>
+    <button class="btn danger" id="resetScore" type="button" style="width:100%">${icon.redo}zerar placar</button>`;
+  $("#resetScore").onclick = () => {
+    if (!confirm("Zerar pontos, sequências e histórico? Seus cartões não serão apagados.")) return;
+    S.stats = { points: 0, correct: 0, wrong: 0, best: 0, streak: 0, days: {} };
+    S.decks.forEach(d => d.stats = { c: 0, e: 0, p: 0 });
+    save(); renderScore(); renderScoreSheet(); toast("placar zerado");
+  };
+}
+
+function onCorrect() {
+  const st = S.stats, d = deck(), day = dayStats(), before = st.points;
+  let pts = att.revealed ? 2 : 10 + Math.min(st.streak, 5) * 2 + (att.wrong === 0 ? 5 : 0);
+  if (att.hint) pts -= 3;
+  pts = Math.max(1, pts);
+  if (!att.revealed) st.streak++;
+  st.best = Math.max(st.best, st.streak);
+  st.correct++; st.points += pts;
+  d.stats.c++; d.stats.p += pts; day.c++; day.p += pts;
+  att.done = true;
+  save(); renderScore(true);
+  if (Math.floor(before / 100) < Math.floor(st.points / 100)) setTimeout(() => toast(`subiu para o nível ${Math.floor(st.points / 100) + 1}!`), 700);
+  else if (!att.revealed && st.streak > 0 && st.streak % 5 === 0) setTimeout(() => toast(`sequência de ${st.streak}!`), 700);
+  return pts;
+}
+function onWrong() {
+  const st = S.stats, d = deck(), day = dayStats();
+  att.wrong++; st.wrong++; st.streak = 0; d.stats.e++; day.e++;
+  save(); renderScore();
+}
+function pop(text) {
+  const el = document.createElement("div"); el.className = "pop"; el.textContent = text;
+  $(".scene").appendChild(el); setTimeout(() => el.remove(), 950);
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!S.decks.length) { S.decks.push({ id: uid(), name: "Meu deck", cards: [], stats: { c: 0, e: 0, p: 0 } }); S.active = S.decks[0].id; }
+  if (!S.decks.find(d => d.id === S.active)) S.active = S.decks[0].id;
+
+  $("#decks").innerHTML = S.decks.map(d =>
+    `<button class="chip ${d.id === S.active ? "active" : ""}" data-deck="${d.id}">${esc(d.name)}<small>${d.cards.length}</small></button>`
+  ).join("") +
+  `<button class="chip" data-edit title="Editar deck" aria-label="Editar deck">${icon.edit}</button>` +
+  `<button class="chip add" data-new>+ deck</button>`;
+
+  $("#tRules").setAttribute("aria-checked", S.rules);
+  $("#tCards").setAttribute("aria-checked", S.cards);
+
+  const d = deck(), total = d.cards.length, done = d.cards.filter(c => c.learned).length;
+  $("#pinfo").innerHTML = `<span><b>${done}</b> de ${total} aprendidos</span><span>${total - done} restantes</span>`;
+  $("#bar").style.width = total ? (done / total * 100) + "%" : "0%";
+
+  renderScore();
+  S.cards ? renderStudy() : renderList();
+  save();
+}
+
+function renderStudy() {
+  const d = deck();
+  pickCurrent();
+  if (!d.cards.length) {
+    $("#stage").innerHTML = `<div class="empty"><h2>Deck vazio</h2><p>Adicione seu primeiro cartão em “${esc(d.name)}”.</p><button class="btn primary" id="emptyAdd">+ novo cartão</button></div>`;
+    $("#emptyAdd").onclick = () => openCard();
+    return;
+  }
+  const c = d.cards.find(x => x.id === currentId);
+  if (!c) {
+    $("#stage").innerHTML = `<div class="empty"><h2>🎉 Deck concluído</h2><p>Você aprendeu todos os cartões de “${esc(d.name)}”.</p><button class="btn primary" id="again">${icon.redo}estudar de novo</button></div>`;
+    $("#again").onclick = () => { d.cards.forEach(x => x.learned = false); currentId = null; render(); };
+    return;
+  }
+  att = { wrong: 0, hint: false, revealed: false, done: false };
+  $("#stage").innerHTML = `
+    <div class="scene">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="Virar cartão">
+        <div class="face front">
+          <div class="tag">${esc(c.lang)}</div>
+          <div class="word">${esc(c.trans)}</div>
+          <div class="hint">tradução · toque para virar (sem pontos) ${icon.flip}</div>
+        </div>
+        <div class="face back">
+          <div class="tag">resposta</div>
+          <div class="word">${esc(c.word)}</div>
+          ${c.example ? `<p class="example">${esc(c.example)}</p>` : `<div class="hint">${esc(c.trans)}</div>`}
+        </div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="feedback" id="fb"><span id="fbt">digite a resposta em ${esc(c.lang)}</span>${c.hint ? `<button class="mini" id="bHint">${icon.bulb}dica −3</button>` : ""}</div>
+    <div style="height:12px"></div>
+    <input class="field" id="answer" placeholder="sua resposta" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+    <div style="height:12px"></div>
+    <div class="actions">
+      <button class="btn" id="bAgain">${icon.redo}novamente</button>
+      <button class="btn primary" id="bLearned">${icon.check}aprendi</button>
+      <button class="btn danger" id="bDel" aria-label="Excluir cartão">${icon.trash}</button>
+    </div>`;
+
+  const card = $("#card"), fb = $("#fb"), fbt = $("#fbt"), input = $("#answer");
+  const flip = () => { card.classList.toggle("flipped"); if (!att.done && card.classList.contains("flipped")) att.revealed = true; };
+  card.onclick = flip;
+  card.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flip(); } };
+
+  if (c.hint) $("#bHint").onclick = e => {
+    att.hint = true; fbt.textContent = "dica: " + c.hint; e.currentTarget.remove();
+  };
+
+  input.onkeydown = e => {
+    if (e.key !== "Enter" || !input.value.trim() || att.done) return;
+    if (norm(input.value) === norm(c.word)) {
+      const pts = onCorrect();
+      fb.className = "feedback ok"; fbt.textContent = `resposta correta! +${pts} pts`;
+      if (fb.querySelector("#bHint")) fb.querySelector("#bHint").remove();
+      card.classList.add("flipped"); pop("+" + pts);
+      input.disabled = true; input.blur();
+    } else {
+      onWrong();
+      fb.className = "feedback err"; fbt.textContent = "ainda não — tente de novo ou vire o cartão";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+  };
+  $("#bAgain").onclick = () => { d.cards.splice(d.cards.indexOf(c), 1); d.cards.push(c); currentId = null; render(); };
+  $("#bLearned").onclick = () => { c.learned = true; currentId = null; toast("marcado como aprendido"); render(); };
+  $("#bDel").onclick = () => {
+    if (!confirm("Excluir este cartão?")) return;
+    d.cards = d.cards.filter(x => x.id !== c.id); currentId = null; render();
+  };
+}
+
+function renderList() {
+  const d = deck();
+  if (!d.cards.length) {
+    $("#stage").innerHTML = `<div class="empty"><h2>Deck vazio</h2><p>Toque no + para adicionar cartões.</p></div>`;
+    return;
+  }
+  $("#stage").innerHTML = `<div class="list">` + d.cards.map(c => `
+    <div class="row ${c.learned ? "learned" : ""}" data-edit-card="${c.id}">
+      <div class="t"><b>${esc(c.word)}</b><span>${esc(c.trans)}</span></div>
+      <span class="lang">${esc(c.lang)}</span>
+      <button class="ic" data-del="${c.id}" aria-label="Excluir">${icon.trash}</button>
+    </div>`).join("") + `</div>`;
+}
+
+/* ---------- sheets ---------- */
+const sheets = ["sheetCard", "sheetDeck", "sheetScore"];
+function showSheet(id) {
+  $("#overlay").classList.add("open");
+  sheets.forEach(s => $("#" + s).classList.toggle("open", s === id));
+}
+function closeSheets() {
+  $("#overlay").classList.remove("open");
+  sheets.forEach(s => $("#" + s).classList.remove("open"));
+  if (document.activeElement) document.activeElement.blur();
+}
+
+/* --- cartão --- */
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === m));
+  $("#paneOne").hidden = m !== "one";
+  $("#paneBulk").hidden = m !== "bulk";
+  $("#cSave span").textContent = editing ? "salvar alterações" : (m === "bulk" ? "importar cartões" : "adicionar");
+  refreshCardForm();
+}
+
+function parseBulk(txt) {
+  const items = [], bad = [];
+  txt.split(/\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    const p = l.split(/\s*(?:=|;|\||\t)\s*/).map(x => x.trim());
+    if (p.length >= 2 && p[0] && p[1]) items.push({ word: p[0], trans: p.slice(1).join(" – ") });
+    else bad.push(l);
+  });
+  return { items, bad };
+}
+const dupIn = (deckId, word, ignoreId) => {
+  const d = S.decks.find(x => x.id === deckId); if (!d || !word.trim()) return false;
+  return d.cards.some(c => c.id !== ignoreId && lenient(c.word) === lenient(word));
+};
+
+function refreshCardForm() {
+  const deckId = $("#fDeck").value, ign = editing && editing.cardId;
+  const warn = $("#warn"); let msg = "";
+  if (mode === "one") {
+    const w = $("#fWord").value, t = $("#fTrans").value;
+    $("#pv").innerHTML = `
+      <div class="pv"><small>frente</small><span class="${t ? "" : "ph"}">${esc(t || "tradução")}</span></div>
+      <div class="pv b"><small>verso</small><span class="${w ? "" : "ph"}">${esc(w || "palavra")}</span></div>`;
+    if (dupIn(deckId, w, ign)) msg = "Esse cartão já existe neste deck.";
+  } else {
+    const { items, bad } = parseBulk($("#fBulk").value);
+    const dups = items.filter(i => dupIn(deckId, i.word)).length;
+    const parts = [`${items.length} ${items.length === 1 ? "cartão reconhecido" : "cartões reconhecidos"}`];
+    if (dups) parts.push(`${dups} já ${dups === 1 ? "existe" : "existem"} (serão ignorados)`);
+    if (bad.length) parts.push(`${bad.length} ${bad.length === 1 ? "linha ignorada" : "linhas ignoradas"}`);
+    $("#bInfo").textContent = items.length || bad.length ? parts.join(" · ") : "aceita =, ;, | ou tab como separador";
+  }
+  warn.hidden = !msg; warn.textContent = msg;
+}
+
+function openCard(cardId) {
+  editing = null;
+  $("#fDeck").innerHTML = S.decks.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+  $("#fDeck").value = S.active;
+  $("#fLang").value = S.lastLang;
+  ["fWord", "fTrans", "fHint", "fEx", "fBulk"].forEach(i => $("#" + i).value = "");
+  $("#more").open = false;
+  $("#fKeep").checked = S.keepOpen;
+
+  if (cardId) {
+    const d = deck(), c = d.cards.find(x => x.id === cardId);
+    if (c) {
+      editing = { deckId: d.id, cardId };
+      $("#fWord").value = c.word; $("#fTrans").value = c.trans; $("#fLang").value = c.lang;
+      $("#fHint").value = c.hint || ""; $("#fEx").value = c.example || "";
+      $("#more").open = !!(c.hint || c.example);
+    }
+  }
+  $("#cardTitle").textContent = editing ? "Editar cartão" : "Novo cartão";
+  $("#tabs").hidden = !!editing;
+  $("#keepRow").hidden = !!editing;
+  setMode("one");
+  showSheet("sheetCard");
+  setTimeout(() => $("#fWord").focus(), 280);
+}
+
+function openDeck() {
+  const d = editingDeck && S.decks.find(x => x.id === editingDeck);
+  $("#deckTitle").textContent = d ? "Editar deck" : "Novo deck";
+  $("#dName").value = d ? d.name : "";
+  $("#dSave").textContent = d ? "salvar nome" : "criar deck";
+  $("#deckExtra").hidden = !d;
+  showSheet("sheetDeck");
+  setTimeout(() => $("#dName").focus(), 280);
+}
+
+/* ---------- eventos ---------- */
+$("#decks").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.deck) { S.active = b.dataset.deck; currentId = null; render(); }
+  else if ("edit" in b.dataset) { editingDeck = S.active; openDeck(); }
+  else if ("new" in b.dataset) { editingDeck = null; openDeck(); }
+};
+$("#score").onclick = () => { renderScoreSheet(); showSheet("sheetScore"); };
+$("#tRules").onclick = () => { S.rules = !S.rules; render(); };
+$("#tCards").onclick = () => { S.cards = !S.cards; render(); };
+$("#fab").onclick = () => openCard();
+$("#overlay").onclick = closeSheets;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeSheets(); });
+
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.tab); };
+["fWord", "fTrans", "fBulk", "fDeck"].forEach(id => $("#" + id).addEventListener("input", refreshCardForm));
+$("#fDeck").addEventListener("change", refreshCardForm);
+$("#fWord").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#fTrans").focus(); } });
+$("#swap").onclick = () => { const a = $("#fWord"), b = $("#fTrans"); [a.value, b.value] = [b.value, a.value]; refreshCardForm(); };
+
+$("#sheetCard").onsubmit = e => {
+  e.preventDefault();
+  const target = S.decks.find(x => x.id === $("#fDeck").value) || deck();
+  const lang = $("#fLang").value.trim() || "inglês";
+  S.lastLang = lang;
+
+  if (editing) {
+    const w = $("#fWord").value.trim(), t = $("#fTrans").value.trim();
+    if (!w || !t) { toast("preencha palavra e tradução"); return; }
+    if (dupIn(target.id, w, editing.cardId)) { toast("já existe um cartão igual neste deck"); return; }
+    const from = S.decks.find(x => x.id === editing.deckId);
+    const c = from.cards.find(x => x.id === editing.cardId);
+    Object.assign(c, { word: w, trans: t, lang, hint: $("#fHint").value.trim(), example: $("#fEx").value.trim() });
+    if (from.id !== target.id) { from.cards = from.cards.filter(x => x !== c); target.cards.push(c); S.active = target.id; currentId = null; }
+    closeSheets(); toast("cartão atualizado"); render(); return;
+  }
+
+  S.keepOpen = $("#fKeep").checked;
+  let added = 0;
+  if (mode === "bulk") {
+    const { items } = parseBulk($("#fBulk").value);
+    const seen = new Set();
+    items.forEach(i => {
+      const k = lenient(i.word);
+      if (seen.has(k) || dupIn(target.id, i.word)) return;
+      seen.add(k); target.cards.push({ id: uid(), word: i.word, trans: i.trans, lang, learned: false }); added++;
+    });
+    if (!added) { toast("nenhum cartão novo para importar"); return; }
+    $("#fBulk").value = "";
+  } else {
+    const w = $("#fWord").value.trim(), t = $("#fTrans").value.trim();
+    if (!w || !t) { toast("preencha palavra e tradução"); (w ? $("#fTrans") : $("#fWord")).focus(); return; }
+    if (dupIn(target.id, w)) { refreshCardForm(); toast("esse cartão já existe"); return; }
+    const c = { id: uid(), word: w, trans: t, lang, learned: false };
+    const h = $("#fHint").value.trim(), x = $("#fEx").value.trim();
+    if (h) c.hint = h; if (x) c.example = x;
+    target.cards.push(c); added = 1;
+    ["fWord", "fTrans", "fHint", "fEx"].forEach(i => $("#" + i).value = "");
+  }
+  if (S.active !== target.id) { S.active = target.id; currentId = null; }
+  toast(added === 1 ? `cartão adicionado · ${target.cards.length} no deck` : `${added} cartões importados`);
+  render();
+  if (S.keepOpen) { refreshCardForm(); (mode === "bulk" ? $("#fBulk") : $("#fWord")).focus(); }
+  else closeSheets();
+};
+
+$("#sheetDeck").onsubmit = e => {
+  e.preventDefault();
+  const name = $("#dName").value.trim(); if (!name) return;
+  if (editingDeck) { S.decks.find(x => x.id === editingDeck).name = name; toast("deck renomeado"); }
+  else { const d = { id: uid(), name, cards: [], stats: { c: 0, e: 0, p: 0 } }; S.decks.push(d); S.active = d.id; currentId = null; toast("deck criado"); }
+  closeSheets(); render();
+};
+$("#dReset").onclick = () => { const d = S.decks.find(x => x.id === editingDeck); d.cards.forEach(c => c.learned = false); currentId = null; closeSheets(); toast("deck reiniciado"); render(); };
+$("#dDelete").onclick = () => {
+  const d = S.decks.find(x => x.id === editingDeck);
+  if (!confirm(`Excluir o deck “${d.name}” e seus ${d.cards.length} cartões?`)) return;
+  S.decks = S.decks.filter(x => x.id !== d.id); currentId = null; closeSheets(); render();
+};
+$("#stage").onclick = e => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    if (!confirm("Excluir este cartão?")) return;
+    const d = deck(); d.cards = d.cards.filter(c => c.id !== del.dataset.del); render(); return;
+  }
+  const row = e.target.closest("[data-edit-card]");
+  if (row) openCard(row.dataset.editCard);
+};
+
+render();
+</script>
+</body>
+</html>

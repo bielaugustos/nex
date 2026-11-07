@@ -1,0 +1,37 @@
+.flashcard-study{display:grid;gap:10px;width:min(100%,360px);margin:24px auto 0}
+.flashcard-study-decks{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}
+.flashcard-study-decks::-webkit-scrollbar{display:none}
+.flashcard-study-decks button{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:6px 9px;border:1px solid #68686d;border-radius:999px;background:#232325;color:#d9d9dc;font-size:9px;cursor:pointer}
+.flashcard-study-decks button.is-active{border-color:#ff9b61;background:#3a2922;color:#fff}
+.flashcard-study-decks button small{color:#8f8f95;font-size:8px}
+.flashcard-study-deck-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.flashcard-study-deck-form input{min-width:0;height:30px;padding:6px 8px;border:1px solid #68686d;border-radius:7px;background:#232325;color:#f5f5f5;font-size:9px}
+.flashcard-study-deck-form button{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #8a8a8e;border-radius:7px;background:#2c2c2f;color:#f5f5f5;font-size:9px;cursor:pointer}
+.flashcard-study-deck-form button:disabled{opacity:.45;cursor:not-allowed}
+.flashcard-study-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:20px;border:2px solid #8a8a8e;border-radius:10px;background:#232325;color:#f5f5f5;box-shadow:-4px 4px 0 #121212;cursor:pointer}
+.flashcard-study-card:hover:not(:disabled){background:#2c2c2d}
+.flashcard-study-card:disabled{opacity:.55;cursor:not-allowed}
+.flashcard-study-card.is-flipped{background:#f5efdf;color:#121212}
+.flashcard-study-card strong{font-size:20px;text-align:center}
+.flashcard-study-language,.flashcard-study-card small{font-size:9px;color:#8a8a8e;text-transform:lowercase}
+.flashcard-study-card.is-flipped .flashcard-study-language,.flashcard-study-card.is-flipped small{color:#6f6f73}
+.flashcard-study-comparison{padding:6px 8px;border-radius:4px;background:#3a2525;color:#ff9b9b;font-size:9px;line-height:1.3}
+.flashcard-study-comparison.is-correct{background:#193b29;color:#86efac}
+.flashcard-study-response{display:flex}
+.flashcard-study-response input{width:100%;min-width:0;height:30px;padding:5px 7px;border:1px solid #8a8a8e;border-radius:4px;background:#232325;color:#f5f5f5;font-size:9px}
+.flashcard-study-actions{display:flex;justify-content:center;gap:8px}
+.flashcard-study-actions button,.flashcard-study-form button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:4px 8px;border:2px solid #8a8a8e;border-radius:5px;background:#232325;color:#f5f5f5;font-size:9px;cursor:pointer}
+.flashcard-study-actions button:last-child{border-color:#22c55e;background:#22c55e;color:#121212}
+.flashcard-study-actions button.flashcard-study-delete{width:30px;height:30px;margin:4px 0;padding:0;border:3px solid var(--color-bg);border-radius:4px;background:#ef4444;color:#fff;box-shadow:-4px 4px 0 var(--color-bg);transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.flashcard-study-actions button.flashcard-study-delete:hover:not(:disabled){background:#dc2626;color:#fff;box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
+.flashcard-study-actions button.flashcard-study-delete:active:not(:disabled){box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.flashcard-study-actions button:disabled,.flashcard-study-form button:disabled{opacity:.45;cursor:not-allowed}
+.flashcard-study-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.flashcard-study-form input{grid-column:1 / -1}
+.flashcard-study-form input,.flashcard-study-form select{min-width:0;height:34px;padding:7px 10px;border:1px solid #68686d;border-radius:8px;background:linear-gradient(145deg,#2c2c2f,#222224);color:#f5f5f5;font-size:10px;box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px #0003;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.flashcard-study-form input::placeholder{color:#8f8f95}
+.flashcard-study-form input:focus,.flashcard-study-form select:focus{border-color:#ff9b61;outline:0;box-shadow:0 0 0 2px #ff701f33,inset 0 1px 0 #ffffff18,0 4px 10px #0004;transform:translateY(-1px)}
+.flashcard-study-form select{appearance:none;cursor:pointer}
+.flashcard-study-form button{width:34px;height:34px;padding:0;border-color:#ff9b61;background:linear-gradient(145deg,#ff8a45,#ef5e16);color:#121212;box-shadow:-2px 2px 0 #121212, inset 0 1px 0 #ffffff40;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.flashcard-study-form button:hover:not(:disabled){filter:brightness(1.08);transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212,inset 0 1px 0 #ffffff40}
+.flashcard-study-form button:active:not(:disabled){transform:translate(-2px,2px);box-shadow:0 0 0 #121212}

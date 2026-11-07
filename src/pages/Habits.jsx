@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ActiveRulesSelector from '../components/ActiveRulesSelector.jsx';
 import RuleCard from '../components/RuleCard';
 import RulesOnboarding from '../components/RulesOnboarding.jsx';
@@ -7,6 +7,7 @@ import Modal from '../components/Modal';
 import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
+import FlashcardStudy from '../components/FlashcardStudy.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
@@ -18,6 +19,8 @@ export default function Habits() {
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
+  const [flashcards, setFlashcards] = useStored('flashcards', []);
+  const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
   const [modal, setModal] = useState('');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
@@ -28,6 +31,20 @@ export default function Habits() {
   const [afterFocuses, setAfterFocuses] = useState('1');
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
+  const [rulesEnabled, setRulesEnabled] = useState(false);
+  const [flashcardsEnabled, setFlashcardsEnabled] = useState(false);
+
+  useEffect(() => {
+    const defaultDeckId = 'default';
+    if (flashcardDecks.length === 0) {
+      setFlashcardDecks([{ id: defaultDeckId, name: 'meu primeiro deck' }]);
+    }
+    if (flashcards.some((card) => !card.deckId)) {
+      setFlashcards((previous) => previous.map((card) => (
+        card.deckId ? card : { ...card, deckId: defaultDeckId }
+      )));
+    }
+  }, [flashcardDecks, flashcards, setFlashcardDecks, setFlashcards]);
   const categories = ['Todas', ...defaultCategories, ...customGoals
     .map((goal) => goal.name)
     .filter((name) => name && !defaultCategories.includes(name))];
@@ -142,6 +159,32 @@ export default function Habits() {
 
   return (
     <div className="rules-page">
+      <div className="rules-toggle-cards">
+        <article className="planning-toggle-card rules-toggle-card">
+          <span>regras</span>
+          <label className="planning-toggle">
+            <input
+              type="checkbox"
+              checked={rulesEnabled}
+              onChange={(event) => setRulesEnabled(event.target.checked)}
+            />
+            <span aria-hidden="true"><i /></span>
+          </label>
+        </article>
+        <article className="flashcard-toggle-card rules-toggle-card">
+          <span>flashcards</span>
+          <label className="planning-toggle">
+            <input
+              type="checkbox"
+              checked={flashcardsEnabled}
+              onChange={(event) => setFlashcardsEnabled(event.target.checked)}
+            />
+            <span aria-hidden="true"><i /></span>
+          </label>
+        </article>
+      </div>
+
+      <div hidden={!rulesEnabled}>
       <ActiveRulesSelector
         rules={rules}
         onToggle={toggleRule}
@@ -219,6 +262,15 @@ export default function Habits() {
 
       <DataManagement />
       <NexoAccount />
+      </div>
+      <div hidden={!flashcardsEnabled}>
+        <FlashcardStudy
+          cards={flashcards}
+          setCards={setFlashcards}
+          decks={flashcardDecks}
+          setDecks={setFlashcardDecks}
+        />
+      </div>
 
       <Modal
         open={modal === 'rule'}
