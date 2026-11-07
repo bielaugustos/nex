@@ -58,8 +58,10 @@ export default function DiaryNotes({
   planItems = [],
   setPlanItems = () => {},
   onOpenPlanning,
+  focusMessageId = null,
 }) {
   const [editingId, setEditingId] = React.useState(null);
+  const [editingMessageId, setEditingMessageId] = React.useState(null);
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [error, setError] = React.useState('');
@@ -94,6 +96,7 @@ export default function DiaryNotes({
 
   const reset = () => {
     setEditingId(null);
+    setEditingMessageId(null);
     setTitle('');
     setBody('');
     setError('');
@@ -103,13 +106,26 @@ export default function DiaryNotes({
 
   React.useEffect(() => {
     if (!editingEntry) return;
-    const draft = readDraft(editingEntry.id);
-    setEditingId(editingEntry.id);
-    setTitle(draft?.title ?? editingEntry.title);
-    setBody(draft?.body ?? editingEntry.body);
-    setDraftStatus(draft ? 'Alterações não salvas recuperadas neste dispositivo.' : '');
+    setActiveTool('message');
+    setEditingMessageId(editingEntry.id);
+    setMessageDraft(editingEntry.body || '');
     setError('');
+    window.requestAnimationFrame(() => {
+      messageRefs.current.get(editingEntry.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      messageInputRef.current?.focus();
+    });
   }, [editingEntry]);
+
+  React.useEffect(() => {
+    if (!focusMessageId) return undefined;
+    setActiveTool('message');
+    setHistoryQuery('');
+    setHighlightedMessageId(focusMessageId);
+    const frame = window.requestAnimationFrame(() => {
+      messageRefs.current.get(focusMessageId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusMessageId]);
 
   React.useEffect(() => {
     if (activeTool !== 'message') return;
@@ -166,6 +182,15 @@ export default function DiaryNotes({
     event.preventDefault();
     const body = messageDraft.trim();
     if (!body) return;
+    if (editingMessageId) {
+      setEntries((previous) => updateDiaryEntry(previous, editingMessageId, { body }));
+      setError('');
+      setMessageDraft('');
+      setEditingMessageId(null);
+      onEditingChange?.(null);
+      onSaved?.();
+      return;
+    }
     if (body.toLocaleLowerCase('pt-BR') === '/instruções') {
       const helpEntry = {
         ...createDiaryEntry({
@@ -178,6 +203,7 @@ export default function DiaryNotes({
       setError('');
       setReplyingTo(null);
       setMessageDraft('');
+      onSaved?.();
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => scrollHistoryToEnd());
       });
@@ -265,6 +291,13 @@ export default function DiaryNotes({
     setReplyingTo(entry);
     setActiveTool('message');
     window.requestAnimationFrame(() => messageInputRef.current?.focus());
+  };
+
+  const cancelMessageEditing = () => {
+    setMessageDraft('');
+    setEditingMessageId(null);
+    onEditingChange?.(null);
+    onEditingCancelled?.();
   };
 
   const goToOriginalMessage = (messageId) => {
@@ -420,10 +453,14 @@ export default function DiaryNotes({
             key={entry.id}
             tabIndex={0}
             aria-expanded={isMessageActionsVisible(entry.id)}
-            onClick={() => toggleMessageActions(entry.id)}
+            onClick={() => {
+              setHighlightedMessageId(entry.id);
+              toggleMessageActions(entry.id);
+            }}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' && event.key !== ' ') return;
               event.preventDefault();
+              setHighlightedMessageId(entry.id);
               toggleMessageActions(entry.id);
             }}
             ref={(node) => {
@@ -567,6 +604,15 @@ export default function DiaryNotes({
       </div>
       {error && !editingEntry && <p className="diary-notes-error" role="alert">{error}</p>}
       <form className={`diary-notes-search${activeTool === 'message' ? ' is-message' : ''}${!visibleHistoryEntries.length ? ' is-history-empty' : ''}${isHistoryMaximized ? ' is-maximized' : ''}${showCommandSuggestion ? ' has-command-suggestion' : ''}`} role="search" onSubmit={activeTool === 'message' ? sendMessage : (event) => event.preventDefault()}>
+        {editingMessageId && (
+          <button
+            type="button"
+            className="diary-notes-message-edit-cancel"
+            onClick={cancelMessageEditing}
+          >
+            cancelar edição
+          </button>
+        )}
         {activeTool === 'message' ? (
           <textarea
             ref={(node) => {
@@ -574,7 +620,7 @@ export default function DiaryNotes({
               messageInputRef.current = node;
             }}
             aria-label="Mensagem para o histórico"
-            placeholder={replyingTo ? 'responder mensagem...' : 'digite uma mensagem...'}
+            placeholder={editingMessageId ? 'editar mensagem...' : replyingTo ? 'responder mensagem...' : 'digite uma mensagem...'}
             value={messageDraft}
             rows={1}
             onChange={(event) => setMessageDraft(event.target.value)}
@@ -612,7 +658,9 @@ export default function DiaryNotes({
             className="diary-notes-search-clear"
             aria-label="Limpar busca"
             onClick={() => (
-              activeTool === 'message' ? setMessageDraft('') : setHistoryQuery('')
+              editingMessageId
+                ? cancelMessageEditing()
+                : activeTool === 'message' ? setMessageDraft('') : setHistoryQuery('')
             )}
           >
             <X size={9} aria-hidden="true" />
@@ -695,7 +743,7 @@ export default function DiaryNotes({
           <CalendarBlank size={12} aria-hidden="true" />
         </button>
       </div>
-      {editingEntry && (
+      {editingEntry && !editingMessageId && (
         <form className="diary-notes-form" onSubmit={save}>
           <label htmlFor="diary-note-title">Título</label>
           <input

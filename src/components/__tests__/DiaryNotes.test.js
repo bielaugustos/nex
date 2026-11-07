@@ -49,6 +49,9 @@ describe('DiaryNotes', () => {
     });
 
     await act(async () => {
+      const textarea = container.querySelector('textarea');
+      textarea.value = 'Mensagem editada.';
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
       container.querySelector('form').dispatchEvent(new Event('submit', {
         bubbles: true,
         cancelable: true,
@@ -62,7 +65,7 @@ describe('DiaryNotes', () => {
     }]);
     expect(onEditingChange).toHaveBeenCalledWith(null);
     expect(onSaved).toHaveBeenCalledOnce();
-    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('textarea')).not.toBeNull();
   });
 
   it('signals the calendar return flow when editing is cancelled', async () => {
@@ -79,12 +82,12 @@ describe('DiaryNotes', () => {
 
     await act(async () => {
       [...container.querySelectorAll('button')]
-        .find((button) => button.textContent === 'Cancelar edição')
+        .find((button) => button.textContent === 'cancelar edição')
         .click();
     });
 
     expect(onEditingChange).toHaveBeenCalledWith(null);
     expect(onEditingCancelled).toHaveBeenCalledOnce();
-    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('textarea')).not.toBeNull();
   });
 });

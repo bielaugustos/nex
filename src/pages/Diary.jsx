@@ -2,7 +2,7 @@ import React from 'react';
 import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
-import { CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
+import { CalendarBlank, CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
 import ReportExport from '../components/ReportExport.jsx';
@@ -39,8 +39,11 @@ export default function Diary({ navigate }) {
   const [view, setView] = React.useState('registros');
   const [editingSession, setEditingSession] = React.useState(null);
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
+  const [focusMessageId, setFocusMessageId] = React.useState(null);
   const diaryNotesRef = React.useRef(null);
   const diaryCalendarRef = React.useRef(null);
+  const diaryTimelineRef = React.useRef(null);
+  const previousViewRef = React.useRef(view);
   const [notesScrollRequest, setNotesScrollRequest] = React.useState(0);
   const [calendarScrollRequest, setCalendarScrollRequest] = React.useState(0);
   const [editTitle, setEditTitle] = React.useState('');
@@ -59,10 +62,27 @@ export default function Diary({ navigate }) {
   React.useEffect(() => {
     if (!calendarScrollRequest) return undefined;
     const frame = requestAnimationFrame(() => {
-      diaryCalendarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const target = diaryTimelineRef.current || diaryCalendarRef.current;
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
   }, [calendarScrollRequest]);
+
+  React.useEffect(() => {
+    const wasRecordsView = previousViewRef.current === 'registros';
+    previousViewRef.current = view;
+    if (view !== 'registros' || wasRecordsView) return undefined;
+
+    const frame = requestAnimationFrame(() => {
+      const timeline = diaryTimelineRef.current;
+      const eventCount = Number(timeline?.dataset.eventCount || 0);
+      if (eventCount < 2) return;
+      timeline.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      timeline.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
 
   const openEdit = (session) => {
     setEditingSession(session);
@@ -151,6 +171,7 @@ export default function Diary({ navigate }) {
             cloudUserId={cloudUserId}
             editingEntry={editingDiaryEntry}
             onEditingChange={setEditingDiaryEntry}
+            focusMessageId={focusMessageId}
             sectionRef={diaryNotesRef}
             onSaved={() => {
               setCalendarScrollRequest((request) => request + 1);
@@ -159,10 +180,27 @@ export default function Diary({ navigate }) {
               setCalendarScrollRequest((request) => request + 1);
             }}
           />
+          <button
+            type="button"
+            className="diary-calendar-jump-button"
+            onClick={() => {
+              const target = diaryTimelineRef.current || diaryCalendarRef.current;
+              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              target?.focus({ preventScroll: true });
+            }}
+            aria-label="Ir para o calendário"
+          >
+            <CalendarBlank size={16} aria-hidden="true" />
+            <span>ir para calendário</span>
+          </button>
           <DiaryCalendar
             sessions={sessions}
             entries={diaryEntries}
             sectionRef={diaryCalendarRef}
+            timelineRef={diaryTimelineRef}
+            onSelectNote={(entry) => {
+              if (entry) setFocusMessageId(entry.id);
+            }}
             onEditNote={(entry) => {
               if (!entry) return;
               setEditingDiaryEntry(entry);
