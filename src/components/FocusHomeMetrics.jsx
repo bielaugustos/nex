@@ -31,7 +31,6 @@ export default function FocusHomeMetrics({ sessions = [] }) {
 
   return (
     <section className="focus-home-metrics" aria-label="Métricas de hoje">
-      <h2 className="focus-home-section-title">hoje</h2>
       <div className="focus-home-carousel" role="list" tabIndex={0} aria-label="Métricas de foco, role para o lado">
         <button
           type="button"
@@ -75,7 +74,12 @@ export default function FocusHomeMetrics({ sessions = [] }) {
           <small>semana</small>
         </article>
       </div>
-      <Modal open={editing} title="meta diária" onClose={() => setEditing(false)}>
+      <Modal
+        open={editing}
+        title="meta diária"
+        onClose={() => setEditing(false)}
+        className="focus-home-goal-modal"
+      >
         <div className="focus-home-goal-editor">
           <h3>meta diária de foco</h3>
           <div className="focus-home-goal-controls">
@@ -97,7 +101,13 @@ export default function FocusHomeMetrics({ sessions = [] }) {
               +
             </button>
           </div>
-          <button type="button" className="primary" onClick={() => setEditing(false)}>pronto</button>
+          <button
+            type="button"
+            className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+            onClick={() => setEditing(false)}
+          >
+            pronto
+          </button>
         </div>
       </Modal>
     </section>

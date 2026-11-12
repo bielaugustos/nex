@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Trash } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
-import { WaveDivider } from './WaveDivider.jsx';
 import { focusIconOptions, focusIcons } from './focusIcons';
 import { focusColors } from './focusColors';
 
@@ -86,7 +85,7 @@ export default function FocusSettingsItem({ item, index, showDivider, update, mo
           </div>
         </div>
       </div>
-      {showDivider && <WaveDivider color="#8A8A8E" waves={18} amplitude={9} strokeWidth={2} />}
+      {showDivider && <span className="focus-settings-divider" aria-hidden="true" />}
     </div>
   );
 }

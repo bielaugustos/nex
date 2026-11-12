@@ -13,7 +13,6 @@ import NewFocusModal from '../components/NewFocusModal';
 import FocusSettingsDialog from '../components/FocusSettingsDialog';
 import NewGoalDialog from '../components/NewGoalDialog';
 import GoalSettingsDialog from '../components/GoalSettingsDialog';
-import SessionHistorySummary from '../components/SessionHistorySummary';
 import CycleHistorySummary from '../components/CycleHistorySummary';
 import CycleStepper from '../components/CycleStepper';
 import CycleRoutineDialog from '../components/CycleRoutineDialog';
@@ -315,6 +314,11 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
 
   const handleModeChange = (m) => {
     if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
+    if (m === mode) {
+      setMode('');
+      setFocusTimerDuration(1500);
+      return;
+    }
     setMode(m);
     if (m) {
       const selectedCustomMode = customModes.find((item) => item.name === m);
@@ -362,8 +366,15 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
           planItems.some((item) => item.id === id && !item.completed)
         )) || null,
       });
-      if (!mode) setMode('Foco profundo');
     }
+  };
+
+  const handleQuickTitleChange = (value) => {
+    if (mode && !focusTimer.running && !focusTimer.paused && !focusTimer.finished && focusTimer.elapsed === 0) {
+      setMode('');
+      setFocusTimerDuration(1500);
+    }
+    setSessionTitle(value);
   };
 
   const startPlanTask = (item) => {
@@ -702,8 +713,9 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
         modes={allModes.filter((item) => item !== 'Novo')}
         mode={activeMode}
         durations={durations}
+        colors={colors}
         title={sessionTitle}
-        onTitleChange={setSessionTitle}
+        onTitleChange={handleQuickTitleChange}
         onModeChange={handleModeChange}
         onNewMode={() => setModal('new-focus')}
         onStart={handleToggle}
@@ -712,8 +724,9 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {
-          setGoal(nextGoal);
-          setLastFocusSelection((current) => ({ ...current, goal: nextGoal }));
+          const selectedGoal = nextGoal === activeGoal ? '' : nextGoal;
+          setGoal(selectedGoal);
+          setLastFocusSelection((current) => ({ ...current, goal: selectedGoal }));
         }}
         onNewGoal={() => setModal('new-goal')}
         onManageModes={() => {
@@ -725,7 +738,8 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
           setModal('goal-settings');
         }}
       >
-      <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}`} aria-label="Iniciar foco e histórico">
+      {(isSessionActive || cycle.enabled) && (
+      <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}`} aria-label="Controles do foco e histórico">
         <div className="focus-start-row">
           <button
             className="primary start"
@@ -750,14 +764,6 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
               </React.Fragment>
             )}
           </button>
-          <button
-            type="button"
-            className="start-play-button focus-play-button"
-            aria-label="Reproduzir foco"
-            title="Reproduzir foco"
-          >
-            <Play size={14} weight="fill" aria-hidden="true" />
-          </button>
           {cycle.enabled && !isSessionActive && !isBreak && (
             <button
               type="button"
@@ -781,7 +787,6 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
             </button>
           )}
         </div>
-        <SessionHistorySummary sessions={sessions} goals={allGoals} />
         <CycleHistorySummary
           cycleHistory={cycleHistory}
           cycleEnabled={cycle.enabled}
@@ -794,10 +799,8 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
             {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
           </p>
         )}
-        <div className="focus-widget-ghosts" aria-hidden="true">
-          <span /><span /><span /><span /><span /><span />
-        </div>
       </section>
+      )}
       </FocusHome>
 
       {!isBreak && <FocusLinks activeGoal={activeGoal} navigate={navigate} />}

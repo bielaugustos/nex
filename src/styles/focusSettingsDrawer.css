@@ -56,7 +56,7 @@
 .focus-settings-modal.dialog-drawer .focus-settings-icon-options button.selected{background:var(--color-accent);color:#121212}
 .focus-settings-modal.dialog-drawer .focus-settings-actions{margin:0;padding-top:28px;gap:12px}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button{width:34px;min-width:34px;height:34px;padding:0;border-radius:4px}
-.focus-settings-modal.dialog-drawer .focus-settings-item>.wave-divider{grid-column:1 / -1;margin-top:8px;opacity:.2}
+.focus-settings-modal.dialog-drawer .focus-settings-item>.focus-settings-divider{grid-column:1 / -1;width:100%;height:1px;margin-top:8px;background:#28282b}
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0}
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-empty{margin:0}
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-save{flex:0 0 auto;margin:0;color:#121212}

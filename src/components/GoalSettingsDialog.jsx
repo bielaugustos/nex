@@ -1,6 +1,5 @@
 import React from 'react';
 import { Check, Trash } from '@phosphor-icons/react';
-import { WaveDivider } from './WaveDivider.jsx';
 import { focusColors } from './focusColors';
 
 export default function GoalSettingsDialog({ goals, onSave, onClose, onSaved }) {
@@ -71,7 +70,7 @@ export default function GoalSettingsDialog({ goals, onSave, onClose, onSaved }) 
                       </div>
                     </div>
                   </div>
-                  {index < draft.length - 1 && <WaveDivider color="#8A8A8E" waves={18} amplitude={9} strokeWidth={2} />}
+                  {index < draft.length - 1 && <span className="focus-settings-divider" aria-hidden="true" />}
                 </div>
               ))}
             </div>

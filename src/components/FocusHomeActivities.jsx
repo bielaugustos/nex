@@ -4,11 +4,13 @@ import { formatFocusHours, summarizeActivities } from '../lib/focusHome.js';
 
 export default function FocusHomeActivities({ sessions = [], goals = [], activeGoal = '', onSelect, onNew, onManage }) {
   const activities = React.useMemo(() => summarizeActivities(sessions, goals), [sessions, goals]);
+  const lastSessionCategory = React.useMemo(() => sessions
+    .filter((session) => session && Number.isFinite(Number(session.timestamp)) && session.category)
+    .sort((a, b) => Number(b.timestamp) - Number(a.timestamp))[0]?.category || '', [sessions]);
 
   return (
     <section className="focus-home-activities" aria-label="Minhas atividades">
       <div className="focus-home-section-head">
-        <h2 className="focus-home-section-title">minhas atividades</h2>
         {onManage && (
           <button
             type="button"
@@ -20,6 +22,7 @@ export default function FocusHomeActivities({ sessions = [], goals = [], activeG
             <Gear size={16} aria-hidden="true" />
           </button>
         )}
+        <h2 className="focus-home-section-title">minhas atividades</h2>
       </div>
       <div className="focus-home-activity-grid">
         {activities.map((item) => (
@@ -36,7 +39,14 @@ export default function FocusHomeActivities({ sessions = [], goals = [], activeG
             <small>{item.count} {item.count === 1 ? 'sessão' : 'sessões'}</small>
             <span className="focus-home-activity-foot">
               <small>{formatFocusHours(item.hours)}</small>
-              {item.badge && <em>{item.badge}</em>}
+              {item.name === lastSessionCategory ? (
+                <span
+                  className="focus-home-activity-dot"
+                  style={{ '--activity-color': item.color || '#ff7015' }}
+                  aria-label="última sessão registrada"
+                  title="última sessão registrada"
+                />
+              ) : item.badge === 'NOVO' ? <em>{item.badge}</em> : null}
             </span>
           </button>
         ))}

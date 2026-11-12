@@ -71,7 +71,7 @@
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-personalization{grid-column:1 / -1;display:grid;gap:16px;width:100%;min-width:0}
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-colors,
 .focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options{width:100%;justify-content:space-between;gap:12px;margin-top:0}
-.focus-settings-modal:not(.dialog-drawer) .focus-settings-item>.wave-divider{display:none}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-item>.focus-settings-divider{display:none}
 .focus-settings-modal:not(.dialog-drawer)>.focus-settings-save,
 .focus-settings-modal:not(.dialog-drawer)>.focus-settings-save:hover{display:flex;margin:20px 0 20px auto;color:#121212}
 .focus-settings-modal:not(.dialog-drawer) .focus-presentation-settings{border-bottom:0}
@@ -290,7 +290,7 @@
 
 .focus-coming-soon-input{width:min(100%,300px);min-height:42px;margin:20px auto 8px;padding:10px 14px;border:0;border-radius:12px;background:var(--color-surface-card);color:var(--color-text-secondary);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;opacity:.8;cursor:text;transition:color .2s ease,transform .2s ease}
 .focus-coming-soon-input[hidden]{display:none}
-.focus-feature-cards{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:36px auto 0}
+.focus-feature-cards{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;margin:36px 0 0}
 .focus-feature-card{position:relative;box-sizing:border-box;height:78px;padding:13px 16px 11px;border-radius:10px;background:#242426;color:#9b9b9f;display:flex;flex-direction:column;justify-content:space-between}
 .focus-feature-badge{position:absolute;top:10px;right:10px;width:15px;height:15px;border-radius:50%;background:#ef4444;color:#121212;display:grid;place-items:center;font-size:8px;font-weight:700;line-height:1}
 .focus-feature-card:first-child{width:97px}
