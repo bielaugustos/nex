@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysWithActivity, localDayKey, monthDays, timelineForDay } from '../diaryTimeline.js';
+import { detailLevel, freeSlots, hideHourLabel, layoutColumns, timelineBlocksForDay, visibleRange, daysWithActivity, localDayKey, monthDays, timelineForDay } from '../diaryTimeline.js';
 
 describe('linha do tempo do Diário', () => {
   it('lida com meses bissextos', () => {
@@ -23,5 +23,42 @@ describe('linha do tempo do Diário', () => {
 
   it('retorna vazio para uma data inválida', () => {
     expect(timelineForDay([], [], 'invalid')).toEqual([]);
+  });
+
+  it('sessão realizada usa início real e nunca fica no futuro', () => {
+    const now = new Date(2026, 10, 8, 15, 33).getTime();
+    const session = { id: 1, timestamp: now + 30 * 60000, title: 'x', actualSeconds: 25 * 60 };
+    const [block] = timelineBlocksForDay({ sessions: [session], day: '2026-11-08', now });
+    expect(block.fim).toBe(15 * 60 + 33);
+    expect(block.ini).toBe(15 * 60 + 8);
+    const past = { id: 2, timestamp: new Date(2026, 10, 8, 10, 25).getTime(), title: 'y', actualSeconds: 1500 };
+    const [p] = timelineBlocksForDay({ sessions: [past], day: '2026-11-08', now });
+    expect([p.ini, p.fim]).toEqual([600, 625]);
+  });
+
+  it('blocos planejados viram fantasma quando há sessão da tarefa', () => {
+    const now = new Date(2026, 10, 8, 18).getTime();
+    const plan = { id: 'a', date: '2026-11-08', startTime: '10:00', targetMinutes: 30, title: 't' };
+    const session = { id: 1, timestamp: new Date(2026, 10, 8, 10, 30).getTime(), title: 't', actualSeconds: 1800, planItemId: 'a' };
+    const blocks = timelineBlocksForDay({ sessions: [session], planItems: [plan], day: '2026-11-08', now });
+    expect(blocks.find((b) => b.type === 'planned').ghost).toBe(true);
+  });
+
+  it('distribui sobreposições em colunas', () => {
+    const cols = layoutColumns([
+      { id: 'a', ini: 0, fim: 60 }, { id: 'b', ini: 30, fim: 90 }, { id: 'c', ini: 120, fim: 150 },
+    ]);
+    expect(cols.find((c) => c.id === 'a')).toMatchObject({ col: 0, total: 2 });
+    expect(cols.find((c) => c.id === 'b')).toMatchObject({ col: 1, total: 2 });
+    expect(cols.find((c) => c.id === 'c')).toMatchObject({ col: 0, total: 1 });
+  });
+
+  it('calcula nível de detalhe, janela, rótulos e espaços livres', () => {
+    expect(['title', 'time', 'activity', 'full']).toEqual([10, 30, 60, 100].map(detailLevel));
+    expect(visibleRange([{ ini: 600, fim: 660 }], null)).toEqual({ startHour: 9, endHour: 13 });
+    expect(visibleRange([])).toEqual({ startHour: 6, endHour: 22 });
+    expect(hideHourLabel(900, 933, 72)).toBe(false);
+    expect(hideHourLabel(900, 905, 72)).toBe(true);
+    expect(freeSlots([{ type: 'focus', ini: 600, fim: 630 }], 540, 720)).toEqual([{ ini: 540, fim: 600 }, { ini: 630, fim: 720 }]);
   });
 });

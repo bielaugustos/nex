@@ -15,14 +15,22 @@ export function monthDays(year, month) {
 export function timelineForDay(sessions, entries, day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
   const daySessions = (Array.isArray(sessions) ? sessions : [])
-    .filter((session) => session && localDayKey(session.timestamp) === day)
-  const focus = daySessions.length > 0 ? [{
-      id: `session-day:${day}`,
+    .filter((session) => session && localDayKey(session.timestamp) === day);
+  const clock = (value) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const focus = daySessions.map((session) => {
+    const seconds = Number.isFinite(Number(session.actualSeconds))
+      ? Number(session.actualSeconds)
+      : Number(session.minutes || 0) * 60;
+    const end = Number(session.timestamp);
+    const minutes = Math.max(1, Math.round(seconds / 60));
+    return {
+      id: `session:${session.id}`,
       type: 'session',
-      timestamp: Math.max(...daySessions.map((session) => Number(session.timestamp))),
-      title: 'Houve sessão de foco',
-      detail: `${daySessions.length} ${daySessions.length === 1 ? 'sessão registrada' : 'sessões registradas'}.`,
-    }] : [];
+      timestamp: end,
+      title: session.title || 'Sessão de foco',
+      detail: `${clock(end - Math.max(60, seconds) * 1000)}–${clock(end)} · ${minutes} min${session.focusName || session.category ? ` · ${session.focusName || session.category}` : ''}`,
+    };
+  });
   const notes = (Array.isArray(entries) ? entries : [])
     .filter((entry) => entry && localDayKey(entry.createdAt) === day)
     .map((entry) => ({
@@ -42,4 +50,152 @@ export function daysWithActivity(sessions, entries) {
     ...(Array.isArray(entries) ? entries : []).map((entry) => localDayKey(entry?.createdAt)),
   ].filter(Boolean);
   return new Set(keys);
+}
+
+export const HOUR_PX = 72;
+export const MIN_ZOOM = 48;
+export const MAX_ZOOM = 160;
+export const MIN_BLOCK_PX = 20;
+const DAY_MINUTES = 1440;
+
+export const yFromMinutes = (minutes, zoom = HOUR_PX) => (minutes / 60) * zoom;
+export const minutesFromY = (y, zoom = HOUR_PX) => (y / zoom) * 60;
+export const snapMinutes = (minutes, step = 5) => Math.round(minutes / step) * step;
+export const clampZoom = (zoom) => Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(zoom) || HOUR_PX));
+
+const minuteOfDay = (timestamp, day) => {
+  const start = new Date(`${day}T00:00:00`).getTime();
+  return (timestamp - start) / 60000;
+};
+
+// Sessão registrada no fim: o início real é o timestamp menos a duração, e o fim nunca passa de "agora".
+export function timelineBlocksForDay({ sessions, entries, planItems, day, now = Date.now() }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+  const blocks = [];
+  const done = new Set();
+  (Array.isArray(sessions) ? sessions : []).forEach((session) => {
+    if (!session || localDayKey(session.timestamp) !== day) return;
+    const seconds = Number.isFinite(Number(session.actualSeconds))
+      ? Number(session.actualSeconds)
+      : Number(session.minutes || 0) * 60;
+    const end = Math.min(Number(session.timestamp), now);
+    const start = end - Math.max(60, seconds) * 1000;
+    const ini = Math.max(0, minuteOfDay(start, day));
+    const fim = Math.min(DAY_MINUTES, minuteOfDay(end, day));
+    if (fim <= ini) return;
+    if (session.planItemId) done.add(String(session.planItemId));
+    blocks.push({
+      id: `session:${session.id}`,
+      type: 'focus',
+      ini: Math.round(ini),
+      fim: Math.max(Math.round(ini) + 1, Math.round(fim)),
+      title: session.title,
+      activity: session.focusName || session.category || '',
+      minutes: Math.max(1, Math.round(seconds / 60)),
+      planItemId: session.planItemId || null,
+      note: session.note || '',
+    });
+  });
+  (Array.isArray(planItems) ? planItems : []).forEach((item) => {
+    if (!item || item.date !== day || !item.startTime || item.completed) return;
+    const [h, m] = item.startTime.split(':').map(Number);
+    const ini = h * 60 + m;
+    blocks.push({
+      id: `plan:${item.id}`,
+      type: 'planned',
+      ini,
+      fim: Math.min(DAY_MINUTES, ini + item.targetMinutes),
+      title: item.title,
+      activity: (item.tags || []).map((tag) => `#${tag}`).join(' '),
+      minutes: item.targetMinutes,
+      planItemId: item.id,
+      ghost: done.has(String(item.id)),
+    });
+  });
+  (Array.isArray(entries) ? entries : []).forEach((entry) => {
+    if (!entry || localDayKey(entry.createdAt) !== day) return;
+    const ini = Math.round(minuteOfDay(entry.createdAt, day));
+    blocks.push({
+      id: `note:${entry.id}`,
+      type: 'note',
+      entryId: entry.id,
+      ini,
+      fim: Math.min(DAY_MINUTES, ini + 15),
+      title: entry.title || 'Anotação',
+      note: entry.body || '',
+      minutes: 0,
+    });
+  });
+  return blocks.sort((a, b) => a.ini - b.ini || b.fim - a.fim);
+}
+
+// Agrupa blocos que se tocam e distribui em colunas (largura = 1/total).
+export function layoutColumns(blocks) {
+  const ordered = [...blocks].sort((a, b) => a.ini - b.ini || b.fim - a.fim);
+  const out = [];
+  let group = [];
+  let groupEnd = -1;
+  let columns = [];
+  const close = () => group.forEach((item) => { item.total = columns.length; });
+  ordered.forEach((block) => {
+    if (block.ini >= groupEnd) {
+      close();
+      group = [];
+      columns = [];
+    }
+    let col = columns.findIndex((end) => end <= block.ini);
+    if (col === -1) {
+      col = columns.length;
+      columns.push(0);
+    }
+    columns[col] = block.fim;
+    const item = { id: block.id, col, total: 0 };
+    group.push(item);
+    out.push(item);
+    groupEnd = Math.max(groupEnd, block.fim);
+  });
+  close();
+  return out;
+}
+
+// Quanto conteúdo cabe conforme a altura do bloco em px.
+export function detailLevel(height) {
+  if (height < 24) return 'title';
+  if (height < 48) return 'time';
+  if (height < 80) return 'activity';
+  return 'full';
+}
+
+// Janela visível: do primeiro evento (ou agora) -1h até o último +2h, em horas inteiras.
+export function visibleRange(blocks, nowMinutes = null) {
+  const points = blocks.flatMap((block) => [block.ini, block.fim]);
+  if (nowMinutes != null) points.push(nowMinutes);
+  if (!points.length) return { startHour: 6, endHour: 22 };
+  const startHour = Math.max(0, Math.floor((Math.min(...points) - 60) / 60));
+  const endHour = Math.min(24, Math.ceil((Math.max(...points) + 120) / 60));
+  return endHour - startHour < 4
+    ? { startHour: Math.max(0, Math.min(startHour, 20)), endHour: Math.min(24, Math.max(endHour, startHour + 4)) }
+    : { startHour, endHour };
+}
+
+export const hideHourLabel = (hourMinutes, nowMinutes, zoom = HOUR_PX, threshold = 14) => (
+  nowMinutes != null && Math.abs(yFromMinutes(hourMinutes - nowMinutes, zoom)) < threshold
+);
+
+export const formatClock = (minutes) => {
+  const total = Math.max(0, Math.min(DAY_MINUTES, Math.round(minutes)));
+  return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+};
+
+// Espaços livres (≥ min minutos) entre blocos, dentro da janela informada.
+export function freeSlots(blocks, from, to, min = 30) {
+  const busy = blocks.filter((block) => block.type !== 'note').sort((a, b) => a.ini - b.ini);
+  const slots = [];
+  let cursor = from;
+  busy.forEach((block) => {
+    if (block.ini - cursor >= min) slots.push({ ini: cursor, fim: block.ini });
+    cursor = Math.max(cursor, block.fim);
+  });
+  if (to - cursor >= min) slots.push({ ini: cursor, fim: to });
+  return slots;
 }

@@ -34,6 +34,11 @@ export default defineConfig({
         short_name: 'Nexo',
         description: 'Organize seu foco, hábitos, notas e oportunidades.',
         lang: 'pt-BR',
+        share_target: {
+          action: '/',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         start_url: '/',
         scope: '/',
         display: 'standalone',

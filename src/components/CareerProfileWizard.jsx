@@ -5,6 +5,7 @@ import {
   generateCareerSummary, branchSteps, independentActionPlan,
   CAREER_MOMENTS, CAREER_AREAS, CAREER_ROLES, SKILL_SUGGESTIONS, MAX_FEATURED_SKILLS,
 } from '../lib/jobRecords.js';
+import { switchCareerMoment } from '../lib/careerModules.js';
 
 export default function ProfessionalProfile({ profile, onSave, onConsentChange }) {
   const normalized = normalizeProfessionalProfile(profile);
@@ -174,7 +175,7 @@ export default function ProfessionalProfile({ profile, onSave, onConsentChange }
                   key={item.id}
                   aria-pressed={selected.moment === item.id}
                   onClick={() => {
-                    updateOnboarding('moment', item.id);
+                    setDraft((current) => switchCareerMoment(current, item.id));
                     setError('');
                   }}
                 >

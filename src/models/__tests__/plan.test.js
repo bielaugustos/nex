@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  exportPlanCsv, isOverdue, monthCounts, moveToDate, nextOccurrenceDate, normalizeCapacity, postponeDate, setCompleted, toggleCompleted, weekStrip,
+  addSubtask, dayLoad, groupPlanItems, monthGrid, parseQuickTask, subtaskProgress, toggleSubtask,
   applyFilters, createPlanItem, filterAndSortPlan, planProgress, summarizePlan, weekDates,
 } from '../plan.js';
 
@@ -137,5 +139,79 @@ describe('planejamento diário e semanal', () => {
       q: '',
       sort: { key: 'nome', dir: 'asc' },
     }).map((item) => item.id)).toEqual(['a', 'b']);
+  });
+
+  it('interpreta texto natural na entrada rápida', () => {
+    const parsed = parseQuickTask('escrever intro amanhã 25m !! #escrita', '2026-11-08');
+    expect(parsed).toMatchObject({
+      title: 'escrever intro', date: '2026-11-09', targetMinutes: 25, priority: 'alta', tags: ['escrita'],
+    });
+    expect(parseQuickTask('revisar 1h sex', '2026-11-08')).toMatchObject({ date: '2026-11-13', targetMinutes: 60, title: 'revisar' });
+    expect(parseQuickTask('pagar 15/11', '2026-11-08').date).toBe('2026-11-15');
+    expect(parseQuickTask('só título', '2026-11-08')).toMatchObject({ date: '2026-11-08', priority: 'media', targetMinutes: 25 });
+  });
+
+  it('agrupa por atrasadas, hoje e próximas', () => {
+    const mk = (id, date, extra = {}) => createPlanItem({ id, title: id, date, targetMinutes: 10, priority: 'media', ...extra });
+    const groups = groupPlanItems([mk('a', '2026-11-07'), mk('b', '2026-11-08'), mk('c', '2026-11-09'), mk('d', '2026-11-07', { completed: true })], '2026-11-08');
+    expect(groups.overdue.map((i) => i.id)).toEqual(['a']);
+    expect(groups.today.map((i) => i.id)).toEqual(['b']);
+    expect(groups.upcoming.map((i) => i.id)).toEqual(['c']);
+  });
+
+  it('gera grade do mês, carga do dia e subtarefas', () => {
+    const grid = monthGrid('2026-11-08');
+    expect(grid.every((week) => week.length === 7)).toBe(true);
+    expect(grid[0][0]).toBe('2026-10-26');
+    const item = createPlanItem({ id: 'x', title: 'x', date: '2026-11-08', targetMinutes: 130, priority: 'alta' });
+    expect(dayLoad([item], '2026-11-08', 120)).toMatchObject({ minutes: 130, full: true });
+    const added = addSubtask(item, 'passo');
+    const withSub = toggleSubtask(added, added.subtasks[0].id);
+    expect(subtaskProgress(withSub)).toEqual({ done: 1, total: 1 });
+  });
+
+  it('busca ignora o período e considera etiquetas', () => {
+    const tagged = createPlanItem({ title: 'Ler', date: '2026-12-20', targetMinutes: 10, priority: 'baixa', tags: ['Estudo'] });
+    expect(applyFilters([tagged], { date: '2026-11-08', q: 'estudo', status: 'todas' })).toHaveLength(1);
+    expect(applyFilters([tagged], { date: '2026-11-08', status: 'todas' })).toHaveLength(0);
+  });
+
+  it('aceita tarefas sem data e não as marca como atrasadas', () => {
+    const item = createPlanItem({ id: 'u', title: 'algum dia', date: '', targetMinutes: 10, priority: 'baixa', repeat: 'diaria' });
+    expect(item.date).toBe('');
+    expect(item.repeat).toBeUndefined();
+    expect(isOverdue(item, '2026-11-08')).toBe(false);
+    expect(groupPlanItems([item], '2026-11-08').undated).toHaveLength(1);
+    expect(moveToDate(item, '2026-11-10').date).toBe('2026-11-10');
+    expect(() => createPlanItem({ ...item, date: undefined })).toThrow();
+    expect(() => createPlanItem({ ...item, date: '2026-11-08', repeat: 'anual' })).toThrow('Repetição inválida');
+  });
+
+  it('concluir tarefa recorrente cria a próxima ocorrência', () => {
+    const base = { title: 'treinar', targetMinutes: 30, priority: 'media' };
+    const daily = createPlanItem({ ...base, id: 'd', date: '2026-11-08', repeat: 'diaria', subtasks: [{ title: 'a', done: true }] });
+    const done = toggleCompleted([daily], 'd');
+    expect(done).toHaveLength(2);
+    expect(done[0].completed).toBe(true);
+    expect(done[1]).toMatchObject({ date: '2026-11-09', completed: false });
+    expect(done[1].id).not.toBe('d');
+    expect(done[1].subtasks[0].done).toBe(false);
+    expect(toggleCompleted(done, 'd')).toHaveLength(2);
+    expect(nextOccurrenceDate('2026-01-31', 'mensal')).toBe('2026-02-28');
+    expect(nextOccurrenceDate('2026-11-08', 'semanal')).toBe('2026-11-15');
+    const plain = createPlanItem({ ...base, id: 'p', date: '2026-11-08' });
+    expect(setCompleted([plain], (item) => item.id === 'p', true)).toHaveLength(1);
+  });
+
+  it('adia, conta por mês e exporta CSV', () => {
+    expect(postponeDate('amanha', '2026-11-08')).toBe('2026-11-09');
+    expect(postponeDate('semana', '2026-11-08')).toBe('2026-11-15');
+    const item = createPlanItem({ id: 'c', title: 'ler "com" aspas', date: '2026-11-08', targetMinutes: 10, priority: 'alta' });
+    expect(monthCounts([item], 2026)[10]).toBe(1);
+    expect(weekStrip([item], '2026-11-08').find((day) => day.date === '2026-11-08').count).toBe(1);
+    expect(exportPlanCsv([item])).toContain('"ler ""com"" aspas"');
+    expect(normalizeCapacity(5)).toBe(30);
+    expect(normalizeCapacity('abc')).toBe(120);
+    expect(normalizeCapacity(9999)).toBe(720);
   });
 });

@@ -5,7 +5,7 @@ import DateStepper from './DateStepper.jsx';
 import FilterSheet from './FilterSheet.jsx';
 
 export default function FilterBar({
-  filters, query, setFilter, reset, activeCount, visibleCount,
+  filters, query, setFilter, reset, activeCount, visibleCount, onPickMonth,
 }) {
   const inputRef = React.useRef(null);
   React.useEffect(() => {
@@ -34,7 +34,23 @@ export default function FilterBar({
         />
       </label>
       <div className="nexo-filter-period-row">
-        <DateStepper value={filters.date} onChange={(value) => setFilter('date', value)} />
+        <DateStepper
+          value={filters.date}
+          onChange={(value) => setFilter('date', value)}
+          step={filters.period === 'semana' ? 'week' : filters.period === 'mes' ? 'month' : 'day'}
+          showToday
+          onPickMonth={onPickMonth}
+        />
+        <ChoiceGroup
+          label="visão"
+          value={filters.period}
+          onChange={(value) => setFilter('period', value)}
+          options={[
+            { value: 'dia', label: 'lista' },
+            { value: 'semana', label: 'semana' },
+            { value: 'mes', label: 'mês' },
+          ]}
+        />
       </div>
       <div className="nexo-filter-shortcuts">
         <ChoiceGroup

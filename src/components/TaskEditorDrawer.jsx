@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ArrowCounterClockwise, ArrowDown, ListBullets, TextB, TextItalic, TextStrikethrough,
+  ArrowCounterClockwise, ArrowDown, ListBullets, TextB, TextItalic, TextStrikethrough, X,
 } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 
@@ -13,6 +13,7 @@ export default function TaskEditorDrawer({
   editorValues,
   error,
   priorities,
+  decks = [],
   onClose,
   onSubmit,
   onFieldChange,
@@ -20,6 +21,7 @@ export default function TaskEditorDrawer({
   const drawerRef = useRef(null);
   const notesRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
+  const [subtaskText, setSubtaskText] = React.useState('');
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -168,17 +170,113 @@ export default function TaskEditorDrawer({
               ))}
             </fieldset>
           </div>
-          {editingId && (
-            <label>
-              Data
+          <div className="nexo-task-editor-row">
+            {!editorValues.undated && editingId && (
+              <label>
+                Data
+                <input
+                  type="date"
+                  value={editorValues.date}
+                  onChange={(event) => onFieldChange('date', event.target.value)}
+                  required
+                />
+              </label>
+            )}
+            <label className="nexo-task-undated">
               <input
-                type="date"
-                value={editorValues.date}
-                onChange={(event) => onFieldChange('date', event.target.value)}
-                required
+                type="checkbox"
+                checked={Boolean(editorValues.undated)}
+                onChange={(event) => onFieldChange('undated', event.target.checked)}
+              />
+              <span>sem data</span>
+            </label>
+          </div>
+          <div className="nexo-task-editor-row">
+            <label>
+              Horário
+              <input
+                type="time"
+                value={editorValues.startTime || ''}
+                disabled={Boolean(editorValues.undated)}
+                onChange={(event) => onFieldChange('startTime', event.target.value)}
               />
             </label>
-          )}
+            <label>
+              Repetir
+              <select
+                value={editorValues.repeat || ''}
+                disabled={Boolean(editorValues.undated)}
+                onChange={(event) => onFieldChange('repeat', event.target.value)}
+              >
+                <option value="">nunca</option>
+                <option value="diaria">todo dia</option>
+                <option value="semanal">toda semana</option>
+                <option value="mensal">todo mês</option>
+              </select>
+            </label>
+            {decks.length > 0 && (
+              <label>
+                Deck de flashcards
+                <select
+                  value={editorValues.deckId || ''}
+                  onChange={(event) => onFieldChange('deckId', event.target.value)}
+                >
+                  <option value="">nenhum</option>
+                  {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+          <label>
+            Etiquetas
+            <input
+              value={editorValues.tagsText || ''}
+              onChange={(event) => onFieldChange('tagsText', event.target.value)}
+              placeholder="#escrita #estudo"
+              aria-label="Etiquetas"
+            />
+          </label>
+          <div className="nexo-task-subtasks">
+            <span>Subtarefas</span>
+            <ul>
+              {(editorValues.subtasks || []).map((subtask, index) => (
+                <li key={subtask.id || index}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(subtask.done)}
+                      onChange={() => onFieldChange('subtasks', editorValues.subtasks.map((current, position) => (
+                        position === index ? { ...current, done: !current.done } : current
+                      )))}
+                    />
+                    <span>{subtask.title}</span>
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`Remover subtarefa ${subtask.title}`}
+                    onClick={() => onFieldChange('subtasks', editorValues.subtasks.filter((_, position) => position !== index))}
+                  >
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <input
+              value={subtaskText}
+              maxLength="120"
+              placeholder="+ subtarefa (enter para adicionar)"
+              aria-label="Nova subtarefa"
+              onChange={(event) => setSubtaskText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return;
+                event.preventDefault();
+                const title = subtaskText.trim();
+                if (!title) return;
+                onFieldChange('subtasks', [...(editorValues.subtasks || []), { title, done: false }]);
+                setSubtaskText('');
+              }}
+            />
+          </div>
           <label>
             Notas
             <div className="nexo-task-notes-editor">

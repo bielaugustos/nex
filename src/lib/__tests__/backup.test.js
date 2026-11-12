@@ -73,6 +73,15 @@ describe('backup NEXO', () => {
     })).toThrow();
   });
 
+  it('preserva a meta diária de foco e rejeita valores inválidos', () => {
+    const target = makeStore();
+    restoreBackup(buildBackup(makeStore({ 'nexo_focus-daily-goal': JSON.stringify(180) })), target);
+    expect(JSON.parse(target.getItem('nexo_focus-daily-goal'))).toBe(180);
+    [10, 900, 90.5, '120'].forEach((value) => {
+      expect(() => validateBackup({ app: 'nexo', version: 1, data: { 'focus-daily-goal': value } })).toThrow();
+    });
+  });
+
   it('rejeita histórico de regras em formato inválido', () => {
     expect(() => validateBackup({
       app: 'nexo',

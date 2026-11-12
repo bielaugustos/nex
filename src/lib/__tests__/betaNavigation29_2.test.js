@@ -29,7 +29,7 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
     await mount(React.createElement(BottomNav, { tab: 'Foco', setTab: onChange }));
     const buttons = [...host.querySelectorAll('nav button')];
 
-    expect(buttons).toHaveLength(4);
+    expect(buttons).toHaveLength(5);
     expect(host.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
     await act(async () => buttons[2].click());
     expect(onChange).toHaveBeenCalledWith('Notas');
@@ -50,9 +50,9 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
     buttons[1].dispatchEvent(new KeyboardEvent('keydown', {
       key: 'End', bubbles: true, cancelable: true,
     }));
-    expect(document.activeElement).toBe(buttons[3]);
+    expect(document.activeElement).toBe(buttons[4]);
 
-    buttons[3].dispatchEvent(new KeyboardEvent('keydown', {
+    buttons[4].dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Home', bubbles: true, cancelable: true,
     }));
     expect(document.activeElement).toBe(buttons[0]);

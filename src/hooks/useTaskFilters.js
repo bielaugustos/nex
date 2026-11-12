@@ -30,7 +30,7 @@ function readFilters() {
   return {
     ...DEFAULTS,
     q: params.get('q') || '',
-    period: period === 'semana' ? 'semana' : DEFAULTS.period,
+    period: ['semana', 'mes'].includes(period) ? period : DEFAULTS.period,
     date: isValidDate(params.get('date')) ? params.get('date') : DEFAULTS.date,
     status: ['pendentes', 'concluidas', 'todas', 'vinculadas'].includes(status)
       ? status

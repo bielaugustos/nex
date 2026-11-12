@@ -8,6 +8,7 @@ import ProductivityReport from '../components/ProductivityReport.jsx';
 import ReportExport from '../components/ReportExport.jsx';
 import '../styles/diaryWorkspace.css';
 import DiaryNotes from '../components/DiaryNotes.jsx';
+import CareerPlanCard from '../components/CareerPlanCard.jsx';
 import DiaryCalendar from '../components/DiaryCalendar.jsx';
 import AttentionConsistency from '../components/AttentionConsistency.jsx';
 import PeriodReviews from '../components/PeriodReviews.jsx';
@@ -27,7 +28,7 @@ const defaultCategoryColors = {
   Programação: '#8b5cf6',
 };
 
-export default function Diary({ navigate }) {
+export default function Diary({ navigate, onNotice, openSessionRequest = null }) {
   const cloudUserId = useCloudReviewIdentity();
   const {
     sessions, updateSession, deleteSession, cycleHistory,
@@ -93,12 +94,23 @@ export default function Diary({ navigate }) {
 
   const closeEdit = () => setEditingSession(null);
 
+  const handledSessionRequest = React.useRef(0);
+  React.useEffect(() => {
+    if (!openSessionRequest || openSessionRequest.nonce <= handledSessionRequest.current) return;
+    handledSessionRequest.current = openSessionRequest.nonce;
+    const target = sessions.find((item) => item.id === openSessionRequest.id);
+    if (!target) return;
+    setView('registros');
+    openEdit(target);
+  }, [openSessionRequest, sessions]);
+
   const saveEdit = () => {
     if (!editingSession || !editTitle.trim()) return;
     updateSession(editingSession.id, {
       title: editTitle.trim(),
       note: editNotes.trim(),
       rating: editRating,
+      reviewedAt: Date.now(),
     });
     closeEdit();
   };
@@ -162,6 +174,11 @@ export default function Diary({ navigate }) {
 
       {view === 'registros' && (
         <div className="diary-workspace-content" id="diary-registros">
+          <CareerPlanCard
+            setEntries={setDiaryEntries}
+            setPlanItems={setPlanItems}
+            onNotice={onNotice}
+          />
           <DiaryNotes
             entries={diaryEntries}
             setEntries={setDiaryEntries}
@@ -224,6 +241,7 @@ export default function Diary({ navigate }) {
                   categoryColor={categoryColors[session.category]}
                   onEdit={openEdit}
                   onDelete={confirmDelete}
+                  onReview={(sessionId) => updateSession(sessionId, { reviewedAt: Date.now() })}
                 />
               ))}
             </div>

@@ -3,6 +3,59 @@ export const localDate = (date = new Date()) => {
   return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 };
 
+export const shiftDate = (dateString, days) => {
+  const date = new Date(`${dateString}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  return localDate(date);
+};
+
+const newId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+
+export function normalizeTags(tags) {
+  const list = Array.isArray(tags) ? tags : [];
+  return [...new Set(list
+    .map((tag) => String(tag || '').trim().replace(/^#/, '').toLocaleLowerCase('pt-BR'))
+    .filter((tag) => /^[\p{L}\p{N}_-]{1,30}$/u.test(tag)))].slice(0, 10);
+}
+
+export function normalizeSubtasks(subtasks) {
+  return (Array.isArray(subtasks) ? subtasks : [])
+    .map((subtask) => ({
+      id: subtask?.id || newId(),
+      title: String(subtask?.title || '').trim().slice(0, 120),
+      done: Boolean(subtask?.done),
+    }))
+    .filter((subtask) => subtask.title)
+    .slice(0, 30);
+}
+
+export const subtaskProgress = (item) => {
+  const list = Array.isArray(item?.subtasks) ? item.subtasks : [];
+  return { done: list.filter((subtask) => subtask.done).length, total: list.length };
+};
+
+export const addSubtask = (item, title) => ({
+  ...item, subtasks: normalizeSubtasks([...(item.subtasks || []), { title }]),
+});
+export const toggleSubtask = (item, id) => ({
+  ...item,
+  subtasks: (item.subtasks || []).map((subtask) => (subtask.id === id ? { ...subtask, done: !subtask.done } : subtask)),
+});
+export const removeSubtask = (item, id) => ({
+  ...item, subtasks: (item.subtasks || []).filter((subtask) => subtask.id !== id),
+});
+
+export const REPEAT_OPTIONS = ['diaria', 'semanal', 'mensal'];
+export const DEFAULT_CAPACITY = 120;
+
+export const normalizeCapacity = (value) => {
+  const number = Math.round(Number(value));
+  if (!Number.isFinite(number)) return DEFAULT_CAPACITY;
+  return Math.min(720, Math.max(30, number));
+};
+
+export const isOverdue = (item, today = localDate()) => Boolean(item?.date) && !item.completed && item.date < today;
+
 export function createPlanItem(input) {
   const title = String(input.title || '').trim();
   const notes = String(input.notes || '').trim();
@@ -15,7 +68,8 @@ export function createPlanItem(input) {
   if (notes.length > 2000) {
     throw new Error('As notas devem ter até 2000 caracteres');
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || localDate(`${date}T12:00:00`) !== date) {
+  const undated = input.date === '';
+  if (!undated && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || localDate(`${date}T12:00:00`) !== date)) {
     throw new Error('Data inválida');
   }
   if (!Number.isInteger(targetMinutes) || targetMinutes < 1 || targetMinutes > 480) {
@@ -25,8 +79,20 @@ export function createPlanItem(input) {
     throw new Error('Prioridade inválida');
   }
 
+  if (input.repeat && !REPEAT_OPTIONS.includes(input.repeat)) {
+    throw new Error('Repetição inválida');
+  }
+  if (input.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime)) {
+    throw new Error('Horário inválido');
+  }
+  const startTime = !undated && input.startTime ? input.startTime : null;
+  const tags = normalizeTags(input.tags);
+  const subtasks = normalizeSubtasks(input.subtasks);
+  const repeat = !undated && input.repeat ? input.repeat : null;
+  const deckId = input.deckId ? String(input.deckId) : null;
+
   return {
-    id: input.id || (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`),
+    id: input.id || newId(),
     title,
     notes,
     date,
@@ -34,7 +100,80 @@ export function createPlanItem(input) {
     priority: input.priority,
     completed: Boolean(input.completed),
     createdAt: input.createdAt || Date.now(),
+    ...(tags.length ? { tags } : {}),
+    ...(subtasks.length ? { subtasks } : {}),
+    ...(Number.isFinite(input.completedAt) && input.completed ? { completedAt: input.completedAt } : {}),
+    ...(repeat ? { repeat } : {}),
+    ...(deckId ? { deckId } : {}),
+    ...(startTime ? { startTime } : {}),
   };
+}
+
+export function nextOccurrenceDate(date, repeat) {
+  if (!date || !REPEAT_OPTIONS.includes(repeat)) return null;
+  if (repeat === 'diaria') return shiftDate(date, 1);
+  if (repeat === 'semanal') return shiftDate(date, 7);
+  const [year, month, day] = date.split('-').map(Number);
+  const last = new Date(year, month + 1, 0).getDate();
+  return localDate(new Date(year, month, Math.min(day, last), 12));
+}
+
+export function setCompleted(items, matches, completed) {
+  const result = [];
+  (Array.isArray(items) ? items : []).forEach((item) => {
+    if (!matches(item) || Boolean(item.completed) === completed) {
+      result.push(item);
+      return;
+    }
+    result.push({ ...item, completed, ...(completed ? { completedAt: Date.now() } : { completedAt: undefined }) });
+    if (completed && item.repeat) {
+      const date = nextOccurrenceDate(item.date, item.repeat);
+      if (date) {
+        result.push({
+          ...item,
+          id: newId(),
+          date,
+          completed: false,
+          completedAt: undefined,
+          createdAt: Date.now(),
+          subtasks: item.subtasks?.map((subtask) => ({ ...subtask, id: newId(), done: false })),
+        });
+      }
+    }
+  });
+  return result;
+}
+
+export const toggleCompleted = (items, id) => {
+  const target = (Array.isArray(items) ? items : []).find((item) => item.id === id);
+  return setCompleted(items, (item) => item.id === id, !target?.completed);
+};
+
+export const moveToDate = (item, date) => createPlanItem({ ...item, date });
+
+export function postponeDate(kind, today = localDate()) {
+  return shiftDate(today, kind === 'semana' ? 7 : 1);
+}
+
+export function weekStrip(items, dateString) {
+  return weekDates(dateString).map((date) => ({ date, count: dayLoad(items, date).count }));
+}
+
+export function monthCounts(items, year) {
+  const counts = Array(12).fill(0);
+  (Array.isArray(items) ? items : []).forEach((item) => {
+    if (!item.completed && item.date?.startsWith(`${year}-`)) counts[Number(item.date.slice(5, 7)) - 1] += 1;
+  });
+  return counts;
+}
+
+export function exportPlanCsv(items) {
+  const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+  const rows = (Array.isArray(items) ? items : []).map((item) => [
+    item.title, item.date || '', item.targetMinutes, item.priority, item.completed ? 'concluída' : 'pendente',
+    (item.tags || []).join(' '), item.repeat || '', item.notes || '',
+  ].map(quote).join(','));
+  return [['título', 'data', 'minutos', 'prioridade', 'status', 'etiquetas', 'repetição', 'notas'].map(quote).join(','), ...rows].join('\n');
 }
 
 export function planProgress(item, sessions) {
@@ -62,6 +201,103 @@ export function weekDates(dateString) {
   });
 }
 
+export function monthDates(dateString) {
+  const [year, month] = dateString.split('-').map(Number);
+  const total = new Date(year, month, 0).getDate();
+  return Array.from({ length: total }, (_, index) => `${year}-${String(month).padStart(2, '0')}-${String(index + 1).padStart(2, '0')}`);
+}
+
+export function monthGrid(dateString) {
+  const days = monthDates(dateString);
+  const start = weekDates(days[0])[0];
+  const end = weekDates(days[days.length - 1])[6];
+  const cells = [];
+  for (let day = start; day <= end; day = shiftDate(day, 1)) cells.push(day);
+  return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7));
+}
+
+export function periodDates(period, dateString) {
+  if (period === 'semana') return weekDates(dateString);
+  if (period === 'mes') return monthDates(dateString);
+  return [dateString];
+}
+
+export function dayLoad(items, date, capacity = 120) {
+  const pending = (Array.isArray(items) ? items : []).filter((item) => item.date === date && !item.completed);
+  const minutes = pending.reduce((sum, item) => sum + Number(item.targetMinutes || 0), 0);
+  return { count: pending.length, minutes, capacity, full: minutes > capacity };
+}
+
+export function groupPlanItems(items, today = localDate()) {
+  const rank = { alta: 0, media: 1, baixa: 2 };
+  const pending = (Array.isArray(items) ? items : []).filter((item) => !item.completed);
+  const sorted = [...pending].sort((a, b) => a.date.localeCompare(b.date)
+    || (rank[a.priority] ?? 9) - (rank[b.priority] ?? 9));
+  return {
+    overdue: sorted.filter((item) => isOverdue(item, today)),
+    today: sorted.filter((item) => item.date === today),
+    upcoming: sorted.filter((item) => item.date > today),
+    undated: sorted.filter((item) => !item.date),
+  };
+}
+
+const WEEKDAYS = {
+  dom: 0, domingo: 0, seg: 1, segunda: 1, ter: 2, terca: 2, qua: 3, quarta: 3,
+  qui: 4, quinta: 4, sex: 5, sexta: 5, sab: 6, sabado: 6,
+};
+
+export function parseQuickTask(text, today = localDate()) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const kept = [];
+  const found = {
+    date: null, duration: null, priority: null, tags: [],
+  };
+  let date = today;
+  let targetMinutes = 25;
+  let priority = 'media';
+  const fold = (word) => normalizePlanText(word);
+
+  words.forEach((word) => {
+    const key = fold(word);
+    let match;
+    if (/^#[\p{L}\p{N}_-]+$/u.test(word)) {
+      found.tags.push(word.slice(1).toLocaleLowerCase('pt-BR'));
+    } else if (word === '!' || word === '!!') {
+      priority = word === '!!' ? 'alta' : 'media';
+      found.priority = priority;
+    } else if ((match = key.match(/^(\d{1,3})(m|min|h)$/))) {
+      const minutes = Number(match[1]) * (match[2] === 'h' ? 60 : 1);
+      if (minutes >= 1 && minutes <= 480) {
+        targetMinutes = minutes;
+        found.duration = minutes;
+      } else kept.push(word);
+    } else if (key === 'hoje') {
+      date = today;
+      found.date = date;
+    } else if (key === 'amanha') {
+      date = shiftDate(today, 1);
+      found.date = date;
+    } else if (key in WEEKDAYS) {
+      const current = new Date(`${today}T12:00:00`).getDay();
+      date = shiftDate(today, ((WEEKDAYS[key] - current + 6) % 7) + 1);
+      found.date = date;
+    } else if ((match = key.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/))) {
+      const year = match[3] || today.slice(0, 4);
+      let candidate = `${year}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+      if (localDate(`${candidate}T12:00:00`) !== candidate) kept.push(word);
+      else {
+        if (!match[3] && candidate < today) candidate = `${Number(year) + 1}${candidate.slice(4)}`;
+        date = candidate;
+        found.date = date;
+      }
+    } else kept.push(word);
+  });
+
+  return {
+    title: kept.join(' '), date, targetMinutes, priority, tags: normalizeTags(found.tags), found,
+  };
+}
+
 function normalizePlanText(value) {
   return String(value || '')
     .normalize('NFD')
@@ -70,9 +306,9 @@ function normalizePlanText(value) {
 }
 
 export function applyFilters(tasks, filters = {}) {
-  const period = filters.period === 'semana' ? 'semana' : 'dia';
+  const period = ['semana', 'mes', 'todos'].includes(filters.period) ? filters.period : 'dia';
   const date = filters.date || localDate();
-  const days = period === 'semana' ? weekDates(date) : [date];
+  const days = periodDates(period, date);
   const status = filters.status || 'pendentes';
   const priorities = Array.isArray(filters.priority) ? filters.priority : [];
   const query = normalizePlanText(filters.q);
@@ -84,7 +320,8 @@ export function applyFilters(tasks, filters = {}) {
   return (Array.isArray(tasks) ? tasks : [])
     .map((task, index) => ({ task, index }))
     .filter(({ task }) => {
-      if (!days.includes(task.date)) return false;
+      // busca ignora o período e procura em todas as datas
+      if (!query && period !== 'todos' && !days.includes(task.date)) return false;
       if (
         status === 'vinculadas'
         && !(Array.isArray(filters.linkedIds)
@@ -96,7 +333,10 @@ export function applyFilters(tasks, filters = {}) {
       if (priorities.length && !priorities.includes(task.priority)) return false;
       if (maxMinutes !== null && Number(task.targetMinutes) > maxMinutes) return false;
       if (query) {
-        const searchable = normalizePlanText(`${task.title} ${task.notes || ''}`);
+        const searchable = normalizePlanText([
+          task.title, task.notes || '', (task.tags || []).join(' '),
+          (task.subtasks || []).map((subtask) => subtask.title).join(' '),
+        ].join(' '));
         if (!searchable.includes(query)) return false;
       }
       return true;
@@ -128,7 +368,7 @@ export function filterAndSortPlan(
     if (priority !== 'all' && item.priority !== priority) return false;
     if (status === 'completed') return Boolean(item.completed);
     if (status === 'pending') return !item.completed;
-    if (status === 'overdue') return !item.completed && item.date < today;
+    if (status === 'overdue') return isOverdue(item, today);
     return true;
   });
 
@@ -149,7 +389,7 @@ export function summarizePlan(items, sessions, today = localDate()) {
   return {
     pending: items.filter((item) => !item.completed).length,
     completed: items.filter((item) => item.completed).length,
-    overdue: items.filter((item) => !item.completed && item.date < today).length,
+    overdue: items.filter((item) => isOverdue(item, today)).length,
     recordedMinutes: Math.floor(items.reduce(
       (sum, item) => sum + planProgress(item, sessions).seconds,
       0,

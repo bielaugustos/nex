@@ -6,9 +6,7 @@ import {
 } from '@phosphor-icons/react';
 import FocusPlanner from '../components/FocusPlanner.jsx';
 import PlanningToggle from '../components/PlanningToggle.jsx';
-import ModeSelector from '../components/ModeSelector';
 import RadialFocusTimer from '../components/RadialFocusTimer';
-import GoalSelector from '../components/GoalSelector';
 import Modal from '../components/Modal';
 import FinishSessionDialog from '../components/FinishSessionDialog';
 import NewFocusModal from '../components/NewFocusModal';
@@ -20,6 +18,8 @@ import CycleHistorySummary from '../components/CycleHistorySummary';
 import CycleStepper from '../components/CycleStepper';
 import CycleRoutineDialog from '../components/CycleRoutineDialog';
 import FocusPagination from '../components/FocusPagination.jsx';
+import FocusHome from '../components/FocusHome.jsx';
+import FocusLinks from '../components/FocusLinks.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
@@ -75,7 +75,7 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
   );
 }
 
-export default function Focus({ onNotice, openPlanningRequest = 0 }) {
+export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
   const {
     sessions,
     saveSession,
@@ -108,6 +108,8 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [selectedPlanIds, setSelectedPlanIds] = useState([]);
+  const [pendingPlanStart, setPendingPlanStart] = useState(null);
+  const [askCompleteId, setAskCompleteId] = useState(null);
   const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
   const timerFocusRef = useRef(null);
@@ -364,6 +366,19 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
     }
   };
 
+  const startPlanTask = (item) => {
+    if (isSessionActive || isBreak) return;
+    setSelectedPlanIds([item.id]);
+    setFocusTimerDuration(Math.max(1, Number(item.targetMinutes) || 25) * 60);
+    setPendingPlanStart(item.id);
+  };
+
+  useEffect(() => {
+    if (!pendingPlanStart || !selectedPlanIds.includes(pendingPlanStart)) return;
+    setPendingPlanStart(null);
+    handleToggle();
+  }, [pendingPlanStart, selectedPlanIds]);
+
   const openFinishDialog = () => {
     if (isBreak) {
       endBreak();
@@ -527,6 +542,7 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
       planItemId: selection?.planItemId || null,
     });
     saveSession(onboardingActive && welcomeSelection ? { ...session, onboarding: true } : session);
+    if (selection?.planItemId && actualSeconds > 0) setAskCompleteId(selection.planItemId);
     if (onboardingActive && welcomeSelection) {
       setWelcome({ status: 'done' });
       setNewFocusPresentation('drawer');
@@ -680,6 +696,35 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
         />
       </div>
 
+      <FocusHome
+        active={isSessionActive || isBreak}
+        sessions={sessions}
+        modes={allModes.filter((item) => item !== 'Novo')}
+        mode={activeMode}
+        durations={durations}
+        title={sessionTitle}
+        onTitleChange={setSessionTitle}
+        onModeChange={handleModeChange}
+        onNewMode={() => setModal('new-focus')}
+        onStart={handleToggle}
+        onReview={navigate ? () => navigate('Notas') : undefined}
+        onOpenSession={navigate ? (sessionId) => navigate('Notas', { openSessionId: sessionId }) : undefined}
+        goals={allGoals}
+        activeGoal={activeGoal}
+        onSelectGoal={(nextGoal) => {
+          setGoal(nextGoal);
+          setLastFocusSelection((current) => ({ ...current, goal: nextGoal }));
+        }}
+        onNewGoal={() => setModal('new-goal')}
+        onManageModes={() => {
+          setFocusSettingsSaved(false);
+          setModal('focus-settings');
+        }}
+        onManageGoals={() => {
+          setGoalSettingsSaved(false);
+          setModal('goal-settings');
+        }}
+      >
       <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}`} aria-label="Iniciar foco e histórico">
         <div className="focus-start-row">
           <button
@@ -753,6 +798,9 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
           <span /><span /><span /><span /><span /><span />
         </div>
       </section>
+      </FocusHome>
+
+      {!isBreak && <FocusLinks activeGoal={activeGoal} navigate={navigate} />}
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
@@ -963,38 +1011,6 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
         className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
         aria-hidden={isSessionActive}
       >
-        <div className="focus-modes">
-          <ModeSelector
-            modes={allModes}
-            mode={activeMode}
-            onModeChange={handleModeChange}
-            onNewMode={() => setModal('new-focus')}
-            onManageModes={() => {
-              setFocusSettingsSaved(false);
-              setModal('focus-settings');
-            }}
-            modeColors={colors}
-            modeIcons={icons}
-            durations={durations}
-          />
-        </div>
-
-        <GoalSelector
-          goals={allGoals}
-          goal={activeGoal}
-          onSelect={(nextGoal) => {
-            setGoal(nextGoal);
-            if (nextGoal) {
-              setLastFocusSelection((current) => ({ ...current, goal: nextGoal }));
-            }
-          }}
-          onNewGoal={() => setModal('new-goal')}
-          onManageGoals={() => {
-            setGoalSettingsSaved(false);
-            setModal('goal-settings');
-          }}
-        />
-
         {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
           <button
             ref={plannedBreakRef}
@@ -1017,6 +1033,7 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
           </button>
         )}
 
+        <h2 className="focus-home-section-title" hidden={isSessionActive}>atalhos</h2>
         <div className="focus-feature-cards" aria-label="Recursos de foco">
           <article className="focus-feature-card">
             <span>ciclos</span>
@@ -1073,6 +1090,10 @@ export default function Focus({ onNotice, openPlanningRequest = 0 }) {
             selectedIds={selectedPlanIds}
             setSelectedIds={setSelectedPlanIds}
             disabled={isSessionActive || isBreak}
+            onStart={startPlanTask}
+            navigate={navigate}
+            askCompleteId={askCompleteId}
+            onResolveAsk={() => setAskCompleteId(null)}
           />
         </div>
 

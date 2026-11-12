@@ -8,12 +8,15 @@ import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
 import FlashcardStudy from '../components/FlashcardStudy.jsx';
+import ExplorationGuide from '../components/ExplorationGuide.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
-export default function Habits() {
+export default function Habits({
+  studyRequest = null, onStudyConsumed, navigate, onNotice,
+}) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
   } = useNexo();
@@ -32,7 +35,10 @@ export default function Habits() {
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const [rulesEnabled, setRulesEnabled] = useState(false);
-  const [flashcardsEnabled, setFlashcardsEnabled] = useState(false);
+  const [flashcardsEnabled, setFlashcardsEnabled] = useState(Boolean(studyRequest));
+  useEffect(() => {
+    if (studyRequest) onStudyConsumed?.();
+  }, []);
 
   useEffect(() => {
     const defaultDeckId = 'default';
@@ -269,8 +275,20 @@ export default function Habits() {
           setCards={setFlashcards}
           decks={flashcardDecks}
           setDecks={setFlashcardDecks}
+          studyRequest={studyRequest}
         />
       </div>
+      <ExplorationGuide
+        cards={flashcards}
+        setCards={setFlashcards}
+        decks={flashcardDecks}
+        setDecks={setFlashcardDecks}
+        onNotice={onNotice || setNotice}
+        onStudy={(deckId) => {
+          setFlashcardsEnabled(true);
+          navigate?.('Regras', { studyDeck: deckId });
+        }}
+      />
 
       <Modal
         open={modal === 'rule'}

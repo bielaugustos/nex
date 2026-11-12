@@ -1,5 +1,6 @@
 import React from 'react';
 import { PencilSimple, Star, Trash } from '@phosphor-icons/react';
+import { isSessionUnreviewed } from '../lib/focusHome.js';
 
 function formatDate(timestamp) {
   return new Date(timestamp).toLocaleDateString('pt-BR', {
@@ -14,7 +15,7 @@ function formatDuration(session) {
   return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
 }
 
-export default function SessionEntry({ session, categoryColor, onEdit, onDelete }) {
+export default function SessionEntry({ session, categoryColor, onEdit, onDelete, onReview }) {
   const numericRating = Number(session.rating);
   const rating = Number.isInteger(numericRating) && numericRating >= 1 && numericRating <= 5
     ? numericRating
@@ -52,6 +53,16 @@ export default function SessionEntry({ session, categoryColor, onEdit, onDelete 
         <span>Concluída · {formatDuration(session)}</span>
         <span>{formatDate(session.timestamp)}</span>
       </div>
+      {onReview && isSessionUnreviewed(session) && (
+        <button
+          className="entry-review-button"
+          type="button"
+          onClick={() => onReview(session.id)}
+          aria-label={`Marcar ${session.title} como revisada`}
+        >
+          marcar como revisada
+        </button>
+      )}
     </div>
   );
 }

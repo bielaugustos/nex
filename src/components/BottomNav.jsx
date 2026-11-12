@@ -1,11 +1,12 @@
 import React from 'react';
-import { Target, SlidersHorizontal, NotePencil, Briefcase } from '@phosphor-icons/react';
+import { Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple } from '@phosphor-icons/react';
 
 export const tabs = [
   { name: 'Foco', icon: Target },
   { name: 'Regras', icon: SlidersHorizontal },
   { name: 'Notas', icon: NotePencil },
   { name: 'Vagas', icon: Briefcase },
+  { name: 'Links', icon: LinkSimple },
 ];
 
 export default function BottomNav({ tab, setTab }) {

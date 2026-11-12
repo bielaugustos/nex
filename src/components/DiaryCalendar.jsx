@@ -1,156 +1,13 @@
 import React from 'react';
 import { PencilSimple, Trash } from '@phosphor-icons/react';
-import { daysWithActivity, localDayKey, monthDays, timelineForDay } from '../lib/diaryTimeline.js';
+import { daysWithActivity, formatClock, localDayKey, monthDays, timelineBlocksForDay, timelineForDay } from '../lib/diaryTimeline.js';
+import { createPlanItem } from '../models/plan.js';
+import DiaryTimelineGrid from './DiaryTimelineGrid.jsx';
 import { useStored } from '../hooks/useStored.js';
 import DateStepper from './DateStepper.jsx';
 import '../styles/diaryCalendar.css';
 
 const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-
-function VisualTimeline({
-  events,
-  entries,
-  onSelectNote,
-  timelineHours,
-  timelineStartHour,
-  timelineEndHour,
-  timelineMinutes,
-  timelineWidth,
-  timelineRef,
-  restoreKey,
-  timelineScrollPosition,
-  onTimelineScroll,
-  currentMinutes,
-  currentTimeTop,
-  visibleTimelineMinutes,
-  visibleTimelineTime,
-  isToday,
-  setDraggedTimelineMinutes,
-  updateDraggedTimeline,
-}) {
-  const timelineGridRef = React.useRef(null);
-
-  React.useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const grid = timelineGridRef.current;
-      if (!grid) return;
-      grid.scrollTop = timelineScrollPosition?.top ?? 0;
-      grid.scrollLeft = timelineScrollPosition?.left ?? 0;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [restoreKey, timelineScrollPosition?.top, timelineScrollPosition?.left]);
-
-  if (!events.length) return null;
-
-  return (
-    <section
-      ref={timelineRef}
-      tabIndex={-1}
-      className="diary-calendar-visual-timeline"
-      data-event-count={events.length}
-      aria-label="Linha do tempo do dia"
-    >
-      <h5 style={{ marginLeft: '50px' }}>linha do tempo</h5>
-      <div
-        ref={timelineGridRef}
-        className="diary-calendar-visual-timeline-grid"
-        onScroll={(event) => {
-          onTimelineScroll?.({
-            top: event.currentTarget.scrollTop,
-            left: event.currentTarget.scrollLeft,
-          });
-        }}
-      >
-        <div className="diary-calendar-visual-timeline-hours" aria-hidden="true">
-          {timelineHours.map((hour) => (
-            <span key={hour} style={{ top: `${((hour - timelineStartHour) / (timelineEndHour - timelineStartHour)) * 100}%` }}>
-              {String(hour).padStart(2, '0')}:00
-            </span>
-          ))}
-        </div>
-        <div
-          className="diary-calendar-visual-timeline-track"
-          style={{ width: `max(100%, ${timelineWidth}px)` }}
-        >
-          {timelineHours.map((hour) => (
-            <span
-              className="diary-calendar-visual-timeline-line"
-              key={`line-${hour}`}
-              style={{ top: `${((hour - timelineStartHour) / (timelineEndHour - timelineStartHour)) * 100}%` }}
-              aria-hidden="true"
-            />
-          ))}
-          {events.map(({ item, lane, top }) => (
-            <article
-              className={`diary-calendar-visual-event${item.type === 'session' ? ' is-session' : ''}`}
-              key={`visual-${item.id}`}
-              style={{ top, '--timeline-lane': lane }}
-              onClick={() => {
-                if (item.type === 'note') {
-                  onSelectNote?.(entries.find((entry) => entry.id === item.entryId));
-                }
-              }}
-              onKeyDown={(event) => {
-                if (item.type !== 'note' || (event.key !== 'Enter' && event.key !== ' ')) return;
-                event.preventDefault();
-                onSelectNote?.(entries.find((entry) => entry.id === item.entryId));
-              }}
-              role={item.type === 'note' ? 'button' : undefined}
-              tabIndex={item.type === 'note' ? 0 : undefined}
-            >
-              <span className="diary-calendar-visual-event-type">
-                {item.type === 'session' ? 'foco' : 'anotação'}
-              </span>
-              <strong>{item.title}</strong>
-              {item.detail && <p>{item.detail}</p>}
-            </article>
-          ))}
-          {isToday && (
-            <span
-              className="diary-calendar-visual-now"
-              style={{ top: currentTimeTop }}
-              role="slider"
-              tabIndex={0}
-              aria-label="Mover horário atual"
-              aria-valuemin={timelineStartHour * 60}
-              aria-valuemax={timelineEndHour * 60}
-              aria-valuenow={timelineStartHour * 60 + visibleTimelineMinutes}
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                updateDraggedTimeline(event);
-              }}
-              onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  updateDraggedTimeline(event);
-                }
-              }}
-              onPointerUp={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-                }
-              }}
-              onPointerCancel={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-                }
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-                event.preventDefault();
-                const delta = event.key === 'ArrowUp' ? -15 : 15;
-                setDraggedTimelineMinutes((previous) => (
-                  Math.max(0, Math.min(timelineMinutes, (previous ?? currentMinutes) + delta))
-                ));
-              }}
-            >
-              <b>{visibleTimelineTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b>
-            </span>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function DiaryCalendar({
   sessions,
@@ -166,64 +23,45 @@ export default function DiaryCalendar({
     const date = new Date();
     return new Date(date.getFullYear(), date.getMonth(), 1);
   });
-  const [draggedTimelineMinutes, setDraggedTimelineMinutes] = React.useState(null);
-  const [timelineScrollPositions, setTimelineScrollPositions] = useStored('diary-timeline-scroll', {});
-  const timelineScrollSaveRef = React.useRef(null);
+  const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [nowMs, setNowMs] = React.useState(() => Date.now());
   const year = month.getFullYear();
   const index = month.getMonth();
   const dates = monthDays(year, index);
   const offset = new Date(year, index, 1).getDay();
   const active = daysWithActivity(sessions, entries);
   const events = timelineForDay(sessions, entries, selected);
-  const timelineStartHour = 6;
-  const timelineEndHour = 22;
-  const timelineHours = Array.from(
-    { length: timelineEndHour - timelineStartHour + 1 },
-    (_, hourIndex) => timelineStartHour + hourIndex,
+  const isToday = selected === localDayKey(nowMs);
+  const blocks = React.useMemo(
+    () => timelineBlocksForDay({ sessions, entries, planItems: Array.isArray(planItems) ? planItems : [], day: selected, now: nowMs }),
+    [sessions, entries, planItems, selected, nowMs],
   );
-  const timelineMinutes = (timelineEndHour - timelineStartHour) * 60;
-  const timelineEvents = [...events].reverse().map((item, lane) => {
-    const date = new Date(item.timestamp);
-    const minutes = (date.getHours() - timelineStartHour) * 60 + date.getMinutes();
-    const offset = Math.max(0, Math.min(timelineMinutes, minutes));
-    return {
-      item,
-      lane,
-      top: `${(offset / timelineMinutes) * 100}%`,
-    };
-  });
-  const timelineWidth = Math.max(560, timelineEvents.length * 220 + 24);
-  const now = new Date();
-  const isToday = selected === localDayKey(now);
-  const currentMinutes = (now.getHours() - timelineStartHour) * 60 + now.getMinutes();
-  const visibleTimelineMinutes = draggedTimelineMinutes ?? currentMinutes;
-  const currentTimeTop = `${(Math.max(0, Math.min(timelineMinutes, visibleTimelineMinutes)) / timelineMinutes) * 100}%`;
-  const visibleTimelineTime = new Date(2000, 0, 1, timelineStartHour, 0);
-  visibleTimelineTime.setMinutes(visibleTimelineMinutes);
-  const saveTimelineScroll = React.useCallback((position) => {
-    window.clearTimeout(timelineScrollSaveRef.current);
-    timelineScrollSaveRef.current = window.setTimeout(() => {
-      setTimelineScrollPositions((previous) => {
-        const current = previous[selected];
-        if (current?.top === position.top && current?.left === position.left) return previous;
-        return { ...previous, [selected]: position };
-      });
-    }, 120);
-  }, [selected, setTimelineScrollPositions]);
-  React.useEffect(() => () => {
-    window.clearTimeout(timelineScrollSaveRef.current);
-  }, []);
-  const updateDraggedTimeline = (event) => {
-    const track = event.currentTarget.parentElement;
-    if (!track) return;
-    const bounds = track.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-    setDraggedTimelineMinutes(Math.round(ratio * timelineMinutes));
-  };
+  // Relógio alinhado ao minuto, sem redesenhar a cada segundo.
+  React.useEffect(() => {
+    const delay = 60000 - (Date.now() % 60000) + 50;
+    const timer = window.setTimeout(() => setNowMs(Date.now()), delay);
+    return () => window.clearTimeout(timer);
+  }, [nowMs]);
+  const updatePlan = React.useCallback((id, patch) => {
+    setPlanItems((previous) => (Array.isArray(previous) ? previous : []).map((item) => {
+      if (item.id !== id) return item;
+      try {
+        return createPlanItem({ ...item, ...patch });
+      } catch {
+        return item;
+      }
+    }));
+  }, [setPlanItems]);
+  const createBlock = React.useCallback((startMinutes) => {
+    const item = createPlanItem({
+      title: 'novo bloco', date: selected, startTime: formatClock(Math.min(startMinutes, 1435)),
+      targetMinutes: 25, priority: 'media',
+    });
+    setPlanItems((previous) => [...(Array.isArray(previous) ? previous : []), item]);
+  }, [selected, setPlanItems]);
   const changeDate = (value) => {
     if (!value) return;
     setSelected(value);
-    setDraggedTimelineMinutes(null);
     const date = new Date(`${value}T12:00:00`);
     setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
   };
@@ -235,27 +73,24 @@ export default function DiaryCalendar({
 
   return (
     <section ref={sectionRef} className="diary-calendar" aria-label="Calendário e linha do tempo">
-      <VisualTimeline
-        events={timelineEvents}
-        entries={entries}
-        onSelectNote={onSelectNote}
-        timelineHours={timelineHours}
-        timelineStartHour={timelineStartHour}
-        timelineEndHour={timelineEndHour}
-        timelineMinutes={timelineMinutes}
-        timelineWidth={timelineWidth}
-        timelineRef={timelineRef}
-        restoreKey={selected}
-        timelineScrollPosition={timelineScrollPositions[selected]}
-        onTimelineScroll={saveTimelineScroll}
-        currentMinutes={currentMinutes}
-        currentTimeTop={currentTimeTop}
-        visibleTimelineMinutes={visibleTimelineMinutes}
-        visibleTimelineTime={visibleTimelineTime}
-        isToday={isToday}
-        setDraggedTimelineMinutes={setDraggedTimelineMinutes}
-        updateDraggedTimeline={updateDraggedTimeline}
-      />
+      <section
+        ref={timelineRef}
+        tabIndex={-1}
+        className="diary-calendar-visual-timeline"
+        aria-label="Linha do tempo do dia"
+      >
+        <h5>linha do tempo</h5>
+        <DiaryTimelineGrid
+          blocks={blocks}
+          day={selected}
+          isToday={isToday}
+          nowMs={nowMs}
+          onCreate={createBlock}
+          onUpdatePlan={updatePlan}
+          onRemovePlan={(id) => updatePlan(id, { startTime: null })}
+          onSelectNote={(entryId) => onSelectNote?.(entries.find((entry) => entry.id === entryId))}
+        />
+      </section>
       <div className="diary-calendar-header">
         <div>
           <h3>calendário</h3>
@@ -282,7 +117,6 @@ export default function DiaryCalendar({
             })}
             onClick={() => {
               setSelected(day);
-              setDraggedTimelineMinutes(null);
             }}
           >
             {Number(day.slice(-2))}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowsClockwise, BookmarkSimple, CaretDown, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
+  ArrowsClockwise, BookmarkSimple, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
   DotsThree, Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
 } from '@phosphor-icons/react';
 import JobSearch from '../components/JobSearch';
@@ -11,8 +11,9 @@ import { useStored } from '../hooks/useStored';
 import {
   archiveJob, createJob, editJob, filterJobs, isManualJob, isCommunityVisible, isTrackableJob, setCommunityVisibility, JOB_CATEGORIES, JOB_STATUSES,
   normalizeProfessionalProfile,
-  careerJourney, canAccessJobPortal, resumeRequirements,
+  careerJourney, canAccessJobPortal, resumeRequirements, generateCareerSummary,
 } from '../lib/jobRecords.js';
+import { careerShortcut } from '../lib/careerModules.js';
 import CommunityTracking34_99 from '../components/CommunityTracking34_99.jsx';
 import JobCompatibility from '../components/JobCompatibility.jsx';
 import { pipelineCounts } from '../lib/applicationTracking.js';
@@ -99,7 +100,7 @@ import { trackingCards35_00 } from '../lib/trackingView35_00.mjs';
 import '../styles/jobPortal.css';
 // NEXO_34_14_UNIFIED
 
-export default function Jobs() {
+export default function Jobs({ navigate }) {
   const { jobs, setJobs, setNotice } = useNexo();
   const [professionalProfile, setProfessionalProfile] = useStored(
     'professional-profile',
@@ -228,6 +229,7 @@ export default function Jobs() {
     () => normalizeProfessionalProfile(professionalProfile),
     [professionalProfile],
   );
+  const shortcut = React.useMemo(() => careerShortcut(professionalProfile), [professionalProfile]);
   const allCommunityJobs34_14 = React.useMemo(() => {
     const classified = publicPosts34_14.map((post) => ({ ...post, category: inferPublicCategory34_15(post) }));
     const asCards = classified.map((post) => ({
@@ -633,6 +635,16 @@ export default function Jobs() {
           });
         }}
       />
+      {shortcut && (
+        <button
+          type="button"
+          className="nexo-career-shortcut"
+          onClick={() => navigate?.(shortcut.tab)}
+        >
+          <span>{shortcut.label}</span>
+          <CaretRight size={16} weight="bold" aria-hidden="true" />
+        </button>
+      )}
       <ProfessionalProfileCloud34_93
         profile={professionalProfile}
         onRestore={setProfessionalProfile}
@@ -737,7 +749,7 @@ export default function Jobs() {
         <section className="nexo-professional-profile nexo-career-agent nexo-exploration-journey" aria-label="Exploração profissional">
           <h3>Descubra possibilidades</h3>
           <p>Explore interesses e experiências curtas antes de decidir procurar vagas.</p>
-          <p className="nexo-journey-objective">{profile.summary || 'Seu resumo de exploração aparecerá aqui após o onboarding.'}</p>
+          <p className="nexo-journey-objective">{profile.summary || generateCareerSummary(profile)}</p>
           <div className="nexo-journey-facts">
             {[
               ['interest', 'Interesse'], ['preference', 'Como explorar'], ['nextAction', 'Próximo experimento'],
