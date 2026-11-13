@@ -29,9 +29,6 @@ import { useNexo } from '../store/NexoContext.jsx';
 
 const defaultGoals = [
   { name: 'Fundação', color: '#f97316' },
-  { name: 'Escrita', color: '#ec4899' },
-  { name: 'Estudo', color: '#3b82f6' },
-  { name: 'Programação', color: '#8b5cf6' },
 ];
 const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 
@@ -75,7 +72,7 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
 }
 
 export default function Focus({
-  onNotice, navigate, openPlanningRequest = 0, addRequest = null,
+  onNotice, navigate, openPlanningRequest = 0, addRequest = null, onOnboardingChange,
 }) {
   const {
     sessions,
@@ -134,6 +131,7 @@ export default function Focus({
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
   const [voiceInputMode, setVoiceInputMode] = useState(false);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
+  useEffect(() => { onOnboardingChange?.(onboardingActive); }, [onboardingActive, onOnboardingChange]);
   const welcomeSelection = focusTimer.selection?.onboarding === true;
   const [sessionTitle, setSessionTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -358,7 +356,9 @@ export default function Focus({
     }
   };
 
-  const handleToggle = () => {
+  const handleToggle = (override) => {
+    const targetGoal = typeof override?.category === 'string' ? override.category : goal;
+    const targetGoalColor = override?.color || sessionGoalColor;
     if (isBreak) {
       if (focusTimer.running) pauseFocusTimer();
       else startFocusTimer();
@@ -371,11 +371,11 @@ export default function Focus({
         dispatchRuleEvent({
           id: `start:${Date.now()}`,
           type: 'focus_start',
-          category: goal,
+          category: targetGoal,
           focusName: mode,
           focusColor: focusActionColor,
           focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
-          goalColor: sessionGoalColor,
+          goalColor: targetGoalColor,
         });
       }
       startFocusTimer({
@@ -383,13 +383,27 @@ export default function Focus({
         focusId: customModes.find((item) => item.name === mode)?.id ?? null,
         focusColor: focusActionColor,
         focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
-        category: goal || 'Fundação',
-        goalColor: sessionGoalColor,
+        category: targetGoal || 'Fundação',
+        goalColor: targetGoalColor,
         planItemId: selectedPlanIds.find((id) => (
           planItems.some((item) => item.id === id && !item.completed)
         )) || null,
       });
     }
+  };
+
+  const handleQuickStart = () => {
+    const name = sessionTitle.trim();
+    if (!name || isSessionActive || isBreak || focusTimer.paused || focusTimer.finished) {
+      handleToggle();
+      return;
+    }
+    const existing = allGoals.find((item) => item.name.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'));
+    const target = existing || { id: Date.now(), name, color: '#FA7321' };
+    if (!existing) setCustomGoals((items) => [...items, target]);
+    setGoal(target.name);
+    setLastFocusSelection((current) => ({ ...current, goal: target.name }));
+    handleToggle({ category: target.name, color: target.color });
   };
 
   const handleQuickTitleChange = (value) => {
@@ -738,7 +752,7 @@ export default function Focus({
         onTitleChange={handleQuickTitleChange}
         onModeChange={handleModeChange}
         onNewMode={() => setModal('new-focus')}
-        onStart={handleToggle}
+        onStart={handleQuickStart}
         onReview={navigate ? () => navigate('Notas') : undefined}
         onOpenSession={navigate ? (sessionId) => navigate('Notas', { openSessionId: sessionId }) : undefined}
         goals={allGoals}

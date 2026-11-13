@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
+import { storage } from './hooks/useStored';
 import BottomNav from './components/BottomNav.jsx';
 import NexoNotifications from './components/NexoNotifications.jsx';
 import StorageWarning from './components/StorageWarning.jsx';
@@ -25,6 +26,10 @@ export default function App() {
   const [openPlanningRequest, setOpenPlanningRequest] = useState(0);
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
   const [addRequest, setAddRequest] = useState(null);
+  const [onboardingActive, setOnboardingActive] = useState(() => {
+    const status = storage.get('nexo-focus-onboarding-v1', { status: 'new' })?.status;
+    return status !== 'done' && status !== 'skipped';
+  });
   const [studyRequest, setStudyRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -121,7 +126,7 @@ export default function App() {
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
         <NexoNotifications navigate={setTab} currentTab={tab} />
-        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} />
+        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} addDisabled={onboardingActive} />
         <main
           ref={contentRef}
           id="nexo-content"
@@ -137,6 +142,7 @@ export default function App() {
           >
             <Page
               onNotice={setNotice}
+              onOnboardingChange={setOnboardingActive}
               navigate={navigate}
               openPlanningRequest={openPlanningRequest}
               openSessionRequest={openSessionRequest}

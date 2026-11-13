@@ -1,9 +1,9 @@
-.session-history-line{display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:12px 0 0;color:var(--color-text-secondary);font-size:10px;font-weight:400;line-height:1.35;text-align:left}
+.session-history-line{min-width:0;max-width:100%;display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:12px 0 0;color:var(--color-text-secondary);font-size:10px;font-weight:400;line-height:1.35;text-align:left}
 .session-history-line span{min-width:0}
 .session-history-label{flex-shrink:0;white-space:nowrap}
 .session-history-mode,.session-history-goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .session-history-elapsed{flex-shrink:0;white-space:nowrap}
-.session-history-line i{font-style:normal;color:var(--color-text-secondary)}
+.session-history-line i{flex-shrink:0;font-style:normal;color:var(--color-text-secondary)}
 .cycle-history-line{margin-top:4px}
 .cycle-current-summary{margin:4px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;text-align:left;text-transform:lowercase}
 .focus-action-widget .cycle-current-summary{text-align:center}

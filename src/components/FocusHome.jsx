@@ -2,7 +2,6 @@ import React from 'react';
 import { Gear, Play } from '@phosphor-icons/react';
 import FocusHomeMetrics from './FocusHomeMetrics.jsx';
 import FocusHomeActivities from './FocusHomeActivities.jsx';
-import FocusHomeRecent from './FocusHomeRecent.jsx';
 import SessionHistorySummary from './SessionHistorySummary.jsx';
 import { useStored } from '../hooks/useStored';
 import { hoursToday } from '../lib/analytics.js';
@@ -114,7 +113,7 @@ export default function FocusHome({
           <p className="focus-home-label">foco rápido</p>
           <form
             className="focus-home-quick"
-            onSubmit={(event) => { event.preventDefault(); onStart?.(); }}
+            onSubmit={(event) => event.preventDefault()}
           >
             <div className="focus-home-field">
               {mode && (
@@ -149,7 +148,7 @@ export default function FocusHome({
                 onChange={(event) => onTitleChange?.(event.target.value)}
               />
             </div>
-            <button type="submit" className="focus-home-play" aria-label="Iniciar foco" title="Iniciar foco">
+            <button type="button" className="focus-home-play" aria-label="Iniciar foco" title="Iniciar foco" onClick={() => onStart?.()}>
               <Play size={18} weight="fill" aria-hidden="true" />
             </button>
           </form>
@@ -219,7 +218,6 @@ export default function FocusHome({
           onManage={onManageGoals}
         />
       )}
-      {!active && <FocusHomeRecent sessions={sessions} onOpen={onOpenSession ?? onReview} />}
       {children}
     </div>
   );

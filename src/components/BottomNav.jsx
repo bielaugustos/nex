@@ -11,7 +11,7 @@ export const tabs = [
   { name: 'Links', icon: LinkSimple },
 ];
 
-export default function BottomNav({ tab, setTab, onAdd }) {
+export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
   const updateEdges = React.useCallback(() => {
@@ -52,7 +52,7 @@ export default function BottomNav({ tab, setTab, onAdd }) {
             className="primary start-play-button focus-play-button top-nav-plus"
             type="button"
             aria-label={`Adicionar em ${tab}`}
-            onClick={() => onAdd?.(tab)}
+            onClick={() => { if (!addDisabled) onAdd?.(tab); }}
           >
           </button>
         </div>
