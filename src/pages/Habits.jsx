@@ -15,7 +15,7 @@ import { useNexo } from '../store/NexoContext';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 export default function Habits({
-  studyRequest = null, onStudyConsumed, navigate, onNotice,
+  studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
 }) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
@@ -36,6 +36,12 @@ export default function Habits({
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const [rulesEnabled, setRulesEnabled] = useState(false);
   const [flashcardsEnabled, setFlashcardsEnabled] = useState(Boolean(studyRequest));
+  const handledAddRequest = React.useRef(0);
+  useEffect(() => {
+    if (addRequest?.target !== 'Regras' || addRequest.nonce <= handledAddRequest.current) return;
+    handledAddRequest.current = addRequest.nonce;
+    handleNewRule();
+  }, [addRequest]);
   useEffect(() => {
     if (studyRequest) onStudyConsumed?.();
   }, []);

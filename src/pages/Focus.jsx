@@ -74,7 +74,9 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
   );
 }
 
-export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
+export default function Focus({
+  onNotice, navigate, openPlanningRequest = 0, addRequest = null,
+}) {
   const {
     sessions,
     saveSession,
@@ -118,6 +120,13 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
   const wasBreakRef = useRef(false);
   const [mode, setMode] = useState(() => lastFocusSelection?.mode || 'Foco profundo');
   const [modal, setModal] = useState('');
+  const handledAddRequest = useRef(0);
+
+  useEffect(() => {
+    if (addRequest?.target !== 'Foco' || addRequest.nonce <= handledAddRequest.current) return;
+    handledAddRequest.current = addRequest.nonce;
+    setModal('new-focus');
+  }, [addRequest]);
   const [focusSettingsSaved, setFocusSettingsSaved] = useState(false);
   const [goalSettingsSaved, setGoalSettingsSaved] = useState(false);
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });

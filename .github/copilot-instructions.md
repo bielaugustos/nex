@@ -2,7 +2,7 @@
 
 ## Project commands
 
-This is a React 18 + Vite application using JavaScript/JSX and ES modules.
+This is a React 18 + Vite PWA using JavaScript/JSX and ES modules. The product is local-first: focus, diary, rules, links, and job workflows must remain usable without Supabase or the push service.
 
 - Install dependencies: `npm install`
 - Start the development server: `npm run dev`
@@ -22,14 +22,14 @@ This is a React 18 + Vite application using JavaScript/JSX and ES modules.
 - Run one push-service test file: `node --test server/pushPolicy.test.mjs`
 - Check patch whitespace: `git diff --check`
 
-Vitest is configured in `vite.config.js` with the `happy-dom` environment and automatically discovers only `src/**/*.test.js`; use an explicit path for the JSX test or any non-matching file. The separate `tests/*.test.mjs` suite and `server/*.test.mjs` suite use Node's built-in test runner. There is no lint script or lint configuration in either package manifest; do not invent a lint command.
+Vitest is configured in `vite.config.js` with the `happy-dom` environment and automatically discovers only `src/**/*.test.js`; use an explicit path for JSX tests or any non-matching file. The separate `tests/*.test.mjs` suite and `server/*.test.mjs` suite use Node's built-in test runner. There is no lint script or lint configuration in either package manifest; do not invent a lint command. `npm run verify:beta -- --full` is the broad release-style check because it combines beta checks, tests, and the build.
 
 For local push/auth development, put frontend values in the root `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) and server values in `server/.env` (VAPID, push admin, allowed origin, and server-side Supabase settings). Keep `NEXO_SUPABASE_SERVICE_ROLE_KEY` server-only. Run the Vite app and push service together; the Vite dev and preview proxies expect the service at `127.0.0.1:8787`. The moderation dashboard is `/?nexoAdmin=1`.
 
 ## Architecture
 
 - `src/main.jsx` registers the service worker and mounts `AccountWorkspace` under `React.StrictMode`. `src/components/AccountWorkspace32_3_3.jsx` verifies the optional Supabase session, activates the account storage scope, and only then mounts `NexoProvider` and `App`.
-- `src/App.jsx` maps the four user tabs (`Foco`, `Regras`, `Notas`, `Vagas`) to lazy-loaded page components and owns tab selection, push-notification navigation, accessibility focus, storage warnings, and global toast display. `?nexoAdmin=1` switches to the moderation route instead of the normal shell.
+- `src/App.jsx` maps the user tabs (`Foco`, `Regras`, `Notas`, `Vagas`, and `Links`) to lazy-loaded page components and owns tab selection, share-target/push-notification navigation, accessibility focus, storage warnings, and global toast display. `?nexoAdmin=1` switches to the moderation route instead of the normal shell.
 - `src/store/NexoContext.jsx` is the shared application state boundary. It owns rules, sessions, jobs, saved jobs, sound settings, the persisted focus timer, focus cycles, rule-event history, and toast notices. Use `useNexo()` for state or actions shared across pages.
 - `src/lib/supabaseClient.js` only creates a client when both `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are valid. Account and community-job features build on this optional client; the app must remain usable in the guest workspace when it is absent.
 - `src/hooks/useStored.js` is the scoped persistence adapter. It reads and serializes values through `scopedStorage()` under the `nexo_<key>` namespace and records local changes for sync. Standalone page settings such as custom goals and focus modes use this hook directly; shared domain state is normally exposed through `NexoContext`.
@@ -38,8 +38,8 @@ For local push/auth development, put frontend values in the root `.env` (`VITE_S
 - `src/pages/Focus.jsx` coordinates the focus UI, session registration, focus-start/focus-end rule events, pending rule prompts, custom focus modes/goals, and focus-cycle controls. Keep timer mechanics in `focusClock.js` and shared persistence/actions in the context rather than duplicating them in the page.
 - `src/models/` contains pure domain functions for sessions, habits/rules, jobs, and sounds. Their tests live beside them in `__tests__` directories. `src/models/habit.js` is the source of truth for rule validation, matching, event de-duplication, pending-event ordering, and the 300-event history limit.
 - `src/lib/backup.js` defines the backup whitelist and validates each stored value shape. `src/components/DataManagement.jsx` is the UI for JSON export/import and clearing all `nexo_*` data. Add a new persisted feature to both the storage usage and `BACKUP_KEYS`/validation when appropriate.
-- `src/lib/accountStorage32_3_3.js` owns the active guest/account storage scope. Do not read or write account data directly through unscoped `localStorage` when `useStored` or `scopedStorage()` can be used.
-- `src/pages/Diary.jsx` reads persisted sessions and derives weekly statistics through `src/lib/analytics.js`; sessions can be edited or deleted but are never written by the break timer.
+- `src/lib/accountStorage32_3_3.js` owns the active guest/account storage scope. `AccountWorkspace` verifies the optional Supabase identity before mounting private state; authenticated data is namespaced under `nexo:account:<uuid>:` while legacy data belongs to the guest scope. Do not read or write account data directly through unscoped `localStorage` when `useStored` or `scopedStorage()` can be used.
+- `src/pages/Diary.jsx` reads persisted sessions and derives statistics through `src/lib/analytics.js`; sessions can be edited or deleted but are never written by the break timer. Diary entries, links, planning, flashcards, and career settings use the same scoped persistence boundary even when they are not exposed directly by `NexoContext`.
 - `src/pages/Habits.jsx` owns rule form state and editing/deletion UI, while rule creation/update/validation remains in the habit model and context.
 - `src/pages/Jobs.jsx` combines local job tracking with optional community/public-job flows. Community records may be read-only remote publications or local private application copies; preserve their source, publication, moderation, ownership, and tracking fields when normalizing or merging records.
 - `src/components/JobModeration.jsx` and `server/index.mjs` form the protected moderation path. Frontend moderation uses the same-origin `/api/push` proxy; server credentials and service-role keys must never cross into the browser.
@@ -56,7 +56,7 @@ For local push/auth development, put frontend values in the root `.env` (`VITE_S
 - Use React function components, hooks, and default exports for page/component modules. Use `.jsx` for React files and `.js` for pure logic/tests.
 - Prefer pure helpers for validation and calculations, then call them from the context or page layer. Preserve existing error messages and throw on invalid domain/backup data instead of silently accepting it.
 - Use functional React state updates when the next value depends on the previous value, especially for persisted arrays, timer state, rule events, sessions, and cycle counters.
-- Keep local-storage keys in the existing bare-key form passed to `useStored`; the hook adds the `nexo_` prefix. Existing important keys include `rules`, `rule-events`, `sessions`, `jobs`, `saved`, `sound`, `focus-timer`, `focus-cycle`, `focus-goals`, and `focus-modes`.
+- Keep local-storage keys in the existing bare-key form passed to `useStored`; the hook adds the `nexo_` prefix and the active account scope adds its namespace. Existing important keys include `rules`, `rule-events`, `sessions`, `jobs`, `saved`, `sound`, `focus-timer`, `focus-cycle`, `cycle-history`, `custom-routines`, `focus-goals`, `focus-modes`, `diary-entries`, `professional-profile`, job preferences, notifications, and links.
 - Focus rules are simulated local behaviors; they do not control the operating system, Spotify, or external devices. Preserve this boundary when adding triggers/actions.
 - Rule updates must preserve the existing rule ID and enabled state. Time-based rules use `focus_elapsed`, an integer `afterMinutes` from 1 to 480, and a generated event ID containing the focus `sessionId` and rule ID so the rule fires once per session.
 - Pending rule events use `status: 'shown'` until confirmed or dismissed, are displayed in creation order, and are persisted with a maximum history of 300 unique event IDs.

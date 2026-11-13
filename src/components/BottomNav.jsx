@@ -1,5 +1,7 @@
 import React from 'react';
-import { Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple } from '@phosphor-icons/react';
+import {
+  Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple, Plus,
+} from '@phosphor-icons/react';
 
 export const tabs = [
   { name: 'Foco', icon: Target },
@@ -9,7 +11,7 @@ export const tabs = [
   { name: 'Links', icon: LinkSimple },
 ];
 
-export default function BottomNav({ tab, setTab }) {
+export default function BottomNav({ tab, setTab, onAdd }) {
   const onKeyDown = (event) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
@@ -22,23 +24,46 @@ export default function BottomNav({ tab, setTab }) {
     buttons[nextIndex].focus();
   };
 
+  const navigate = (name) => {
+    setTab(name);
+  };
+
   return (
     <div className="top-nav-shell">
       <div className="top-nav-safe-area" aria-hidden="true" />
-      <nav onKeyDown={onKeyDown} className="top-nav" aria-label="Navegação principal">
-        {tabs.map(({ name, icon: Icon }) => (
+      <div className="top-nav-layout">
+        <nav
+          onKeyDown={onKeyDown}
+          className="top-nav"
+          style={{ '--active-index': tabs.findIndex(({ name }) => name === tab) }}
+          aria-label="Navegação principal"
+        >
+          {tabs.map(({ name, icon: Icon }) => (
+            <button
+              key={name}
+              className={`nav-item${tab === name ? ' current' : ''}`}
+              type="button"
+              aria-current={tab === name ? 'page' : undefined}
+              onClick={() => navigate(name)}
+            >
+              <span className="top-nav-indicator">
+                <Icon size={20} weight={tab === name ? 'fill' : 'regular'} aria-hidden="true" />
+                <span className="top-nav-label nav-label">{name}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+        <div className="top-nav-actions">
           <button
-            key={name}
-            className={tab === name ? 'current' : ''}
+            className="primary start-play-button focus-play-button top-nav-plus"
             type="button"
-            aria-current={tab === name ? 'page' : undefined}
-            onClick={() => setTab(name)}
+            aria-label={`Adicionar em ${tab}`}
+            onClick={() => onAdd?.(tab)}
           >
-            <Icon size={19} aria-hidden="true" />
-            <span>{name.toLocaleLowerCase('pt-BR')}</span>
+            <Plus size={24} />
           </button>
-        ))}
-      </nav>
+        </div>
+      </div>
     </div>
   );
 }

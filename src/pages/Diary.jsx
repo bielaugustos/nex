@@ -20,6 +20,7 @@ import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
+import { addLink, trashLinks } from '../models/link.js';
 
 const defaultCategoryColors = {
   Fundação: '#f97316',
@@ -28,7 +29,9 @@ const defaultCategoryColors = {
   Programação: '#8b5cf6',
 };
 
-export default function Diary({ navigate, onNotice, openSessionRequest = null }) {
+export default function Diary({
+  navigate, onNotice, openSessionRequest = null, addRequest = null,
+}) {
   const cloudUserId = useCloudReviewIdentity();
   const {
     sessions, updateSession, deleteSession, cycleHistory,
@@ -36,8 +39,12 @@ export default function Diary({ navigate, onNotice, openSessionRequest = null })
   const cycleSummary = cycleHistorySummary(cycleHistory);
   const [customGoals] = useStored('focus-goals', []);
   const [diaryEntries, setDiaryEntries] = useStored('diary-entries', []);
+  const [links, setLinks] = useStored('links', []);
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [view, setView] = React.useState('registros');
+  const [notesMode, setNotesMode] = React.useState('notas');
+  const [linkTitle, setLinkTitle] = React.useState('');
+  const [linkUrl, setLinkUrl] = React.useState('');
   const [editingSession, setEditingSession] = React.useState(null);
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
   const [focusMessageId, setFocusMessageId] = React.useState(null);
@@ -51,6 +58,16 @@ export default function Diary({ navigate, onNotice, openSessionRequest = null })
   const [editNotes, setEditNotes] = React.useState('');
   const [editRating, setEditRating] = React.useState(null);
   const [showAllCycleHistory, setShowAllCycleHistory] = React.useState(false);
+  const [calendarAddRequest, setCalendarAddRequest] = React.useState(0);
+  const handledAddRequest = React.useRef(0);
+
+  React.useEffect(() => {
+    if (addRequest?.target !== 'Notas' || addRequest.nonce <= handledAddRequest.current) return;
+    handledAddRequest.current = addRequest.nonce;
+    setView('registros');
+    setCalendarAddRequest((request) => request + 1);
+    setCalendarScrollRequest((request) => request + 1);
+  }, [addRequest]);
 
   React.useEffect(() => {
     if (!notesScrollRequest) return undefined;
@@ -93,6 +110,25 @@ export default function Diary({ navigate, onNotice, openSessionRequest = null })
   };
 
   const closeEdit = () => setEditingSession(null);
+
+  const saveDiaryLink = (event) => {
+    event.preventDefault();
+    try {
+      const title = linkTitle.trim();
+      const url = linkUrl.trim();
+      if (!title || !url) return;
+      setLinks((current) => addLink(Array.isArray(current) ? current : [], { title, url }));
+      setLinkTitle('');
+      setLinkUrl('');
+      onNotice?.('Link salvo');
+    } catch (error) {
+      onNotice?.(error.message);
+    }
+  };
+
+  const removeDiaryLink = (id) => {
+    setLinks((current) => trashLinks(Array.isArray(current) ? current : [], [id]));
+  };
 
   const handledSessionRequest = React.useRef(0);
   React.useEffect(() => {
@@ -174,6 +210,75 @@ export default function Diary({ navigate, onNotice, openSessionRequest = null })
 
       {view === 'registros' && (
         <div className="diary-workspace-content" id="diary-registros">
+          <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
+            <div className="diary-notes-links-heading">
+              <div>
+                <span className="diary-notes-links-eyebrow">SEU ESPAÇO</span>
+                <h3>Notas e referências</h3>
+              </div>
+              <div className="diary-notes-links-toggle" role="group" aria-label="Alternar entre notas e links">
+                <button
+                  type="button"
+                  className={notesMode === 'notas' ? 'is-active' : ''}
+                  aria-pressed={notesMode === 'notas'}
+                  onClick={() => setNotesMode('notas')}
+                >
+                  Notas
+                </button>
+                <button
+                  type="button"
+                  className={notesMode === 'links' ? 'is-active' : ''}
+                  aria-pressed={notesMode === 'links'}
+                  onClick={() => setNotesMode('links')}
+                >
+                  Links
+                </button>
+              </div>
+            </div>
+            {notesMode === 'links' && (
+              <div className="diary-links-panel">
+                <p className="diary-workspace-intro">Guarde referências úteis junto das suas anotações.</p>
+                <form className="diary-links-form" onSubmit={saveDiaryLink}>
+                  <input
+                    aria-label="Nome do link"
+                    placeholder="Nome da referência"
+                    value={linkTitle}
+                    onChange={(event) => setLinkTitle(event.target.value)}
+                    required
+                  />
+                  <input
+                    aria-label="Endereço do link"
+                    type="url"
+                    placeholder="https://..."
+                    value={linkUrl}
+                    onChange={(event) => setLinkUrl(event.target.value)}
+                    required
+                  />
+                  <button type="submit">Adicionar link</button>
+                </form>
+                <div className="diary-links-list">
+                  {links.filter((item) => item && item.url && !item.deletedAt).slice(0, 6).map((item) => (
+                    <div className="diary-link-item" key={item.id}>
+                      <a href={item.url} target="_blank" rel="noreferrer">
+                        <span>{item.title || item.domain || item.url}</span>
+                        <small>{item.url}</small>
+                      </a>
+                      <button
+                        type="button"
+                        aria-label={`Excluir ${item.title || item.url}`}
+                        onClick={() => removeDiaryLink(item.id)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  {!links.some((item) => item && item.url && !item.deletedAt) && (
+                    <p className="diary-links-empty">Nenhum link salvo ainda.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
           <CareerPlanCard
             setEntries={setDiaryEntries}
             setPlanItems={setPlanItems}
@@ -214,6 +319,7 @@ export default function Diary({ navigate, onNotice, openSessionRequest = null })
             sessions={sessions}
             entries={diaryEntries}
             sectionRef={diaryCalendarRef}
+            addEventRequest={calendarAddRequest}
             timelineRef={diaryTimelineRef}
             onSelectNote={(entry) => {
               if (entry) setFocusMessageId(entry.id);

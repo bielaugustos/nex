@@ -5,7 +5,7 @@
 @media (min-width:1440px){:root{--shell-max:1120px;--content-pad:48px}}
 .shell{max-width:var(--shell-max);width:100%}
 .content{padding-inline:var(--content-pad)}
-.top-nav{padding-inline:max(10px,calc((100vw - var(--shell-max)) / 2))}
+.top-nav-layout{padding-inline:max(10px,calc((100vw - var(--shell-max)) / 2))}
 @media (min-width:640px){
   .top-nav button{font-size:13px;padding:12px 8px}
 }

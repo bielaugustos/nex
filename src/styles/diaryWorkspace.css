@@ -6,3 +6,24 @@
   .diary-calendar-jump-button:active{transform:translate(-3px,3px);box-shadow:0 0 0 var(--color-bg)}
 }@media print{.diary-workspace-tabs,.diary-workspace-header,.diary-workspace-intro,.diary-workspace-details>summary{display:none!important}.diary-workspace-details{display:block!important;border:0!important}}
 .diary-workspace-tabs{margin-bottom:20px}
+.diary-notes-links-card{margin:0 0 16px;padding:16px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface)}
+.diary-notes-links-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.diary-notes-links-eyebrow{color:var(--color-accent,#f97316);font-size:10px;letter-spacing:.12em;font-weight:800}
+.diary-notes-links-heading h3{margin:6px 0 0;font-size:16px}
+.diary-notes-links-toggle{display:flex;gap:4px;padding:3px;border-radius:9px;background:var(--color-bg)}
+.diary-notes-links-toggle button{padding:6px 9px;border:0;border-radius:7px;background:transparent;color:var(--color-text-secondary);font-size:11px;cursor:pointer}
+.diary-notes-links-toggle button.is-active{background:var(--color-accent);color:var(--color-text-dark)}
+.diary-links-panel{margin-top:14px}
+.diary-links-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:12px}
+.diary-links-form input{min-width:0;padding:9px 10px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-bg);color:var(--color-text)}
+.diary-links-form button{padding:9px 12px;border:0;border-radius:8px;background:var(--color-accent);color:var(--color-text-dark);font-size:11px;font-weight:700;cursor:pointer}
+.diary-links-list{display:grid;gap:6px}
+.diary-link-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--color-bg)}
+.diary-link-item a{display:grid;min-width:0;flex:1;gap:2px;color:var(--color-text);text-decoration:none}
+.diary-link-item a span,.diary-link-item a small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diary-link-item a span{font-size:12px}
+.diary-link-item a small{color:var(--color-text-secondary);font-size:10px}
+.diary-link-item>button{width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--color-text-secondary);font-size:18px;cursor:pointer}
+.diary-link-item>button:hover{background:#ef4444;color:#fff}
+.diary-links-empty{margin:0;color:var(--color-text-secondary);font-size:11px}
+@media(max-width:600px){.diary-links-form{grid-template-columns:1fr}.diary-links-form button{width:100%}}

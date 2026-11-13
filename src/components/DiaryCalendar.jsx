@@ -17,6 +17,7 @@ export default function DiaryCalendar({
   onSelectNote,
   timelineRef,
   sectionRef,
+  addEventRequest = 0,
 }) {
   const [selected, setSelected] = React.useState(() => localDayKey(Date.now()));
   const [month, setMonth] = React.useState(() => {
@@ -59,6 +60,13 @@ export default function DiaryCalendar({
     });
     setPlanItems((previous) => [...(Array.isArray(previous) ? previous : []), item]);
   }, [selected, setPlanItems]);
+  const handledAddEventRequest = React.useRef(0);
+  React.useEffect(() => {
+    if (!addEventRequest || addEventRequest <= handledAddEventRequest.current) return;
+    handledAddEventRequest.current = addEventRequest;
+    const now = new Date();
+    createBlock(now.getHours() * 60 + now.getMinutes());
+  }, [addEventRequest, createBlock]);
   const changeDate = (value) => {
     if (!value) return;
     setSelected(value);

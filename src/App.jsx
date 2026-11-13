@@ -24,6 +24,7 @@ export default function App() {
   const [tab, setTab] = useState('Foco');
   const [openPlanningRequest, setOpenPlanningRequest] = useState(0);
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
+  const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -41,6 +42,12 @@ export default function App() {
     if (nextTab === 'Regras' && options.studyDeck) {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
+  };
+  const addFromNavigation = (target) => {
+    setAddRequest((request) => ({
+      target,
+      nonce: (request?.nonce || 0) + 1,
+    }));
   };
 
   useEffect(() => {
@@ -113,7 +120,7 @@ export default function App() {
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
         <NexoNotifications navigate={setTab} currentTab={tab} />
-        <BottomNav tab={tab} setTab={setTab} />
+        <BottomNav tab={tab} setTab={setTab} onAdd={addFromNavigation} />
         <main
           ref={contentRef}
           id="nexo-content"
@@ -132,6 +139,7 @@ export default function App() {
               navigate={navigate}
               openPlanningRequest={openPlanningRequest}
               openSessionRequest={openSessionRequest}
+              addRequest={addRequest}
               studyRequest={studyRequest}
               onStudyConsumed={() => setStudyRequest(null)}
               shareDraft={shareDraft}
