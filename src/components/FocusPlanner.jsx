@@ -257,6 +257,25 @@ export default function FocusPlanner({
     setError('');
   };
 
+  useEffect(() => {
+    if (!expandedItemId) return undefined;
+    const handleOutsidePointerDown = (event) => {
+      if (event.target?.closest?.('.nexo-planner-item')) return;
+      setExpandedItemId(null);
+      setInlineEditingId(null);
+      setInlineTitle('');
+    };
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
+  }, [expandedItemId]);
+
+  const toggleItemExpanded = (event, item) => {
+    if (event.target?.closest?.('button, input, textarea, select, a, label, form')) return;
+    setInlineEditingId(null);
+    setInlineTitle('');
+    setExpandedItemId((current) => (current === item.id ? null : item.id));
+  };
+
   const saveInlineTitle = (event, item) => {
     event.preventDefault();
     try {
@@ -760,6 +779,7 @@ export default function FocusPlanner({
                 className={`nexo-planner-item${item.completed ? ' is-completed' : ''}${isSelected ? ' is-selected' : ''}${isExpanded ? ' is-expanded' : ''}${swipeState?.id === item.id ? ' is-swiping' : ''}`}
                 key={item.id}
                 style={swipeState?.id === item.id ? { transform: `translateX(${swipeState.dx}px)` } : undefined}
+                onClick={(event) => toggleItemExpanded(event, item)}
                 {...swipeHandlers(item, isLinkedActive)}
               >
                 {editingId === item.id && draft && !editorOpen ? (
@@ -906,18 +926,6 @@ export default function FocusPlanner({
                           </button>
                         )}
                       </div>
-                      {isExpanded && (
-                        <div className="nexo-planner-item-meta">
-                          <span>
-                            {formatDate(item.date)}
-                            {' • '}
-                            <b className={`nexo-planner-priority is-${item.priority}`}>{priorityLabel(item.priority).toLowerCase()}</b>
-                            {' • '}
-                            {Math.floor(progress.recordedSeconds / 60)}min/{item.targetMinutes}min
-                            {!progress.reached && ` · faltam ${Math.ceil(progress.remainingSeconds / 60)}min`}
-                          </span>
-                        </div>
-                      )}
                       <span className={`nexo-planner-status${item.completed ? ' is-completed' : ''}`}>{status}</span>
                       {!item.completed && onStart && (
                         <button
@@ -954,16 +962,23 @@ export default function FocusPlanner({
                       <span style={{ width: `${progress.percent}%` }} />
                     </div>
                     <p className="nexo-planner-item-tags">
-                      <span className={`nexo-planner-priority is-${item.priority}`}>{`▲ ${priorityLabel(item.priority).toLowerCase()}`}</span>
-                      <span>{`${item.targetMinutes} min`}</span>
-                      <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
+                      <span className="nexo-planner-item-summary">
+                        {formatDate(item.date)}
+                        {' • '}
+                        <b className={`nexo-planner-priority is-${item.priority}`}>{priorityLabel(item.priority).toLowerCase()}</b>
+                        {' • '}
+                        {Math.floor(progress.recordedSeconds / 60)}min/{item.targetMinutes}min
+                        {!progress.reached && ` · faltam ${Math.ceil(progress.remainingSeconds / 60)}min`}
+                        {' • '}
+                        <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
+                        {item.subtasks?.length > 0 && ` · ▣ ${subtaskProgress(item).done}/${subtaskProgress(item).total}`}
+                      </span>
                       {item.repeat && (
                         <span aria-label={`Repete: ${item.repeat}`}>
                           <Repeat size={11} aria-hidden="true" />{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
                         </span>
                       )}
                       {(item.tags || []).map((tag) => <span key={tag}>{`#${tag}`}</span>)}
-                      {item.subtasks?.length > 0 && <span>{`▣ ${subtaskProgress(item).done}/${subtaskProgress(item).total}`}</span>}
                     </p>
                     {isExpanded && (
                       <>

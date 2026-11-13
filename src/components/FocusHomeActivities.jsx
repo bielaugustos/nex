@@ -2,7 +2,9 @@ import React from 'react';
 import { Gear, Plus } from '@phosphor-icons/react';
 import { formatFocusHours, summarizeActivities } from '../lib/focusHome.js';
 
-export default function FocusHomeActivities({ sessions = [], goals = [], activeGoal = '', onSelect, onNew, onManage }) {
+export default function FocusHomeActivities({
+  sessions = [], goals = [], activeGoal = '', selectionLocked = false, onSelect, onNew, onManage,
+}) {
   const activities = React.useMemo(() => summarizeActivities(sessions, goals), [sessions, goals]);
   const lastSessionCategory = React.useMemo(() => sessions
     .filter((session) => session && Number.isFinite(Number(session.timestamp)) && session.category)
@@ -29,6 +31,7 @@ export default function FocusHomeActivities({ sessions = [], goals = [], activeG
           <button
             key={item.name}
             type="button"
+            disabled={selectionLocked}
             className={`focus-home-activity${item.name === activeGoal ? ' is-active' : ''}`}
             style={{ '--activity-color': item.color || '#ff7015' }}
             aria-pressed={item.name === activeGoal}

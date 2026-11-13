@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ArrowCounterClockwise, ArrowDown, ListBullets, TextB, TextItalic, TextStrikethrough, X,
+  ArrowCounterClockwise, ArrowDown, CaretDown, ListBullets, TextB, TextItalic, TextStrikethrough, X,
 } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 
@@ -203,33 +203,40 @@ export default function TaskEditorDrawer({
             </label>
             <label>
               Repetir
-              <select
-                value={editorValues.repeat || ''}
-                disabled={Boolean(editorValues.undated)}
-                onChange={(event) => onFieldChange('repeat', event.target.value)}
-              >
-                <option value="">nunca</option>
-                <option value="diaria">todo dia</option>
-                <option value="semanal">toda semana</option>
-                <option value="mensal">todo mês</option>
-              </select>
+              <span className="nexo-task-select-control">
+                <select
+                  value={editorValues.repeat || ''}
+                  disabled={Boolean(editorValues.undated)}
+                  onChange={(event) => onFieldChange('repeat', event.target.value)}
+                >
+                  <option value="">nunca</option>
+                  <option value="diaria">todo dia</option>
+                  <option value="semanal">toda semana</option>
+                  <option value="mensal">todo mês</option>
+                </select>
+                <CaretDown className="nexo-task-select-icon" size={15} weight="bold" aria-hidden="true" />
+              </span>
             </label>
             {decks.length > 0 && (
               <label>
                 Deck de flashcards
-                <select
-                  value={editorValues.deckId || ''}
-                  onChange={(event) => onFieldChange('deckId', event.target.value)}
-                >
-                  <option value="">nenhum</option>
-                  {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
-                </select>
+                <span className="nexo-task-select-control">
+                  <select
+                    value={editorValues.deckId || ''}
+                    onChange={(event) => onFieldChange('deckId', event.target.value)}
+                  >
+                    <option value="">nenhum</option>
+                    {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
+                  </select>
+                  <CaretDown className="nexo-task-select-icon" size={15} weight="bold" aria-hidden="true" />
+                </span>
               </label>
             )}
           </div>
           <label>
             Etiquetas
             <input
+              className="nexo-task-tags-input"
               value={editorValues.tagsText || ''}
               onChange={(event) => onFieldChange('tagsText', event.target.value)}
               placeholder="#escrita #estudo"
@@ -262,6 +269,7 @@ export default function TaskEditorDrawer({
               ))}
             </ul>
             <input
+              className="nexo-task-subtask-input"
               value={subtaskText}
               maxLength="120"
               placeholder="+ subtarefa (enter para adicionar)"

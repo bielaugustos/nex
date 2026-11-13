@@ -202,6 +202,7 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
       : colors[activeMode] || lastFocusSelection?.focusColor || '#ff7015');
 
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
+  const cycleSelectionLocked = cycle.enabled && (isSessionActive || (cycle.completedFocus || 0) > 0);
   const cycleIsCollapsed = false;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
   const cycleLibraryItems = [
@@ -314,9 +315,16 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
 
   const handleModeChange = (m) => {
     if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
+    if (cycleSelectionLocked) return;
     if (m === mode) {
       setMode('');
       setFocusTimerDuration(1500);
+      if (cycle.enabled) {
+        configureCycle({
+          cycleStartFocusName: 'Foco profundo',
+          cycleStartCategory: goal || 'Fundação',
+        });
+      }
       return;
     }
     setMode(m);
@@ -332,6 +340,12 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
     }
     if (!focusTimer.running) {
       setFocusTimerDuration(durations[m] || 1500);
+    }
+    if (cycle.enabled) {
+      configureCycle({
+        cycleStartFocusName: m || 'Foco profundo',
+        cycleStartCategory: goal || 'Fundação',
+      });
     }
   };
 
@@ -370,10 +384,6 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
   };
 
   const handleQuickTitleChange = (value) => {
-    if (mode && !focusTimer.running && !focusTimer.paused && !focusTimer.finished && focusTimer.elapsed === 0) {
-      setMode('');
-      setFocusTimerDuration(1500);
-    }
     setSessionTitle(value);
   };
 
@@ -712,6 +722,7 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
         sessions={sessions}
         modes={allModes.filter((item) => item !== 'Novo')}
         mode={activeMode}
+        selectionLocked={cycleSelectionLocked}
         durations={durations}
         colors={colors}
         title={sessionTitle}
@@ -724,9 +735,16 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {
+          if (cycleSelectionLocked) return;
           const selectedGoal = nextGoal === activeGoal ? '' : nextGoal;
           setGoal(selectedGoal);
           setLastFocusSelection((current) => ({ ...current, goal: selectedGoal }));
+          if (cycle.enabled) {
+            configureCycle({
+              cycleStartFocusName: mode || 'Foco profundo',
+              cycleStartCategory: selectedGoal || 'Fundação',
+            });
+          }
         }}
         onNewGoal={() => setModal('new-goal')}
         onManageModes={() => {
@@ -739,12 +757,14 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
         }}
       >
       {(isSessionActive || cycle.enabled) && (
-      <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}`} aria-label="Controles do foco e histórico">
+      <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}${cycle.enabled ? ' has-cycle' : ''}`} aria-label="Controles do foco e histórico">
         <div className="focus-start-row">
           <button
-            className="primary start"
+            className={`primary${cycle.enabled && !focusTimer.running && !focusTimer.paused && !isBreak ? ' focus-home-play cycle-start-play-button' : ' start'}`}
             style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
             onClick={handleToggle}
+            aria-label={cycle.enabled && !focusTimer.running && !focusTimer.paused && !isBreak ? 'Iniciar ciclo' : undefined}
+            title={cycle.enabled && !focusTimer.running && !focusTimer.paused && !isBreak ? 'Iniciar ciclo' : undefined}
           >
             {focusTimer.running ? (
               <React.Fragment>
@@ -760,7 +780,7 @@ export default function Focus({ onNotice, navigate, openPlanningRequest = 0 }) {
               </React.Fragment>
             ) : (
               <React.Fragment>
-                  {cycle.enabled ? 'Iniciar ciclo' : 'Iniciar foco'}
+                  {cycle.enabled ? <Play size={18} weight="fill" aria-hidden="true" /> : 'Iniciar foco'}
               </React.Fragment>
             )}
           </button>

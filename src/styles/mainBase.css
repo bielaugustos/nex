@@ -547,9 +547,9 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .session-actions .secondary{width:auto;padding:10px 0;color:var(--color-text-secondary);transition:color .2s ease}
 
 .session-actions .secondary:hover{color:var(--color-accent)}
-.register-session{margin-top:16px}
+.register-session{margin:16px 0 0}
 
-.link-center{display:block;margin:12px auto;background:none;color:var(--color-accent)}
+.link-center{display:block;margin:12px 0;background:none;color:var(--color-accent)}
 
 .weekly{background:#1E1E1E;border-radius:34px;color:var(--color-text);padding:30px 24px 24px;position:relative;overflow:hidden}
 

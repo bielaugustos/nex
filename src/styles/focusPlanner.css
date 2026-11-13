@@ -429,6 +429,14 @@
   font-size: 10px !important;
 }
 
+.nexo-filter-period-row .nexo-choice-option {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
 .nexo-filter-open-button {
   display: inline-flex;
   align-items: center;
@@ -1901,13 +1909,18 @@
 }
 
 .nexo-planner-item > .nexo-planner-actions {
-  position: absolute;
-  top: 10px;
-  right: 0;
+  position: static;
   display: flex;
-  justify-content: flex-end;
-  gap: 14px;
-  margin: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.nexo-planner-item > .nexo-planner-actions .nexo-planner-icon-button {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
 }
 
 .nexo-planner-icon-button {
@@ -2722,8 +2735,11 @@
   -webkit-text-size-adjust: none;
 }
 
-.nexo-task-editor input[type='date']::-webkit-calendar-picker-indicator {
-  filter: brightness(0) saturate(100%) invert(11%);
+.nexo-task-editor input[type='date']::-webkit-calendar-picker-indicator,
+.nexo-task-editor input[type='time']::-webkit-calendar-picker-indicator {
+  width: 15px;
+  height: 15px;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(6%) saturate(315%) hue-rotate(202deg) brightness(91%) contrast(88%);
   opacity: 1;
 }
 
@@ -3365,7 +3381,8 @@
 .nexo-planner-subtasks label{display:flex;align-items:center;gap:8px;font-size:13px}
 .nexo-planner-subtasks .is-completed{text-decoration:line-through;opacity:.6}
 .nexo-planner-subtasks button{background:none;border:0;color:var(--color-text-secondary);cursor:pointer}
-.nexo-planner-subtask-form input{width:100%;min-height:34px;padding:4px 10px;border-radius:8px;border:2px solid var(--color-border-strong);background:var(--color-bg);color:var(--color-text)}
+.nexo-planner-subtask-form input{width:100%;min-height:34px;padding:4px 10px;border-radius:8px;border:2px solid var(--color-border-strong);background:var(--color-bg);color:var(--color-text);font-size:12px!important}
+.nexo-planner-subtask-form input::placeholder{font-size:12px!important}
 .nexo-date-stepper-today{padding:0 10px;min-height:32px;border-radius:8px;border:2px solid var(--color-accent);background:transparent;color:var(--color-accent);font-weight:800;cursor:pointer}
 
 /* planejamento v3: cartões, seções, gestos */
@@ -3417,19 +3434,38 @@
 .nexo-planner-item-tags span{border:0;padding:0;font-weight:600;color:var(--color-text-secondary)}
 .nexo-planner-item-tags span.nexo-planner-priority.is-alta{color:#ff7015}
 .nexo-planner-item-tags span.nexo-planner-priority.is-media{color:#facc15}
+.nexo-planner-item-tags .nexo-planner-item-summary{font-size:10px;font-weight:400;color:var(--color-text-secondary)}
+.nexo-planner-item-summary b{font-weight:600}
 .nexo-planner-play,.nexo-planner-deck{position:absolute;top:10px;display:grid;place-items:center;width:30px;height:30px}
-.nexo-planner-play{right:10px;color:#111;background:var(--color-accent);border-radius:10px}
+.nexo-planner-play{right:10px;color:#111;background:var(--color-accent);border-radius:10px;box-shadow:-2px 2px 0 #121212;transition:transform .12s ease,box-shadow .12s ease,background .2s ease}
+.nexo-planner-play:hover:not(:disabled){background:var(--color-accent);color:#121212;box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+.nexo-planner-play:active:not(:disabled){box-shadow:0 0 0 #121212;transform:translate(-2px,2px) scale(.94)}
 .nexo-planner-deck{right:46px}
 .nexo-planner-postpone{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .nexo-planner-postpone .danger{color:#f87171}
 .nexo-planner-check.is-completed{animation:nexo-planner-stamp .25s ease-out}
 @keyframes nexo-planner-stamp{0%{transform:scale(1.6)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.nexo-planner-check.is-completed{animation:none}.nexo-planner-section-head svg{transition:none}}
-.nexo-task-undated{display:flex!important;align-items:center;gap:8px}
-.nexo-task-editor select{min-height:40px;padding:0 10px;border:2px solid var(--color-border-strong);border-radius:10px;background:var(--color-bg);color:var(--color-text)}
+.nexo-task-undated{display:flex!important;align-items:center;justify-self:start;width:max-content;gap:6px}
+.nexo-task-undated input[type="checkbox"]{width:auto;min-width:0;margin:0;flex:0 0 auto}
+.nexo-task-editor select{min-height:40px;padding:0 10px;border:2px solid var(--color-border-strong);border-radius:10px;background:#2c2c2e;color:var(--color-text)}
+.nexo-task-select-control{position:relative;display:block;width:100%;margin-top:7px}
+.nexo-task-select-control select{width:100%;margin-top:0;padding-right:34px;color:#8a8a8e;font-size:12px!important;font-weight:400;-webkit-text-size-adjust:none;appearance:none;-webkit-appearance:none}
+.nexo-task-select-control select option{font-size:12px!important;font-weight:400}
+.nexo-task-editor label,
+.nexo-task-priority legend,
+.nexo-task-priority label,
+.nexo-task-subtasks>span{font-size:12px!important}
+.nexo-task-tags-input,
+.nexo-task-tags-input::placeholder,
+.nexo-task-subtask-input,
+.nexo-task-subtask-input::placeholder{font-size:12px!important;font-weight:400;-webkit-text-size-adjust:none}
+.nexo-task-select-icon{position:absolute;top:50%;right:10px;pointer-events:none;color:var(--planner-muted);transform:translateY(-50%)}
 .nexo-task-subtasks{display:grid;gap:6px}
 .nexo-task-subtasks ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .nexo-task-subtasks li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nexo-task-subtasks li label{display:flex;align-items:center;min-width:0;gap:8px}
+.nexo-task-subtasks li label input[type="checkbox"]{width:auto;margin:0;flex:0 0 auto}
 .nexo-task-subtasks li button{border:0;background:transparent;color:var(--color-text-secondary);cursor:pointer}
 .nexo-task-subtasks input[type="text"],.nexo-task-subtasks > input{min-height:38px;padding:0 10px;border:2px solid var(--color-border-strong);border-radius:10px;background:var(--color-bg);color:var(--color-text)}
 .nexo-filter-shortcuts{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
