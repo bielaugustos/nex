@@ -108,4 +108,9 @@
 .focus-home-bar-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
 .focus-home-bar-col i{display:block;width:100%;min-height:4px;border-radius:3px;background:var(--nx-line)}
 .focus-home-bar-col i.is-today{background:var(--nx-orange)}
+@media (max-width:639px){
+  .focus-home-carousel{gap:8px;padding-inline:0}
+  .focus-home-metric{box-sizing:border-box;flex:0 1 calc((100% - 16px) / 3);min-width:0;height:104px;padding:6px}
+  .focus-home-metric-goal svg{width:44px;height:44px}
+}
 .focus-home-bar-col b{font-size:8px;font-weight:700;color:var(--color-text-secondary)}

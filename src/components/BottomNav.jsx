@@ -47,7 +47,11 @@ export default function BottomNav({ tab, setTab, onAdd }) {
               onClick={() => navigate(name)}
             >
               <span className="top-nav-indicator">
-                <Icon size={20} weight={tab === name ? 'fill' : 'regular'} aria-hidden="true" />
+                <Icon
+                  size={20}
+                  weight={tab === name && name !== 'Links' ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
                 <span className="top-nav-label nav-label">{name}</span>
               </span>
             </button>

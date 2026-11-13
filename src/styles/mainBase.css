@@ -731,7 +731,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .top-nav-safe-area{display:none}
 .top-nav-layout{position:relative;display:flex;align-items:stretch;width:100%;padding:2px 6px 6px;background:var(--color-surface);border-radius:inherit;overflow:visible;transition:background-color .45s ease}
 .top-nav-layout::before{content:none}
-.top-nav{position:relative;z-index:1;flex:1;min-width:0;display:flex;gap:0;padding:0;background:transparent;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:none;transition:background-color .45s ease}
+.top-nav{position:relative;z-index:1;flex:1;min-width:0;display:flex;gap:0;padding:0 10px 0 0;background:transparent;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:none;transition:background-color .45s ease}
 .top-nav::-webkit-scrollbar{display:none}
 .top-nav::before{content:none}
 
@@ -746,7 +746,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .top-nav-label{display:inline-block;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .22s ease,opacity .16s ease}
 .top-nav button.current .top-nav-label{position:absolute;top:-12px;left:50%;max-width:56px;overflow:visible;opacity:1;transform:translateX(-50%);z-index:2}
 .top-nav button.current .top-nav-label::before{content:'';position:absolute;top:-5px;left:50%;width:14px;height:2px;border-radius:999px;background:#ff7015;box-shadow:0 0 6px #ff701588;transform:translateX(-50%);opacity:1}
-.top-nav-actions{position:relative;display:flex;align-items:center;padding-left:16px;transform:translateX(6px)}
+.top-nav-actions{position:relative;display:flex;flex:0 0 auto;align-items:center;margin-left:6px;padding-left:0;transform:translateX(6px)}
 .top-nav button.top-nav-plus{display:grid;flex:0 0 38px;width:38px;height:38px;box-sizing:border-box;align-items:center;justify-content:center;margin:0 0 0 2px;padding:0!important;place-items:center;line-height:0}
 .top-nav button.top-nav-plus svg{display:block;position:relative;z-index:1;justify-self:center;align-self:center;transform:none}
 .top-nav-plus.is-open,.top-nav-plus:hover{color:#f5f5f5!important}
@@ -759,7 +759,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 @media(max-width:360px){
   .top-nav-shell{width:calc(100% - 16px)}
   .top-nav-layout{padding-inline:5px}
-  .top-nav{padding:0}
+  .top-nav{padding:0 8px 0 0}
   .top-nav button{gap:4px;padding:4px 2px;font-size:10px}
   .top-nav button svg{width:17px;height:17px}
 }

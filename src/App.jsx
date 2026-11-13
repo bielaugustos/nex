@@ -32,6 +32,7 @@ export default function App() {
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
   const navigate = (nextTab, options = {}) => {
+    setAddRequest(null);
     setTab(nextTab);
     if (nextTab === 'Foco' && options.openPlanning) {
       setOpenPlanningRequest((request) => request + 1);
@@ -120,7 +121,7 @@ export default function App() {
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
         <NexoNotifications navigate={setTab} currentTab={tab} />
-        <BottomNav tab={tab} setTab={setTab} onAdd={addFromNavigation} />
+        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} />
         <main
           ref={contentRef}
           id="nexo-content"
