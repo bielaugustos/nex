@@ -13,6 +13,19 @@ export const tabs = [
 
 export default function BottomNav({ tab, setTab, onAdd }) {
   const navRef = React.useRef(null);
+  const [edges, setEdges] = React.useState({ start: false, end: true });
+  const updateEdges = React.useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const start = el.scrollLeft > 2;
+    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setEdges((current) => (current.start === start && current.end === end ? current : { start, end }));
+  }, []);
+  React.useEffect(() => {
+    updateEdges();
+    window.addEventListener('resize', updateEdges);
+    return () => window.removeEventListener('resize', updateEdges);
+  }, [updateEdges]);
   const onKeyDown = (event) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
@@ -47,6 +60,9 @@ export default function BottomNav({ tab, setTab, onAdd }) {
           ref={navRef}
           onKeyDown={onKeyDown}
           className="top-nav"
+          data-fade-start={edges.start}
+          data-fade-end={edges.end}
+          onScroll={updateEdges}
           style={{ '--active-index': tabs.findIndex(({ name }) => name === tab) }}
           aria-label="Navegação principal"
         >
