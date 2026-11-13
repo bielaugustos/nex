@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple, Plus,
+  ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
 export const tabs = [
@@ -12,6 +12,7 @@ export const tabs = [
 ];
 
 export default function BottomNav({ tab, setTab, onAdd }) {
+  const navRef = React.useRef(null);
   const onKeyDown = (event) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
@@ -26,13 +27,24 @@ export default function BottomNav({ tab, setTab, onAdd }) {
 
   const navigate = (name) => {
     setTab(name);
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="top-nav-shell">
       <div className="top-nav-safe-area" aria-hidden="true" />
       <div className="top-nav-layout">
+        <div className="top-nav-actions">
+          <button
+            className="primary start-play-button focus-play-button top-nav-plus"
+            type="button"
+            aria-label={`Adicionar em ${tab}`}
+            onClick={() => onAdd?.(tab)}
+          >
+          </button>
+        </div>
         <nav
+          ref={navRef}
           onKeyDown={onKeyDown}
           className="top-nav"
           style={{ '--active-index': tabs.findIndex(({ name }) => name === tab) }}
@@ -57,14 +69,15 @@ export default function BottomNav({ tab, setTab, onAdd }) {
             </button>
           ))}
         </nav>
-        <div className="top-nav-actions">
+        <div className="top-nav-scroll-actions">
           <button
-            className="primary start-play-button focus-play-button top-nav-plus"
             type="button"
-            aria-label={`Adicionar em ${tab}`}
-            onClick={() => onAdd?.(tab)}
+            className="cycle-mode-page-next-button"
+            aria-label="Mostrar mais itens da navegação"
+            title="Mostrar mais itens"
+            onClick={() => navRef.current?.scrollBy({ left: 156, behavior: 'smooth' })}
           >
-            <Plus size={24} />
+            <ArrowRight size={14} weight="bold" aria-hidden="true" />
           </button>
         </div>
       </div>

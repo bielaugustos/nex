@@ -9,6 +9,8 @@
 .focus-home-field:focus-within{outline:2px solid var(--nx-orange);outline-offset:2px}
 .focus-home-tag{position:relative;flex:0 1 auto;width:max-content;max-width:45%;height:24px;min-width:24px;padding:0 8px;display:grid;place-items:center;overflow:hidden;border:0;border-radius:7px;background:var(--chip-color,var(--nx-orange));color:#121212;font:inherit;font-size:8px;font-weight:400;white-space:nowrap;cursor:pointer;transition:width .35s cubic-bezier(.22,1,.36,1),padding .35s cubic-bezier(.22,1,.36,1),border-radius .35s ease}
 .focus-home-tag::before{content:'';position:absolute;top:3px;left:8%;right:8%;height:25%;border-radius:999px;background:rgba(255,255,255,.18);pointer-events:none}
+.focus-home-tag.is-collapsed::before{--p:3px;--span:84%;--d:30%;--far:calc(100% - var(--d) - var(--p));right:auto;top:var(--p);left:var(--p);width:var(--span);height:var(--d);border-radius:8px;will-change:top,left,width,height;animation:orbit 6s linear infinite}
+@media (prefers-reduced-motion: reduce){.focus-home-tag.is-collapsed::before{animation-duration:6s!important;animation-iteration-count:infinite!important;animation-play-state:running!important}}
 .focus-home-tag-text{position:relative;max-width:100%;display:flex;min-width:0;overflow:hidden;transition:opacity .2s ease,max-width .35s cubic-bezier(.22,1,.36,1)}
 .focus-home-tag-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .focus-home-tag-duration{flex:0 0 auto;white-space:nowrap}
