@@ -3,9 +3,12 @@
 .attention-consistency-head>div{min-width:0;flex:1}
 .attention-consistency-head h3{margin:0;color:#8A8A8E;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .attention-consistency-head p{margin:6px 0 0;color:var(--color-text-secondary);font-size:11px}
-.attention-consistency-period{position:relative;width:50%;display:flex;align-items:center;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-card);box-shadow:-4px 4px 0 var(--color-bg);overflow:hidden}
-.attention-consistency-period::after{content:'';position:absolute;right:12px;top:50%;width:4px;height:4px;border-right:1px solid #b45309;border-bottom:1px solid #b45309;transform:translateY(-65%) rotate(45deg);pointer-events:none}
-.attention-consistency-period:focus-within{outline:0;box-shadow:-4px 4px 0 var(--color-bg)}
+.attention-consistency-period{position:relative;width:50%;display:flex;align-items:center;border:0;border-radius:6px;background:transparent;box-shadow:none;overflow:hidden}
+.attention-consistency-period-chips{display:flex;gap:4px;padding:4px}
+.attention-consistency-period-chips button{padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--color-text-secondary);font:inherit;font-size:9px;cursor:pointer}
+.attention-consistency-period-chips button.is-selected,.attention-consistency-period-chips button:focus,.attention-consistency-period-chips button:active{background:var(--color-accent);color:#121212;box-shadow:none;outline:0}
+.attention-consistency-period::after{content:none}
+.attention-consistency-period:focus-within{outline:0;box-shadow:none}
 .attention-consistency-period.is-open{overflow:visible;margin-bottom:106px;border-radius:6px 6px 0 0}
 .attention-consistency-period .nexo-welcome-select-trigger{width:100%;min-height:28px;padding:5px 26px 5px 8px;color:var(--color-text);font-size:10px;font-weight:400;text-align:left}
 .attention-consistency-period .nexo-welcome-select-menu{top:calc(100% - 3px);max-height:0;gap:4px;padding:0 5px}

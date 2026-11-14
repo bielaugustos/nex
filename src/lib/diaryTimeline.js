@@ -1,5 +1,12 @@
+function timestampMs(value) {
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric < 1e12 ? numeric * 1000 : numeric;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
 export function localDayKey(value) {
-  const date = new Date(value);
+  const date = new Date(timestampMs(value));
   if (!Number.isFinite(date.getTime())) return null;
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
@@ -12,32 +19,42 @@ export function monthDays(year, month) {
   return Array.from({ length: count }, (_, index) => localDayKey(new Date(year, month, index + 1, 12)));
 }
 
-export function timelineForDay(sessions, entries, day) {
+export function timelineForDay(sessions, entries, day, goalColors = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+  return timelineForAll(sessions, entries, goalColors)
+    .filter((item) => localDayKey(item.timestamp) === day);
+}
+
+export function timelineForAll(sessions, entries, goalColors = {}) {
   const daySessions = (Array.isArray(sessions) ? sessions : [])
-    .filter((session) => session && localDayKey(session.timestamp) === day);
+    .filter(Boolean);
   const clock = (value) => new Date(value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const focus = daySessions.map((session) => {
     const seconds = Number.isFinite(Number(session.actualSeconds))
       ? Number(session.actualSeconds)
       : Number(session.minutes || 0) * 60;
-    const end = Number(session.timestamp);
+    const end = timestampMs(session.timestamp);
     const minutes = Math.max(1, Math.round(seconds / 60));
     return {
       id: `session:${session.id}`,
+      sessionId: session.id,
       type: 'session',
       timestamp: end,
       title: session.title || 'Sessão de foco',
-      detail: `${clock(end - Math.max(60, seconds) * 1000)}–${clock(end)} · ${minutes} min${session.focusName || session.category ? ` · ${session.focusName || session.category}` : ''}`,
+      focusName: session.focusName || session.category || 'Foco',
+      color: goalColors[session.category] || '#FA7321',
+      startTime: clock(end - Math.max(60, seconds) * 1000),
+      detail: `${minutes} min`,
     };
   });
   const notes = (Array.isArray(entries) ? entries : [])
-    .filter((entry) => entry && localDayKey(entry.createdAt) === day)
+    .filter(Boolean)
     .map((entry) => ({
       id: `note:${entry.id}`,
       entryId: entry.id,
       type: 'note',
-      timestamp: entry.createdAt,
+      color: '#FA7321',
+      timestamp: timestampMs(entry.createdAt),
       title: entry.title || 'Anotação',
       detail: entry.body || '',
     }));

@@ -149,7 +149,7 @@ export default function FocusHome({
               />
             </div>
             <button type="button" className="focus-home-play" aria-label="Iniciar foco" title="Iniciar foco" onClick={() => onStart?.()}>
-              <Play size={18} weight="fill" aria-hidden="true" />
+              <Play size={14} weight="fill" aria-hidden="true" />
             </button>
           </form>
           <div className="focus-home-chips" role="group" aria-label="Modo de foco">

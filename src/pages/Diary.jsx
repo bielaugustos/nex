@@ -2,7 +2,9 @@ import React from 'react';
 import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
-import { CalendarBlank, CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
+import {
+  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, ListDashes, Trash,
+} from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
 import ReportExport from '../components/ReportExport.jsx';
@@ -13,7 +15,6 @@ import DiaryCalendar from '../components/DiaryCalendar.jsx';
 import AttentionConsistency from '../components/AttentionConsistency.jsx';
 import PeriodReviews from '../components/PeriodReviews.jsx';
 import NexoPlusOffer from '../components/NexoPlusOffer.jsx';
-import SessionEntry from '../components/SessionEntry';
 import Modal from '../components/Modal';
 import EditSessionDialog from '../components/EditSessionDialog';
 import { useStored } from '../hooks/useStored';
@@ -50,8 +51,6 @@ export default function Diary({
   const [focusMessageId, setFocusMessageId] = React.useState(null);
   const diaryNotesRef = React.useRef(null);
   const diaryCalendarRef = React.useRef(null);
-  const diaryTimelineRef = React.useRef(null);
-  const previousViewRef = React.useRef(view);
   const [notesScrollRequest, setNotesScrollRequest] = React.useState(0);
   const [calendarScrollRequest, setCalendarScrollRequest] = React.useState(0);
   const [editTitle, setEditTitle] = React.useState('');
@@ -80,27 +79,13 @@ export default function Diary({
   React.useEffect(() => {
     if (!calendarScrollRequest) return undefined;
     const frame = requestAnimationFrame(() => {
-      const target = diaryTimelineRef.current || diaryCalendarRef.current;
+      const target = diaryCalendarRef.current;
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       target?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
   }, [calendarScrollRequest]);
 
-  React.useEffect(() => {
-    const wasRecordsView = previousViewRef.current === 'registros';
-    previousViewRef.current = view;
-    if (view !== 'registros' || wasRecordsView) return undefined;
-
-    const frame = requestAnimationFrame(() => {
-      const timeline = diaryTimelineRef.current;
-      const eventCount = Number(timeline?.dataset.eventCount || 0);
-      if (eventCount < 2) return;
-      timeline.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      timeline.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [view]);
 
   const openEdit = (session) => {
     setEditingSession(session);
@@ -116,11 +101,11 @@ export default function Diary({
     try {
       const title = linkTitle.trim();
       const url = linkUrl.trim();
-      if (!title || !url) return;
+      if (!title || !url || visibleDiaryLinks.length >= 3) return;
       setLinks((current) => addLink(Array.isArray(current) ? current : [], { title, url }));
       setLinkTitle('');
       setLinkUrl('');
-      onNotice?.('Link salvo');
+      onNotice?.({ variant: 'reminder', title: 'link salvo' });
     } catch (error) {
       onNotice?.(error.message);
     }
@@ -128,6 +113,20 @@ export default function Diary({
 
   const removeDiaryLink = (id) => {
     setLinks((current) => trashLinks(Array.isArray(current) ? current : [], [id]));
+  };
+
+  const copyDiaryLink = async (url) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      onNotice?.({ variant: 'reminder', title: 'link copiado' });
+    } catch (error) {
+      onNotice?.('Não foi possível copiar o link');
+    }
+  };
+
+  const openDiaryLink = (url) => {
+    if (!window.confirm('Deseja ir para outra página?')) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handledSessionRequest = React.useRef(0);
@@ -180,6 +179,7 @@ export default function Diary({
     ...Object.fromEntries(customGoals.map((item) => [item.name, item.color])),
   };
   const visibleCycleHistory = cycleHistory.slice(0, showAllCycleHistory ? 20 : 3);
+  const visibleDiaryLinks = links.filter((item) => item && item.url && !item.deletedAt && !item.collectionId);
 
   return (
     <>
@@ -237,11 +237,22 @@ export default function Diary({
             </div>
             {notesMode === 'links' && (
               <div className="diary-links-panel">
-                <p className="diary-workspace-intro">Guarde referências úteis junto das suas anotações.</p>
+                <div className="diary-links-intro-row">
+                  <p className="diary-workspace-intro">Guarde referências úteis junto das suas anotações.</p>
+                  <button
+                    type="button"
+                    className="diary-links-review-button"
+                    onClick={() => navigate?.('Links')}
+                    aria-label="Revisar e organizar links"
+                    title="Revisar e organizar links"
+                  >
+                    <ListDashes size={16} aria-hidden="true" />
+                  </button>
+                </div>
                 <form className="diary-links-form" onSubmit={saveDiaryLink}>
                   <input
-                    aria-label="Nome do link"
-                    placeholder="Nome da referência"
+                    aria-label="nome do link"
+                    placeholder="nome da referência"
                     value={linkTitle}
                     onChange={(event) => setLinkTitle(event.target.value)}
                     required
@@ -254,21 +265,40 @@ export default function Diary({
                     onChange={(event) => setLinkUrl(event.target.value)}
                     required
                   />
-                  <button type="submit">Adicionar link</button>
+                  <button type="submit" disabled={visibleDiaryLinks.length >= 3}>adicionar link</button>
                 </form>
                 <div className="diary-links-list">
-                  {links.filter((item) => item && item.url && !item.deletedAt).slice(0, 6).map((item) => (
+                  {visibleDiaryLinks.slice(0, 3).map((item) => (
                     <div className="diary-link-item" key={item.id}>
-                      <a href={item.url} target="_blank" rel="noreferrer">
+                      <div className="diary-link-copy">
                         <span>{item.title || item.domain || item.url}</span>
                         <small>{item.url}</small>
-                      </a>
+                      </div>
                       <button
                         type="button"
+                        className="diary-link-action"
+                        aria-label={`Copiar ${item.title || item.url}`}
+                        title="Copiar link"
+                        onClick={() => copyDiaryLink(item.url)}
+                      >
+                        <Copy size={14} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="diary-link-action"
+                        aria-label={`Abrir ${item.title || item.url}`}
+                        title="Abrir link"
+                        onClick={() => openDiaryLink(item.url)}
+                      >
+                        <ArrowSquareOut size={14} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className="diary-notes-message-delete"
                         aria-label={`Excluir ${item.title || item.url}`}
                         onClick={() => removeDiaryLink(item.id)}
                       >
-                        ×
+                        <Trash size={15} aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -283,6 +313,30 @@ export default function Diary({
             setEntries={setDiaryEntries}
             setPlanItems={setPlanItems}
             onNotice={onNotice}
+          />
+          <DiaryCalendar
+            sessions={sessions}
+            entries={diaryEntries}
+            goalColors={categoryColors}
+            sectionRef={diaryCalendarRef}
+            addEventRequest={calendarAddRequest}
+            onSelectNote={(entry) => {
+              if (entry) setFocusMessageId(entry.id);
+            }}
+            onEditNote={(entry) => {
+              if (!entry) return;
+              setEditingDiaryEntry(entry);
+              setNotesScrollRequest((request) => request + 1);
+            }}
+            onDeleteNote={(entry) => {
+              if (!entry) return;
+              if (!window.confirm(`Excluir a anotação "${entry.title}"?`)) return;
+              setDiaryEntries((previous) => previous.filter((item) => item.id !== entry.id));
+              if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
+            }}
+            onDeleteSession={(session) => {
+              if (session) confirmDelete(session.id);
+            }}
           />
           <DiaryNotes
             entries={diaryEntries}
@@ -302,56 +356,6 @@ export default function Diary({
               setCalendarScrollRequest((request) => request + 1);
             }}
           />
-          <button
-            type="button"
-            className="diary-calendar-jump-button"
-            onClick={() => {
-              const target = diaryTimelineRef.current || diaryCalendarRef.current;
-              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              target?.focus({ preventScroll: true });
-            }}
-            aria-label="Ir para o calendário"
-          >
-            <CalendarBlank size={16} aria-hidden="true" />
-            <span>ir para calendário</span>
-          </button>
-          <DiaryCalendar
-            sessions={sessions}
-            entries={diaryEntries}
-            sectionRef={diaryCalendarRef}
-            addEventRequest={calendarAddRequest}
-            timelineRef={diaryTimelineRef}
-            onSelectNote={(entry) => {
-              if (entry) setFocusMessageId(entry.id);
-            }}
-            onEditNote={(entry) => {
-              if (!entry) return;
-              setEditingDiaryEntry(entry);
-              setNotesScrollRequest((request) => request + 1);
-            }}
-            onDeleteNote={(entry) => {
-              if (!entry) return;
-              if (!window.confirm(`Excluir a anotação "${entry.title}"?`)) return;
-              setDiaryEntries((previous) => previous.filter((item) => item.id !== entry.id));
-              if (editingDiaryEntry?.id === entry.id) setEditingDiaryEntry(null);
-            }}
-          />
-          <details className="diary-workspace-details recent-sessions-details">
-            <summary>ver todos os registros recentes</summary>
-            <h3 className="recent-title">registros recentes</h3>
-            <div className="timeline">
-              {sessions.map((session) => (
-                <SessionEntry
-                  key={session.id}
-                  session={session}
-                  categoryColor={categoryColors[session.category]}
-                  onEdit={openEdit}
-                  onDelete={confirmDelete}
-                  onReview={(sessionId) => updateSession(sessionId, { reviewedAt: Date.now() })}
-                />
-              ))}
-            </div>
-          </details>
         </div>
       )}
 

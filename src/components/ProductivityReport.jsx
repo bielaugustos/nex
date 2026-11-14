@@ -8,9 +8,7 @@ const formatTime = (seconds) => (
 
 export default function ProductivityReport({ sessions, categoryColors = {} }) {
   const [days, setDays] = React.useState(7);
-  const [periodOpen, setPeriodOpen] = React.useState(false);
   const [chartMode, setChartMode] = React.useState('category');
-  const periodRef = React.useRef(null);
   const categoryBarsRef = React.useRef(null);
   const dayBarsRef = React.useRef(null);
   const report = React.useMemo(() => productivityReport(sessions, days), [sessions, days]);
@@ -21,47 +19,20 @@ export default function ProductivityReport({ sessions, categoryColors = {} }) {
     if (chartMode === 'day' && dayBarsRef.current) dayBarsRef.current.scrollLeft = dayBarsRef.current.scrollWidth;
   }, [chartMode, days, report]);
 
-  React.useEffect(() => {
-    const closePeriod = (event) => {
-      if (!periodRef.current?.contains(event.target)) setPeriodOpen(false);
-    };
-    document.addEventListener('pointerdown', closePeriod);
-    return () => document.removeEventListener('pointerdown', closePeriod);
-  }, []);
-
   return (
     <section className="productivity-report" aria-label="Relatório de produtividade">
       <div className="productivity-report-head">
         <h3>RELATÓRIO DE PRODUTIVIDADE</h3>
-        <div ref={periodRef} className={`productivity-period nexo-welcome-select${periodOpen ? ' is-open' : ''}`}>
+        <div className="productivity-period">
           <span className="sr-only">Período</span>
-          <button
-            type="button"
-            className="nexo-welcome-select-trigger"
-            aria-haspopup="listbox"
-            aria-expanded={periodOpen}
-            aria-label="Período"
-            onClick={() => setPeriodOpen((open) => !open)}
-          >
-            {days} dias
-          </button>
-          <div
-            className={`nexo-welcome-select-menu${periodOpen ? ' is-visible' : ''}`}
-            role="listbox"
-            aria-label="Período"
-            aria-hidden={!periodOpen}
-          >
+          <div className="productivity-period-chips" role="group" aria-label="Período">
             {[7, 30, 90].map((value) => (
               <button
                 key={value}
                 type="button"
-                role="option"
-                aria-selected={days === value}
                 className={days === value ? 'is-selected' : ''}
-                onClick={() => {
-                  setDays(value);
-                  setPeriodOpen(false);
-                }}
+                aria-pressed={days === value}
+                onClick={() => setDays(value)}
               >
                 {value} dias
               </button>

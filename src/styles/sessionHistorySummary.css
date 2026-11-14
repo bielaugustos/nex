@@ -5,6 +5,8 @@
 .session-history-elapsed{flex-shrink:0;white-space:nowrap}
 .session-history-line i{flex-shrink:0;font-style:normal;color:var(--color-text-secondary)}
 .cycle-history-line{margin-top:4px}
+.focus-action-widget.is-immersive.has-cycle .cycle-history-line{justify-content:center;margin:0 0 12px;text-align:center}
+.focus-action-widget.is-immersive.has-cycle .cycle-current-summary{margin:0 0 12px;text-align:center}
 .cycle-current-summary{margin:4px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;text-align:left;text-transform:lowercase}
 .focus-action-widget .cycle-current-summary{text-align:center}
 .focus-action-widget.has-cycle .cycle-current-summary{text-align:left}

@@ -5,17 +5,7 @@ import '../styles/attentionConsistency.css';
 export default function AttentionConsistency({ sessions }) {
   const [days, setDays] = React.useState(7);
   const [expanded, setExpanded] = React.useState(false);
-  const [periodOpen, setPeriodOpen] = React.useState(false);
-  const periodRef = React.useRef(null);
   const data = React.useMemo(() => attentionConsistency(sessions, days), [sessions, days]);
-
-  React.useEffect(() => {
-    const closePeriod = (event) => {
-      if (!periodRef.current?.contains(event.target)) setPeriodOpen(false);
-    };
-    document.addEventListener('pointerdown', closePeriod);
-    return () => document.removeEventListener('pointerdown', closePeriod);
-  }, []);
 
   return (
     <section className="attention-consistency" aria-label="Indicadores de atenção e consistência">
@@ -24,35 +14,16 @@ export default function AttentionConsistency({ sessions }) {
           <h3>ATENÇÃO E CONSISTÊNCIA</h3>
           <p>Frequência de foco e avaliações voluntárias</p>
         </div>
-        <div ref={periodRef} className={`attention-consistency-period nexo-welcome-select${periodOpen ? ' is-open' : ''}`}>
+        <div className="attention-consistency-period">
           <span className="sr-only">Período</span>
-          <button
-            type="button"
-            className="nexo-welcome-select-trigger"
-            aria-haspopup="listbox"
-            aria-expanded={periodOpen}
-            aria-label="Período"
-            onClick={() => setPeriodOpen((open) => !open)}
-          >
-            {days} dias
-          </button>
-          <div
-            className={`nexo-welcome-select-menu${periodOpen ? ' is-visible' : ''}`}
-            role="listbox"
-            aria-label="Período"
-            aria-hidden={!periodOpen}
-          >
+          <div className="attention-consistency-period-chips" role="group" aria-label="Período">
             {[7, 30, 90].map((value) => (
               <button
                 key={value}
                 type="button"
-                role="option"
-                aria-selected={days === value}
                 className={days === value ? 'is-selected' : ''}
-                onClick={() => {
-                  setDays(value);
-                  setPeriodOpen(false);
-                }}
+                aria-pressed={days === value}
+                onClick={() => setDays(value)}
               >
                 {value} dias
               </button>

@@ -781,6 +781,29 @@ export default function Focus({
       >
       {(isSessionActive || cycle.enabled) && (
       <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}${cycle.enabled ? ' has-cycle' : ''}`} aria-label="Controles do foco e histórico">
+        {isSessionActive && !isBreak && (
+          <p className="focus-current-summary" aria-label="Foco e atividade atuais">
+            <span>foco atual</span>
+            <i aria-hidden="true">•</i>
+            <strong style={{ color: focusActionColor }}>{activeMode.toLocaleLowerCase('pt-BR')}</strong>
+            <i aria-hidden="true">•</i>
+            <strong style={{ color: sessionGoalColor }}>{activeGoal.toLocaleLowerCase('pt-BR')}</strong>
+          </p>
+        )}
+        {isSessionActive && cycle.enabled && (
+          <CycleHistorySummary
+            cycleHistory={cycleHistory}
+            cycleEnabled={cycle.enabled}
+            routineId={cycle.preset}
+            routineFocusCount={cycle.routine?.focusCount}
+          />
+        )}
+        {isSessionActive && cycle.enabled && (
+          <p className="cycle-current-summary" aria-label="Ciclo atual">
+            ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
+            {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
+          </p>
+        )}
         <div className="focus-start-row">
           <button
             className={`primary${cycle.enabled && !focusTimer.running && !focusTimer.paused && !isBreak ? ' focus-home-play cycle-start-play-button' : ' start'}`}
@@ -791,7 +814,7 @@ export default function Focus({
           >
             {focusTimer.running ? (
               <React.Fragment>
-                {isBreak ? 'Pausar descanso' : (
+                {isBreak ? 'pausar descanso' : (
                   <React.Fragment>
                     pausar sessão <span className="start-icon"><Pause size={19} /></span>
                   </React.Fragment>
@@ -803,7 +826,7 @@ export default function Focus({
               </React.Fragment>
             ) : (
               <React.Fragment>
-                  {cycle.enabled ? <Play size={18} weight="fill" aria-hidden="true" /> : 'Iniciar foco'}
+                  {cycle.enabled ? <Play size={14} weight="fill" aria-hidden="true" /> : 'Iniciar foco'}
               </React.Fragment>
             )}
           </button>
@@ -830,13 +853,15 @@ export default function Focus({
             </button>
           )}
         </div>
-        <CycleHistorySummary
-          cycleHistory={cycleHistory}
-          cycleEnabled={cycle.enabled}
-          routineId={cycle.preset}
-          routineFocusCount={cycle.routine?.focusCount}
-        />
-        {cycle.enabled && (
+        {!isSessionActive && (
+          <CycleHistorySummary
+            cycleHistory={cycleHistory}
+            cycleEnabled={cycle.enabled}
+            routineId={cycle.preset}
+            routineFocusCount={cycle.routine?.focusCount}
+          />
+        )}
+        {cycle.enabled && !isSessionActive && (
           <p className="cycle-current-summary" aria-label="Ciclo atual">
             ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
             {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
@@ -850,7 +875,7 @@ export default function Focus({
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
-          className="primary start register-session"
+          className={`primary start register-session${isSessionActive ? ' focus-immersive-control' : ''}`}
           style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
           onClick={openFinishDialog}
         >
@@ -859,7 +884,7 @@ export default function Focus({
       )}
 
       {isSessionActive && !isBreak && (
-        <button className="link-center" onClick={restart}>
+        <button className={`link-center${isSessionActive ? ' focus-immersive-control' : ''}`} onClick={restart}>
           reiniciar sessão
         </button>
       )}

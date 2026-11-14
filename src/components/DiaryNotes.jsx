@@ -128,6 +128,15 @@ export default function DiaryNotes({
   }, [focusMessageId]);
 
   React.useEffect(() => {
+    if (!highlightedMessageId) return undefined;
+    const clearHighlightOutsideMessage = (event) => {
+      if (!event.target.closest('.diary-notes-message')) setHighlightedMessageId(null);
+    };
+    document.addEventListener('pointerdown', clearHighlightOutsideMessage);
+    return () => document.removeEventListener('pointerdown', clearHighlightOutsideMessage);
+  }, [highlightedMessageId]);
+
+  React.useEffect(() => {
     if (activeTool !== 'message') return;
     const textarea = messageTextareaRef.current;
     if (!textarea) return;
@@ -404,7 +413,20 @@ export default function DiaryNotes({
   const hasActiveMessage = visibleHistoryEntries.some((entry) => isMessageActionsVisible(entry.id));
 
   return (
-    <section ref={sectionRef} className="diary-notes" aria-label="Anotações pessoais">
+    <section
+      ref={sectionRef}
+      className="diary-notes"
+      aria-label="Anotações pessoais"
+      onClick={(event) => {
+        if (
+          event.target.closest('.diary-notes-message')
+          || event.target.closest('.diary-notes-selection-bar')
+          || event.target.closest('.diary-notes-tool-buttons')
+          || event.target.closest('.diary-notes-search')
+        ) return;
+        clearMessageSelection();
+      }}
+    >
       {activeMessageFilter !== 'todos' && (
         <div className="diary-notes-filter-status">
           filtro: <strong>{activeMessageFilter}</strong>
@@ -542,7 +564,7 @@ export default function DiaryNotes({
                   title={selectedMessageIds.has(entry.id) ? 'Desmarcar mensagem' : 'Selecionar mensagem'}
                   onClick={() => toggleMessageSelection(entry.id)}
                 >
-                  <CheckSquare size={10} weight={selectedMessageIds.has(entry.id) ? 'fill' : 'regular'} aria-hidden="true" />
+                  <CheckSquare size={14} weight={selectedMessageIds.has(entry.id) ? 'fill' : 'regular'} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -551,7 +573,7 @@ export default function DiaryNotes({
                   title="Responder mensagem"
                   onClick={() => replyToMessage(entry)}
                 >
-                  <ArrowBendUpLeft size={10} aria-hidden="true" />
+                  <ArrowBendUpLeft size={14} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -561,8 +583,8 @@ export default function DiaryNotes({
                   onClick={() => copyMessage(entry)}
                 >
                   {copiedMessageId === entry.id
-                    ? <Check size={10} aria-hidden="true" />
-                    : <Copy size={10} aria-hidden="true" />}
+                    ? <Check size={14} aria-hidden="true" />
+                    : <Copy size={14} aria-hidden="true" />}
                 </button>
                 <button
                   type="button"

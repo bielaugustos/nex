@@ -30,16 +30,20 @@ export function calculateRingProgress(elapsedSeconds, totalSeconds, index) {
 
 function createWavePath(radius, index) {
   const points = 128;
-  const amplitude = 2.4 + (index % 3) * 0.35;
-  const waveCount = 5 + (index % 3);
-  const phase = index * 0.7;
+  const amplitude = index < 0 ? 0 : 2.4 + (index % 3) * 0.35;
+  const waveCount = index < 0 ? 0 : 5 + (index % 3);
+  const phase = index < 0 ? 0 : index * 0.7;
+  const exponent = 4.5;
 
   return Array.from({ length: points + 1 }, (_, pointIndex) => {
     const angle = -Math.PI / 2 + (pointIndex / points) * Math.PI * 2;
     const wave = Math.sin(angle * waveCount + phase) * amplitude;
-    const currentRadius = radius + wave;
-    const x = 160 + Math.cos(angle) * currentRadius;
-    const y = 160 + Math.sin(angle) * currentRadius;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const x = 160 + Math.sign(cosine) * radius * Math.abs(cosine) ** (2 / exponent)
+      + cosine * wave;
+    const y = 160 + Math.sign(sine) * radius * Math.abs(sine) ** (2 / exponent)
+      + sine * wave;
     return `${pointIndex === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
   }).join(' ');
 }
@@ -92,12 +96,12 @@ export default function RadialFocusTimer({
     ? safeTotal - visualRemaining
     : Math.max(0, Math.min(safeTotal, Number(elapsed) || 0));
   const status = completed || safeSeconds === 0 && elapsed > 0
-    ? 'Concluído'
+    ? 'concluído'
     : running
-      ? 'Em foco'
+      ? 'em foco'
       : paused
-        ? 'Pausado'
-        : 'Pronto';
+        ? 'pausado'
+        : 'pronto';
 
   const rings = useMemo(() => RING_COLORS.map((color, index) => {
     const radius = 145 - index * 18;
@@ -121,11 +125,9 @@ export default function RadialFocusTimer({
           role="img"
           aria-label={`Temporizador ${formatTime(visualRemaining)}. Estado: ${status}.`}
         >
-          <circle
+          <path
             className="radial-focus-timer-background"
-            cx="160"
-            cy="160"
-            r="145"
+            d={createWavePath(145, -1)}
             fill="none"
             stroke="#3a3a3a"
             strokeWidth="10"

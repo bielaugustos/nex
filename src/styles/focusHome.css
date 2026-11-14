@@ -20,9 +20,9 @@
 .focus-home-field .focus-home-input:not([type='checkbox']):not([type='radio']){background:transparent}
 .focus-home-input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:inherit;font-size:12px!important;outline:0;-webkit-text-size-adjust:none}
 .focus-home-input::placeholder{font-size:12px!important}
-.focus-home-play{position:relative;width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;overflow:hidden;border:2px solid #FFA76E;border-radius:12px;background:#FA7321;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.focus-home-play{position:relative;width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;overflow:hidden;border:2px solid #FFA76E;border-radius:10px;background:#FA7321;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
 .focus-home-play::before{--p:5px;--span:84%;--d:30%;--far:calc(100% - var(--d) - var(--p));content:'';position:absolute;top:var(--p);left:var(--p);width:var(--span);height:var(--d);border-radius:8px;background:rgba(255,255,255,.18);pointer-events:none;will-change:top,left,width,height;border-radius:8px;animation:orbit 6s linear infinite}
-.focus-home-play svg{position:relative;z-index:1}
+.focus-home-play svg{position:relative;z-index:1;justify-self:center;align-self:center}
 .focus-home-play:hover{background:#FA7321;border-color:#FFA76E;color:#121212;transform:translate(-1.5px,1.5px);box-shadow:-1px 1px 0 #1e1e1e}
 .focus-home-play:active{transform:translate(-3px,3px) scale(.86);box-shadow:0 0 0 #1e1e1e}
 .focus-home-chips{display:flex;flex-wrap:wrap;align-items:center;gap:12px 8px;padding-block:8px}
