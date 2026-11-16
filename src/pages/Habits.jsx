@@ -8,12 +8,10 @@ import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
 import FlashcardStudy from '../components/FlashcardStudy.jsx';
-import FocusShortcuts from '../components/FocusShortcuts.jsx';
 import FocusPlanner from '../components/FocusPlanner.jsx';
 import FocusCycleContent from '../components/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../components/ExplorationGuide.jsx';
-import WaveDivider from '../components/WaveDivider.jsx';
 import TextLoop from '../components/TextLoop.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
@@ -47,6 +45,8 @@ export default function Habits({
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const [rulesEnabled, setRulesEnabled] = useState(false);
   const [flashcardsEnabled, setFlashcardsEnabled] = useState(Boolean(studyRequest));
+  const [selectedModule, setSelectedModule] = useStored('rules-last-module', 'cycles');
+  const [aiPrompt, setAiPrompt] = useState('');
   const [newCycle, setNewCycle] = useState(null);
   const [cycleError, setCycleError] = useState('');
   const handledAddRequest = React.useRef(0);
@@ -56,7 +56,10 @@ export default function Habits({
     handleNewRule();
   }, [addRequest]);
   useEffect(() => {
-    if (studyRequest) onStudyConsumed?.();
+    if (studyRequest) {
+      setSelectedModule('flashcards');
+      onStudyConsumed?.();
+    }
   }, []);
 
   useEffect(() => {
@@ -188,6 +191,17 @@ export default function Habits({
     }
   };
 
+  const handleAiPromptSubmit = (event) => {
+    event.preventDefault();
+    const prompt = aiPrompt.trim();
+    if (!prompt) return;
+    handleClose();
+    setRuleName(prompt);
+    setRuleDescription('');
+    setAiPrompt('');
+    setModal('rule');
+  };
+
   const saveNewCycle = () => {
     try {
       const routine = normalizeNamedRoutine(newCycle);
@@ -206,6 +220,7 @@ export default function Habits({
       setCycleError(error.message);
     }
   };
+  const hasEnabledModule = cycle.enabled || planningEnabled || rulesEnabled || flashcardsEnabled;
 
   const handleStartPlanTask = (item) => {
     navigate?.('Foco', { openPlanId: item.id });
@@ -228,7 +243,7 @@ export default function Habits({
           speed={35}
           direction="forward"
           separator="꩜"
-          curviness={24}
+          curviness={26}
           tilt={0}
           fontSize={12}
           fontWeight={800}
@@ -248,44 +263,62 @@ export default function Habits({
         />
       </div>
       <h2 className="focus-home-section-title">atalhos</h2>
-      <FocusShortcuts
-        cycle={cycle}
-        planningEnabled={planningEnabled}
-        onCycleChange={handleCycleShortcutChange}
-        onPlanningChange={onPlanningChange}
-        cycleDisabled={Boolean(
-          focusTimer.running
-          || focusTimer.paused
-          || focusTimer.elapsed > 0
-          || cycle.phase === 'break',
-        )}
-        wrapperClassName="rules-toggle-cards"
-      >
-        <article className="planning-toggle-card rules-toggle-card">
-          <span>regras</span>
-          <label className="planning-toggle">
-            <input
-              type="checkbox"
-              checked={rulesEnabled}
-              onChange={(event) => setRulesEnabled(event.target.checked)}
-            />
-            <span aria-hidden="true"><i /></span>
-          </label>
-        </article>
-        <article className="flashcard-toggle-card rules-toggle-card">
-          <span>flashcards</span>
-          <label className="planning-toggle">
-            <input
-              type="checkbox"
-              checked={flashcardsEnabled}
-              onChange={(event) => setFlashcardsEnabled(event.target.checked)}
-            />
-            <span aria-hidden="true"><i /></span>
-          </label>
-        </article>
-      </FocusShortcuts>
+      <div className="rules-module-cards" aria-label="Módulos de foco">
+        {[
+          { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
+          { id: 'planning', label: 'planejamento', enabled: planningEnabled },
+          { id: 'rules', label: 'regras', enabled: rulesEnabled },
+          { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
+        ].map((module) => (
+          <article
+            key={module.id}
+            className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-pressed={selectedModule === module.id}
+            onClick={() => setSelectedModule(module.id)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                setSelectedModule(module.id);
+              }
+            }}
+          >
+            <span>{module.label}</span>
+            {module.id === 'cycles' && cycle.completedFocus > 0 && (
+              <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
+            )}
+            <label
+              className={module.id === 'cycles' ? 'ios-focus-toggle' : 'planning-toggle'}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <input
+                type="checkbox"
+                checked={module.enabled}
+                disabled={module.id === 'cycles' && Boolean(
+                  focusTimer.running
+                  || focusTimer.paused
+                  || focusTimer.elapsed > 0
+                  || cycle.phase === 'break',
+                )}
+                onChange={(event) => {
+                  if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
+                  if (module.id === 'planning') onPlanningChange?.(event.target.checked);
+                  if (module.id === 'rules') setRulesEnabled(event.target.checked);
+                  if (module.id === 'flashcards') setFlashcardsEnabled(event.target.checked);
+                }}
+              />
+              <span aria-hidden="true"><i /></span>
+            </label>
+          </article>
+        ))}
+      </div>
 
-      <div hidden={!planningEnabled}>
+      {!hasEnabledModule && (
+        <p className="rules-module-empty">selecione um módulo acima para configurar</p>
+      )}
+
+      {hasEnabledModule && selectedModule === 'planning' && (
         <FocusPlanner
           items={planItems}
           setItems={setPlanItems}
@@ -297,8 +330,8 @@ export default function Habits({
           navigate={navigate}
           askCompleteId={null}
         />
-      </div>
-      <div hidden={!cycle.enabled}>
+      )}
+      {hasEnabledModule && selectedModule === 'cycles' && (
         <FocusCycleContent
           cycle={cycle}
           customRoutines={customRoutines}
@@ -322,7 +355,7 @@ export default function Habits({
             || cycle.phase === 'break',
           )}
         />
-      </div>
+      )}
 
       <Modal
         open={Boolean(newCycle)}
@@ -345,86 +378,94 @@ export default function Habits({
         )}
       </Modal>
 
-      <div hidden={!rulesEnabled}>
-      <ActiveRulesSelector
-        rules={rules}
-        onToggle={toggleRule}
-        onNewRule={handleNewRule}
-      />
+      {hasEnabledModule && selectedModule === 'rules' && (
+        <div className="rules-module-content">
+        <ActiveRulesSelector
+          rules={rules}
+          onToggle={toggleRule}
+          onNewRule={handleNewRule}
+        />
 
-      <section className="habits-summary-card">
-        <div className="habits-summary-top">
-          <span className="habits-summary-count">
-            {rules.filter((rule) => rule.enabled).length}
-          </span>
-        </div>
-        <h2>avisos e notificações</h2>
-        <p>Pequenas decisões prévias que eliminam a fadiga mental. Transforme intenções profissionais em ações automáticas diárias.</p>
-      </section>
-
-      <p className="hint">
-        ex: ao iniciar uma atividade / ativar o não perturbe e focar
-      </p>
-
-      <h3 className="models-title">MODELOS</h3>
-      <div className="templates">
-        {templates.map((t) => (
-          <TemplateCard
-            key={t.name}
-            template={t}
-            selected={rules.find((rule) => (
-              String(rule.name || '').trim().toLocaleLowerCase('pt-BR')
-              === t.name.trim().toLocaleLowerCase('pt-BR')
-            ))?.enabled ?? selectedTemplateName === t.name}
-            onSelect={handleTemplateSelect}
-          />
-        ))}
-      </div>
-
-      <div className="rules">
-        {visibleRules.map((r) => (
-          <RuleCard
-            key={r.id}
-            rule={r}
-            onToggle={toggleRule}
-            onEdit={handleEditRule}
-            onDelete={handleDeleteRule}
-          />
-        ))}
-      </div>
-      <WaveDivider color="#1e1e1e" waves={18} amplitude={9} strokeWidth={2} />
-
-      <h3 className="models-title recent-rules-title">RECENTE</h3>
-      <div className="rules recent-rules">
-        {ruleEvents.length === 0 ? (
-          <p className="hint">Nenhum lembrete disparado ainda.</p>
-        ) : ruleEvents.slice(0, 2).map((event) => (
-          <article className="rule" key={event.id}>
-            <div className="rule-info">
-              <b>{event.ruleName}</b>
-              <p>
-                {event.eventType === 'focus_start'
-                  ? 'Início do foco'
-                  : event.eventType === 'focus_elapsed'
-                    ? 'Tempo de foco atingido'
-                    : event.eventType === 'cycle_focus_count'
-                      ? 'Quantidade de focos atingida'
-                      : event.eventType === 'break_end'
-                        ? 'Descanso concluído'
-                        : 'Conclusão do foco'}
-                {' · '}
-                {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
-              </p>
+        {rules.length === 0 && (
+          <section className="habits-summary-card">
+            <div className="habits-summary-top">
+              <span className="habits-summary-count">0</span>
             </div>
-          </article>
-        ))}
-      </div>
-      <WaveDivider color="#F97316" waves={18} amplitude={9} strokeWidth={2} />
+            <h2>avisos e notificações</h2>
+            <p>Crie sua primeira regra para transformar intenções em ações automáticas diárias.</p>
+          </section>
+        )}
 
-      <DataManagement />
-      <NexoAccount />
-      </div>
-      <div hidden={!flashcardsEnabled}>
+        <form className="rules-ai-create" onSubmit={handleAiPromptSubmit}>
+          <label htmlFor="rules-ai-prompt">criar com ia</label>
+          <div className="rules-ai-input-row">
+            <input
+              id="rules-ai-prompt"
+              value={aiPrompt}
+              onChange={(event) => setAiPrompt(event.target.value)}
+              placeholder="ex: me avise para respirar ao iniciar o foco"
+            />
+            <button type="submit" className="text-action cycle-new-button" aria-label="Enviar instrução para criar regra">enviar</button>
+          </div>
+        </form>
+
+        <h3 className="models-title">MODELOS</h3>
+        <div className="templates">
+          {templates.map((t) => (
+            <TemplateCard
+              key={t.name}
+              template={t}
+              selected={rules.find((rule) => (
+                String(rule.name || '').trim().toLocaleLowerCase('pt-BR')
+                === t.name.trim().toLocaleLowerCase('pt-BR')
+              ))?.enabled ?? selectedTemplateName === t.name}
+              onSelect={handleTemplateSelect}
+            />
+          ))}
+        </div>
+
+        <div className="rules">
+          {visibleRules.map((r) => (
+            <RuleCard
+              key={r.id}
+              rule={r}
+              onToggle={toggleRule}
+              onEdit={handleEditRule}
+              onDelete={handleDeleteRule}
+            />
+          ))}
+        </div>
+        <h3 className="models-title recent-rules-title">RECENTE</h3>
+        <div className="rules recent-rules">
+          {ruleEvents.length === 0 ? (
+            <p className="hint">Nenhum lembrete disparado ainda.</p>
+          ) : ruleEvents.slice(0, 2).map((event) => (
+            <article className="rule" key={event.id}>
+              <div className="rule-info">
+                <b>{event.ruleName}</b>
+                <p>
+                  {event.eventType === 'focus_start'
+                    ? 'Início do foco'
+                    : event.eventType === 'focus_elapsed'
+                      ? 'Tempo de foco atingido'
+                      : event.eventType === 'cycle_focus_count'
+                        ? 'Quantidade de focos atingida'
+                        : event.eventType === 'break_end'
+                          ? 'Descanso concluído'
+                          : 'Conclusão do foco'}
+                  {' · '}
+                  {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+        <DataManagement />
+        <NexoAccount />
+        </div>
+      )}
+      {hasEnabledModule && selectedModule === 'flashcards' && (
+        <div className="rules-module-content">
         <FlashcardStudy
           cards={flashcards}
           setCards={setFlashcards}
@@ -432,18 +473,19 @@ export default function Habits({
           setDecks={setFlashcardDecks}
           studyRequest={studyRequest}
         />
-      </div>
-      <ExplorationGuide
-        cards={flashcards}
-        setCards={setFlashcards}
-        decks={flashcardDecks}
-        setDecks={setFlashcardDecks}
-        onNotice={onNotice || setNotice}
-        onStudy={(deckId) => {
-          setFlashcardsEnabled(true);
-          navigate?.('Regras', { studyDeck: deckId });
-        }}
-      />
+        <ExplorationGuide
+          cards={flashcards}
+          setCards={setFlashcards}
+          decks={flashcardDecks}
+          setDecks={setFlashcardDecks}
+          onNotice={onNotice || setNotice}
+          onStudy={(deckId) => {
+            setFlashcardsEnabled(true);
+            navigate?.('Regras', { studyDeck: deckId });
+          }}
+        />
+        </div>
+      )}
 
       <Modal
         open={modal === 'rule'}

@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
 import BottomNav from './components/BottomNav.jsx';
-import NexoNotifications from './components/NexoNotifications.jsx';
+const NexoNotifications = React.lazy(() => import('./components/NexoNotifications.jsx'));
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
@@ -32,7 +32,7 @@ export default function App() {
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
-  const navigate = (nextTab, options = {}) => {
+  const navigate = useCallback((nextTab, options = {}) => {
     setAddRequest(null);
     setTab(nextTab);
     if (nextTab === 'Regras' && options.openPlanning) {
@@ -50,13 +50,13 @@ export default function App() {
     if (nextTab === 'Regras' && options.studyDeck) {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
-  };
-  const addFromNavigation = (target) => {
+  }, []);
+  const addFromNavigation = useCallback((target) => {
     setAddRequest((request) => ({
       target,
       nonce: (request?.nonce || 0) + 1,
     }));
-  };
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -100,6 +100,8 @@ export default function App() {
   }, []);
 
   const Page = pages[tab];
+  const consumeStudyRequest = useCallback(() => setStudyRequest(null), []);
+  const consumeShareDraft = useCallback(() => setShareDraft(''), []);
 
   useEffect(() => {
     if (!mountedRef.current) {
@@ -127,7 +129,9 @@ export default function App() {
       <div className="shell">
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
-        <NexoNotifications navigate={setTab} currentTab={tab} />
+        <React.Suspense fallback={null}>
+          <NexoNotifications navigate={navigate} currentTab={tab} />
+        </React.Suspense>
         <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} />
         <main
           ref={contentRef}
@@ -151,9 +155,9 @@ export default function App() {
               openSessionRequest={openSessionRequest}
               addRequest={addRequest}
               studyRequest={studyRequest}
-              onStudyConsumed={() => setStudyRequest(null)}
+              onStudyConsumed={consumeStudyRequest}
               shareDraft={shareDraft}
-              onShareConsumed={() => setShareDraft('')}
+              onShareConsumed={consumeShareDraft}
             />
           </React.Suspense>
         </main>

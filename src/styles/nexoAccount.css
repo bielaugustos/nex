@@ -46,7 +46,7 @@
 .nexo-account-panel .nexo-account-session-status{font-size:12px}
 .nexo-account-panel .nexo-account-session-status + p{margin-top:-26px}
 .nexo-account-panel .nexo-account-session-status strong{color:#ff484f}
-.nexo-account-modes{gap:34px}
+.nexo-account-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .nexo-account-panel .nexo-account-modes .nexo-account-secondary{min-height:64px;padding:8px 18px;border:0;border-radius:32px;background:#232325;color:#8A8A8E;font-size:16px;font-weight:400!important;text-decoration:none}
 .nexo-account-panel .nexo-account-modes .nexo-account-secondary[aria-pressed="true"]{background:#ff701f;color:#121212;box-shadow:none}
 .nexo-account-form{gap:10px}

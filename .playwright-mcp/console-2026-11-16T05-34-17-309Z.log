@@ -2,3 +2,61 @@
 [    5237ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?tab=Regras:1
 [  221883ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
 [  222400ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?tab=Regras:1
+[ 3639881ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 3642483ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?tab=Regras:1
+[ 4934097ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 4936627ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?tab=Regras:1
+[ 4999877ms] ReferenceError: FocusShortcuts is not defined
+    at Habits (http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812256542:299:7)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[ 4999878ms] ReferenceError: FocusShortcuts is not defined
+    at Habits (http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812256542:299:7)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[ 4999882ms] [ERROR] The above error occurred in the <Habits> component:
+
+    at Habits (http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812256542:39:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794811480295:47:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794811480295:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[ 5000516ms] ReferenceError: FocusShortcuts is not defined
+    at Habits (http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812256542:299:7)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19806:22)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+    at renderRootSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19169:15)
+    at recoverFromConcurrentError (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18786:28)
+    at performSyncWorkOnRoot (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18932:28)
+[ 5040777ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812297986:1
+[ 5040778ms] [ERROR] [vite] Failed to reload /src/pages/Habits.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 5073669ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812330875:1
+[ 5073678ms] [ERROR] [vite] Failed to reload /src/pages/Habits.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 5105936ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812363200:1
+[ 5105940ms] [ERROR] [vite] Failed to reload /src/pages/Habits.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 5112920ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1794812370168:1
+[ 5112976ms] [ERROR] [vite] Failed to reload /src/pages/Habits.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882

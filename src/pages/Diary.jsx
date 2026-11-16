@@ -206,15 +206,15 @@ export default function Diary({
           speed={90}
           direction="forward"
           separator="ᝰ"
-          curviness={22}
+          curviness={26}
           tilt={0}
-          fontSize={18}
+          fontSize={12}
           fontWeight={800}
           letterSpacing={2}
           uppercase={false}
           ribbon
           ribbonColor="#ffd23f"
-          ribbonWidth={20}
+          ribbonWidth={60}
           edgeFade={0}
           cross
           crossAngle={12}

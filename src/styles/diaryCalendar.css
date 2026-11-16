@@ -113,8 +113,7 @@
 @media (min-width:768px){.diary-tl-grid{height:clamp(480px,72dvh,760px)}.diary-tl-block{font-size:12px}.diary-tl-block strong{font-size:13px}.diary-tl-block span,.diary-tl-block em,.diary-tl-block p{font-size:11px}.diary-tl-body{grid-template-columns:60px minmax(0,1fr)}.diary-tl-now::before{left:56px}}
 @media (max-height:500px) and (orientation:landscape){.diary-calendar-visual-timeline{scroll-margin-top:60px}.diary-tl{gap:6px}.diary-tl-grid{height:max(220px,calc(100dvh - 130px))}}
 @media (prefers-reduced-motion:reduce){.diary-tl-zoom button,.diary-tl-jump,.diary-tl-add,.diary-tl-block,.diary-tl-grid{transition:none;scroll-behavior:auto}.diary-tl-zoom button:active,.diary-tl-jump:active,.diary-tl-add:active{transform:none}}
-.diary-calendar-floating-date-nav{position:fixed;top:calc(env(safe-area-inset-top) + 70px);left:50%;z-index:9;width:min(calc(100% - 72px),340px);transform:translateX(-50%);cursor:pointer}
-.diary-calendar-floating-date-nav .nexo-date-stepper{width:100%;grid-template-columns:34px minmax(0,1fr) 34px;border:0;border-radius:8px;background:var(--color-surface-card);box-shadow:none}
-.diary-calendar-floating-date-nav .nexo-date-stepper-center{color:var(--color-text)}
-.diary-calendar-floating-date-nav .nexo-date-stepper-day,.diary-calendar-floating-date-nav .nexo-date-stepper button{color:var(--color-text-secondary)}
-.diary-calendar-floating-date-nav .nexo-date-stepper button{min-width:34px}
+.diary-calendar-floating-date-nav{position:fixed;top:calc(env(safe-area-inset-top) + 70px);left:50%;z-index:9;width:min(calc(100% - 72px),340px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border:0;border-radius:10px;background:var(--color-surface-card);box-shadow:0 8px 24px #0006;color:var(--color-text);font-size:11px;text-transform:lowercase;cursor:pointer}
+.diary-calendar-floating-date-nav small{color:var(--color-text-secondary);font-size:9px}
+.diary-calendar-floating-date-nav:hover{background:var(--color-surface-alt)}
+.diary-calendar-rating{display:inline-flex;align-items:center;margin-left:4px;color:#777;font-size:9px;font-weight:600;white-space:nowrap}

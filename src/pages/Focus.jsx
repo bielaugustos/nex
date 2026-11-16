@@ -131,7 +131,6 @@ export default function Focus({
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
   const [welcomeName, setWelcomeName] = useState('');
   const [welcomeMinutes, setWelcomeMinutes] = useState(1);
-  const [voiceInputMode, setVoiceInputMode] = useState(false);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
   useEffect(() => { onOnboardingChange?.(onboardingActive); }, [onboardingActive, onOnboardingChange]);
   const welcomeSelection = focusTimer.selection?.onboarding === true;
@@ -167,11 +166,6 @@ export default function Focus({
     setFocusTimerDuration(Math.max(1, Number(item.targetMinutes) || 25) * 60);
     setPendingPlanStart(item.id);
   }, [planStartRequest, planItems, focusTimer.running, focusTimer.paused, isBreak, setFocusTimerDuration]);
-
-  useEffect(() => {
-    const timer = setInterval(() => setVoiceInputMode((current) => !current), 4800);
-    return () => clearInterval(timer);
-  }, []);
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
@@ -1123,7 +1117,7 @@ export default function Focus({
               readOnly
               aria-label="Digite ou fale para criar algo"
             />
-            <span className={`focus-coming-soon-icon${voiceInputMode ? ' is-voice' : ''}`} aria-hidden="true">
+            <span className="focus-coming-soon-icon" aria-hidden="true">
               <PencilSimple size={15} />
               <Microphone size={15} />
             </span>

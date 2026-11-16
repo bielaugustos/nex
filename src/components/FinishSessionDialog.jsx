@@ -18,6 +18,7 @@ export default function FinishSessionDialog({
   requireRating = false,
 }) {
   const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
+  const [showNotes, setShowNotes] = React.useState(Boolean(notes));
   const normalizedTitle = String(title || '').toLocaleLowerCase('pt-BR');
   const normalizedGoal = String(goal || 'Sem objetivo').toLocaleLowerCase('pt-BR');
   const normalizedMode = String(mode || 'foco profundo').toLocaleLowerCase('pt-BR');
@@ -41,17 +42,24 @@ export default function FinishSessionDialog({
           placeholder="conhecer o aplicativo"
         />
       </label>
-      <label>
-        reflexão
+      <button
+        type="button"
+        className="finish-session-notes-toggle"
+        aria-expanded={showNotes}
+        onClick={() => setShowNotes((visible) => !visible)}
+      >
+        {showNotes ? 'ocultar reflexão (opcional)' : 'adicionar reflexão (opcional)'}
+      </button>
+      {showNotes && (
         <textarea
-          className="nexo-welcome-neobrutalist-input"
+          className="nexo-welcome-neobrutalist-input finish-session-notes-input"
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
           placeholder="como foi sua concentração?"
+          aria-label="Reflexão opcional"
         />
-      </label>
-      <fieldset className="rating">
-        <legend>avaliação {requireRating ? "· obrigatória para concluir a introdução" : ""}</legend>
+      )}
+      <fieldset className="rating" aria-label="Avaliação da sessão">
         <PeekRating
           value={rating ?? 0}
           count={5}

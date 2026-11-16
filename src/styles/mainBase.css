@@ -106,6 +106,24 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .rule-info p{font-size:10px;color:var(--color-text-tertiary);line-height:1.45;margin:5px 0 0}
 
 .rule-info small{display:block;font-size:9px;color:var(--color-text-secondary);line-height:1.4;margin-top:8px}
+.rules-module-content .rules:not(.recent-rules){gap:10px}
+.rules-module-content .rules:not(.recent-rules) .rule{min-height:132px;padding:16px;border:0;border-radius:14px;background:#242426;box-shadow:none}
+.rules-module-content .rules:not(.recent-rules) .rule:not(:last-child)::after{display:none}
+.rules-module-content .rules:not(.recent-rules) .rule{display:grid;grid-template-rows:auto 1fr;gap:12px}
+.rule-card-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rules-module-content .rule-entry-actions{position:static;margin:0;display:flex;flex-direction:row;align-items:center;gap:6px}
+.rules-module-content .rule-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
+.rule-detail-line{display:flex;align-items:flex-start;gap:8px;margin-top:10px;color:#f5b400;font-size:10px;line-height:1.25}
+.rule-detail-line:nth-of-type(2){color:#22c55e}
+.rule-detail-line>span{display:grid;gap:2px}
+.rule-detail-line small{margin:0;color:var(--color-text-tertiary);font-size:8px;text-transform:lowercase}
+.rules-ai-create{display:grid;gap:7px;margin:20px 0 22px}
+.rules-ai-create label{font-size:12px;font-weight:800;color:var(--color-text-secondary);text-transform:lowercase}
+.rules-ai-input-row{display:flex;gap:8px}
+.rules-ai-input-row input{box-sizing:border-box;min-width:0;flex:1;height:44px;padding:0 14px;border:2px solid var(--color-bg);border-radius:12px;background:var(--color-surface-card);box-shadow:none;color:var(--color-text);font-size:12px!important}
+.rules-ai-input-row input::placeholder{color:var(--color-text-secondary);font-size:12px!important}
+.rules-ai-input-row input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.rules-ai-create>small{color:#777;font-size:9px}
 
 .rule-prompt{display:grid;gap:8px;margin:0 0 28px;padding:12px 16px;border:1px solid #505050;border-radius:16px;background:var(--color-surface);box-shadow:0 12px 36px #0009}
 
@@ -206,9 +224,11 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .models-title{margin:20px 0 12px}
 .recent-rules-title{margin-top:8px}
 
-.templates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.templates{display:flex;gap:10px;overflow-x:auto;margin-bottom:24px;padding:2px 0 8px;scrollbar-width:none}
+.templates::-webkit-scrollbar{display:none}
 
 .template{position:relative;overflow:hidden;border:0;border-radius:20px;background:#242426;padding:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-align:left;min-height:106px;color:var(--color-text-secondary);box-shadow:none;text-transform:lowercase}
+.templates .template{flex:0 0 180px}
 .template.is-selected{border:3px solid #ffa76b;background:#ff701f;color:#121212;box-shadow:-2px 2px 0 #1e1e1e}
 .template.is-selected::before{content:'';position:absolute;z-index:0;top:3px;left:12px;right:12px;height:14px;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
 .template>*{position:relative;z-index:1}
@@ -435,6 +455,10 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .goal-selector .chips.centered{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:12px;padding:6px 0 8px;margin:6px 0 0;overscroll-behavior:contain}
 .active-rules-pagination{margin-top:8px;padding-top:6px}
 .active-rules-pagination .chips.centered{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:12px;padding:6px 0 8px;margin:0;overscroll-behavior:contain}
+.active-rules-chips{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none;overscroll-behavior:contain}
+.active-rules-chips::-webkit-scrollbar{display:none}
+.active-rules-chips .chip{flex:0 0 auto}
+.active-rules-chips .goal-new{border-style:dashed}
 .active-rules-selector + .habits-summary-card{margin-top:20px}
 
 .chips{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
@@ -618,9 +642,9 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .cycle-history-toggle svg{transition:transform .25s ease}
 .cycle-history-toggle.is-expanded svg{transform:rotate(180deg)}
 
-.diary-data-management{position:relative;margin-top:32px;padding:0;background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
+.diary-data-management{position:relative;margin-top:32px;padding:24px 0 0;background:transparent;border:0;border-top:1px solid #454545;border-radius:0;overflow:visible;box-shadow:none}
 .diary-data-management h3{margin:0 0 34px;color:#8A8A8E;font-size:12px;font-weight:700}
-.diary-data-management p.diary-data-description{margin-top:0;margin-bottom:32px;color:#8A8A8E;font-size:12px;line-height:1.7;max-width:62ch}
+.diary-data-management p.diary-data-description{margin-top:0;margin-bottom:32px;color:#b4b4b4;font-size:12px;line-height:1.7;max-width:62ch}
 .diary-data-management .session-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center;margin-top:0}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;width:160px;min-height:38px;height:38px;justify-self:center;margin:0;padding:7px 14px;border:3px solid #8A8A8E;border-radius:6px;background:transparent;color:#8A8A8E;box-shadow:-4px 4px 0 #28282b;font-size:12px;font-weight:400}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button::before{content:'';position:absolute;z-index:0;top:7px;left:8%;right:8%;height:28%;border-radius:12px;background:rgba(255,255,255,.16);pointer-events:none}
@@ -628,7 +652,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .diary-data-management .diary-data-button .nexo-welcome-neobrutalist-icon-small{width:auto;height:auto;border-radius:0;background:transparent;color:currentColor}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:#b6b2b8;background:#1e1e1e;color:#b6b2b8;box-shadow:-2px 2px 0 #28282b;transform:translate(-2px,2px)}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #28282b;transform:translate(-4px,4px)}
-.diary-data-management .diary-data-delete{grid-column:1 / -1;justify-self:center;width:200px!important;max-width:200px;white-space:nowrap;background:#f0444b!important;border-color:#ff8b8f!important;color:#121212!important}
+.diary-data-management .diary-data-delete{grid-column:1 / -1;justify-self:stretch;width:100%!important;max-width:none;white-space:nowrap;background:#f0444b!important;border-color:#ff8b8f!important;color:#121212!important}
 .diary-data-management .session-actions .diary-data-delete:hover{background:#f0444b!important;border-color:#ffb0b3!important;color:#121212!important}
 
 .diary-data-management .diary-data-status{position:relative;z-index:1;margin:14px 0 0;color:var(--color-accent)}
@@ -966,6 +990,9 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .dialog input::placeholder,.dialog textarea::placeholder{font-weight:400}
 .dialog-drawer .nexo-welcome-neobrutalist-input{border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400}
 .finish-session-drawer .nexo-welcome-neobrutalist-input{border:0;background:#232325;box-shadow:none;color:#8A8A8E}
+.finish-session-notes-toggle{display:block;margin:4px 0 0;padding:0;border:0;background:transparent;color:var(--color-accent);font-size:10px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:2px}
+.finish-session-notes-toggle:hover{color:var(--color-text)}
+.finish-session-notes-input{margin:8px 0 0!important}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));margin:0;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
@@ -974,7 +1001,11 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .finish-session-drawer .session-actions .secondary{width:135px;height:30px;min-height:30px;margin-left:0;padding:0;display:flex;align-items:center;justify-content:center;gap:6px}
 .finish-session-drawer .session-actions .primary{margin-left:auto}
 .finish-session-drawer .session-actions .focus-settings-save{width:135px;height:30px;min-height:30px;box-sizing:border-box;padding:0;color:#121212}
-.finish-session-drawer .session-actions .secondary{color:#8A8A8E}
+.finish-session-drawer .session-actions .secondary{position:relative;overflow:hidden;width:auto;height:28px;min-height:28px;padding:5px 10px;border:0;border-radius:8px;background:#c81e1e;color:#fff;font-size:10px;font-weight:500;line-height:1;box-shadow:none}
+.finish-session-drawer .session-actions .secondary::before{content:'';position:absolute;top:3px;left:12px;right:12px;height:42%;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
+.finish-session-drawer .session-actions .secondary>*{position:relative;z-index:1}
+.finish-session-drawer .session-actions .secondary:hover{background:#c81e1e;color:#fff;filter:brightness(1.1);transform:none;box-shadow:none}
+.finish-session-drawer .session-actions .secondary:active{transform:translateY(1px);box-shadow:none}
 .dialog-drawer .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
 .dialog-drawer .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
 .finish-session-drawer .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}

@@ -72,6 +72,14 @@ export default function DiaryCalendar({
     month: 'long',
     year: 'numeric',
   });
+  const floatingMonthLabel = new Intl.DateTimeFormat('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${selected}T12:00:00`));
+  const floatingDayLabel = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'short',
+    day: 'numeric',
+  }).format(new Date(`${selected}T12:00:00`));
   const selectedDate = new Date(`${selected}T12:00:00`);
   const weekStart = new Date(selectedDate);
   weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
@@ -120,13 +128,15 @@ export default function DiaryCalendar({
         <DateStepper value={selected} onChange={changeDate} />
       </div>
       {showFloatingDateNav && (
-        <div
+        <button
+          type="button"
           className="diary-calendar-floating-date-nav"
           onClick={returnToCalendar}
           aria-label="Navegar para o calendário"
         >
-          <DateStepper value={selected} onChange={changeDate} />
-        </div>
+          <span>{floatingMonthLabel}</span>
+          <small>{floatingDayLabel}</small>
+        </button>
       )}
       <div className="diary-calendar-view-toggle" role="group" aria-label="Visualização do calendário">
         {[
@@ -195,6 +205,11 @@ export default function DiaryCalendar({
                 {item.type === 'session' ? item.focusName : 'anotação'}
               </span>
               <strong>{item.title}</strong>
+              {item.type === 'session' && Number(item.rating) > 0 && (
+                <span className="diary-calendar-rating" aria-label={`Avaliação: ${item.rating} de 5 estrelas`}>
+                  ★ {item.rating}/5
+                </span>
+              )}
               {item.detail && <p>{item.detail}</p>}
             </li>
           ))}
@@ -217,6 +232,11 @@ export default function DiaryCalendar({
                   {item.type === 'session' ? item.focusName : 'anotação'}
                 </span>
                 <strong>{item.title}</strong>
+                {item.type === 'session' && Number(item.rating) > 0 && (
+                  <span className="diary-calendar-rating" aria-label={`Avaliação: ${item.rating} de 5 estrelas`}>
+                    ★ {item.rating}/5
+                  </span>
+                )}
                 <time dateTime={new Date(item.timestamp).toISOString()}>{item.startTime || new Date(item.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time>
                 {item.detail && <p>{item.detail}</p>}
                 {(item.type === 'note' || item.type === 'session') && (
