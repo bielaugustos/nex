@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, PencilSimple, Trash, Timer } from '@phosphor-icons/react';
+import { Coffee, PencilSimple, Trash, Timer } from '@phosphor-icons/react';
 import Toggle from './Toggle';
 
 export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
@@ -38,10 +38,11 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
       </div>
       <div className="rule-info">
         <b>{rule.name}</b>
-        <p>{rule.description}</p>
         <span className="rule-detail-line">
-          <Timer size={14} weight="bold" aria-hidden="true" />
-          <span><small>quando dispara</small>{rule.trigger === 'focus_start'
+          <span className="rule-detail-icon rule-detail-icon-trigger">
+            <Timer size={18} weight="bold" aria-hidden="true" />
+          </span>
+          <span className="rule-detail-copy"><small>quando dispara</small><strong>{rule.trigger === 'focus_start'
             ? 'Ao iniciar o foco'
             : rule.trigger === 'focus_end'
               ? 'Ao concluir o foco'
@@ -53,11 +54,13 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
                     ? 'Ao concluir um descanso'
                     : rule.trigger === 'manual'
                       ? 'Manual'
-                      : 'Regra antiga: sem gatilho'}</span>
+                        : 'Regra antiga: sem gatilho'}</strong></span>
         </span>
         <span className="rule-detail-line">
-          <Bell size={14} weight="bold" aria-hidden="true" />
-          <span><small>o que faz</small>{rule.action === 'checklist' ? 'Confirmação' : 'Lembrete'}</span>
+          <span className="rule-detail-icon rule-detail-icon-action">
+            <Coffee size={18} weight="bold" aria-hidden="true" />
+          </span>
+          <span className="rule-detail-copy"><small>o que faz</small><strong>{rule.description || (rule.action === 'checklist' ? 'Confirmação' : 'Lembrete')}</strong></span>
         </span>
       </div>
     </div>

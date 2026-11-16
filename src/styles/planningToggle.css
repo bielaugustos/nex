@@ -18,9 +18,10 @@
 .rules-toggle-cards .focus-feature-card:last-child,
 .rules-toggle-cards .planning-toggle-card,
 .rules-toggle-cards .flashcard-toggle-card{width:120px}
-.rules-module-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:0 0 20px}
+.rules-module-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:0 0 20px}
 .rules-module-card{position:relative;min-width:0;height:78px;padding:13px 12px 11px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;border-radius:10px;background:#242426;color:#9b9b9f;text-align:left;cursor:pointer}
 .rules-module-card.is-selected{border-color:#ff701f;color:#f5f5f5}
+.rules-module-card.is-disabled{cursor:not-allowed;opacity:.65}
 .rules-module-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .rules-module-card>span{font-size:11px;line-height:1}
 .rules-module-card .planning-toggle,.rules-module-card .ios-focus-toggle{position:relative;z-index:1}

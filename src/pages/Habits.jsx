@@ -18,6 +18,15 @@ import { useNexo } from '../store/NexoContext';
 import { normalizeNamedRoutine } from '../lib/focusCycle.js';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
+const formatRuleEventRelativeTime = (timestamp) => {
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 60000));
+  if (elapsedMinutes < 1) return 'agora';
+  if (elapsedMinutes < 60) return `há ${elapsedMinutes}min`;
+  const elapsedHours = Math.floor(elapsedMinutes / 60);
+  if (elapsedHours < 24) return `há ${elapsedHours}h`;
+  return `há ${Math.floor(elapsedHours / 24)}d`;
+};
+
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
   planningEnabled = false, onPlanningChange,
@@ -265,32 +274,40 @@ export default function Habits({
       <h2 className="focus-home-section-title">atalhos</h2>
       <div className="rules-module-cards" aria-label="Módulos de foco">
         {[
-          { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
-          { id: 'planning', label: 'planejamento', enabled: planningEnabled },
-          { id: 'rules', label: 'regras', enabled: rulesEnabled },
-          { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
+        { id: 'rules', label: 'regras', enabled: rulesEnabled },
+        { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
+        { id: 'planning', label: 'planejamento', enabled: planningEnabled },
+        { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
         ].map((module) => (
-          <article
-            key={module.id}
-            className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}`}
-            role="button"
-            tabIndex={0}
-            aria-pressed={selectedModule === module.id}
-            onClick={() => setSelectedModule(module.id)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setSelectedModule(module.id);
-              }
-            }}
-          >
+        <article
+          key={module.id}
+          className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && ['planning', 'flashcards'].includes(module.id) ? ' is-disabled' : ''}`}
+          role="button"
+          tabIndex={!module.enabled && ['planning', 'flashcards'].includes(module.id) ? -1 : 0}
+          aria-disabled={!module.enabled && ['planning', 'flashcards'].includes(module.id)}
+          aria-pressed={selectedModule === module.id}
+          onClick={() => {
+            if (!module.enabled && ['planning', 'flashcards'].includes(module.id)) return;
+            setSelectedModule(module.id);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              if (!module.enabled && ['planning', 'flashcards'].includes(module.id)) return;
+              setSelectedModule(module.id);
+            }
+          }}
+        >
             <span>{module.label}</span>
             {module.id === 'cycles' && cycle.completedFocus > 0 && (
               <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
             )}
             <label
               className={module.id === 'cycles' ? 'ios-focus-toggle' : 'planning-toggle'}
-              onClick={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setSelectedModule(module.id);
+              }}
             >
               <input
                 type="checkbox"
@@ -302,6 +319,7 @@ export default function Habits({
                   || cycle.phase === 'break',
                 )}
                 onChange={(event) => {
+                  setSelectedModule(module.id);
                   if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
                   if (module.id === 'planning') onPlanningChange?.(event.target.checked);
                   if (module.id === 'rules') setRulesEnabled(event.target.checked);
@@ -318,7 +336,7 @@ export default function Habits({
         <p className="rules-module-empty">selecione um módulo acima para configurar</p>
       )}
 
-      {hasEnabledModule && selectedModule === 'planning' && (
+      {planningEnabled && selectedModule === 'planning' && (
         <FocusPlanner
           items={planItems}
           setItems={setPlanItems}
@@ -439,24 +457,28 @@ export default function Habits({
         <div className="rules recent-rules">
           {ruleEvents.length === 0 ? (
             <p className="hint">Nenhum lembrete disparado ainda.</p>
-          ) : ruleEvents.slice(0, 2).map((event) => (
-            <article className="rule" key={event.id}>
-              <div className="rule-info">
-                <b>{event.ruleName}</b>
-                <p>
-                  {event.eventType === 'focus_start'
-                    ? 'Início do foco'
+          ) : ruleEvents.slice(0, 1).map((event) => (
+            <article className="recent-rule-item" key={event.id}>
+              <span className="recent-rule-dot" aria-hidden="true" />
+              <div className="recent-rule-copy">
+                <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
+                <small>
+                  {(event.eventType === 'focus_start'
+                    ? 'início do foco'
                     : event.eventType === 'focus_elapsed'
-                      ? 'Tempo de foco atingido'
+                      ? 'tempo de foco atingido'
                       : event.eventType === 'cycle_focus_count'
-                        ? 'Quantidade de focos atingida'
+                        ? 'quantidade de focos atingida'
                         : event.eventType === 'break_end'
-                          ? 'Descanso concluído'
-                          : 'Conclusão do foco'}
+                          ? 'descanso concluído'
+                          : 'conclusão do foco').toLocaleLowerCase('pt-BR')}
                   {' · '}
-                  {event.status === 'confirmed' ? 'Confirmado' : event.status === 'dismissed' ? 'Dispensado' : 'Exibido'}
-                </p>
+                  {(event.status === 'confirmed' ? 'confirmado' : event.status === 'dismissed' ? 'dispensado' : 'exibido')}
+                </small>
               </div>
+              <time dateTime={new Date(Number(event.createdAt)).toISOString()}>
+                {formatRuleEventRelativeTime(event.createdAt)}
+              </time>
             </article>
           ))}
         </div>
@@ -464,7 +486,7 @@ export default function Habits({
         <NexoAccount />
         </div>
       )}
-      {hasEnabledModule && selectedModule === 'flashcards' && (
+      {flashcardsEnabled && selectedModule === 'flashcards' && (
         <div className="rules-module-content">
         <FlashcardStudy
           cards={flashcards}
