@@ -1174,7 +1174,7 @@ export default function Focus({
       <NewFocusModal
         open={modal === 'new-focus'}
         onClose={() => setModal('')}
-        presentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
+        presentation="modal"
         name={newFocusName}
         duration={newFocusDuration}
         color={newFocusColor}
@@ -1191,7 +1191,7 @@ export default function Focus({
           setFocusSettingsSaved(false);
           setModal('');
         }}
-        variant={focusSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant="default"
         closeIcon="caret"
         className="focus-settings-modal"
       >

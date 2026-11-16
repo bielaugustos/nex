@@ -181,6 +181,7 @@
 .new-focus-dialog .focus-settings-success strong,
 .cycle-routine-modal .focus-settings-success strong,
 .goal-create-modal .focus-settings-success strong{font-size:12px}
+.focus-settings-modal:not(.dialog-drawer):not(:has(.focus-settings-success)){animation:new-focus-modal-in .2s cubic-bezier(.22,1,.36,1)}
 .goal-create-modal{font-family:var(--font-family);font-variant-ligatures:common-ligatures;font-feature-settings:"liga" 1}
 .goal-create-modal:not(.dialog-drawer){overflow:visible;max-height:none}
 .goal-create-modal h2{font-family:var(--font-family);font-size:24px;line-height:1.2;font-weight:700;letter-spacing:normal}
