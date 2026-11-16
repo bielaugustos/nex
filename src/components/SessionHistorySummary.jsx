@@ -24,7 +24,8 @@ export default function SessionHistorySummary({ sessions, goals }) {
   if (!latestSession) return null;
 
   const goal = goals.find((item) => item.name === latestSession.category);
-  const modeName = latestSession.focusName || 'foco';
+  const modeName = String(latestSession.focusName || 'foco');
+  const categoryName = String(latestSession.category || 'sem objetivo');
   const modeColor = latestSession.focusColor || 'var(--color-text)';
   const goalColor = goal?.color || 'var(--color-text)';
 
@@ -37,7 +38,7 @@ export default function SessionHistorySummary({ sessions, goals }) {
       </span>
       <i aria-hidden="true">•</i>
       <span className="session-history-goal" style={{ color: goalColor }}>
-        {latestSession.category.toLocaleLowerCase('pt-BR')}
+        {categoryName.toLocaleLowerCase('pt-BR')}
       </span>
       <span className="session-history-elapsed">{elapsedLabel(latestSession.timestamp, now)}</span>
     </p>

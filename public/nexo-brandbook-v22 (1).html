@@ -1,0 +1,2208 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nexo Brandbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#000000; --surface:#121212; --surface-2:#1e1e1e; --raised:#2c2c2e;
+  --fg:#e5e5e5; --muted:#a1a1a6; --line:#3a3a3a; --line-strong:#4a4a4a;
+  --accent:#ff7015; --accent-ink:#ffa76e; --on-accent:#000000;
+  --ok:#22c55e; --warn:#fbbf24; --bad:#f87171;
+  --a-bg:#000000; --a-surface:#1e1e1e; --a-nav:#121212; --a-raised:#2c2c2e;
+  --a-accent:#ff7015; --a-accent-soft:#ffa76e; --a-text:#e5e5e5; --a-text2:#8a8a8e;
+  --a-border:#3a3a3a; --a-border-strong:#4a4a4a; --a-control-border:#757579; --a-text-on-raised:#a1a1a6; --a-danger:#ef4444; --a-amber:#fbbf24;
+  --s-work:#ff7015; --s-rest:#3b82f6; --s-exercise:#22c55e; --s-focus:#a855f7; --s-social:#ec4899;
+  --font-body:'DM Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'DM Mono',ui-monospace,monospace;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:28px; --sp-8:32px; --sp-10:40px; --sp-12:48px;
+  --r-sm:6px; --r-md:12px; --r-lg:18px; --r-xl:25px; --r-2xl:32px; --r-pill:999px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --d-fast:120ms; --d-base:200ms; --d-slow:280ms; --d-xslow:450ms;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:#f4f4f5; --surface:#ffffff; --surface-2:#ffffff; --raised:#e8e8ea;
+    --fg:#111111; --muted:#5f5f64; --line:#d4d4d8; --line-strong:#a1a1aa;
+    --accent-ink:#c2410c; --ok:#15803d; --warn:#92400e; --bad:#b91c1c;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"] {
+  --bg:#f4f4f5; --surface:#ffffff; --surface-2:#ffffff; --raised:#e8e8ea;
+  --fg:#111111; --muted:#5f5f64; --line:#d4d4d8; --line-strong:#a1a1aa;
+  --accent-ink:#c2410c; --ok:#15803d; --warn:#92400e; --bad:#b91c1c;
+  color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:15px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 var(--sp-12);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:101;background:var(--bg)}
+a{color:inherit}
+code,.code{font-family:var(--font-mono);font-size:11px;background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:2px 6px;color:var(--accent-ink);overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ic.fill{fill:currentColor;stroke:none}
+
+/* topnav */
+.topnav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:100;margin-top:8px;max-width:960px;margin-inline:auto;background:var(--surface);border:0;border-radius:var(--r-md);display:flex;align-items:center;gap:var(--sp-3);padding:6px 8px 6px 14px;height:52px;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.brand{display:flex;align-items:center;gap:var(--sp-2);font-weight:800;font-size:16px;letter-spacing:-.3px;text-decoration:none;text-transform:lowercase;flex-shrink:0;padding-right:var(--sp-3);border-right:1px solid var(--line)}
+.nav-links{display:flex;gap:2px;flex-shrink:0}
+.nav-link{font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:var(--r-pill);white-space:nowrap;transition:color var(--d-fast) var(--ease),background var(--d-fast) var(--ease)}
+.nav-link:hover{color:var(--fg);background:var(--raised)}
+.nav-link.active{color:var(--on-accent);background:var(--accent)}
+.theme-toggle{margin-left:auto;flex-shrink:0;background:var(--raised);border:1px solid var(--line);border-radius:var(--r-pill);color:var(--muted);cursor:pointer;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.theme-toggle:hover{color:var(--fg)}
+
+/* página */
+.page{max-width:960px;margin-inline:auto;padding-block:var(--sp-10) 0}
+.section{margin-bottom:88px;scroll-margin-top:84px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);margin-bottom:var(--sp-3);text-transform:lowercase}
+.section-title{font-size:clamp(26px,5vw,34px);font-weight:800;letter-spacing:-.6px;line-height:1.1;text-wrap:balance;text-transform:lowercase;margin-bottom:var(--sp-3)}
+.section-desc{font-size:15px;color:var(--muted);line-height:1.65;max-width:62ch;margin-bottom:var(--sp-8)}
+.small-label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-4)}
+.divider{border:0;border-top:1px solid var(--line);margin-block:var(--sp-8)}
+.sub{margin-top:var(--sp-8)}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:var(--sp-5);padding:var(--sp-10) 0 var(--sp-10);border-bottom:1px solid var(--line);margin-bottom:72px}
+.badge{display:inline-flex;align-items:center;gap:var(--sp-2);align-self:flex-start;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-ink);border-radius:var(--r-pill);padding:5px 14px;font-size:12px;font-weight:600}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-size:clamp(44px,10vw,84px);font-weight:800;letter-spacing:-2px;line-height:.98;text-transform:lowercase;text-wrap:balance}
+.hero h1 span{color:var(--accent)}
+.hero p{max-width:60ch;color:var(--muted);font-size:16px;line-height:1.6}
+.hero-meta{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-6);font-size:12px;color:var(--muted)}
+.hero-meta strong{color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-4);font-size:12px;color:var(--muted);margin-bottom:var(--sp-6)}
+.src{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:var(--r-pill);border:1px solid var(--line);color:var(--muted)}
+.src.code{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:transparent;font-family:var(--font-body)}
+.src.screen{color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.src.prop{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.src.done{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+
+/* princípios */
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:var(--sp-4)}
+.principle{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5);min-width:0}
+.principle h3{font-size:14px;font-weight:700;margin-bottom:var(--sp-2);text-transform:lowercase}
+.principle p{font-size:13px;color:var(--muted);line-height:1.6}
+.principle strong{color:var(--fg)}
+
+/* logo */
+.logo-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--sp-4)}
+.logo-tile{display:flex;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-8) var(--sp-6);border-radius:var(--r-lg);border:1px solid var(--line)}
+.logo-tile.dark{background:#000;color:#e5e5e5}
+.logo-tile.light{background:#f4f4f5;color:#111}
+.logo-tile span{font-size:30px;font-weight:800;letter-spacing:-.6px;text-transform:lowercase}
+.amber-scale{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-4)}
+.chip-swatch{display:flex;align-items:center;gap:var(--sp-2);padding:5px 12px 5px 6px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:11px;font-family:var(--font-mono);color:var(--muted);background:var(--surface)}
+.chip-swatch i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(128,128,128,.4)}
+
+/* cores */
+.color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:var(--sp-3)}
+.swatch{all:unset;box-sizing:border-box;cursor:pointer;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--surface);transition:transform var(--d-fast) var(--ease)}
+.swatch:hover{transform:translateY(-2px)}
+.swatch:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.swatch .chip{height:60px;display:block}
+.swatch .meta{display:block;padding:var(--sp-2) var(--sp-3) var(--sp-3)}
+.swatch b{display:block;font-size:11px;font-weight:700;margin-bottom:2px}
+.swatch em{display:block;font-style:normal;font-family:var(--font-mono);font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.state-row{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.state-pill{display:inline-flex;align-items:center;gap:var(--sp-2);padding:7px 14px;border-radius:var(--r-pill);font-size:12px;font-weight:600;border:1.5px solid;background:#1e1e1e}
+.state-pill .ic{width:14px;height:14px}
+.toast-copy{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:var(--r-pill);font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity var(--d-base) var(--ease);z-index:200}
+.toast-copy.show{opacity:1}
+
+/* tipografia */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5) var(--sp-6)}
+.type-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-4);align-items:baseline;padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
+.type-row:last-child{border-bottom:0}
+.type-meta{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:right}
+@media (max-width:560px){.type-row{grid-template-columns:1fr}.type-meta{text-align:left}}
+
+/* espaço */
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-8)}
+.sp-row{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)}
+.sp-label{width:48px;font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.sp-bar{height:8px;background:var(--accent);border-radius:var(--r-pill)}
+.sp-bar-wrap{flex:1;min-width:0}
+.sp-val{font-family:var(--font-mono);font-size:11px;min-width:56px;text-align:right}
+.radius-row{display:flex;flex-wrap:wrap;gap:var(--sp-4);margin-top:var(--sp-5)}
+.radius-box{width:56px;height:56px;background:var(--surface);border:1.5px solid var(--line-strong)}
+.radius-item{text-align:center;font-family:var(--font-mono);font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:6px;align-items:center}
+.bp{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:var(--sp-2);flex-wrap:wrap}
+.bp b{font-size:12px;min-width:64px}
+.bp .track{flex:1;min-width:80px;height:10px;background:var(--raised);border-radius:var(--r-pill);overflow:hidden}
+.bp .track i{display:block;height:100%;background:var(--accent);border-radius:var(--r-pill)}
+.bp span{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+
+/* componentes stage */
+.component-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--sp-5)}
+.component-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.component-card.wide{grid-column:1/-1}
+.stage{background:var(--a-bg);color:var(--a-text);font-family:var(--font-body);padding:var(--sp-6);display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;justify-content:center;min-height:120px;flex:1}
+.stage.col{flex-direction:column;align-items:stretch;justify-content:center}
+.stage.start{align-items:flex-start}
+.component-info{padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--line)}
+.component-info h3{font-size:13px;font-weight:700;margin-bottom:4px;display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center;text-transform:lowercase}
+.component-info p{font-size:12px;color:var(--muted);line-height:1.55}
+
+/* botões */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);padding:10px 20px;border-radius:var(--r-pill);border:0;font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1;text-transform:lowercase;white-space:nowrap;cursor:pointer;transition:all var(--d-fast) var(--ease);min-height:38px}
+.btn::before{content:"";position:absolute;top:3px;left:12px;right:12px;height:42%;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
+.btn-primary{background:var(--a-accent);color:#000}
+.btn-primary:hover{transform:translate(-1px,-2px);box-shadow:2px 3px 0 color-mix(in srgb,var(--a-accent) 45%,#000)}
+.btn-primary:active{transform:translate(0,0) scale(.98);box-shadow:none;filter:brightness(.95)}
+.btn-ghost{background:var(--a-raised);color:#a1a1a6}
+.btn-ghost::before{background:rgba(255,255,255,.07)}
+.btn-ghost:hover{background:var(--a-border-strong);color:var(--a-text)}
+.btn-danger{background:#c81e1e;color:#fff}
+.btn-danger:hover{filter:brightness(1.1)}
+.btn-tint{background:color-mix(in srgb,var(--a-accent) 22%,#000);color:var(--a-accent-soft)}
+.btn-sm{padding:7px 14px;font-size:11px;min-height:30px}
+.btn-send{position:relative;width:36px;height:36px;min-height:0;padding:0;border-radius:var(--r-md);background:var(--a-accent);color:#000;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.btn-send::before{content:"";position:absolute;top:3px;left:7px;right:7px;height:42%;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
+.btn-send .ic{position:relative;z-index:1}
+.btn-cycle{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:6px 10px;border:1px solid #ffa76b;border-radius:8px;background:linear-gradient(135deg,#ff9b61,#ff7015);color:#121212;font-family:var(--font-body);font-size:10px;font-weight:400;letter-spacing:.1px;line-height:1;text-transform:lowercase;cursor:pointer;overflow:hidden;box-shadow:0 0 0 0 rgba(255,112,21,.35);animation:btn-cycle-pulse 2.8s ease-in-out infinite}
+.btn-cycle::before{content:"";position:absolute;top:3px;left:12px;right:12px;height:42%;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
+.btn-cycle:hover,.btn-cycle:focus-visible{background:linear-gradient(135deg,#ffb078,#ff8a45);color:#121212;box-shadow:0 4px 14px rgba(255,112,21,.28);transform:translateY(-1px)}
+.btn-cycle:active{transform:translateY(1px);box-shadow:none}
+@keyframes btn-cycle-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,112,21,0)}50%{box-shadow:0 0 0 5px rgba(255,112,21,.12)}}
+@media(prefers-reduced-motion:reduce){.btn-cycle{animation:none;transition:none}}
+.button-showcase .btn,.button-showcase .btn-cycle{border-radius:8px;font-size:10px}
+.button-showcase .btn{min-height:28px;padding-block:5px;animation:btn-cycle-pulse 2.8s ease-in-out infinite}
+.button-showcase .btn-tint{background:#fbbf24;color:#1c1917}
+.button-showcase .btn-tint:hover{background:#fcd34d;color:#1c1917}
+.button-showcase .btn-send{border-radius:8px;animation:btn-cycle-pulse 2.8s ease-in-out infinite;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease)}
+.button-showcase .btn-send{width:28px;height:28px}
+.button-showcase .btn:active,.button-showcase .btn-cycle:active,.button-showcase .btn-send:active{transform:translateY(1px);box-shadow:none}
+@media(prefers-reduced-motion:reduce){.button-showcase .btn,.button-showcase .btn-send{animation:none;transition:none}}
+.button-card-compact{min-height:28px!important;padding:5px 10px!important;border-radius:8px!important;font-size:10px!important}
+.button-card-compact.btn{animation:btn-cycle-pulse 2.8s ease-in-out infinite}
+.button-card-compact:active{transform:translateY(1px);box-shadow:none}
+@media(prefers-reduced-motion:reduce){.button-card-compact,.focus-quick-toggle{animation:none!important;transition:none!important}}
+.focus-quick-toggle{position:relative;box-sizing:border-box;min-height:28px;padding:5px 10px;border:2px solid #757579;border-radius:8px;background:var(--a-raised);color:var(--a-text2);font-family:var(--font-body);font-size:10px;font-weight:500;cursor:pointer;overflow:hidden;animation:btn-cycle-pulse 2.8s ease-in-out infinite;transition:transform var(--d-fast) var(--ease),background var(--d-fast) var(--ease),color var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease)}
+.focus-quick-toggle::before{content:"";position:absolute;top:3px;left:12px;right:12px;height:42%;border-radius:6px;background:rgba(255,255,255,.07);pointer-events:none}
+.focus-quick-toggle.is-selected{border-color:#ffa76b;background:var(--a-accent);color:#121212}
+.focus-quick-toggle.is-selected::before{background:rgba(255,255,255,.18)}
+.focus-quick-toggle:hover{transform:translate(-1px,1px);color:var(--a-text)}
+.focus-quick-toggle.is-selected:hover{color:#121212}
+.focus-quick-toggle:active{transform:translate(-2px,2px);box-shadow:none}
+.cycle-delete-demo{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:2px!important;border:1px solid #121212!important;border-radius:2px!important;background:#ef4444!important;color:#fff!important;box-shadow:-3px 3px 0 #121212!important;display:grid;place-items:center;cursor:pointer;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease),background var(--d-fast) var(--ease)}
+.cycle-delete-demo:hover{background:#dc2626!important;color:#fff!important;box-shadow:-2px 2px 0 #121212!important;transform:translate(-2px,2px)}
+.cycle-delete-demo:active{box-shadow:0 0 0 #121212!important;transform:translate(-4px,4px)}
+.cycle-delete-demo .ic{width:15px;height:15px}
+
+/* nav do app */
+.ui-nav{display:flex;align-items:center;gap:0;background:var(--a-surface);border:0;border-radius:var(--r-lg);padding:2px 6px 6px;width:100%;max-width:360px;box-shadow:0 10px 28px rgba(0,0,0,.53)}
+.ui-nav button{position:relative;width:auto;min-width:52px;padding:2px 8px;height:42px;border-radius:14px;border:0;background:transparent;color:var(--a-text2);display:flex;align-items:center;justify-content:center;cursor:pointer;gap:6px;font-size:11px}
+.ui-nav button[aria-current="page"]{color:var(--a-accent);font-weight:700}
+.ui-nav button:hover{color:var(--a-text)}
+.ui-nav .lbl{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-size:8px;font-weight:400;text-transform:lowercase;transition:max-width var(--d-base) var(--ease),opacity var(--d-base) var(--ease),margin var(--d-base) var(--ease)}
+.ui-nav button[aria-current="page"] .lbl{max-width:80px;opacity:1;margin-left:6px}
+.ui-nav-shell{display:flex;align-items:stretch;width:100%;max-width:380px;padding:2px 6px 6px;background:var(--a-surface);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.53)}
+.ui-nav-shell .ui-nav{flex:1;min-width:0;width:auto;max-width:none;box-shadow:none;padding:0 10px 0 0}
+.ui-nav-primary,.ui-nav-next{position:relative;display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin:6px 2px 0;padding:0;border:2px solid #4a4a4a;border-radius:10px;background:#1e1e1e;color:var(--a-text);box-shadow:-2px 2px 0 #1e1e1e;cursor:pointer;overflow:hidden;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease)}
+.ui-nav-primary::before,.ui-nav-next::before{content:"";position:absolute;top:3px;left:5px;right:5px;height:30%;border-radius:6px;background:rgba(255,255,255,.18);pointer-events:none}
+.ui-nav-primary .ic,.ui-nav-next .ic{position:relative;z-index:1;width:14px;height:14px}
+.ui-nav-primary:hover,.ui-nav-next:hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
+.ui-nav-primary:active,.ui-nav-next:active{transform:translate(-4px,4px);box-shadow:0 0 0 #121212}
+
+/* abas segmentadas */
+.ui-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:360px}
+.ui-seg button{width:100%;min-width:0;height:32px;padding:4px 12px;border:0;border-radius:6px;background:#232325;color:#8a8a8e;font-family:var(--font-body);font-size:10px;font-weight:400;line-height:1.1;cursor:pointer;text-transform:lowercase;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease),background var(--d-fast) var(--ease),color var(--d-fast) var(--ease)}
+.ui-seg button:hover{transform:translate(-1px,1px);background:#2a2a2a;color:var(--a-text);box-shadow:-2px 2px 0 var(--a-bg)}
+.ui-seg button[aria-selected="true"]{background:var(--a-accent);color:#121212}
+.ui-seg button[aria-selected="true"]:hover{background:var(--a-accent);color:#121212;box-shadow:-2px 2px 0 var(--a-bg)}
+
+/* toggle */
+.ui-toggle{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--a-surface);border:0;border-radius:var(--r-lg);padding:var(--sp-4);min-width:120px;cursor:pointer;color:var(--a-text2);font-family:var(--font-body);font-size:13px;font-weight:500;text-transform:lowercase}
+.ui-toggle .track{width:60px;height:30px;border-radius:var(--r-pill);background:var(--a-raised);position:relative;transition:background var(--d-base) var(--ease)}
+.ui-toggle .thumb{position:absolute;top:3px;left:3px;width:44px;height:24px;border-radius:var(--r-pill);background:rgba(255,255,255,.88);box-shadow:0 1px 4px rgba(0,0,0,.35);transition:left var(--d-base) var(--ease)}
+.ui-toggle[aria-checked="true"] .track{background:var(--a-accent)}
+.ui-toggle[aria-checked="true"] .thumb{left:13px}
+
+/* tiles stat */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);width:100%;max-width:380px}
+.tile{background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-md);padding:var(--sp-3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;text-align:center}
+.tile b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile small{font-size:10px;color:var(--a-text2)}
+.week-bars{display:flex;gap:3px;align-items:flex-end;height:28px}
+.week-bars i{width:7px;border-radius:2px;background:var(--a-raised)}
+.week-bars i.on{background:var(--a-accent)}
+
+/* foco rápido */
+.quick{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--sp-2)}
+.quick-row{display:flex;gap:var(--sp-2);align-items:center}
+.input{width:100%;background:#000;border:1.5px solid var(--a-control-border);border-radius:var(--r-sm);color:var(--a-text);font-family:var(--font-body);font-size:14px;padding:10px 14px;transition:border-color var(--d-fast) var(--ease)}
+.input::placeholder{color:var(--a-text2)}
+.input:focus{outline:none;border-color:var(--a-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--a-accent) 22%,transparent)}
+.label{font-size:12px;font-weight:600;color:#a1a1a6;letter-spacing:.03em;text-transform:lowercase;margin-bottom:6px;display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{border:0;border-radius:var(--r-pill);padding:6px 12px;font-family:var(--font-body);font-size:11px;font-weight:600;background:var(--a-raised);color:#a1a1a6;cursor:pointer;text-transform:lowercase}
+.chipbtn.on{background:var(--a-accent);color:#000}
+.chipbtn.dashed{background:transparent;border:1px dashed var(--a-border-strong)}
+.quick-heading{margin:0;font-size:11px;font-weight:700;color:var(--a-text2)}
+.quick-row{gap:10px}
+.quick-field{flex:1;min-width:0;height:44px;padding:0 8px 0 14px;display:flex;align-items:center;gap:8px;border:2px solid var(--a-bg);border-radius:12px;background:var(--a-surface)}
+.quick-tag{position:relative;flex:0 1 auto;max-width:45%;height:24px;min-width:24px;padding:0 8px;overflow:hidden;border:0;border-radius:7px;background:var(--a-accent);color:#121212;font-family:var(--font-body);font-size:8px;font-weight:400;white-space:nowrap;cursor:pointer}
+.quick-tag::before{content:"";position:absolute;top:3px;left:8%;right:8%;height:25%;border-radius:999px;background:rgba(255,255,255,.18);pointer-events:none}
+.quick-tag span{position:relative}
+.quick-tag.is-collapsed{width:24px;padding:0;border-radius:6px}
+.quick-tag.is-collapsed span{display:none}
+.quick-input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:var(--a-text);font-family:var(--font-body);font-size:12px;outline:0}
+.quick-input::placeholder{color:var(--a-text2)}
+.quick-play{position:relative;width:30px;height:30px;flex-shrink:0;display:grid;place-items:center;overflow:hidden;border:2px solid #ffa76e;border-radius:10px;background:#fa7321;color:#121212;box-shadow:-2px 2px 0 var(--a-surface);cursor:pointer;transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease)}
+.quick-play::before{content:"";position:absolute;top:5px;left:8%;right:8%;height:30%;border-radius:8px;background:rgba(255,255,255,.18);pointer-events:none}
+.quick-play .ic{position:relative;z-index:1;width:14px;height:14px;fill:currentColor;stroke:none}
+.quick-play:hover{transform:translate(-1.5px,1.5px);box-shadow:-1px 1px 0 var(--a-surface)}
+.quick-play:active{transform:translate(-3px,3px) scale(.86);box-shadow:none}
+.quick-chips{display:flex;flex-wrap:wrap;align-items:center;gap:12px 8px;padding-block:8px}
+.quick-gear{width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--a-text2);cursor:pointer}
+.quick-gear:hover{color:var(--a-accent)}
+.quick-gear .ic{width:16px;height:16px}
+.quick-chip{position:relative;min-height:26px;padding:0 10px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--a-raised);color:var(--a-text2);font-family:var(--font-body);font-size:8px;font-weight:400;cursor:pointer;box-shadow:-1px 1px 0 var(--line);transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease)}
+.quick-chip:not(.is-new)::before{content:"";position:absolute;top:3px;left:8%;width:84%;height:25%;border-radius:5px;background:rgba(255,255,255,.18);pointer-events:none}
+.quick-chip.is-active{border-width:2px;background:var(--a-accent);border-color:#ffa76e;color:#121212;box-shadow:-2px 2px 0 #9c3d00}
+.quick-chip.quick-mode-toggle{border-color:var(--a-accent);color:var(--a-accent)}
+.quick-chip.quick-mode-toggle.is-active{background:var(--a-accent);color:#121212}
+.quick-chip.is-new{margin-left:4px;border-style:dashed;background:transparent;box-shadow:none}
+.quick-status{min-height:12px;margin:0;color:var(--a-text2);font-size:9px}
+
+/* cards de atividade */
+.act{display:grid;gap:8px;width:100%;max-width:380px}
+.act-head{display:flex;align-items:center;gap:8px}
+.act-head b{font-size:12px;color:var(--a-text2)}
+.act-gear{width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--a-text2);cursor:pointer}
+.act-gear:hover{color:var(--a-accent)}
+.act-gear .ic{width:16px;height:16px}
+.act-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.act-card{position:relative;display:grid;gap:4px;min-height:88px;padding:18px 12px 10px;border:2px solid var(--line);border-radius:4px 14px 14px 14px;background:var(--a-surface);color:var(--a-text);font-family:var(--font-body);text-align:left;box-shadow:-3px 3px 0 var(--line);cursor:pointer}
+.act-card.sel{border-color:var(--a-accent)}
+.act-tab{position:absolute;top:-2px;left:-2px;width:44px;height:8px;border-radius:var(--r-pill);background:var(--a-accent)}
+.act-card b{padding-right:24px;font-size:10px}
+.act-card small{color:var(--a-text2);font-size:8px}
+.act-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.act-dot{width:9px;height:9px;border:2px solid #ffa76e;border-radius:50%;background:var(--a-accent)}
+.act-card.new{place-items:center start;align-content:center;border-style:dashed;background:transparent;color:var(--a-text2);box-shadow:none}
+.act-card.new .ic{width:16px;height:16px}
+.act-status{min-height:12px;margin:0;color:var(--a-text2);font-size:9px}
+
+/* callout âmbar */
+.callout{background:var(--a-amber);color:#000;border-radius:var(--r-md);padding:var(--sp-4);width:100%;max-width:380px;font-size:12px;line-height:1.5}
+.callout b{display:block;font-size:13px;margin-bottom:6px}
+.callout ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+.callout li{display:flex;gap:8px;align-items:flex-start}
+.callout li::before{content:"";width:12px;height:12px;border:1.5px solid #000;border-radius:50%;margin-top:3px;flex-shrink:0}
+.callout li.done{text-decoration:line-through;text-decoration-thickness:1px}
+.callout li.done::before{content:"✓";background:#000;color:#fbbf24;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+.callout .cbar{height:4px;border-radius:var(--r-pill);background:rgba(0,0,0,.2);margin-top:10px;overflow:hidden}
+.callout .cbar i{display:block;height:100%;background:#000}
+.callout small{display:block;margin-top:4px;font-size:11px;font-weight:600}
+
+/* timer */
+.timer{width:200px;height:200px;border-radius:44px;border:7px solid var(--a-border);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050505}
+.timer::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:64px;height:7px;background:var(--a-danger);border-radius:0 0 var(--r-pill) var(--r-pill)}
+.timer b{font-size:44px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.timer small{font-size:10px;letter-spacing:.14em;color:var(--a-text2);margin-top:6px;text-transform:uppercase}
+.rainbow{width:132px;height:132px;border-radius:34px;padding:8px;background:conic-gradient(#ef4444,#f59e0b,#fde047,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444);display:flex}
+.rainbow div{flex:1;border-radius:26px;background:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* calendário */
+.cal{width:100%;max-width:380px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;background:var(--a-surface);border-radius:var(--r-md);padding:6px 8px;margin-bottom:var(--sp-3);font-size:13px;font-weight:600}
+.cal-head button{width:30px;height:30px;border-radius:var(--r-sm);border:0;background:var(--a-raised);color:var(--a-text);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .dow{font-size:10px;color:var(--a-text2);padding:4px 0;text-transform:lowercase}
+.cal-grid .d{position:relative;aspect-ratio:1;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--a-text);background:var(--a-surface);border:0;font-family:var(--font-body);cursor:pointer}
+.cal-grid .d.out{color:#6b6b70;background:transparent}
+.cal-grid .d.h1{background:color-mix(in srgb,var(--a-accent) 14%,var(--a-surface))}
+.cal-grid .d.h2{background:color-mix(in srgb,var(--a-accent) 28%,var(--a-surface))}
+.cal-grid .d.h3{background:color-mix(in srgb,var(--a-accent) 45%,var(--a-surface))}
+.cal-grid .d.h4{background:color-mix(in srgb,var(--a-accent) 80%,var(--a-surface));color:#000;font-weight:700}
+.cal-grid .d.today{background:var(--a-accent);color:#000;font-weight:700}
+.cal-grid .d[aria-pressed="true"]:not(.today){outline:1.5px solid var(--a-accent)}
+.heat-legend{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);margin-top:var(--sp-3);font-size:10px;color:#a1a1a6}
+.heat-legend span{display:inline-flex;align-items:center;gap:6px}
+.heat-legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* avaliação */
+.stars{display:flex;gap:var(--sp-2);width:100%;max-width:380px;justify-content:space-between}
+.star{flex:1;min-height:44px;border-radius:var(--r-md);border:0;background:var(--a-surface);color:var(--a-text2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.star[aria-checked="true"]{background:var(--a-accent);color:#000}
+.star .ic{fill:#55545d;stroke:none}
+.star[aria-checked="true"] .ic{fill:#ffb21a}
+.stars-wrap{width:100%;max-width:380px}
+.stars-wrap .nums{display:flex;justify-content:space-between;font-size:10px;color:var(--a-text2);padding:4px 0 0;font-variant-numeric:tabular-nums}
+.stars-wrap .nums span{flex:1;text-align:center}
+.rating-stars{gap:0;justify-content:center;max-width:none}
+.rating-stars .star{position:relative;flex:0 0 80px;min-height:80px;margin-left:-8px;border:0;border-radius:40px;background:transparent;box-shadow:none;overflow:visible}
+.rating-stars .star:first-child{margin-left:0}
+.rating-stars .star[aria-checked="true"]{background:transparent;color:inherit}
+.rating-stars .star .ic{width:62px;height:62px;fill:#55545d;stroke:#55545d;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.rating-stars .star.is-filled .ic{fill:#ffb21a;stroke:#ffb21a}
+.rating-stars .star::after{content:attr(data-rating);position:absolute;top:-18px;left:50%;padding:2px 6px;border-radius:4px;background:var(--a-raised);color:var(--a-text);font-size:10px;font-weight:700;line-height:1;opacity:0;pointer-events:none;transform:translate(-50%,4px);transition:opacity var(--d-fast) var(--ease),transform var(--d-fast) var(--ease)}
+.rating-stars .star:hover{background:transparent;transform:translateY(-2px)}
+.rating-stars .star:hover::after{opacity:1;transform:translate(-50%,0)}
+.colors{display:flex;flex-wrap:wrap;gap:var(--sp-2);max-width:380px}
+.color-dot{width:28px;height:28px;border-radius:var(--r-sm);border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#000}
+.color-dot[aria-checked="true"]{border-color:#fff}
+.color-dot .ic{width:14px;height:14px;opacity:0}
+.color-dot[aria-checked="true"] .ic{opacity:1}
+.color-dot{transition:transform var(--d-fast) var(--ease),box-shadow var(--d-fast) var(--ease),border-color var(--d-fast) var(--ease)}
+.color-dot:hover{transform:translate(-1px,1px) scale(1.08);box-shadow:-2px 2px 0 var(--a-bg)}
+.color-dot:active{transform:translate(1px,-1px) scale(.92);box-shadow:none}
+
+/* sheet */
+.sheet{background:var(--a-surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp-5) var(--sp-6) var(--sp-6);width:100%;max-width:400px}
+.sheet .handle{width:42px;height:4px;border-radius:var(--r-pill);background:var(--a-border-strong);margin:0 auto var(--sp-5)}
+.sheet h4{font-size:15px;font-weight:700;text-transform:lowercase;margin-bottom:var(--sp-3)}
+.sheet-actions .sheet-action{min-height:28px;padding:5px 10px;border-radius:8px;font-size:10px}
+.sheet-actions .sheet-action:active{transform:translateY(1px);box-shadow:none}
+.stage.flush{padding:var(--sp-6) var(--sp-4) 0;align-items:flex-end}
+
+/* toast */
+.toast{display:flex;align-items:center;gap:var(--sp-4);background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-xl);padding:var(--sp-4) var(--sp-5);max-width:340px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast .t{flex:1;min-width:0}
+.toast small{display:block;font-size:11px;color:#a1a1a6;text-transform:lowercase;margin-bottom:2px}
+.toast b{font-size:14px;text-transform:lowercase}
+.toast .box{width:34px;height:34px;border-radius:var(--r-md);background:var(--a-raised);border:1px solid var(--a-border-strong);display:flex;align-items:center;justify-content:center;color:#a1a1a6}
+.toast.err .box{color:#f87171}
+.toast.undo{position:relative;overflow:hidden}
+.toast .count{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--a-raised)}
+.toast .count i{display:block;height:100%;width:60%;background:var(--a-accent)}
+
+/* cards contextuais */
+.rule{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-4) 0;border-bottom:1px solid var(--a-border);font-size:13px}
+.rule i{width:8px;height:8px;border-radius:50%;background:var(--a-accent);flex-shrink:0}
+.rule span{flex:1;min-width:0}
+.rule em{font-style:normal;font-size:11px;color:#a1a1a6}
+.metrics{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}
+.metric{flex:1;min-width:0;background:var(--a-surface);border-radius:var(--r-lg);padding:var(--sp-4);display:flex;flex-direction:column;gap:6px}
+.metric small{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#a1a1a6}
+.metric b{font-size:30px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.metric span{font-size:11px;font-weight:600;color:var(--a-accent-soft)}
+.job{background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-2xl);padding:var(--sp-5) var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-3);width:100%}
+.job b{font-size:15px}
+.job small{font-size:13px;color:#a1a1a6}
+.tags{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:var(--r-pill);background:var(--a-raised);color:#a1a1a6;border:1px solid var(--a-border)}
+
+/* placar */
+.score{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--sp-2)}
+.score-main{background:linear-gradient(135deg,color-mix(in srgb,var(--a-accent) 18%,#1e1e1e),var(--a-surface));border-radius:var(--r-md);padding:var(--sp-4)}
+.score-main b{font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.score-main span{font-size:13px;color:#a1a1a6;margin-left:6px}
+.bar{height:6px;border-radius:var(--r-pill);background:var(--a-raised);overflow:hidden;margin-top:var(--sp-3)}
+.bar i{display:block;height:100%;background:var(--a-accent);border-radius:var(--r-pill)}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.mini{background:var(--a-surface);border-radius:var(--r-md);padding:var(--sp-3);display:flex;flex-direction:column;gap:4px}
+.mini small{font-size:10px;color:#a1a1a6}
+.mini b{display:flex;align-items:center;gap:6px;font-size:16px;font-variant-numeric:tabular-nums}
+
+/* cabeçalho de tela */
+.wave{width:100%;max-width:380px;height:8px;color:var(--a-accent)}
+.eyebrow-app{font-size:11px;font-weight:700;color:var(--a-accent);letter-spacing:.03em;text-transform:lowercase}
+.app-h{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.1;text-transform:lowercase}
+.app-p{font-size:12px;color:#a1a1a6;line-height:1.55}
+
+/* insight */
+.insight{display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--sp-3);align-items:start;background:var(--a-surface);border-radius:var(--r-md);padding:14px;width:100%;max-width:380px}
+.insight .ico{width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--a-accent) 18%,#000);color:var(--a-accent-soft)}
+.insight.warn .ico{background:color-mix(in srgb,var(--a-amber) 18%,#000);color:var(--a-amber)}
+.insight.neutral .ico{background:var(--a-raised);color:var(--a-text-on-raised)}
+.insight b{display:block;font-size:13px;font-weight:600;line-height:1.4}
+.insight small{display:block;font-size:11px;color:#a1a1a6;margin-top:4px}
+
+/* estado vazio */
+.empty{width:100%;max-width:380px;background:var(--a-surface);border-radius:var(--r-md);padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3)}
+.empty b{font-size:13px}
+.ghost{display:flex;align-items:flex-end;gap:6px;height:56px;position:relative}
+.ghost i{flex:1;border-radius:3px;background:var(--a-border-strong)}
+.ghost span{position:absolute;top:0;right:0;font-size:10px;color:#a1a1a6;border:1px dashed var(--a-border-strong);border-radius:var(--r-pill);padding:1px 8px;background:var(--a-surface)}
+
+/* anatomia */
+.anatomy{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:var(--sp-8);align-items:start}
+@media (max-width:640px){.anatomy{grid-template-columns:1fr}}
+.phone{background:var(--a-bg);color:var(--a-text);border:1px solid var(--line-strong);border-radius:36px;padding:14px 14px 18px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:280px;margin-inline:auto;position:relative}
+.phone .region{position:relative}
+.pin{position:absolute;left:-10px;top:-8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2}
+.safe{height:14px;border-radius:var(--r-pill);background:repeating-linear-gradient(45deg,#1e1e1e,#1e1e1e 4px,#121212 4px,#121212 8px)}
+.anat-list{display:flex;flex-direction:column;gap:var(--sp-4);list-style:none}
+.anat-list li{display:grid;grid-template-columns:24px 1fr;gap:var(--sp-3);font-size:13px;color:var(--muted)}
+.anat-list li b{color:var(--fg);display:block;text-transform:lowercase}
+.anat-list .n{width:22px;height:22px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* movimento */
+.motion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));gap:var(--sp-3)}
+.motion-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-4)}
+/* trilho deslizante */
+.motion-track{position:relative;height:56px;background:var(--raised);border-radius:var(--r-md);overflow:hidden;cursor:pointer;flex-shrink:0;user-select:none;-webkit-user-select:none}
+.motion-track-grid{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.motion-track-grid line{stroke:var(--line-strong);stroke-width:1;vector-effect:non-scaling-stroke}
+.motion-pill{width:40px;height:40px;position:absolute;top:8px;left:8px;transition:left cubic-bezier(.22,1,.36,1);will-change:left;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 8px color-mix(in srgb,#fbbf24 55%,transparent))}
+.motion-track:hover .motion-pill,.motion-track:focus-visible .motion-pill{filter:drop-shadow(0 3px 14px color-mix(in srgb,#fbbf24 80%,transparent))}
+.motion-pill::before{content:none}
+.motion-pill-dot{display:none}
+.motion-track:hover .motion-pill,.motion-track:focus-visible .motion-pill{left:calc(100% - 48px)}
+/* flip mini */
+.motion-flip-scene{perspective:300px;display:flex;align-items:center;justify-content:center;height:56px;cursor:pointer}
+.motion-flip-card{width:34px;height:46px;position:relative;transform-style:preserve-3d;transition:transform cubic-bezier(.22,1,.36,1);transition-duration:500ms}
+.motion-flip-scene:hover .motion-flip-card,.motion-flip-scene:focus-visible .motion-flip-card{transform:rotateY(180deg)}
+.motion-flip-face{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;letter-spacing:.04em}
+.motion-flip-front{background:var(--raised);border:1px solid var(--line-strong);color:var(--muted)}
+.motion-flip-back{background:color-mix(in srgb,var(--accent) 18%,var(--raised));border:1.5px solid var(--accent);color:var(--accent-ink);transform:rotateY(180deg)}
+/* meta */
+.motion-dur-row{display:flex;align-items:baseline;gap:4px}
+.motion-dur{font-size:24px;font-weight:800;letter-spacing:-1px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;color:var(--fg);line-height:1}
+.motion-ms{font-size:12px;color:var(--muted)}
+.motion-name{font-size:12px;font-weight:700;color:var(--accent-ink);text-transform:lowercase;margin-bottom:3px}
+.motion-use{font-size:11px;color:var(--muted);line-height:1.55}
+/* lib badge por card */
+.motion-lib-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--muted);margin-top:var(--sp-2);padding:3px 8px 3px 6px;background:var(--raised);border-radius:5px;border:1px solid var(--line);white-space:nowrap}
+.motion-lib-badge i{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* curva de easing */
+.motion-curve-wrap{margin-top:2px}
+.motion-curve-wrap svg{display:block;overflow:visible}
+/* grid de libs */
+.motion-libs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:var(--sp-3);margin-top:var(--sp-5)}
+.mlib-card{background:var(--surface);border-radius:var(--r-lg);padding:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3)}
+.mlib-card:nth-child(1){border:1px solid color-mix(in srgb,#ff7015 45%,var(--line))}
+.mlib-card:nth-child(2){border:1px solid color-mix(in srgb,#3b82f6 40%,var(--line))}
+.mlib-card:nth-child(3){border:1px solid color-mix(in srgb,#22c55e 38%,var(--line))}
+.mlib-pkg{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.01em}
+.mlib-name{font-size:15px;font-weight:800;line-height:1.2}
+.mlib-name span{font-size:11px;font-weight:500;color:var(--muted);margin-left:4px}
+.mlib-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.mlib-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.mlib-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--raised);color:var(--muted);font-family:var(--font-mono);letter-spacing:.02em}
+.mlib-code{font-family:var(--font-mono);font-size:10.5px;color:var(--accent-ink);background:var(--raised);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--sp-3) var(--sp-4);line-height:1.75;overflow-x:auto;white-space:pre}
+.codeblock{margin-top:var(--sp-5);padding:var(--sp-4) var(--sp-5);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);font-family:var(--font-mono);font-size:12px;color:var(--accent-ink);overflow-x:auto}
+pre.codeblock{white-space:pre;line-height:1.7;color:var(--fg)}
+
+/* logo animação — demo de movimento */
+.logo-anim-stage{background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,#fbbf24 10%,var(--surface)),var(--surface) 72%);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-8) var(--sp-6) var(--sp-6);display:flex;flex-direction:column;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-5)}
+.logo-anim-wrap{cursor:pointer;padding:var(--sp-5);border-radius:var(--r-lg);transition:background var(--d-fast) var(--ease)}
+.logo-anim-wrap:hover{background:color-mix(in srgb,#fbbf24 7%,transparent)}
+.logo-anim-wrap:focus-visible{outline:2px solid var(--accent-ink);outline-offset:4px}
+.logo-anim-svg{animation:nexo-float 3200ms ease-in-out infinite;transform-origin:center;filter:drop-shadow(0 8px 20px color-mix(in srgb,#fbbf24 18%,transparent))}
+.logo-anim-wrap:hover .logo-anim-svg,.logo-anim-wrap:focus-visible .logo-anim-svg{animation:nexo-bounce 500ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes nexo-float{0%,100%{transform:translateY(0px);filter:drop-shadow(0 8px 20px color-mix(in srgb,#fbbf24 18%,transparent))}50%{transform:translateY(-12px);filter:drop-shadow(0 22px 36px color-mix(in srgb,#fbbf24 38%,transparent))}}
+@keyframes nexo-bounce{0%{transform:translateY(0) scale(1) rotate(0deg)}22%{transform:translateY(-18px) scale(1.14) rotate(10deg)}55%{transform:translateY(-8px) scale(1.06) rotate(-4deg)}80%{transform:translateY(-2px) scale(1.02) rotate(1deg)}100%{transform:translateY(0) scale(1) rotate(0deg)}}
+.logo-anim-tokens{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);justify-content:center}
+.logo-anim-token{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-family:var(--font-mono);color:var(--muted)}
+.logo-anim-token i{display:inline-block;width:8px;height:8px;border-radius:2px;flex-shrink:0;background:var(--muted)}
+.logo-anim-hint{font-size:12px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.logo-anim-svg{animation:none!important;filter:none!important}}
+
+/* ícones */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--sp-3)}
+.icon-item{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-4) var(--sp-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.icon-item .ic{width:26px;height:26px}
+.icon-item.active{color:var(--accent-ink)}
+.icon-item span{font-family:var(--font-mono);font-size:10px;color:var(--muted);text-align:center}
+
+/* tabela */
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:12px}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;color:var(--fg);background:var(--raised);padding:var(--sp-3) var(--sp-4);font-weight:700}
+td{padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--line);color:var(--muted);vertical-align:middle}
+td.mono{font-family:var(--font-mono)}
+td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;border:1px solid rgba(128,128,128,.5);vertical-align:-1px}
+td .tok{color:var(--accent-ink);font-family:var(--font-mono)}
+td strong{color:var(--fg)}
+.pass,.fail{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok)}
+.fail{color:var(--bad)}
+.preview-swatch{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:4px 8px;border-radius:var(--r-sm);font-size:12px;font-weight:600}
+
+/* findings */
+.findings{display:flex;flex-direction:column;gap:var(--sp-3)}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4) var(--sp-5);display:flex;gap:var(--sp-4);align-items:flex-start}
+.sev{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:var(--r-sm);flex-shrink:0;border:1px solid;margin-top:1px}
+.sev.high{color:var(--accent-ink);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sev.medium{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.sev.low{color:var(--muted);border-color:var(--line-strong)}
+.finding h3{font-size:13px;font-weight:700;margin-bottom:4px;display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center}
+.finding p{font-size:12px;color:var(--muted);line-height:1.6}
+.finding > div{min-width:0}
+@media (max-width:480px){.finding{flex-direction:column;gap:var(--sp-2)}}
+
+/* fazer/evitar */
+.dd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--sp-5)}
+.dd > div{border:1px solid;border-radius:var(--r-lg);padding:var(--sp-5)}
+.dd .do{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.dd .dont{border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.dd h3{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:var(--sp-4)}
+.dd .do h3{color:var(--ok)} .dd .dont h3{color:var(--bad)}
+.dd ul{list-style:none;display:flex;flex-direction:column;gap:var(--sp-3)}
+.dd li{font-size:13px;display:grid;grid-template-columns:16px 1fr;gap:8px}
+.dd .do li::before{content:"+";color:var(--ok);font-weight:700}
+.dd .dont li::before{content:"–";color:var(--bad);font-weight:700}
+.dd li[data-grp]{display:block;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:var(--sp-4);padding-bottom:var(--sp-2);border-bottom:1px solid var(--line-strong);opacity:.8}
+.dd li[data-grp]:first-child{margin-top:0}
+.dd li[data-grp]::before{content:none!important}
+
+/* voz */
+.voice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--sp-3)}
+.voice div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-4)}
+.voice small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.voice p{font-size:15px;font-weight:700;text-transform:lowercase;line-height:1.3}
+.voice span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+
+/* misc */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.changes{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--sp-3)}
+.changes li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-4);display:flex;flex-direction:column;gap:6px;min-width:0}
+.changes b{font-size:13px;text-transform:lowercase}
+.changes span{font-size:12px;color:var(--muted);line-height:1.55}
+.stage :focus-visible{outline:2px solid var(--a-accent);outline-offset:2px}
+.linkbtn{background:none;border:0;color:var(--a-accent-soft);font:inherit;font-size:11px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px}
+
+footer{border-top:1px solid var(--line);padding-top:var(--sp-8);margin-top:var(--sp-12);display:flex;flex-wrap:wrap;gap:var(--sp-4);justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+footer strong{color:var(--fg)}
+
+/* ============================================================
+   NOVOS COMPONENTES · v2.2
+   flashcard · SRS queue · nexos · nível XP · editor MD · tarefas
+   ============================================================ */
+
+/* flashcard */
+.fc-scene{perspective:900px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:var(--sp-3)}
+.fc{width:160px;height:220px;position:relative;transform-style:preserve-3d;transition:transform 500ms var(--ease);cursor:pointer}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-5) var(--sp-4);backface-visibility:hidden;-webkit-backface-visibility:hidden;gap:var(--sp-2)}
+.fc-front{background:var(--a-surface);border:1px solid var(--a-border)}
+.fc-back{background:color-mix(in srgb,var(--a-accent) 10%,var(--a-bg));border:1.5px solid var(--a-accent);transform:rotateY(180deg)}
+.fc-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-text2)}
+.fc-word{font-size:22px;font-weight:800;letter-spacing:-.4px;text-align:center;line-height:1.1;color:var(--a-text)}
+.fc-hint{font-size:11px;color:var(--a-text2);text-align:center;line-height:1.4}
+.fc-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;width:100%;margin-top:var(--sp-2)}
+.fc-action{padding:7px 4px;border-radius:var(--r-sm);border:0;font-family:var(--font-body);font-size:10px;font-weight:700;cursor:pointer;text-transform:lowercase;text-align:center;line-height:1.2}
+.fc-action.wrong{background:color-mix(in srgb,#ef4444 18%,#000);color:#f87171}
+.fc-action.hard{background:color-mix(in srgb,#fbbf24 18%,#000);color:#fbbf24}
+.fc-action.easy{background:color-mix(in srgb,#22c55e 18%,#000);color:#22c55e}
+.fc-flip-btn{display:inline-flex;align-items:center;gap:5px;background:var(--a-raised);border:0;border-radius:var(--r-pill);color:var(--a-text2);font-family:var(--font-body);font-size:11px;font-weight:600;padding:6px 14px;cursor:pointer;text-transform:lowercase}
+.fc-flip-btn:hover{color:var(--a-text)}
+.fc-progress{font-size:10px;color:var(--a-text2);letter-spacing:.03em}
+
+/* fila SRS */
+.srq{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--sp-2)}
+.srq-row{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--a-surface);border-radius:var(--r-md)}
+.srq-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.srq-count{font-size:16px;font-weight:800;min-width:28px;font-variant-numeric:tabular-nums;line-height:1}
+.srq-when{font-size:12px;color:var(--a-text2);flex:1}
+.srq-mini-bar{height:4px;border-radius:var(--r-pill);overflow:hidden;width:56px;background:var(--a-raised)}
+.srq-mini-bar i{display:block;height:100%;border-radius:var(--r-pill)}
+.srq-total{font-size:11px;color:var(--a-text2);padding:var(--sp-2) var(--sp-4);text-align:right}
+
+/* nexos — moeda */
+.nexos-coin{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--a-amber);color:#000;font-size:10px;font-weight:800;flex-shrink:0;letter-spacing:-.3px}
+.nexos-bal{display:inline-flex;align-items:center;gap:var(--sp-2);background:color-mix(in srgb,var(--a-amber) 10%,#000);border:1px solid color-mix(in srgb,var(--a-amber) 30%,transparent);border-radius:var(--r-pill);padding:5px 14px 5px 8px;font-size:14px;font-weight:800;color:var(--a-amber);letter-spacing:-.2px}
+.nexos-hist{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--sp-2)}
+.nexos-entry{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--a-surface);border-radius:var(--r-md)}
+.nexos-entry .n-icon{width:28px;height:28px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--a-amber) 15%,#000);color:var(--a-amber);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.nexos-entry .n-desc{flex:1;font-size:12px}
+.nexos-entry .n-time{font-size:10px;color:var(--a-text2)}
+.nexos-entry .n-earn{font-size:13px;font-weight:800;color:var(--a-amber);min-width:52px;text-align:right}
+.nexos-anim{position:relative;display:inline-block}
+.nexos-anim .float{position:absolute;top:-10px;right:-2px;font-size:12px;font-weight:800;color:var(--a-amber);opacity:0;pointer-events:none;white-space:nowrap}
+.nexos-anim.pop .float{animation:floatUp 900ms var(--ease) forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1.1)}60%{opacity:.8;transform:translateY(-18px) scale(1)}100%{opacity:0;transform:translateY(-28px) scale(.8)}}
+
+/* nível XP */
+.xp-card{width:100%;max-width:380px;background:var(--a-surface);border-radius:var(--r-md);padding:var(--sp-4) var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-3)}
+.xp-top{display:flex;align-items:center;gap:var(--sp-3)}
+.xp-badge{width:44px;height:44px;border-radius:var(--r-md);background:linear-gradient(135deg,color-mix(in srgb,var(--a-accent) 50%,#000),color-mix(in srgb,var(--a-amber) 60%,#000));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;flex-shrink:0}
+.xp-info{flex:1;min-width:0}
+.xp-info b{display:block;font-size:14px}
+.xp-info span{font-size:11px;color:var(--a-text2)}
+.xp-track{height:8px;background:var(--a-raised);border-radius:var(--r-pill);overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(to right,var(--a-accent),#fbbf24);border-radius:var(--r-pill)}
+.xp-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--a-text2)}
+.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);width:100%;max-width:380px}
+.reward-item{background:var(--a-surface);border:1px solid var(--a-border);border-radius:var(--r-md);padding:var(--sp-3)}
+.reward-item b{display:block;font-size:11px;color:var(--a-text2);margin-bottom:4px}
+.reward-amt{font-size:16px;font-weight:800;color:var(--a-amber);display:flex;align-items:center;gap:5px}
+
+/* placar expandido */
+.score-nexos-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)}
+
+/* md editor inline */
+.md-wrap{width:100%;max-width:100%}
+.md-toolbar{display:flex;gap:3px;padding:5px 6px;background:var(--a-surface);border:1.5px solid var(--a-border);border-bottom:0;border-radius:var(--r-sm) var(--r-sm) 0 0;flex-wrap:wrap}
+.tbtn{width:28px;height:26px;border-radius:4px;border:0;background:transparent;color:var(--a-text2);cursor:pointer;font-family:var(--font-mono);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.tbtn:hover{background:var(--a-raised);color:var(--a-text)}
+.tbtn-sep{width:1px;background:var(--a-border);margin:4px 2px;flex-shrink:0;align-self:stretch}
+.md-editor{background:#000;border:1.5px solid var(--a-border);border-radius:0 0 var(--r-sm) var(--r-sm);padding:var(--sp-4);min-height:140px;font-family:var(--font-body);font-size:14px;color:var(--a-text);line-height:1.75;outline:none;overflow-y:auto;caret-color:var(--a-accent)}
+.md-editor:focus{border-color:var(--a-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--a-accent) 20%,transparent)}
+.md-editor > div{margin:0;padding:0;min-height:1.4em;position:relative}
+.md-editor .md-h1{font-size:22px;font-weight:800;line-height:1.1;letter-spacing:-.4px}
+.md-editor .md-h2{font-size:17px;font-weight:700;line-height:1.2}
+.md-editor .md-h3{font-size:14px;font-weight:700}
+.md-editor .md-li{padding-left:var(--sp-4)}
+.md-editor .md-li::before{content:"•";color:var(--a-accent);position:absolute;left:0}
+.md-editor .md-quote{border-left:2px solid var(--a-accent);padding-left:var(--sp-3);color:var(--a-text2);margin:0}
+.md-syntax-hint{font-size:11px;color:var(--a-text2);margin-top:var(--sp-2);display:flex;flex-wrap:wrap;gap:4px var(--sp-3);line-height:1.6}
+.md-syntax-hint span code{font-family:var(--font-mono);font-size:10px;background:var(--raised);padding:1px 5px;border-radius:4px;color:var(--accent-ink);border:1px solid var(--line)}
+
+/* lista de tarefas */
+.task-list{width:100%;max-width:380px;background:var(--a-surface);border-radius:var(--r-md);overflow:hidden}
+.task-header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--a-border)}
+.task-header b{font-size:13px}
+.task-hcount{font-size:11px;color:var(--a-text2)}
+.task-item{display:flex;align-items:center;gap:var(--sp-3);padding:11px var(--sp-4);border-bottom:1px solid var(--a-border);cursor:pointer;user-select:none;-webkit-user-select:none;transition:background var(--d-fast) var(--ease)}
+.task-item:hover{background:color-mix(in srgb,var(--a-raised) 60%,transparent)}
+.task-cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--a-control-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--d-fast) var(--ease);background:transparent;color:transparent}
+.task-item.done .task-cb{background:var(--a-accent);border-color:var(--a-accent);color:#000}
+.task-cb svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:0;transition:opacity var(--d-fast) var(--ease)}
+.task-item.done .task-cb svg{opacity:1}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:13px;transition:color var(--d-fast) var(--ease);line-height:1.4}
+.task-item.done .task-title{text-decoration:line-through;color:var(--a-text2)}
+.task-meta-row{display:flex;gap:var(--sp-2);margin-top:2px}
+.task-due{font-size:10px;color:var(--a-text2)}
+.task-due.urgent{color:#f87171}
+.task-tag-sm{font-size:10px;padding:1px 7px;border-radius:var(--r-pill);background:var(--a-raised);color:var(--a-text2)}
+.task-add-row{display:flex;align-items:center;gap:var(--sp-3);padding:10px var(--sp-4);border-top:1px solid var(--a-border);cursor:pointer;color:var(--a-text2);font-size:13px;transition:color var(--d-fast) var(--ease)}
+.task-add-row:hover{color:var(--a-text)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M13.5 9l-3 3 3 3"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 4h6l1 3H8l1-3z"/><rect x="7" y="7" width="10" height="13" rx="2"/><path d="M10 10v7M14 10v7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-7M14 7h6v6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <!-- NOVOS v2.2 -->
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="8" width="14" height="12" rx="2"/><path d="M6 8V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 2h12v8a6 6 0 0 1-12 0V2z"/><path d="M6 4H3a2 2 0 0 0 0 4h3M18 4h3a2 2 0 0 1 0 4h-3M12 16v4M9 20h6"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M2 10s.5-5 7-5h11M20 5l3 3-3 3"/><path d="M22 14s-.5 5-7 5H4M4 19l-3-3 3-3"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="16" rx="2"/><path d="M7 9h6M7 13h4M17 10l3 3-1.5 1.5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 4h6l1 5H8z"/><path d="M10.5 17l1.5-1.5 1.5 1.5"/></symbol>
+</svg>
+
+<nav class="topnav" aria-label="Navegação do brandbook">
+  <a class="brand" href="#top">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="26" height="26" aria-hidden="true">
+      <defs>
+        <mask id="nav-shape" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask>
+        <clipPath id="nav-front"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath>
+        <clipPath id="nav-left"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath>
+      </defs>
+      <g mask="url(#nav-shape)">
+        <rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/>
+        <rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#nav-left)"/>
+        <rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#nav-front)"/>
+        <g clip-path="url(#nav-front)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g>
+        <g clip-path="url(#nav-left)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g>
+        <g clip-path="url(#nav-front)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g>
+      </g>
+    </svg>
+    nexo
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="#identidade">identidade</a>
+    <a class="nav-link" href="#cores">cores</a>
+    <a class="nav-link" href="#tipo">tipo</a>
+    <a class="nav-link" href="#espaco">espaço</a>
+    <a class="nav-link" href="#componentes">componentes</a>
+    <a class="nav-link" href="#telas">telas</a>
+    <a class="nav-link" href="#flashcards">flashcards</a>
+    <a class="nav-link" href="#movimento">movimento</a>
+    <a class="nav-link" href="#icones">ícones</a>
+    <a class="nav-link" href="#voz">voz</a>
+    <a class="nav-link" href="#acessibilidade">acessibilidade</a>
+    <a class="nav-link" href="#tokens">tokens</a>
+    <a class="nav-link" href="#findings">findings</a>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema da página" title="Alternar tema da página">
+    <svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg>
+  </button>
+</nav>
+
+<div class="page" id="top">
+
+  <header class="hero" id="identidade">
+    <div class="badge"><i></i> design system · v2.2 · nov 2026</div>
+    <h1>nexo<br><span>brandbook</span></h1>
+    <p>Referência viva do design system do nexo. Une o que o código confirma, o que o app em produção mostra nas telas e o que ainda é proposta. Cada padrão traz a origem, para ninguém tratar inferência como decisão.</p>
+    <div class="hero-meta">
+      <span><strong>DM Sans</strong> · tipografia</span>
+      <span><strong>#ff7015</strong> · acento</span>
+      <span><strong>#fbbf24 ◆</strong> · nexos</span>
+      <span><strong>dark-first</strong> · interface</span>
+      <span><strong>phosphor</strong> · ícones</span>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="eyebrow">v2.2</div>
+    <h2 class="section-title">o que mudou</h2>
+    <p class="section-desc">Adicionados seis novos componentes e uma seção completa de flashcards com sistema de recompensa. As mudanças do v2.1 permanecem.</p>
+    <ul class="changes">
+      <li><b>flashcard — carta de estudo</b><span>Componente com flip 3D de 500ms, frente/verso e três botões de avaliação integrados ao SRS.</span></li>
+      <li><b>fila de repetição espaçada</b><span>Visualização da fila SRS em quatro janelas de tempo, com barras relativas e destaque em vermelho para o que é urgente hoje.</span></li>
+      <li><b>nexos — moeda do app</b><span>Símbolo ◆ em âmbar, deliberadamente diferente do laranja de ação. Ganhos definidos por sessão, sequência e revisão no prazo.</span></li>
+      <li><b>nível e XP</b><span>Barra de progresso laranja→âmbar, rótulo descritivo do nível e grade de recompensas com valores visíveis.</span></li>
+      <li><b>editor de anotações com markdown inline</b><span>contenteditable sem pré-visualização: a classe do bloco muda em tempo real (h1, h2, lista, citação) sem reconstruir o DOM, mantendo o cursor estável.</span></li>
+      <li><b>lista de tarefas</b><span>Checkbox de 20px com fill laranja ao concluir, texto riscado, prazo urgente em vermelho e contador de progresso no cabeçalho.</span></li>
+      <li><b>seção flashcards completa</b><span>Mockup de tela mostrando como placar, carta, nexos e fila SRS se integram, mais quatro princípios do sistema de recompensa.</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">princípios</div>
+    <h2 class="section-title">o que guia cada decisão</h2>
+    <p class="section-desc">Cinco princípios do v1, mantidos. O v2.2 acrescenta um sexto, oriundo do sistema de recompensa.</p>
+    <div class="legend">
+      <span><span class="src code">código</span> confirmado no repositório</span>
+      <span><span class="src screen">tela</span> observado nas telas do app</span>
+      <span><span class="src prop">proposta</span> sugestão sem decisão de produto</span>
+      <span><span class="src done">adotado</span> proposta já aplicada neste brandbook</span>
+    </div>
+    <div class="grid-auto">
+      <div class="principle"><h3>1 · foco e legibilidade</h3><p>Priorizar <strong>foco e legibilidade</strong> em superfícies escuras. Uma tarefa principal por tela.</p></div>
+      <div class="principle"><h3>2 · laranja é ação</h3><p>Laranja marca <strong>ação, progresso e seleção</strong>. Âmbar ◆ é a moeda — papéis diferentes, cores que não competem.</p></div>
+      <div class="principle"><h3>3 · hierarquia compacta</h3><p>Rótulos pequenos, títulos em minúsculas, separadores discretos. O app inteiro fala em <strong>minúsculas</strong>.</p></div>
+      <div class="principle"><h3>4 · feedback tátil</h3><p>Botão primário sobe e ganha <strong>sombra deslocada</strong> no hover e achata no :active.</p></div>
+      <div class="principle"><h3>5 · mobile-first</h3><p>Respeitar <strong>safe areas</strong>, alvos de toque de pelo menos 34px e a nav em pílula no topo.</p></div>
+      <div class="principle"><h3>6 · recompensa sem pressão</h3><p>Nexos reconhecem consistência; nunca bloqueiam funções. <strong>Sem bônus por velocidade ou penalidade por pausas.</strong></p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">marca gráfica</div>
+    <h2 class="section-title">logo e aplicações</h2>
+    <p class="section-desc">O símbolo usa a escala âmbar de <code>public/logo.svg</code>. O laranja da interface (<code>#ff7015</code>) comanda ações; o âmbar identifica a marca, os callouts e a moeda ◆.</p>
+    <div class="logo-row">
+      <div class="logo-tile dark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="56" height="56" aria-hidden="true">
+          <defs>
+            <mask id="logo-shape-d" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask>
+            <clipPath id="logo-front-d"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath>
+            <clipPath id="logo-left-d"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath>
+          </defs>
+          <g mask="url(#logo-shape-d)">
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/>
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#logo-left-d)"/>
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#logo-front-d)"/>
+            <g clip-path="url(#logo-front-d)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g>
+            <g clip-path="url(#logo-left-d)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g>
+            <g clip-path="url(#logo-front-d)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g>
+          </g>
+        </svg>
+        <span>nexo</span>
+      </div>
+      <div class="logo-tile light">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="56" height="56" aria-hidden="true">
+          <defs>
+            <mask id="logo-shape-l" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask>
+            <clipPath id="logo-front-l"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath>
+            <clipPath id="logo-left-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath>
+          </defs>
+          <g mask="url(#logo-shape-l)">
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/>
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#logo-left-l)"/>
+            <rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#logo-front-l)"/>
+            <g clip-path="url(#logo-front-l)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g>
+            <g clip-path="url(#logo-left-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g>
+            <g clip-path="url(#logo-front-l)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g>
+          </g>
+        </svg>
+        <span>nexo</span>
+      </div>
+    </div>
+    <div class="amber-scale" aria-label="Escala âmbar do símbolo">
+      <span class="chip-swatch"><i style="background:#92400E"></i>#92400e</span>
+      <span class="chip-swatch"><i style="background:#B45309"></i>#b45309</span>
+      <span class="chip-swatch"><i style="background:#D97706"></i>#d97706</span>
+      <span class="chip-swatch"><i style="background:#F59E0B"></i>#f59e0b</span>
+      <span class="chip-swatch"><i style="background:#FBBF24"></i>#fbbf24 ◆ nexos</span>
+      <span class="chip-swatch"><i style="background:#FCD34D"></i>#fcd34d</span>
+    </div>
+  </section>
+
+  <section class="section" id="cores">
+    <div class="eyebrow">cores</div>
+    <h2 class="section-title">paleta e tokens semânticos</h2>
+    <p class="section-desc">Tokens confirmados em <code>src/styles/mainBase.css:1-22</code>. Toque num swatch para copiar o valor.</p>
+    <span class="small-label">núcleo semântico <span class="src code">código</span></span>
+    <div class="color-grid" id="coreColors"></div>
+    <div class="sub"></div>
+    <span class="small-label">cores de estado dos modos de foco <span class="src code">código</span></span>
+    <div class="state-row">
+      <span class="state-pill" style="color:#ff7015;border-color:#ff701f66"><svg class="ic"><use href="#i-briefcase"/></svg>trabalho</span>
+      <span class="state-pill" style="color:#3b82f6;border-color:#3b82f666"><svg class="ic"><use href="#i-moon"/></svg>descanso</span>
+      <span class="state-pill" style="color:#22c55e;border-color:#22c55e66"><svg class="ic"><use href="#i-flame"/></svg>exercício</span>
+      <span class="state-pill" style="color:#b983ff;border-color:#a855f766"><svg class="ic"><use href="#i-focus"/></svg>foco profundo</span>
+      <span class="state-pill" style="color:#ec4899;border-color:#ec489966"><svg class="ic"><use href="#i-link"/></svg>social</span>
+    </div>
+    <div class="sub"></div>
+    <span class="small-label">cores de apoio vistas nas telas <span class="src screen">tela</span></span>
+    <div class="color-grid" id="extraColors"></div>
+  </section>
+
+  <section class="section" id="tipo">
+    <div class="eyebrow">tipografia</div>
+    <h2 class="section-title">dm sans · escala e hierarquia</h2>
+    <p class="section-desc">Família global confirmada em <code>mainBase.css:2,24,30</code>. Títulos e eyebrows em minúsculas; labels de métrica em CAPS.</p>
+    <div class="panel">
+      <div class="type-row"><div style="font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-transform:lowercase">seu espaço, no seu ritmo.</div><div class="type-meta">título de tela · 26px · 800 · −0,5px</div></div>
+      <div class="type-row"><div style="font-size:20px;font-weight:800;letter-spacing:-.3px;text-transform:lowercase">título de seção</div><div class="type-meta">20px · 800 · −0,3px</div></div>
+      <div class="type-row"><div style="font-size:17px;font-weight:700">Subtítulo / card</div><div class="type-meta">17px · 700</div></div>
+      <div class="type-row"><div style="font-size:15px;line-height:1.5">Corpo de texto principal, legível em fundo escuro com contraste acima de 13:1.</div><div class="type-meta">15px · 400 · 1,5 lh</div></div>
+      <div class="type-row"><div style="font-size:12px;color:var(--muted);line-height:1.4">Texto secundário · metadados, timestamps, labels de apoio</div><div class="type-meta">12px · 400 · secundário</div></div>
+      <div class="type-row"><div style="font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--accent-ink);text-transform:lowercase">meu diário</div><div class="type-meta">eyebrow · 11px · 700 · laranja · minúsculas <span class="src screen">tela</span></div></div>
+      <div class="type-row"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">foco hoje</div><div class="type-meta">label de métrica · 11px · 700 · CAPS</div></div>
+      <div class="type-row"><div style="font-size:40px;font-weight:800;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1">00:54</div><div class="type-meta">número grande · 40–44px · 800 · tabular <span class="src screen">tela</span></div></div>
+      <div class="type-row"><div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-ink)">--color-token · 14px mono</div><div class="type-meta">DM Mono · código</div></div>
+    </div>
+  </section>
+
+  <section class="section" id="espaco">
+    <div class="eyebrow">espaçamento</div>
+    <h2 class="section-title">escala de espaço e radius</h2>
+    <p class="section-desc">Escala prática confirmada no código. Tokens de spacing ainda não formalizados.</p>
+    <div class="two-col">
+      <div>
+        <span class="small-label">espaçamento</span>
+        <div id="spScale"></div>
+      </div>
+      <div>
+        <span class="small-label">radius</span>
+        <div id="rScale"></div>
+        <div class="radius-row">
+          <div class="radius-item"><div class="radius-box" style="border-radius:6px"></div>r-sm · 6</div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:12px"></div>r-md · 12</div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:18px"></div>r-lg · 18</div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:25px"></div>r-xl · 25</div>
+          <div class="radius-item"><div class="radius-box" style="border-radius:32px"></div>r-2xl · 32</div>
+        </div>
+      </div>
+    </div>
+    <hr class="divider">
+    <span class="small-label">breakpoints</span>
+    <div class="bp"><b>mobile</b><div class="track"><i style="width:38%"></i></div><span>&lt;430px · gutter 24px</span></div>
+    <div class="bp"><b>tablet</b><div class="track"><i style="width:57%"></i></div><span>640px · gutter 32px</span></div>
+    <div class="bp"><b>desktop</b><div class="track"><i style="width:85%"></i></div><span>1024px · gutter 40px</span></div>
+    <div class="bp"><b>wide</b><div class="track"><i style="width:100%"></i></div><span>1440px · gutter 48px</span></div>
+  </section>
+
+  <section class="section" id="componentes">
+    <div class="eyebrow">componentes</div>
+    <h2 class="section-title">sistema de componentes</h2>
+    <p class="section-desc">Todos os previews usam o tema escuro do app. O v2.2 acrescenta flashcard, SRS, nexos, nível, editor md e lista de tarefas.</p>
+
+    <div class="component-grid">
+
+      <!-- NAV -->
+      <div class="component-card">
+        <div class="stage">
+          <div class="ui-nav-shell">
+            <button class="ui-nav-primary" type="button" aria-label="adicionar"><svg class="ic"><use href="#i-plus"/></svg></button>
+            <nav class="ui-nav" aria-label="Exemplo de navegação do app" id="uiNav">
+              <button type="button" aria-label="foco" aria-current="page"><svg class="ic"><use href="#i-timer"/></svg><span class="lbl">foco</span></button>
+              <button type="button" aria-label="regras"><svg class="ic"><use href="#i-sliders"/></svg><span class="lbl">regras</span></button>
+              <button type="button" aria-label="notas"><svg class="ic"><use href="#i-pencil"/></svg><span class="lbl">notas</span></button>
+              <button type="button" aria-label="vagas"><svg class="ic"><use href="#i-briefcase"/></svg><span class="lbl">vagas</span></button>
+              <button type="button" aria-label="links"><svg class="ic"><use href="#i-link"/></svg><span class="lbl">links</span></button>
+            </nav>
+            <button class="ui-nav-next" type="button" aria-label="mostrar mais itens"><svg class="ic"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="component-info"><h3>nav em pílula <span class="src screen">tela</span> <span class="src done">rótulo no ativo · v2.1</span></h3><p>Barra com botão principal de adicionar, navegação entre foco, regras, notas, vagas e links e controle para mostrar mais itens.</p></div>
+      </div>
+
+      <!-- BOTÕES -->
+      <div class="component-card button-showcase">
+        <div class="stage">
+          <button class="btn-cycle" type="button">iniciar sessão</button>
+          <button class="btn btn-ghost" type="button">leve · 15min</button>
+          <button class="btn btn-tint" type="button">estudar agora</button>
+          <button class="focus-quick-toggle" type="button" aria-pressed="false">foco rápido · 10min</button>
+          <button class="cycle-delete-demo" type="button" aria-label="excluir dados" title="excluir dados"><svg class="ic"><use href="#i-trash"/></svg></button>
+          <button class="btn-send" type="button" aria-label="começar foco"><svg class="ic"><use href="#i-send"/></svg></button>
+        </div>
+        <div class="component-info"><h3>button <span class="src code">código</span></h3><p>Pílula com brilho translúcido no topo. Primário: acento com texto preto (7,58:1). Perigo: <code>#c81e1e</code> com texto branco (5,74:1).</p></div>
+      </div>
+
+      <!-- ABAS -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="ui-seg" role="tablist" aria-label="Exemplo de abas" id="uiSeg">
+            <button type="button" role="tab" aria-selected="true">registros</button>
+            <button type="button" role="tab" aria-selected="false">análise</button>
+            <button type="button" role="tab" aria-selected="false">feedback</button>
+          </div>
+        </div>
+        <div class="component-info"><h3>abas segmentadas <span class="src screen">tela</span></h3><p>Três abas retangulares, com fundo escuro e item ativo em laranja com texto preto.</p></div>
+      </div>
+
+      <!-- TOGGLE -->
+      <div class="component-card">
+        <div class="stage">
+          <button class="ui-toggle" role="switch" aria-checked="false" type="button"><span>ciclos</span><span class="track"><span class="thumb"></span></span></button>
+          <button class="ui-toggle" role="switch" aria-checked="true" type="button"><span>planejamento</span><span class="track"><span class="thumb"></span></span></button>
+        </div>
+        <div class="component-info"><h3>toggle <span class="src code">código</span></h3><p>Rótulo acima, trilho largo e baixo, thumb oval. Aparece em ciclos, planejamento, regras, flashcards. Fonte: <code>Toggle.jsx:3-16</code>.</p></div>
+      </div>
+
+      <!-- TILES STAT -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="tiles" style="align-self:center">
+            <div class="tile">
+              <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="#2c2c2e" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="#ff7015" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="70" transform="rotate(-90 19 19)"/></svg>
+              <b>1h05<span style="color:#8a8a8e;font-weight:400"> / 4h00</span></b><small>meta de hoje</small>
+            </div>
+            <div class="tile"><svg class="ic" style="color:#ff7015;width:26px;height:26px"><use href="#i-flame"/></svg><b>6</b><small>dias seguidos</small></div>
+            <div class="tile"><div class="week-bars" aria-hidden="true"><i class="on" style="height:60%"></i><i class="on" style="height:90%"></i><i class="on" style="height:40%"></i><i style="height:12%"></i><i class="on" style="height:75%"></i><i style="height:12%"></i><i style="height:12%"></i></div><b>3h40</b><small>semana</small></div>
+          </div>
+        </div>
+        <div class="component-info"><h3>tiles de estatística <span class="src screen">tela</span></h3><p>Anel de meta, sequência com chama e barras da semana. Número em 13px/700 tabular, legenda em 10px.</p></div>
+      </div>
+
+      <!-- FOCO RÁPIDO -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="quick" style="align-self:center">
+            <p class="quick-heading">foco rápido</p>
+            <div class="quick-row">
+              <div class="quick-field">
+                <button class="quick-tag" type="button"><span>foco profundo · 25min</span></button>
+                <label for="q1" class="label" style="position:absolute;left:-9999px">o que vai focar?</label>
+                <input id="q1" class="quick-input" type="text" placeholder="o que vai focar?">
+              </div>
+            </div>
+            <div class="quick-chips"><button class="quick-gear" type="button" aria-label="ajustar modos de foco"><svg class="ic"><use href="#i-gear"/></svg></button><button class="quick-chip is-active" type="button" aria-pressed="true">foco profundo · 25min</button><button class="quick-chip" type="button" aria-pressed="false">leve · 15min</button><button class="quick-chip" type="button" aria-pressed="false">estudo · 50min</button><button class="quick-chip is-new" type="button">+ novo</button></div>
+            <p class="quick-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="component-info"><h3>foco rápido <span class="src screen">tela</span></h3><p>Campo com tag do modo ativo e seletor de modos para demonstração e criação.</p></div>
+      </div>
+
+      <!-- CARD ATIVIDADE -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="act" style="align-self:center">
+            <div class="act-head"><button class="act-gear" type="button" aria-label="ajustar objetivos"><svg class="ic"><use href="#i-gear"/></svg></button><b>minhas atividades</b></div>
+            <div class="act-grid">
+              <button class="act-card sel" type="button"><i class="act-tab"></i><b>fundação</b><small>3 sessões</small><span class="act-foot"><small>1h20</small><i class="act-dot"></i></span></button>
+              <button class="act-card" type="button"><i class="act-tab" style="background:#3b82f6"></i><b>estudo</b><small>2 sessões</small><span class="act-foot"><small>50min</small></span></button>
+              <button class="act-card new" type="button"><svg class="ic"><use href="#i-plus"/></svg><b>nova atividade</b></button>
+            </div>
+            <p class="act-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="component-info"><h3>card de atividade <span class="src screen">tela</span></h3><p>Cartões com aba colorida, sessões, horas acumuladas e criação em borda tracejada.</p></div>
+      </div>
+
+      <!-- CALLOUT -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="callout" style="align-self:center">
+            <b>uma ação, um lembrete</b>
+            <ol role="list"><li class="done"><span class="sr">concluído: </span>preparar e colocar o bolo no forno</li><li class="done"><span class="sr">concluído: </span>iniciar um exemplo de 1 minuto</li><li><span class="sr">pendente: </span>receber o aviso e conhecer suas regras</li></ol>
+            <div class="cbar" aria-hidden="true"><i style="width:66%"></i></div>
+            <small>2 de 3</small>
+          </div>
+        </div>
+        <div class="component-info"><h3>callout âmbar <span class="src screen">tela</span> <span class="src done">checklist · v2.1</span></h3><p>Fundo <code>#fbbf24</code>, texto preto (12,58:1). Reservado a onboarding; não use para estado de erro.</p></div>
+      </div>
+
+      <!-- TIMER -->
+      <div class="component-card">
+        <div class="stage" style="gap:var(--sp-6)">
+          <div class="timer" role="timer" aria-label="29 minutos e 50 segundos em foco"><b>29:50</b><small>em foco</small></div>
+          <div class="rainbow" aria-hidden="true"><div>00:07</div></div>
+        </div>
+        <div class="component-info"><h3>timer e anel de celebração <span class="src screen">tela</span></h3><p>Timer com marca vermelha no topo e dígitos tabulares. Anel arco-íris só no onboarding; não reutilizar.</p></div>
+      </div>
+
+      <!-- CALENDÁRIO -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="cal" style="align-self:center">
+            <div class="cal-head"><button type="button" aria-label="mês anterior"><svg class="ic" style="width:16px;height:16px"><use href="#i-left"/></svg></button><span>novembro de 2026</span><button type="button" aria-label="próximo mês"><svg class="ic" style="width:16px;height:16px"><use href="#i-right"/></svg></button></div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="heat-legend" aria-label="Legenda: minutos focados no dia">
+              <span><i style="background:#1e1e1e"></i>0–30min</span>
+              <span><i style="background:color-mix(in srgb,#ff7015 28%,#1e1e1e)"></i>30–90</span>
+              <span><i style="background:color-mix(in srgb,#ff7015 45%,#1e1e1e)"></i>90–180</span>
+              <span><i style="background:color-mix(in srgb,#ff7015 80%,#1e1e1e)"></i>180+</span>
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>calendário <span class="src screen">tela</span> <span class="src done">mapa de calor · v2.1</span></h3><p>Semana começa na segunda. 4 degraus de laranja por minutos focados.</p></div>
+      </div>
+
+      <!-- AVALIAÇÃO -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="stars-wrap" style="align-self:center">
+            <div class="stars rating-stars" role="radiogroup" aria-label="Avaliação da sessão" id="stars">
+              <button class="star is-filled" type="button" role="radio" aria-checked="false" aria-label="1 de 5" data-rating="1"><svg class="ic"><use href="#i-star"/></svg></button>
+              <button class="star is-filled" type="button" role="radio" aria-checked="false" aria-label="2 de 5" data-rating="2"><svg class="ic"><use href="#i-star"/></svg></button>
+              <button class="star is-filled" type="button" role="radio" aria-checked="true" aria-label="3 de 5" data-rating="3"><svg class="ic"><use href="#i-star"/></svg></button>
+              <button class="star" type="button" role="radio" aria-checked="false" aria-label="4 de 5" data-rating="4"><svg class="ic"><use href="#i-star"/></svg></button>
+              <button class="star" type="button" role="radio" aria-checked="false" aria-label="5 de 5" data-rating="5"><svg class="ic"><use href="#i-star"/></svg></button>
+            </div>
+          </div>
+          <div class="colors" id="colors" role="radiogroup" aria-label="Cor da atividade" style="align-self:center;margin-top:var(--sp-4)"></div>
+        </div>
+        <div class="component-info"><h3>avaliação e cor <span class="src screen">tela</span></h3><p>Estrelas preenchidas usam dourado e as demais cinza; o número aparece ao passar o ponteiro. Seletor de 12 cores com mark de check.</p></div>
+      </div>
+
+      <!-- SHEET -->
+      <div class="component-card">
+        <div class="stage flush">
+          <div class="sheet">
+            <div class="handle"></div>
+            <h4>registrar sessão</h4>
+            <label class="label" for="sh1">título</label>
+            <input id="sh1" class="input" type="text" value="planejamento e organização de tarefas e rotina">
+            <div class="sheet-actions" style="display:flex;justify-content:space-between;gap:8px;margin-top:var(--sp-4)"><button class="btn btn-danger sheet-action" type="button">descartar</button><button class="btn btn-primary sheet-action" type="button">salvar em notas</button></div>
+          </div>
+        </div>
+        <div class="component-info"><h3>bottom sheet <span class="src code">código</span></h3><p>Handle de 42×4px, radius 25px, fecha por ESC ou tap no overlay. Fonte: <code>Modal.jsx</code>.</p></div>
+      </div>
+
+      <!-- TOAST -->
+      <div class="component-card">
+        <div class="stage col" style="gap:var(--sp-3)">
+          <div class="toast" role="status" style="align-self:center"><div class="t"><small>lembrete</small><b>registro salvo em notas</b></div><div class="box" aria-hidden="true"><svg class="ic" style="width:14px;height:14px"><use href="#i-check"/></svg></div></div>
+          <div class="toast err" role="alert" style="align-self:center"><div class="t"><small>erro</small><b>não foi possível salvar</b></div><div class="box" aria-hidden="true"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></div></div>
+          <div class="toast undo" role="status" style="align-self:center"><div class="t"><small>descartada</small><b>sessão descartada</b></div><button class="btn btn-ghost btn-sm" type="button" style="color:#ffa76e">desfazer</button><div class="count" aria-hidden="true"><i></i></div></div>
+        </div>
+        <div class="component-info"><h3>toast <span class="src code">código</span> <span class="src done">desfazer · v2.1</span></h3><p>Sucesso usa <code>role="status"</code>, erro usa <code>role="alert"</code>. Desfazer por 5s com barra esgotando. Fonte: <code>Toast.jsx</code>.</p></div>
+      </div>
+
+      <!-- CARDS CONTEXTUAIS -->
+      <div class="component-card">
+        <div class="stage col">
+          <div style="width:100%;max-width:380px;align-self:center">
+            <div class="rule"><i></i><span>Trabalhar no máximo 6h focadas por dia</span><em>regra</em></div>
+            <div class="rule"><i></i><span>Pausa de 5min a cada 50min</span><em>regra</em></div>
+            <div class="metrics">
+              <div class="metric"><small>foco hoje</small><b>4h</b><span>↑ 12% vs ontem</span></div>
+              <div class="metric"><small>sequência</small><b>7</b><span>dias seguidos</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>cards contextuais <span class="src code">código</span></h3><p>RuleCard transparente com separador; StatCard com superfície e radius 16–18px.</p></div>
+      </div>
+
+      <!-- JOBCARD -->
+      <div class="component-card">
+        <div class="stage">
+          <div class="job">
+            <b>Senior Frontend Engineer</b><small>Nubank · São Paulo (remoto)</small>
+            <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">CLT</span><span class="tag">R$ 18–24k</span></div>
+          </div>
+        </div>
+        <div class="component-info"><h3>jobcard <span class="src code">código</span></h3><p>Borda, superfície e radius 32px. Fonte: <code>JobCard.jsx</code> + <code>jobPortal.css</code>.</p></div>
+      </div>
+
+      <!-- PLACAR EXPANDIDO COM NEXOS -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="score" style="align-self:center">
+            <div class="score-nexos-row">
+              <span style="font-size:11px;color:#a1a1a6">typescript · básico</span>
+              <div class="nexos-anim" id="nexosAnim" style="cursor:pointer" title="clique para ver animação">
+                <div class="nexos-bal" style="font-size:12px;padding:4px 12px 4px 7px"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span> 1.240</div>
+                <span class="float" aria-hidden="true">+50 ◆</span>
+              </div>
+            </div>
+            <div style="height:4px;background:#2c2c2e;border-radius:999px;overflow:hidden;margin-bottom:var(--sp-3)"><div style="width:62%;height:100%;background:linear-gradient(to right,#ff7015,#fbbf24);border-radius:999px"></div></div>
+            <div class="score-main"><b>240</b><span>pontos</span><div class="bar"><i style="width:24%"></i></div></div>
+            <div class="score-grid">
+              <div class="mini"><small>sequência</small><b><svg class="ic" style="color:#ff7015;width:16px;height:16px"><use href="#i-flame"/></svg>6</b></div>
+              <div class="mini"><small>melhor combo</small><b>12</b></div>
+              <div class="mini"><small>precisão</small><b>80%</b></div>
+              <div class="mini"><small>hoje</small><b>3/15</b></div>
+            </div>
+            <button class="btn btn-tint" type="button" style="width:100%">estudar agora (15)</button>
+          </div>
+        </div>
+        <div class="component-info"><h3>placar — com nexos e nível <span class="src screen">tela</span> <span class="src done">nexos · v2.2</span></h3><p>Saldo de nexos ◆ à direita do cabeçalho, em âmbar para não competir com laranja de ação. Clique no badge acima para ver a animação de ganho. Barra de progresso de XP em 4px logo abaixo. O cartão principal mantém gradiente leve de laranja.</p></div>
+      </div>
+
+      <!-- CABEÇALHO + DIVISOR -->
+      <div class="component-card">
+        <div class="stage col">
+          <div style="width:100%;max-width:380px;align-self:center;display:flex;flex-direction:column;gap:var(--sp-3)">
+            <div class="eyebrow-app">meu diário</div>
+            <div class="app-h">seu espaço, no seu ritmo.</div>
+            <div class="app-p">registre momentos, acompanhe sua evolução e planeje o próximo passo.</div>
+            <svg class="wave" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="zz" width="12" height="8" patternUnits="userSpaceOnUse"><path d="M0 6L6 2L12 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></pattern></defs><rect width="100%" height="8" fill="url(#zz)"/></svg>
+          </div>
+        </div>
+        <div class="component-info"><h3>cabeçalho de tela e divisor ondulado <span class="src screen">tela</span></h3><p>Eyebrow laranja, título 22px/800, descrição 12px. Divisor em zigue-zague: uma vez por tela.</p></div>
+      </div>
+
+      <!-- INSIGHT -->
+      <div class="component-card">
+        <div class="stage col" style="gap:var(--sp-3)">
+          <div class="insight" style="align-self:center"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-up"/></svg></span><div><b>você focou 3h40, 22% a mais que na semana passada.</b><small>base: 9 sessões · <button class="linkbtn" type="button">ver dados ›</button></small></div></div>
+          <div class="insight warn" style="align-self:center"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-flag"/></svg></span><div><b>poucos dados para comparar horários (precisa de 10 sessões).</b><small>base: 4 sessões</small></div></div>
+        </div>
+        <div class="component-info"><h3>cartão de insight <span class="src done">componente · v2.1</span></h3><p>Ícone + frase + base de cálculo. Variante âmbar para dados insuficientes; laranja para informação.</p></div>
+      </div>
+
+      <!-- ESTADO VAZIO -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="empty" style="align-self:center">
+            <div class="ghost" aria-hidden="true"><i style="height:30%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:45%"></i><i style="height:65%"></i><i style="height:20%"></i><i style="height:20%"></i><span>exemplo</span></div>
+            <b>foco da semana</b>
+            <div class="app-p">suas sessões aparecem aqui depois da primeira.</div>
+            <button class="btn-cycle button-card-compact" type="button" style="align-self:flex-start">iniciar sessão</button>
+          </div>
+        </div>
+        <div class="component-info"><h3>estado vazio com exemplo <span class="src done">componente · v2.1</span></h3><p>Gráfico fantasma em <code>#4a4a4a</code>, selo "exemplo" visível. Um botão leva à primeira sessão.</p></div>
+      </div>
+
+      <!-- FIM DE SESSÃO -->
+      <div class="component-card">
+        <div class="stage flush">
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="app-p">sessão concluída · 25min · fundação</div>
+            <h4 style="margin-top:4px">como foi a concentração?</h4>
+            <div class="stars-wrap" style="max-width:none">
+              <div class="stars rating-stars" role="radiogroup" aria-label="Avaliação; um toque salva">
+                  <button class="star is-filled" type="button" role="radio" aria-checked="false" aria-label="1 de 5" data-rating="1"><svg class="ic"><use href="#i-star"/></svg></button>
+                  <button class="star is-filled" type="button" role="radio" aria-checked="false" aria-label="2 de 5" data-rating="2"><svg class="ic"><use href="#i-star"/></svg></button>
+                  <button class="star is-filled" type="button" role="radio" aria-checked="true" aria-label="3 de 5" data-rating="3"><svg class="ic"><use href="#i-star"/></svg></button>
+                  <button class="star" type="button" role="radio" aria-checked="false" aria-label="4 de 5" data-rating="4"><svg class="ic"><use href="#i-star"/></svg></button>
+                  <button class="star" type="button" role="radio" aria-checked="false" aria-label="5 de 5" data-rating="5"><svg class="ic"><use href="#i-star"/></svg></button>
+              </div>
+            </div>
+            <div class="app-p" style="margin-top:var(--sp-3)">próxima pausa sugerida: 5min</div>
+            <div style="display:flex;gap:8px;margin-top:var(--sp-3)"><button class="btn-cycle button-card-compact" type="button">iniciar pausa</button><button class="btn btn-ghost button-card-compact" type="button">pular</button></div>
+            <div style="margin-top:var(--sp-3)"><button class="linkbtn" type="button">+ adicionar reflexão (opcional)</button></div>
+          </div>
+        </div>
+        <div class="component-info"><h3>fim de sessão <span class="src done">componente · v2.1</span></h3><p>Um toque numa nota salva a sessão. A pausa sugerida vem da regra criada. Mantém o handle e radius 25px.</p></div>
+      </div>
+
+      <!-- =========================================
+           NOVOS COMPONENTES · v2.2
+           ========================================= -->
+
+      <!-- FLASHCARD -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="fc-scene" style="align-self:center">
+            <div class="fc-progress" id="fcProg">3 de 15 · hoje</div>
+            <div class="fc" id="fc" role="button" tabindex="0" aria-label="Carta de estudo: React Hooks — clique para ver resposta">
+              <div class="fc-face fc-front">
+                <span class="fc-label">definição</span>
+                <span class="fc-word">React Hooks</span>
+                <span class="fc-hint">o que são e para que servem?</span>
+              </div>
+              <div class="fc-face fc-back">
+                <span class="fc-label">resposta</span>
+                <span class="fc-word" style="font-size:13px;font-weight:600;line-height:1.5">Funções que permitem usar estado e ciclo de vida em componentes funcionais, sem precisar de classe.</span>
+                <div class="fc-actions">
+                  <button class="fc-action wrong" type="button">errei</button>
+                  <button class="fc-action hard" type="button">difícil</button>
+                  <button class="fc-action easy" type="button">fácil</button>
+                </div>
+              </div>
+            </div>
+            <button class="fc-flip-btn" id="fcFlipBtn" type="button">
+              <svg class="ic" style="width:14px;height:14px" aria-hidden="true"><use href="#i-rotate"/></svg>
+              virar carta
+            </button>
+          </div>
+        </div>
+        <div class="component-info"><h3>flashcard — carta de estudo <span class="src prop">proposta</span></h3><p>Flip 3D de 500ms com <code>transform-style:preserve-3d</code> e <code>backface-visibility:hidden</code>. Frente: pergunta + hint; verso: resposta compacta e três botões de avaliação — errei (retorna ao dia), difícil (intervalo curto), fácil (dobra o intervalo SRS). Clique em qualquer ponto da carta ou no botão "virar" aciona o flip.</p></div>
+      </div>
+
+      <!-- SRS QUEUE -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="srq" style="align-self:center">
+            <div class="srq-row">
+              <span class="srq-dot" style="background:#f87171"></span>
+              <span class="srq-count" style="color:#f87171">15</span>
+              <span class="srq-when">para revisar hoje</span>
+              <div class="srq-mini-bar"><i style="width:100%;background:#ef4444"></i></div>
+            </div>
+            <div class="srq-row">
+              <span class="srq-dot" style="background:#ff7015"></span>
+              <span class="srq-count">8</span>
+              <span class="srq-when">amanhã</span>
+              <div class="srq-mini-bar"><i style="width:53%;background:#ff7015"></i></div>
+            </div>
+            <div class="srq-row">
+              <span class="srq-dot" style="background:#3b82f6"></span>
+              <span class="srq-count">24</span>
+              <span class="srq-when">próximos 3 dias</span>
+              <div class="srq-mini-bar"><i style="width:72%;background:#3b82f6"></i></div>
+            </div>
+            <div class="srq-row">
+              <span class="srq-dot" style="background:#2c2c2e"></span>
+              <span class="srq-count" style="color:#8a8a8e">61</span>
+              <span class="srq-when">semana</span>
+              <div class="srq-mini-bar"><i style="width:30%;background:#3a3a3a"></i></div>
+            </div>
+            <div class="srq-total">108 cartas no total · <span style="color:#f87171">15 urgentes</span></div>
+          </div>
+        </div>
+        <div class="component-info"><h3>fila de repetição espaçada <span class="src prop">proposta</span></h3><p>Errei → retorna amanhã; difícil → avança poucos dias; fácil → dobra o intervalo. As barras são relativas ao maior grupo, não ao total. Hoje sempre em vermelho-urgente; amanhã em laranja; prazo mais longo em azul. Degraus de exemplo — no app devem ser relativos ao histórico da pessoa.</p></div>
+      </div>
+
+      <!-- NEXOS -->
+      <div class="component-card">
+        <div class="stage col">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:var(--sp-4);align-self:center;width:100%;max-width:380px">
+            <div class="nexos-anim" id="nexosAnimDemo" style="cursor:pointer" title="clique para ver animação de ganho">
+              <div class="nexos-bal"><span class="nexos-coin">◆</span> 1.240 nexos</div>
+              <span class="float" aria-hidden="true">+50 ◆</span>
+            </div>
+            <div class="nexos-hist">
+              <div class="nexos-entry"><span class="n-icon">◆</span><span class="n-desc">sessão · fundação · 25min</span><span class="n-time">agora</span><span class="n-earn">+50</span></div>
+              <div class="nexos-entry"><span class="n-icon">◆</span><span class="n-desc">sequência de 7 dias</span><span class="n-time">hoje</span><span class="n-earn">+150</span></div>
+              <div class="nexos-entry"><span class="n-icon">◆</span><span class="n-desc">revisão em dia (12 cartas)</span><span class="n-time">ontem</span><span class="n-earn">+30</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>nexos — moeda do app <span class="src prop">proposta</span></h3><p>Símbolo ◆ em âmbar (<code>#fbbf24</code>), deliberadamente diferente do laranja de ação — papéis semânticos distintos. Clique no badge acima para ver a animação de ganho. Ganhos: <strong style="color:var(--fg)">+50</strong> por sessão completa, <strong style="color:var(--fg)">+150</strong> por sequência de 7 dias, <strong style="color:var(--fg)">+30</strong> por revisão no prazo, <strong style="color:var(--fg)">+10</strong> por flashcard respondido certo. Histórico recente em cards de 12px.</p></div>
+      </div>
+
+      <!-- NÍVEL XP -->
+      <div class="component-card">
+        <div class="stage col">
+          <div style="display:flex;flex-direction:column;gap:var(--sp-4);align-self:center;width:100%;max-width:380px">
+            <div class="xp-card">
+              <div class="xp-top">
+                <div class="xp-badge">7</div>
+                <div class="xp-info">
+                  <b>explorador ativo</b>
+                  <span>1.240 ◆ · 760 para o nível 8</span>
+                </div>
+              </div>
+              <div class="xp-track"><div class="xp-fill" style="width:62%"></div></div>
+              <div class="xp-labels"><span>nível 7</span><span>62% · 1.240 / 2.000</span><span>nível 8</span></div>
+            </div>
+            <div class="reward-grid">
+              <div class="reward-item"><b>sessão completa</b><div class="reward-amt"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span>+50</div></div>
+              <div class="reward-item"><b>sequência 7 dias</b><div class="reward-amt"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span>+150</div></div>
+              <div class="reward-item"><b>revisão no prazo</b><div class="reward-amt"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span>+30</div></div>
+              <div class="reward-item"><b>meta diária batida</b><div class="reward-amt"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span>+100</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>nível e recompensas <span class="src prop">proposta</span></h3><p>Nível como reconhecimento de consistência. Avança a cada 2.000 nexos. Rótulos descritivos ("iniciante", "explorador ativo", "mergulhador profundo") em vez de números secos. A grade de recompensas fica visível para o usuário saber exatamente como ganhar. Barra laranja→âmbar, 8px de altura.</p></div>
+      </div>
+
+      <!-- EDITOR MD INLINE -->
+      <div class="component-card wide">
+        <div class="stage col start" style="padding:var(--sp-5)">
+          <div class="md-wrap">
+            <div class="md-toolbar" role="toolbar" aria-label="Formatação do editor">
+              <button class="tbtn" type="button" aria-label="Título 1" title="# título">#</button>
+              <button class="tbtn" type="button" aria-label="Título 2" title="## subtítulo">##</button>
+              <div class="tbtn-sep" role="separator" aria-hidden="true"></div>
+              <button class="tbtn" type="button" aria-label="Negrito" title="**negrito**"><b>B</b></button>
+              <button class="tbtn" type="button" aria-label="Itálico" title="*itálico*"><em style="font-style:italic">I</em></button>
+              <button class="tbtn" type="button" aria-label="Código" title="`código`" style="font-family:var(--font-mono)">`</button>
+              <div class="tbtn-sep" role="separator" aria-hidden="true"></div>
+              <button class="tbtn" type="button" aria-label="Lista" title="- item">−</button>
+              <button class="tbtn" type="button" aria-label="Citação" title="> citação">›</button>
+            </div>
+            <div class="md-editor" id="mdEditor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Editor de anotações com markdown inline">
+              <div class="md-h1"># plano de estudos</div>
+              <div>revisão da semana · typescript + react</div>
+              <div class="md-h2">## segunda-feira</div>
+              <div class="md-li">- revisar fundamentos de hooks</div>
+              <div class="md-li">- terminar módulo 3 de generics</div>
+              <div class="md-quote">&gt; pausa a cada 50min, sem exceder 4h focadas</div>
+              <div>&nbsp;</div>
+              <div>notas: começar pelo mais difícil enquanto a energia está alta</div>
+            </div>
+            <div class="md-syntax-hint">
+              <span><code># </code>título h1</span>
+              <span><code>## </code>subtítulo h2</span>
+              <span><code>- </code>lista</span>
+              <span><code>&gt; </code>citação</span>
+              <span><code>**texto**</code>negrito</span>
+              <span><code>*texto*</code>itálico</span>
+              <span><code>`código`</code>code</span>
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>editor de anotações — markdown inline <span class="src prop">proposta</span></h3><p>Área <code>contenteditable</code> sem modo de pré-visualização. Os blocos ganham classe em tempo real: <code># </code> → <code>.md-h1</code>, <code>## </code> → <code>.md-h2</code>, <code>- </code> → <code>.md-li</code>, <code>&gt; </code> → <code>.md-quote</code>. A classe é aplicada no evento <code>input</code> <em>sem substituir innerHTML</em> — só <code>el.className = ...</code> — mantendo o cursor estável. <code>document.execCommand('defaultParagraphSeparator','false','div')</code> garante que cada Enter crie um <code>&lt;div&gt;</code> (padrão Chrome), necessário para o processamento linha a linha. Para negrito/itálico inline, usar <code>execCommand('bold')</code> na seleção ou processar spans na serialização final.</p></div>
+      </div>
+
+      <!-- LISTA DE TAREFAS -->
+      <div class="component-card">
+        <div class="stage col">
+          <div class="task-list" style="align-self:center" id="taskList">
+            <div class="task-header">
+              <b>estudos · hoje</b>
+              <span class="task-hcount" id="taskCount">1 de 4 concluídas</span>
+            </div>
+            <div class="task-item done" role="checkbox" aria-checked="true" tabindex="0">
+              <div class="task-cb"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></div>
+              <div class="task-body"><div class="task-title">ler capítulo 4 de clean code</div></div>
+            </div>
+            <div class="task-item" role="checkbox" aria-checked="false" tabindex="0">
+              <div class="task-cb"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></div>
+              <div class="task-body">
+                <div class="task-title">resolver 3 exercícios de typescript</div>
+                <div class="task-meta-row"><span class="task-due urgent">vence hoje</span><span class="task-tag-sm">ts</span></div>
+              </div>
+            </div>
+            <div class="task-item" role="checkbox" aria-checked="false" tabindex="0">
+              <div class="task-cb"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></div>
+              <div class="task-body">
+                <div class="task-title">revisar notas de ontem</div>
+                <div class="task-meta-row"><span class="task-due">amanhã</span></div>
+              </div>
+            </div>
+            <div class="task-item" role="checkbox" aria-checked="false" tabindex="0">
+              <div class="task-cb"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg></div>
+              <div class="task-body"><div class="task-title">criar 5 flashcards novos</div></div>
+            </div>
+            <div class="task-add-row" role="button" tabindex="0" aria-label="Adicionar tarefa">
+              <svg class="ic" style="width:16px;height:16px;color:#8a8a8e" aria-hidden="true"><use href="#i-plus"/></svg>
+              adicionar tarefa
+            </div>
+          </div>
+        </div>
+        <div class="component-info"><h3>lista de tarefas <span class="src prop">proposta</span></h3><p>Checkbox de 20px com borda <code>#757579</code>; ao concluir: fundo laranja, borda laranja, check branco, texto riscado em secundário. Prazo urgente em <code>#f87171</code>. Tags em pill de 10px. Contador de progresso no cabeçalho atualiza no <code>click</code>. <code>role="checkbox"</code> + <code>aria-checked</code> garantem semântica; <code>Space</code> e <code>Enter</code> também alternam o estado.</p></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TELAS -->
+  <section class="section" id="telas">
+    <div class="eyebrow">telas</div>
+    <h2 class="section-title">anatomia de uma tela</h2>
+    <p class="section-desc">Todas as telas seguem a mesma ordem vertical. Quem cria uma tela nova começa por esta estrutura e só depois escolhe componentes. <span class="src screen">tela</span></p>
+    <div class="anatomy">
+      <div class="phone" aria-label="Esquema de uma tela do app">
+        <div class="region"><span class="pin">1</span><div class="safe"></div></div>
+        <div class="region"><span class="pin">2</span><nav class="ui-nav" style="max-width:none" aria-label="nav exemplo telas"><button type="button" aria-label="voltar" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-back"/></svg></button><button type="button" aria-label="foco" aria-current="page" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-timer"/></svg><span class="lbl">foco</span></button><button type="button" aria-label="regras" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-sliders"/></svg></button><button type="button" aria-label="notas" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-pencil"/></svg></button><button type="button" aria-label="ajustes" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-gear"/></svg></button></nav></div>
+        <div class="region" style="display:flex;flex-direction:column;gap:4px"><span class="pin">3</span><div class="eyebrow-app" style="font-size:10px">meu diário</div><div class="app-h" style="font-size:18px">seu espaço, no seu ritmo.</div></div>
+        <div class="region"><span class="pin">4</span><div class="ui-seg" style="max-width:none"><button type="button" aria-selected="true" tabindex="-1">registros</button><button type="button" aria-selected="false" tabindex="-1">análise</button><button type="button" aria-selected="false" tabindex="-1">feedback</button></div></div>
+        <div class="region"><span class="pin">5</span><div class="metrics" style="margin:0"><div class="metric" style="padding:10px"><small>foco hoje</small><b style="font-size:20px">4h</b></div><div class="metric" style="padding:10px"><small>sequência</small><b style="font-size:20px">7</b></div></div></div>
+        <div class="region"><span class="pin">6</span><svg class="wave" aria-hidden="true" style="max-width:none" preserveAspectRatio="none"><rect width="100%" height="8" fill="url(#zz)"/></svg></div>
+        <div class="region"><span class="pin">7</span><div class="rule" style="border:0;padding:0"><i></i><span style="font-size:12px">atividade recente</span></div></div>
+        <div class="region"><span class="pin">1</span><div class="safe"></div></div>
+      </div>
+      <ol class="anat-list">
+        <li><span class="n">1</span><div><b>safe areas</b>Topo e rodapé respeitam <code>env(safe-area-inset-*)</code>.</div></li>
+        <li><span class="n">2</span><div><b>nav em pílula</b>Sempre no topo, 5 ícones, ativo em laranja com rótulo.</div></li>
+        <li><span class="n">3</span><div><b>cabeçalho</b>Eyebrow laranja, título em minúsculas, descrição curta de 12px.</div></li>
+        <li><span class="n">4</span><div><b>abas segmentadas</b>Só quando a seção tem 2 a 3 visões do mesmo conteúdo.</div></li>
+        <li><span class="n">5</span><div><b>conteúdo principal</b>Tiles, cards e listas em superfície <code>#1e1e1e</code>, gap de 8px.</div></li>
+        <li><span class="n">6</span><div><b>divisor ondulado</b>Uma vez por tela, antes da área de histórico.</div></li>
+        <li><span class="n">7</span><div><b>histórico</b>Itens recentes sem fundo, separados por linha de 1px.</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- FLASHCARDS — TELA COMPLETA -->
+  <section class="section" id="flashcards">
+    <div class="eyebrow">flashcards</div>
+    <h2 class="section-title">tela de estudo completa</h2>
+    <p class="section-desc">Como placar, carta de estudo, nexos e fila SRS se integram numa sessão. O ◆ conecta o hábito de foco com o progresso nos estudos. <span class="src prop">proposta</span></p>
+
+    <div class="anatomy">
+      <div class="phone" aria-label="Esquema da tela de flashcards">
+        <div class="region"><span class="pin">1</span><div class="safe"></div></div>
+        <!-- nav com cards ativo -->
+        <div class="region"><span class="pin">2</span>
+          <nav class="ui-nav" style="max-width:none" aria-label="nav flashcards">
+            <button type="button" aria-label="voltar" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-back"/></svg></button>
+            <button type="button" aria-label="foco" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-timer"/></svg></button>
+            <button type="button" aria-label="flashcards" aria-current="page" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-cards"/></svg><span class="lbl">cards</span></button>
+            <button type="button" aria-label="notas" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-pencil"/></svg></button>
+            <button type="button" aria-label="ajustes" tabindex="-1"><svg class="ic" style="width:16px;height:16px"><use href="#i-gear"/></svg></button>
+          </nav>
+        </div>
+        <!-- header + nexos -->
+        <div class="region" style="display:flex;align-items:center;justify-content:space-between">
+          <span class="pin">3</span>
+          <div>
+            <div class="eyebrow-app" style="font-size:10px">flashcards</div>
+            <div class="app-h" style="font-size:17px">seu baralho</div>
+          </div>
+          <div class="nexos-bal" style="font-size:12px;padding:4px 10px 4px 6px"><span class="nexos-coin" style="width:18px;height:18px;font-size:9px">◆</span> 1.240</div>
+        </div>
+        <!-- XP mini -->
+        <div class="region"><span class="pin">4</span>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:#8a8a8e"><span>nível 7 · explorador ativo</span><span>62%</span></div>
+            <div style="height:4px;background:#2c2c2e;border-radius:999px;overflow:hidden"><div style="width:62%;height:100%;background:linear-gradient(to right,#ff7015,#fbbf24);border-radius:999px"></div></div>
+          </div>
+        </div>
+        <!-- score mini -->
+        <div class="region"><span class="pin">5</span>
+          <div style="display:flex;gap:5px">
+            <div class="metric" style="padding:9px 8px;flex:1;border-radius:var(--r-md)"><small>hoje</small><b style="font-size:17px">3<span style="font-size:11px;font-weight:400;color:#8a8a8e"> /15</span></b></div>
+            <div class="metric" style="padding:9px 8px;flex:1;border-radius:var(--r-md)"><small>sequência</small><b style="font-size:17px"><svg class="ic" style="color:#ff7015;width:12px;height:12px"><use href="#i-flame"/></svg>6</b></div>
+            <div class="metric" style="padding:9px 8px;flex:1;border-radius:var(--r-md)"><small>precisão</small><b style="font-size:17px">80%</b></div>
+          </div>
+        </div>
+        <!-- carta mini -->
+        <div class="region" style="display:flex;justify-content:center"><span class="pin">6</span>
+          <div style="width:120px;height:150px;background:#1e1e1e;border:1px solid #3a3a3a;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;cursor:pointer">
+            <span style="font-size:8px;color:#8a8a8e;letter-spacing:.08em;text-transform:uppercase">definição</span>
+            <span style="font-size:16px;font-weight:800;text-align:center;line-height:1.1">React Hooks</span>
+            <span style="font-size:9px;color:#8a8a8e;text-align:center">o que são e para que servem?</span>
+          </div>
+        </div>
+        <!-- divisor + SRS queue mini -->
+        <div class="region"><span class="pin">7</span>
+          <svg class="wave" aria-hidden="true" style="max-width:none" preserveAspectRatio="none"><rect width="100%" height="8" fill="url(#zz)"/></svg>
+        </div>
+        <div class="region" style="display:flex;flex-direction:column;gap:4px">
+          <div style="font-size:9px;color:#8a8a8e;margin-bottom:2px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">fila de revisão</div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:11px"><span style="width:6px;height:6px;border-radius:50%;background:#ef4444;flex-shrink:0"></span><span style="font-weight:700;color:#f87171;min-width:18px">15</span><span style="color:#8a8a8e;flex:1">hoje</span><div style="height:3px;border-radius:999px;overflow:hidden;width:44px;background:#2c2c2e"><i style="display:block;height:100%;width:100%;background:#ef4444;border-radius:999px"></i></div></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:11px"><span style="width:6px;height:6px;border-radius:50%;background:#ff7015;flex-shrink:0"></span><span style="font-weight:700;min-width:18px">8</span><span style="color:#8a8a8e;flex:1">amanhã</span><div style="height:3px;border-radius:999px;overflow:hidden;width:44px;background:#2c2c2e"><i style="display:block;height:100%;width:53%;background:#ff7015;border-radius:999px"></i></div></div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:11px"><span style="width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0"></span><span style="font-weight:700;min-width:18px">24</span><span style="color:#8a8a8e;flex:1">3 dias</span><div style="height:3px;border-radius:999px;overflow:hidden;width:44px;background:#2c2c2e"><i style="display:block;height:100%;width:72%;background:#3b82f6;border-radius:999px"></i></div></div>
+        </div>
+        <div class="region"><span class="pin">1</span><div class="safe"></div></div>
+      </div>
+
+      <ol class="anat-list">
+        <li><span class="n">1</span><div><b>safe areas</b>Mesmo padrão de todas as telas.</div></li>
+        <li><span class="n">2</span><div><b>nav com flashcards</b>Ícone de baralho (cards) no lugar do timer quando o usuário está no modo de estudo.</div></li>
+        <li><span class="n">3</span><div><b>cabeçalho + nexos ◆</b>Título à esquerda. Saldo em âmbar à direita — sem competir com ações laranjas.</div></li>
+        <li><span class="n">4</span><div><b>barra de nível mini</b>4px de altura: presente, discreta. Rótulo de 9px informa nível e percentual.</div></li>
+        <li><span class="n">5</span><div><b>estatísticas da sessão</b>Cartas de hoje / sequência / precisão — mesmo padrão metric das outras telas.</div></li>
+        <li><span class="n">6</span><div><b>carta de estudo</b>Centralizada, área de toque grande. Flip por toque em qualquer ponto.</div></li>
+        <li><span class="n">7</span><div><b>fila SRS</b>Divisor ondulado + fila compacta. Hoje em vermelho urgente; amanhã em laranja; prazo longo em azul.</div></li>
+      </ol>
+    </div>
+
+    <div class="sub"></div>
+    <span class="small-label">integração foco → flashcards → nexos</span>
+    <div class="grid-auto" style="margin-top:0">
+      <div class="principle">
+        <h3>sessão de foco</h3>
+        <p>Completa 25min → <strong>+50 ◆</strong>. Atinge a meta diária → <strong>+100 ◆</strong>. Ativa sequência de 7 dias → <strong>+150 ◆</strong>. Os nexos aparecem na animação de ganho do placar.</p>
+      </div>
+      <div class="principle">
+        <h3>revisão de cards</h3>
+        <p>Responde dentro do prazo SRS → <strong>+10 ◆</strong>. Zera a fila do dia → bônus de <strong>+30 ◆</strong>. Nenhum nexo por acertos fora do prazo — o valor está na consistência, não na quantidade.</p>
+      </div>
+      <div class="principle">
+        <h3>subir de nível</h3>
+        <p>Cada 2.000 ◆ avança um nível. Níveis são simbólicos: o app não bloqueia funcionalidades. Rótulos mudam para reconhecer a jornada sem criar pressão.</p>
+      </div>
+      <div class="principle">
+        <h3>evitar</h3>
+        <p><strong>Nunca criar ansiedade por nexos.</strong> Sem bônus por velocidade, sem penalidade por pausas longas. Nexos são um espelho do esforço real, não um sistema de gamificação agressiva.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOVIMENTO -->
+  <section class="section" id="movimento">
+    <div class="eyebrow">movimento</div>
+    <h2 class="section-title">animação e transições</h2>
+    <p class="section-desc">Dois easings no sistema: <code>ease-out forte</code> para snaps rápidos e <code>spring</code> com leve overshoot para transições que precisam de peso físico. Passe o mouse em cada card para ver a diferença de timing e curva. As libs React mapeadas ficam abaixo da grade.</p>
+    <div class="motion-grid">
+
+      <div class="motion-card">
+        <div class="motion-track" tabindex="0" aria-label="Demonstração: fast 120ms — hover para ver">
+          <svg class="motion-track-grid" width="100%" height="56" aria-hidden="true" preserveAspectRatio="none"><line x1="20%" y1="0" x2="20%" y2="56"/><line x1="40%" y1="0" x2="40%" y2="56"/><line x1="60%" y1="0" x2="60%" y2="56"/><line x1="80%" y1="0" x2="80%" y2="56"/></svg>
+          <div class="motion-pill" style="transition-duration:120ms;transition-timing-function:cubic-bezier(.22,1,.36,1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="36" height="36" aria-hidden="true"><defs><mask id="mp1-s" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask><clipPath id="mp1-f"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath><clipPath id="mp1-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath></defs><g mask="url(#mp1-s)"><rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/><rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#mp1-l)"/><rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#mp1-f)"/><g clip-path="url(#mp1-f)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g><g clip-path="url(#mp1-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g><g clip-path="url(#mp1-f)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g></g></svg></div>
+        </div>
+        <div>
+          <div class="motion-dur-row"><span class="motion-dur">120</span><span class="motion-ms">ms</span></div>
+          <div class="motion-name">fast</div>
+          <div class="motion-use">chips, hover, badges, cores</div>
+          <div class="motion-curve-wrap"><svg width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true"><path d="M0 26 C10.56 6 17.28 6 48 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="26" r="2" fill="var(--muted)"/><circle cx="48" cy="6" r="2" fill="var(--accent)"/></svg></div>
+          <div class="motion-lib-badge"><i style="background:#ff7015"></i>framer · duration 0.12</div>
+        </div>
+      </div>
+
+      <div class="motion-card">
+        <div class="motion-track" tabindex="0" aria-label="Demonstração: base 200ms — hover para ver">
+          <svg class="motion-track-grid" width="100%" height="56" aria-hidden="true" preserveAspectRatio="none"><line x1="20%" y1="0" x2="20%" y2="56"/><line x1="40%" y1="0" x2="40%" y2="56"/><line x1="60%" y1="0" x2="60%" y2="56"/><line x1="80%" y1="0" x2="80%" y2="56"/></svg>
+          <div class="motion-pill" style="transition-duration:200ms;transition-timing-function:cubic-bezier(.34,1.56,.64,1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="36" height="36" aria-hidden="true"><defs><mask id="mp2-s" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask><clipPath id="mp2-f"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath><clipPath id="mp2-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath></defs><g mask="url(#mp2-s)"><rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/><rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#mp2-l)"/><rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#mp2-f)"/><g clip-path="url(#mp2-f)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g><g clip-path="url(#mp2-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g><g clip-path="url(#mp2-f)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g></g></svg></div>
+        </div>
+        <div>
+          <div class="motion-dur-row"><span class="motion-dur">200</span><span class="motion-ms">ms</span></div>
+          <div class="motion-name">base · spring</div>
+          <div class="motion-use">toggles, seleção, expansão</div>
+          <div class="motion-curve-wrap"><svg width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true"><path d="M0 26 C16.3 -5.1 30.7 6 48 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="26" r="2" fill="var(--muted)"/><circle cx="48" cy="6" r="2" fill="var(--accent)"/><text x="38" y="2" font-size="6" fill="var(--muted)" font-family="monospace">↑</text></svg></div>
+          <div class="motion-lib-badge"><i style="background:#3b82f6"></i>spring stiffness 400</div>
+        </div>
+      </div>
+
+      <div class="motion-card">
+        <div class="motion-track" tabindex="0" aria-label="Demonstração: slow 280ms — hover para ver">
+          <svg class="motion-track-grid" width="100%" height="56" aria-hidden="true" preserveAspectRatio="none"><line x1="20%" y1="0" x2="20%" y2="56"/><line x1="40%" y1="0" x2="40%" y2="56"/><line x1="60%" y1="0" x2="60%" y2="56"/><line x1="80%" y1="0" x2="80%" y2="56"/></svg>
+          <div class="motion-pill" style="transition-duration:280ms;transition-timing-function:cubic-bezier(.34,1.38,.64,1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="36" height="36" aria-hidden="true"><defs><mask id="mp3-s" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask><clipPath id="mp3-f"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath><clipPath id="mp3-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath></defs><g mask="url(#mp3-s)"><rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/><rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#mp3-l)"/><rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#mp3-f)"/><g clip-path="url(#mp3-f)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g><g clip-path="url(#mp3-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g><g clip-path="url(#mp3-f)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g></g></svg></div>
+        </div>
+        <div>
+          <div class="motion-dur-row"><span class="motion-dur">280</span><span class="motion-ms">ms</span></div>
+          <div class="motion-name">slow · spring suave</div>
+          <div class="motion-use">drawers, modais, sheets</div>
+          <div class="motion-curve-wrap"><svg width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true"><path d="M0 26 C16.3 -1.6 30.7 6 48 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="26" r="2" fill="var(--muted)"/><circle cx="48" cy="6" r="2" fill="var(--accent)"/></svg></div>
+          <div class="motion-lib-badge"><i style="background:#3b82f6"></i>react-spring gentle</div>
+        </div>
+      </div>
+
+      <div class="motion-card">
+        <div class="motion-track" tabindex="0" aria-label="Demonstração: xslow 450ms — hover para ver">
+          <svg class="motion-track-grid" width="100%" height="56" aria-hidden="true" preserveAspectRatio="none"><line x1="20%" y1="0" x2="20%" y2="56"/><line x1="40%" y1="0" x2="40%" y2="56"/><line x1="60%" y1="0" x2="60%" y2="56"/><line x1="80%" y1="0" x2="80%" y2="56"/></svg>
+          <div class="motion-pill" style="transition-duration:450ms;transition-timing-function:cubic-bezier(.22,1,.36,1)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="36" height="36" aria-hidden="true"><defs><mask id="mp4-s" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask><clipPath id="mp4-f"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath><clipPath id="mp4-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath></defs><g mask="url(#mp4-s)"><rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/><rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#mp4-l)"/><rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#mp4-f)"/><g clip-path="url(#mp4-f)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g><g clip-path="url(#mp4-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g><g clip-path="url(#mp4-f)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g></g></svg></div>
+        </div>
+        <div>
+          <div class="motion-dur-row"><span class="motion-dur">450</span><span class="motion-ms">ms</span></div>
+          <div class="motion-name">xslow</div>
+          <div class="motion-use">transição de página, estados longos</div>
+          <div class="motion-curve-wrap"><svg width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true"><path d="M0 26 C10.56 6 17.28 6 48 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="26" r="2" fill="var(--muted)"/><circle cx="48" cy="6" r="2" fill="var(--accent)"/></svg></div>
+          <div class="motion-lib-badge"><i style="background:#ff7015"></i>AnimatePresence exit</div>
+        </div>
+      </div>
+
+      <div class="motion-card">
+        <div class="motion-flip-scene" tabindex="0" role="img" aria-label="Demonstração: flip 500ms — hover para virar">
+          <div class="motion-flip-card">
+            <div class="motion-flip-face motion-flip-front" style="display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="40" height="40" aria-hidden="true"><defs><mask id="mp5-s" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060"><polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/></mask><clipPath id="mp5-f"><polygon points="1113,-100 490,1085 1500,1484 1700,-100"/></clipPath><clipPath id="mp5-l"><polygon points="1113,-100 490,1085 -600,1396 -600,-100"/></clipPath></defs><g mask="url(#mp5-s)"><rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/><rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#mp5-l)"/><rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#mp5-f)"/><g clip-path="url(#mp5-f)"><line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/></g><g clip-path="url(#mp5-l)"><line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/></g><g clip-path="url(#mp5-f)"><line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/></g></g></svg></div>
+            <div class="motion-flip-face motion-flip-back" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:18px;line-height:1">◆</span><span style="font-size:9px;letter-spacing:.06em;opacity:.7">flip</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="motion-dur-row"><span class="motion-dur">500</span><span class="motion-ms">ms</span></div>
+          <div class="motion-name">flip · 3D</div>
+          <div class="motion-use">flashcard 3D — único uso</div>
+          <div class="motion-curve-wrap"><svg width="48" height="26" viewBox="0 0 48 26" fill="none" aria-hidden="true"><path d="M0 26 C10.56 6 17.28 6 48 6" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="26" r="2" fill="var(--muted)"/><circle cx="48" cy="6" r="2" fill="var(--accent)"/></svg></div>
+          <div class="motion-lib-badge"><i style="background:#ff7015"></i>motion · rotateY 180</div>
+        </div>
+      </div>
+
+    </div>
+    <pre class="codeblock">// tokens de easing
+const ease     = [.22, 1, .36, 1]          // ease-out forte
+const spring   = { type:"spring", stiffness:400, damping:28 } // base 200ms
+const gentle   = { type:"spring", stiffness:220, damping:26 } // slow 280ms
+
+// uso por contexto
+&lt;motion.div animate={{x:0}} transition={{duration:.12, ease}}/&gt;      // fast
+&lt;motion.div animate={{scale:1}} transition={spring}/&gt;                 // base
+&lt;motion.div animate={{y:0}} transition={{...gentle, duration:.28}}/&gt;  // slow
+&lt;AnimatePresence&gt;{show &amp;&amp; &lt;motion.div exit={{opacity:0}}/&gt;}&lt;/AnimatePresence&gt;
+
+// flashcard flip
+&lt;motion.div animate={{rotateY: flipped ? 180 : 0}}
+  transition={{duration:.5, ease}}/&gt;</pre>
+
+    <div class="motion-libs">
+
+      <div class="mlib-card">
+        <div>
+          <div class="mlib-pkg">npm i framer-motion</div>
+          <div class="mlib-name">Framer Motion <span>v11+</span></div>
+        </div>
+        <div class="mlib-desc">Principal lib do sistema. Cobre gestos, layout animado, presença, spring e o flip do flashcard. API declarativa no JSX.</div>
+        <div class="mlib-tags">
+          <span class="mlib-tag">motion.div</span>
+          <span class="mlib-tag">AnimatePresence</span>
+          <span class="mlib-tag">useSpring</span>
+          <span class="mlib-tag">layoutId</span>
+        </div>
+        <pre class="mlib-code"><span style="color:var(--muted)">// fast — chip hover</span>
+&lt;motion.div
+  whileHover={{scale:1.04}}
+  transition={{duration:.12,ease:[.22,1,.36,1]}}
+/&gt;</pre>
+      </div>
+
+      <div class="mlib-card">
+        <div>
+          <div class="mlib-pkg">npm i @react-spring/web</div>
+          <div class="mlib-name">React Spring <span>v9+</span></div>
+        </div>
+        <div class="mlib-desc">Spring com física real (mass/tension/friction). Ideal para drawers, modais e qualquer transição que precise de peso natural sem definir duração.</div>
+        <div class="mlib-tags">
+          <span class="mlib-tag">useSpring</span>
+          <span class="mlib-tag">useTransition</span>
+          <span class="mlib-tag">config.gentle</span>
+          <span class="mlib-tag">animated</span>
+        </div>
+        <pre class="mlib-code"><span style="color:var(--muted)">// slow — drawer</span>
+const styles = useSpring({
+  y: open ? 0 : "100%",
+  config: config.gentle
+})</pre>
+      </div>
+
+      <div class="mlib-card">
+        <div>
+          <div class="mlib-pkg">npm i @formkit/auto-animate</div>
+          <div class="mlib-name">AutoAnimate <span>v0.8+</span></div>
+        </div>
+        <div class="mlib-desc">Zero-config: só adiciona um <code>ref</code> ao container e listas, grids e árvores de tarefas ganham animação de enter/leave/reorder automática.</div>
+        <div class="mlib-tags">
+          <span class="mlib-tag">useAutoAnimate</span>
+          <span class="mlib-tag">add/remove</span>
+          <span class="mlib-tag">reorder</span>
+        </div>
+        <pre class="mlib-code"><span style="color:var(--muted)">// task list — reorder</span>
+const [parent] = useAutoAnimate()
+&lt;ul ref={parent}&gt;
+  {tasks.map(t=>&lt;TaskItem.../&gt;)}
+&lt;/ul&gt;</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ÍCONES -->
+  <section class="section" id="icones">
+    <div class="eyebrow">ícones</div>
+    <h2 class="section-title">phosphor icons</h2>
+    <p class="section-desc">Biblioteca <code>@phosphor-icons/react</code>, confirmada no package.json. Regular inativo; fill no ativo; bold em ações. Os três novos ícones (cards, trophy, task) foram adicionados no v2.2.</p>
+    <div class="icon-grid">
+      <div class="icon-item"><svg class="ic"><use href="#i-timer"/></svg><span>timer<br>regular</span></div>
+      <div class="icon-item active"><svg class="ic fill"><use href="#i-focus"/></svg><span>timer<br>fill (ativo)</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-sliders"/></svg><span>sliders</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-pencil"/></svg><span>pencil</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-gear"/></svg><span>gear</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-flame"/></svg><span>flame</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-star"/></svg><span>star</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-briefcase"/></svg><span>briefcase</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-note"/></svg><span>note</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-link"/></svg><span>link</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-plus"/></svg><span>plus</span></div>
+      <div class="icon-item"><svg class="ic"><use href="#i-check"/></svg><span>check</span></div>
+      <div class="icon-item active"><svg class="ic"><use href="#i-cards"/></svg><span>cards<br>novo v2.2</span></div>
+      <div class="icon-item active"><svg class="ic"><use href="#i-trophy"/></svg><span>trophy<br>novo v2.2</span></div>
+      <div class="icon-item active"><svg class="ic"><use href="#i-task"/></svg><span>task<br>novo v2.2</span></div>
+    </div>
+  </section>
+
+  <!-- VOZ -->
+  <section class="section" id="voz">
+    <div class="eyebrow">voz e texto</div>
+    <h2 class="section-title">como o nexo fala</h2>
+    <p class="section-desc">Minúsculas, direto com a pessoa. Frases curtas, verbos de ação, sem culpa por metas não cumpridas. <span class="src screen">tela</span></p>
+    <div class="voice">
+      <div><small>título</small><p>um minuto pode ser o começo.</p><span>afirma, sem pedir esforço</span></div>
+      <div><small>botão</small><p>iniciar demonstração</p><span>verbo no infinitivo + objeto</span></div>
+      <div><small>estado vazio</small><p>nenhum registro salvo ainda</p><span>descreve o que falta, sem dramatizar</span></div>
+      <div><small>conquista (nexos)</small><p>+50 ◆ · sessão concluída</p><span>valor + símbolo + ação — sem ponto de exclamação obrigatório</span></div>
+    </div>
+    <div class="dd" style="margin-top:var(--sp-5)">
+      <div class="do"><h3>✓ fazer</h3><ul>
+        <li>Minúsculas em títulos, botões, toasts e rótulos</li>
+        <li>Falar com "você" e no presente</li>
+        <li>Dizer o que acontece ao tocar</li>
+        <li>Nexos: mostrar valor antes do símbolo (+50 ◆)</li>
+      </ul></div>
+      <div class="dont"><h3>✗ evitar</h3><ul>
+        <li>Caixa-alta fora de labels de métrica</li>
+        <li>Mensagens de erro que culpam ou não dizem como corrigir</li>
+        <li>Pontos de exclamação em sequência</li>
+        <li>Usar "nexos" com maiúscula ou abreviação "NXO"</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <!-- ACESSIBILIDADE -->
+  <section class="section" id="acessibilidade">
+    <div class="eyebrow">acessibilidade</div>
+    <h2 class="section-title">contraste medido</h2>
+    <p class="section-desc">Limites WCAG 2: 4,5:1 para texto normal, 3:1 para texto grande, ícones e bordas de controle.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>combinação</th><th>amostra</th><th>razão</th><th>resultado</th><th>nota</th></tr></thead>
+        <tbody>
+          <tr><td>texto <span class="tok">#e5e5e5</span> sobre bg</td><td><span class="preview-swatch" style="background:#000;color:#e5e5e5">Aa</span></td><td class="mono">16,67</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>texto sobre surface <span class="tok">#1e1e1e</span></td><td><span class="preview-swatch" style="background:#1e1e1e;color:#e5e5e5">Aa</span></td><td class="mono">13,23</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>secundário <span class="tok">#8a8a8e</span> sobre bg</td><td><span class="preview-swatch" style="background:#000;color:#8a8a8e">Aa</span></td><td class="mono">6,11</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>secundário sobre raised <span class="tok">#2c2c2e</span></td><td><span class="preview-swatch" style="background:#2c2c2e;color:#8a8a8e">Aa</span></td><td class="mono">4,05</td><td><span class="fail">✗ falha</span></td><td>use <span class="tok">#a1a1a6</span> (5,42)</td></tr>
+          <tr><td>acento <span class="tok">#ff7015</span> sobre bg</td><td><span class="preview-swatch" style="background:#000;color:#ff7015">Aa</span></td><td class="mono">7,58</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>preto sobre acento (botão)</td><td><span class="preview-swatch" style="background:#ff7015;color:#000">Aa</span></td><td class="mono">7,58</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>preto sobre âmbar <span class="tok">#fbbf24</span> (nexos)</td><td><span class="preview-swatch" style="background:#fbbf24;color:#000">Aa</span></td><td class="mono">12,58</td><td><span class="pass">✓ passa</span></td><td>—</td></tr>
+          <tr><td>âmbar <span class="tok">#fbbf24</span> sobre bg</td><td><span class="preview-swatch" style="background:#000;color:#fbbf24">Aa</span></td><td class="mono">12,58</td><td><span class="pass">✓ passa</span></td><td>badge de nexos</td></tr>
+          <tr><td>branco sobre danger <span class="tok">#ef4444</span></td><td><span class="preview-swatch" style="background:#ef4444;color:#fff">Aa</span></td><td class="mono">3,76</td><td><span class="fail">✗ falha</span></td><td>use <span class="tok">#c81e1e</span> (5,74)</td></tr>
+          <tr><td>estado roxo <span class="tok">#a855f7</span> sobre surface</td><td><span class="preview-swatch" style="background:#1e1e1e;color:#a855f7">Aa</span></td><td class="mono">4,21</td><td><span class="fail">✗ falha</span></td><td>texto em <span class="tok">#b983ff</span> (6,16)</td></tr>
+          <tr><td>borda de campo <span class="tok">#4a4a4a</span> sobre bg</td><td><span class="preview-swatch" style="background:#000;color:#4a4a4a;border:1px solid #4a4a4a">▭</span></td><td class="mono">2,37</td><td><span class="fail">✗ falha (3:1)</span></td><td>use <span class="tok">#757579</span> (4,58)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="small-label" style="margin-top:var(--sp-8)">foco visível <span class="src done">adotado · v2.1</span></span>
+    <p class="section-desc" style="font-size:13px;margin-bottom:var(--sp-4)">Todo controle interativo mostra anel laranja de 2px (7,58:1 sobre preto). Inclui os novos componentes: flashcard, task-item, tbtn do editor.</p>
+    <pre class="codeblock">:where(button, a, input, select, textarea,
+       [role="switch"], [role="tab"], [role="radio"],
+       [role="checkbox"], [role="button"], [contenteditable]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}</pre>
+  </section>
+
+  <!-- TOKENS -->
+  <section class="section" id="tokens">
+    <div class="eyebrow">tokens</div>
+    <h2 class="section-title">referência de tokens</h2>
+    <p class="section-desc">Os nove primeiros estão confirmados em <code>mainBase.css:1-22</code>. Os "adotado v2.1" valem neste brandbook mas ainda não existem no código do app.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>token</th><th>valor</th><th>uso</th><th>origem</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tok">--color-bg</span></td><td class="mono"><span class="dot" style="background:#000"></span>#000000</td><td>shell, body, PWA</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-surface</span></td><td class="mono"><span class="dot" style="background:#1e1e1e"></span>#1e1e1e</td><td>cards, dialogs</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-nav-bg-alt</span></td><td class="mono"><span class="dot" style="background:#121212"></span>#121212</td><td>áreas de nav</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-accent</span></td><td class="mono"><span class="dot" style="background:#ff7015"></span>#ff7015</td><td>ações, foco, progresso</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-text</span></td><td class="mono"><span class="dot" style="background:#e5e5e5"></span>#e5e5e5</td><td>conteúdo principal</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-text-secondary</span></td><td class="mono"><span class="dot" style="background:#8a8a8e"></span>#8a8a8e</td><td>labels, metadados</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-border</span></td><td class="mono"><span class="dot" style="background:#3a3a3a"></span>#3a3a3a</td><td>divisores</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-border-strong</span></td><td class="mono"><span class="dot" style="background:#4a4a4a"></span>#4a4a4a</td><td>handle, progressão</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-danger</span></td><td class="mono"><span class="dot" style="background:#ef4444"></span>#ef4444</td><td>exclusão, erro destrutivo</td><td><span class="src code">código</span></td></tr>
+          <tr><td><span class="tok">--color-raised</span></td><td class="mono"><span class="dot" style="background:#2c2c2e"></span>#2c2c2e</td><td>chips, trilhos, botão ghost</td><td><span class="src screen">tela</span> <span class="src prop">tokenizar</span></td></tr>
+          <tr><td><span class="tok">--color-amber</span></td><td class="mono"><span class="dot" style="background:#fbbf24"></span>#fbbf24</td><td>callout, moeda ◆ nexos</td><td><span class="src screen">tela</span> <span class="src prop">tokenizar</span></td></tr>
+          <tr><td><span class="tok">--color-text-on-raised</span></td><td class="mono"><span class="dot" style="background:#a1a1a6"></span>#a1a1a6</td><td>texto secundário sobre raised</td><td><span class="src done">adotado v2.1</span></td></tr>
+          <tr><td><span class="tok">--color-control-border</span></td><td class="mono"><span class="dot" style="background:#757579"></span>#757579</td><td>borda de input e checkbox, 4,58:1</td><td><span class="src done">adotado v2.1</span></td></tr>
+          <tr><td><span class="tok">--color-danger-solid</span></td><td class="mono"><span class="dot" style="background:#c81e1e"></span>#c81e1e</td><td>fundo do botão destrutivo</td><td><span class="src done">adotado v2.1</span></td></tr>
+          <tr><td><span class="tok">--color-state-focus-text</span></td><td class="mono"><span class="dot" style="background:#b983ff"></span>#b983ff</td><td>texto do estado foco profundo</td><td><span class="src done">adotado v2.1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="small-label" style="margin-top:var(--sp-8)">css pronto para o app <span class="src prop">proposta</span></span>
+    <pre class="codeblock">:root {
+  /* confirmados em mainBase.css */
+  --color-bg: #000000;           --color-surface: #1e1e1e;
+  --color-nav-bg-alt: #121212;   --color-accent: #ff7015;
+  --color-text: #e5e5e5;         --color-text-secondary: #8a8a8e;
+  --color-border: #3a3a3a;       --color-border-strong: #4a4a4a;
+  --color-danger: #ef4444;
+
+  /* novos (v2.1) */
+  --color-raised: #2c2c2e;
+  --color-amber: #fbbf24;        /* também usado para ◆ nexos */
+  --color-text-on-raised: #a1a1a6;   /* 5,42:1 sobre raised */
+  --color-control-border: #757579;   /* 4,58:1 sobre bg — input + checkbox */
+  --color-danger-solid: #c81e1e;     /* texto branco 5,74:1 */
+  --color-state-focus-text: #b983ff; /* 6,16:1 sobre surface */
+
+  /* movimento */
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 280ms;
+  --dur-xslow: 450ms; --dur-flip: 500ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}</pre>
+  </section>
+
+  <!-- FINDINGS -->
+  <section class="section" id="findings">
+    <div class="eyebrow">status</div>
+    <h2 class="section-title">pontos de atenção priorizados</h2>
+    <p class="section-desc">Todos os itens foram resolvidos ou incorporados ao v2.2. O app precisa receber as mesmas atualizações de tokens e acessibilidade.</p>
+    <div style="background:color-mix(in srgb,var(--ok) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--ok) 35%,transparent);border-radius:var(--r-lg);padding:var(--sp-5) var(--sp-6);display:flex;align-items:center;gap:var(--sp-4)">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true" style="flex-shrink:0"><circle cx="14" cy="14" r="14" fill="color-mix(in srgb,var(--ok) 22%,transparent)"/><path d="M8 14.5l4 4 8-8" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div style="font-weight:700;font-size:15px;color:var(--ok)">nenhum ponto em aberto · v2.2</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px">11 itens resolvidos — contraste WCAG AA, tokens de âmbar/nexos, escala de duração, estados multicanal, focus-visible e eyebrow padronizados.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">diretrizes de uso</div>
+    <h2 class="section-title">o que fazer e evitar</h2>
+    <div class="dd">
+      <div class="do"><h3>✓ fazer</h3><ul>
+        <li data-grp>cores &amp; tokens</li>
+        <li>Usar <code>--color-accent</code> (<code>#ff7015</code>) para ações primárias, com texto preto</li>
+        <li>Usar âmbar <code>--color-amber</code> (<code>#fbbf24</code>) exclusivamente para nexos ◆ e callouts</li>
+        <li>Registrar toda cor nova como token antes de usar em componentes</li>
+        <li data-grp>componentes</li>
+        <li>Usar a nav em pílula com <code>aria-label</code> e <code>aria-current="page"</code></li>
+        <li>Usar Modal em variante drawer, com handle, overlay e safe-area inferior</li>
+        <li>Usar Phosphor <strong>fill</strong> no estado ativo, <strong>regular</strong> no inativo, <strong>bold</strong> em ações</li>
+        <li>Manter variações de cards documentadas (rule, metric, job, atividade)</li>
+        <li data-grp>acessibilidade</li>
+        <li>Reforçar estados com rótulo + ícone + cor (três canais simultâneos)</li>
+        <li>Usar <code>role="checkbox"</code> + <code>aria-checked</code> + suporte a Space/Enter em task-items</li>
+        <li>Manter <code>:focus-visible</code> com outline laranja de 2px em todos os controles</li>
+        <li data-grp>nexos &amp; recompensas</li>
+        <li>Exibir nexos ◆ sempre em âmbar — nunca em laranja</li>
+        <li>Recompensar esforço sem criar penalidade por pausas</li>
+        <li data-grp>código</li>
+        <li>No editor md: alterar <code>el.className</code> no <code>input</code> — nunca substituir <code>innerHTML</code></li>
+        <li>Usar escala de duração: 120 · 200 · 280 · 450 · 500ms (flip)</li>
+      </ul></div>
+      <div class="dont"><h3>✗ evitar</h3><ul>
+        <li data-grp>cores &amp; tokens</li>
+        <li>Usar laranja e âmbar no mesmo papel semântico — têm significados distintos</li>
+        <li>Criar modo claro sem decisão de produto aprovada</li>
+        <li>Usar valores hexadecimais hardcoded em vez de tokens</li>
+        <li data-grp>componentes</li>
+        <li>Recriar overlay manualmente sem usar o componente Modal</li>
+        <li>Reusar o anel arco-íris fora do onboarding</li>
+        <li>Trocar Phosphor por outra biblioteca de ícones sem revisão do sistema</li>
+        <li data-grp>acessibilidade</li>
+        <li>Usar cor como único canal de estado — daltonismo afeta ~8% dos usuários</li>
+        <li>Remover <code>outline</code> ou <code>box-shadow</code> de foco com <code>!important</code></li>
+        <li>Publicar componente novo sem testar contraste WCAG 2.1 AA (mín. 4,5:1)</li>
+        <li data-grp>nexos &amp; recompensas</li>
+        <li>Criar pressão por streaks — nexos motivam sem punir pausas</li>
+        <li>Exibir ◆ em cores fora do âmbar definido no sistema</li>
+        <li data-grp>código</li>
+        <li>Substituir <code>innerHTML</code> no handler <code>input</code> do editor — o cursor pula</li>
+        <li>Inventar durações fora da escala — usar só os 5 valores documentados</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <div style="display:flex;align-items:center;gap:var(--sp-3)"><svg width="20" height="20" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#ff7015"/><circle cx="13" cy="13" r="8" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="13" cy="13" r="2.5" fill="#000"/></svg><strong>nexo design system · v2.2</strong></div>
+    <div>Atualizado em <strong>14 nov 2026</strong> · +flashcard, SRS, nexos ◆, nível, editor md, lista de tarefas · brandbook only</div>
+  </footer>
+</div>
+
+<div class="toast-copy" id="copyToast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  /* tema */
+  var html = document.documentElement;
+  var isDark = true;
+  try { var s = localStorage.getItem('nexo-bb-theme'); if (s === 'light') { isDark = false; html.dataset.theme = 'light'; } else if (s === 'dark') { html.dataset.theme = 'dark'; } } catch (e) {}
+  if (!html.dataset.theme) { isDark = !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); }
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    isDark = !isDark; html.dataset.theme = isDark ? 'dark' : 'light';
+    try { localStorage.setItem('nexo-bb-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+  });
+
+  /* swatches */
+  var core = [
+    ['Background','--color-bg','#000000'],['Surface','--color-surface','#1e1e1e'],['Nav alt','--color-nav-bg-alt','#121212'],
+    ['Accent','--color-accent','#ff7015'],['Text','--color-text','#e5e5e5'],['Text secondary','--color-text-secondary','#8a8a8e'],
+    ['Border','--color-border','#3a3a3a'],['Border strong','--color-border-strong','#4a4a4a'],['Danger','--color-danger','#ef4444']
+  ];
+  var extra = [['Raised','#2c2c2e'],['Amber · nexos ◆','#fbbf24'],['Accent soft','#ffa76e'],['Danger solid','#c81e1e']];
+  var toast = document.getElementById('copyToast'), tt;
+  function copy(hex) {
+    try { navigator.clipboard.writeText(hex).catch(function () {}); } catch (e) {}
+    toast.textContent = 'copiado ' + hex; toast.classList.add('show');
+    clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 1200);
+  }
+  function mk(name, token, hex) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'swatch'; b.setAttribute('aria-label', 'Copiar ' + name + ' ' + hex);
+    b.innerHTML = '<span class="chip" style="background:' + hex + ';border-bottom:1px solid #3a3a3a"></span><span class="meta"><b>' + name + '</b>' + (token ? '<em>' + token + '</em>' : '') + '<em>' + hex + '</em></span>';
+    b.addEventListener('click', function () { copy(hex); });
+    return b;
+  }
+  var cg = document.getElementById('coreColors'); core.forEach(function (c) { cg.appendChild(mk(c[0], c[1], c[2])); });
+  var eg = document.getElementById('extraColors'); extra.forEach(function (c) { eg.appendChild(mk(c[0], '', c[1])); });
+
+  /* escalas */
+  var sp = [['sp-1',4],['sp-2',8],['sp-3',12],['sp-4',16],['sp-5',20],['sp-6',24],['sp-7',28],['sp-8',32],['sp-10',40],['sp-12',48]];
+  var spEl = document.getElementById('spScale');
+  sp.forEach(function (r) { spEl.insertAdjacentHTML('beforeend', '<div class="sp-row"><span class="sp-label">' + r[0] + '</span><div class="sp-bar-wrap"><div class="sp-bar" style="width:' + r[1] + 'px"></div></div><span class="sp-val">' + r[1] + 'px</span></div>'); });
+  var rs = [['r-sm','4–6px',6],['r-md','10–14px',12],['r-lg','14–18px',18],['r-xl','20–26px',25],['r-2xl','32px',32],['r-pill','999px',999]];
+  var rEl = document.getElementById('rScale');
+  rs.forEach(function (r) { rEl.insertAdjacentHTML('beforeend', '<div class="sp-row"><span class="sp-label">' + r[0] + '</span><div class="sp-bar-wrap"><div class="sp-bar" style="width:' + Math.min(r[2], 40) + 'px;border-radius:' + Math.min(r[2] / 4, 99) + 'px"></div></div><span class="sp-val">' + r[1] + '</span></div>'); });
+
+  /* calendário: nov/2026, semana começa na segunda */
+  var grid = document.getElementById('calGrid');
+  ['seg','ter','qua','qui','sex','sáb','dom'].forEach(function (d) { grid.insertAdjacentHTML('beforeend', '<div class="dow">' + d + '</div>'); });
+  var withSession = { 3:1, 5:2, 9:2, 10:3, 12:2, 13:4, 14:2 };
+  var cells = [26,27,28,29,30,31].map(function (n) { return { n: n, out: true }; });
+  for (var i = 1; i <= 30; i++) cells.push({ n: i, out: false });
+  for (var j = 1; j <= 6; j++) cells.push({ n: j, out: true });
+  cells.slice(0, 42).forEach(function (c) {
+    var b = document.createElement('button'); b.type = 'button';
+    var cls = 'd' + (c.out ? ' out' : '') + (!c.out && withSession[c.n] ? ' has h' + withSession[c.n] : '') + (!c.out && c.n === 14 ? ' today' : '');
+    b.className = cls; b.textContent = c.n; b.setAttribute('aria-pressed', 'false');
+    if (!c.out) b.setAttribute('aria-label', c.n + ' de novembro' + (c.n === 14 ? ', hoje' : '') + (withSession[c.n] ? ', com sessão' : ''));
+    else b.setAttribute('aria-label', c.n + (c.n > 20 ? ' de outubro' : ' de dezembro'));
+    b.addEventListener('click', function () { grid.querySelectorAll('.d').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); });
+    grid.appendChild(b);
+  });
+
+  /* seletor de cor */
+  var palette = ['#ff7015','#ef4444','#ec4899','#a855f7','#6366f1','#3b82f6','#06b6d4','#22c55e','#84cc16','#fbbf24','#f59e0b','#a1a1a6'];
+  var colorsEl = document.getElementById('colors');
+  palette.forEach(function (c, idx) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'color-dot'; b.style.background = c; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', idx === 9 ? 'true' : 'false'); b.setAttribute('aria-label', 'cor ' + (idx + 1) + ' de 12');
+    b.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
+    b.addEventListener('click', function () { colorsEl.querySelectorAll('.color-dot').forEach(function (x) { x.setAttribute('aria-checked', 'false'); }); b.setAttribute('aria-checked', 'true'); });
+    colorsEl.appendChild(b);
+  });
+
+  /* estrelas */
+  document.querySelectorAll('.stars').forEach(function (group) {
+    var stars = group.querySelectorAll('.star');
+    stars.forEach(function (s) {
+      s.addEventListener('click', function () {
+        if (group.classList.contains('rating-stars')) {
+          var selectedIndex = Array.prototype.indexOf.call(stars, s);
+          stars.forEach(function (x, index) {
+            x.setAttribute('aria-checked', index === selectedIndex ? 'true' : 'false');
+            x.classList.toggle('is-filled', index <= selectedIndex);
+          });
+        } else {
+          stars.forEach(function (x) { x.setAttribute('aria-checked', 'false'); x.querySelector('svg').classList.remove('fill'); });
+          s.setAttribute('aria-checked', 'true');
+          s.querySelector('svg').classList.add('fill');
+        }
+      });
+    });
+  });
+
+  /* nav do app */
+  document.querySelectorAll('#uiNav button').forEach(function (b) {
+    b.addEventListener('click', function () { document.querySelectorAll('#uiNav button').forEach(function (x) { x.removeAttribute('aria-current'); }); b.setAttribute('aria-current', 'page'); });
+  });
+  var uiNavNext = document.querySelector('.ui-nav-next');
+  if (uiNavNext) {
+    uiNavNext.addEventListener('click', function () {
+      var navButtons = Array.prototype.slice.call(document.querySelectorAll('#uiNav > button'));
+      var current = navButtons.findIndex(function (button) { return button.getAttribute('aria-current') === 'page'; });
+      var next = navButtons[(current + 1) % navButtons.length];
+      if (next) next.click();
+    });
+  }
+
+  /* abas */
+  document.querySelectorAll('#uiSeg button').forEach(function (b) {
+    b.addEventListener('click', function () { document.querySelectorAll('#uiSeg button').forEach(function (x) { x.setAttribute('aria-selected', 'false'); }); b.setAttribute('aria-selected', 'true'); });
+  });
+
+  /* toggles */
+  document.querySelectorAll('.ui-toggle').forEach(function (t) {
+    t.addEventListener('click', function () { t.setAttribute('aria-checked', t.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  });
+
+  /* chips */
+  document.querySelectorAll('.chips .chipbtn:not(.dashed)').forEach(function (c) {
+    c.addEventListener('click', function () { c.parentNode.querySelectorAll('.chipbtn').forEach(function (x) { x.classList.remove('on'); }); c.classList.add('on'); });
+  });
+
+  /* preview de foco rápido */
+  var quickPreview = document.querySelector('.quick');
+  if (quickPreview) {
+    var quickTag = quickPreview.querySelector('.quick-tag');
+    var quickStatus = quickPreview.querySelector('.quick-status');
+    var quickChips = quickPreview.querySelector('.quick-chips');
+    var quickNew = quickPreview.querySelector('.quick-chip.is-new');
+    function selectQuickMode(chip) {
+      quickChips.querySelectorAll('.quick-chip:not(.is-new)').forEach(function (item) { item.classList.remove('is-active'); item.setAttribute('aria-pressed', 'false'); });
+      chip.classList.add('is-active');
+      chip.setAttribute('aria-pressed', 'true');
+      quickTag.querySelector('span').textContent = chip.textContent;
+      quickStatus.textContent = 'modo selecionado: ' + chip.textContent;
+    }
+    quickChips.querySelectorAll('.quick-chip:not(.is-new)').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        selectQuickMode(chip);
+      });
+    });
+    quickTag.addEventListener('click', function () {
+      var isCollapsed = quickTag.classList.toggle('is-collapsed');
+      quickTag.setAttribute('aria-label', isCollapsed ? 'expandir modo de foco' : 'recolher modo de foco');
+    });
+    quickNew.addEventListener('click', function () {
+      var name = window.prompt('nome do novo modo');
+      if (!name || !name.trim()) return;
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'quick-chip';
+      chip.textContent = name.trim();
+      chip.setAttribute('aria-pressed', 'false');
+      chip.addEventListener('click', function () { selectQuickMode(chip); });
+      quickChips.insertBefore(chip, quickNew);
+      selectQuickMode(chip);
+    });
+    quickPreview.querySelector('.quick-gear').addEventListener('click', function () {
+      quickStatus.textContent = 'ajustes de modos abertos';
+    });
+  }
+
+  var focusQuickToggle = document.querySelector('.focus-quick-toggle');
+  if (focusQuickToggle) {
+    focusQuickToggle.addEventListener('click', function () {
+      var selected = focusQuickToggle.classList.toggle('is-selected');
+      focusQuickToggle.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  /* preview de atividades */
+  var activityPreview = document.querySelector('.act');
+  if (activityPreview) {
+    var activityGrid = activityPreview.querySelector('.act-grid');
+    var newActivity = activityPreview.querySelector('.act-card.new');
+    var activityStatus = activityPreview.querySelector('.act-status');
+    function selectActivity(card) {
+      activityGrid.querySelectorAll('.act-card:not(.new)').forEach(function (item) { item.classList.remove('sel'); item.setAttribute('aria-pressed', 'false'); });
+      card.classList.add('sel');
+      card.setAttribute('aria-pressed', 'true');
+    }
+    function attachActivity(card) {
+      card.setAttribute('aria-pressed', card.classList.contains('sel') ? 'true' : 'false');
+      card.addEventListener('click', function () { selectActivity(card); });
+    }
+    activityGrid.querySelectorAll('.act-card:not(.new)').forEach(attachActivity);
+    activityPreview.querySelector('.act-gear').addEventListener('click', function () {
+      activityStatus.textContent = 'ajustes de atividades abertos';
+    });
+    newActivity.addEventListener('click', function () {
+      var name = window.prompt('nome da nova atividade');
+      if (!name || !name.trim()) return;
+      var card = document.createElement('button');
+      var tab = document.createElement('i');
+      var title = document.createElement('b');
+      var sessions = document.createElement('small');
+      var foot = document.createElement('span');
+      var hours = document.createElement('small');
+      card.type = 'button';
+      card.className = 'act-card';
+      tab.className = 'act-tab';
+      title.textContent = name.trim().toLocaleLowerCase('pt-BR');
+      sessions.textContent = '0 sessões';
+      foot.className = 'act-foot';
+      hours.textContent = '0min';
+      foot.appendChild(hours);
+      card.appendChild(tab);
+      card.appendChild(title);
+      card.appendChild(sessions);
+      card.appendChild(foot);
+      activityGrid.insertBefore(card, newActivity);
+      attachActivity(card);
+      selectActivity(card);
+      activityStatus.textContent = 'atividade criada: ' + name.trim();
+    });
+  }
+
+  /* nav ativa por scroll */
+  var links = document.querySelectorAll('.nav-link');
+  var secs = document.querySelectorAll('[id]:is(section,header)');
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) {
+        var l = document.querySelector('.nav-link[href="#' + e.target.id + '"]');
+        if (l) { links.forEach(function (x) { x.classList.remove('active'); }); l.classList.add('active'); }
+      }
+    });
+  }, { rootMargin: '-20% 0% -65% 0%' });
+  secs.forEach(function (s) { io.observe(s); });
+
+  /* ============================================================
+     NOVOS · v2.2
+     ============================================================ */
+
+  /* flashcard flip */
+  var fc = document.getElementById('fc');
+  var fcFlipBtn = document.getElementById('fcFlipBtn');
+  if (fc) {
+    function flipCard() {
+      var isFlipped = fc.classList.toggle('flipped');
+      fc.setAttribute('aria-label', isFlipped
+        ? 'Verso: resposta visível. Avalie com os botões.'
+        : 'Carta de estudo: React Hooks — clique para ver resposta');
+    }
+    fc.addEventListener('click', flipCard);
+    fc.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); } });
+    if (fcFlipBtn) fcFlipBtn.addEventListener('click', function (e) { e.stopPropagation(); flipCard(); });
+    /* botões de avaliação: retornam à frente */
+    fc.querySelectorAll('.fc-action').forEach(function (btn) {
+      btn.addEventListener('click', function (e) { e.stopPropagation(); if (fc.classList.contains('flipped')) flipCard(); });
+    });
+  }
+
+  /* nexos — animação de ganho (placar e demo isolado) */
+  function attachNexosAnim(el) {
+    if (!el) return;
+    el.addEventListener('click', function () {
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    });
+  }
+  attachNexosAnim(document.getElementById('nexosAnim'));
+  attachNexosAnim(document.getElementById('nexosAnimDemo'));
+
+  /* task list */
+  var tl = document.getElementById('taskList');
+  if (tl) {
+    function updateTaskCount() {
+      var items = tl.querySelectorAll('.task-item');
+      var doneItems = tl.querySelectorAll('.task-item.done');
+      var c = document.getElementById('taskCount');
+      if (c) c.textContent = doneItems.length + ' de ' + items.length + ' concluídas';
+    }
+    tl.querySelectorAll('.task-item').forEach(function (item) {
+      function toggle() {
+        var isDone = item.classList.toggle('done');
+        item.setAttribute('aria-checked', isDone ? 'true' : 'false');
+        updateTaskCount();
+      }
+      item.addEventListener('click', toggle);
+      item.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+    });
+    updateTaskCount();
+  }
+
+  /* markdown editor inline */
+  var mdEd = document.getElementById('mdEditor');
+  if (mdEd) {
+    try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (e) {}
+
+    function processBlock(el) {
+      if (!el || el.nodeType !== 1) return;
+      var t = el.textContent || '';
+      var next = '';
+      if (/^# /.test(t)) next = 'md-h1';
+      else if (/^## /.test(t)) next = 'md-h2';
+      else if (/^### /.test(t)) next = 'md-h3';
+      else if (/^[-*] /.test(t)) next = 'md-li';
+      else if (/^> /.test(t)) next = 'md-quote';
+      /* Só toca no className se precisar mudar — evita refluxo desnecessário */
+      if (el.className !== next) el.className = next;
+    }
+
+    mdEd.addEventListener('input', function () {
+      Array.from(mdEd.children).forEach(processBlock);
+    });
+
+    /* Processar conteúdo inicial já pré-preenchido */
+    Array.from(mdEd.children).forEach(processBlock);
+  }
+
+})();
+</script>
+</body></html>

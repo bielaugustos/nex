@@ -11,10 +11,63 @@ export default function Modal({
   closeIcon = 'x',
   className = '',
 }) {
+  const dialogRef = React.useRef(null);
+  const restoreFocusRef = React.useRef(null);
+  const onCloseRef = React.useRef(onClose);
+  onCloseRef.current = onClose;
+
+  React.useEffect(() => {
+    if (!open) return undefined;
+    restoreFocusRef.current = document.activeElement;
+    const dialog = dialogRef.current;
+    const frame = window.requestAnimationFrame(() => {
+      const target = dialog?.querySelector('[autofocus], input, textarea, select, button, [tabindex]:not([tabindex="-1"])');
+      (target || dialog)?.focus();
+    });
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current?.();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const focusable = [...dialog.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    dialog?.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      dialog?.removeEventListener('keydown', handleKeyDown);
+      restoreFocusRef.current?.focus?.({ preventScroll: true });
+      restoreFocusRef.current = null;
+    };
+  }, [open]);
+
   if (!open) return null;
   return (
     <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={onClose}>
-      <div className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className}`.trim()} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className}`.trim()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title || 'Diálogo'}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         {variant === 'drawer' && <span className="drawer-handle" aria-hidden="true" />}
         <button
           className={`close ${onboardingClose ? 'close-onboarding' : ''}`}

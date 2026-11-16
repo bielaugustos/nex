@@ -4,8 +4,6 @@ import '../styles/onboarding31_1.css';
 import {
   ArrowCounterClockwise, ArrowRight, Coffee, Microphone, Pause, PencilSimple, Play, Stop, NotePencil, Plus, Check, Trash,
 } from '@phosphor-icons/react';
-import FocusPlanner from '../components/FocusPlanner.jsx';
-import PlanningToggle from '../components/PlanningToggle.jsx';
 import RadialFocusTimer from '../components/RadialFocusTimer';
 import Modal from '../components/Modal';
 import FinishSessionDialog from '../components/FinishSessionDialog';
@@ -72,7 +70,7 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
 }
 
 export default function Focus({
-  onNotice, navigate, openPlanningRequest = 0, addRequest = null, onOnboardingChange,
+  onNotice, navigate, planStartRequest = null, addRequest = null, onOnboardingChange,
 }) {
   const {
     sessions,
@@ -104,10 +102,9 @@ export default function Focus({
     focusIcon: null,
   });
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
-  const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [planItems] = useStored('plan-items', []);
   const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const [pendingPlanStart, setPendingPlanStart] = useState(null);
-  const [askCompleteId, setAskCompleteId] = useState(null);
   const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
   const timerFocusRef = useRef(null);
@@ -150,45 +147,26 @@ export default function Focus({
   const [isEditingRoutine, setIsEditingRoutine] = useState(false);
   const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
-  const [planningEnabled, setPlanningEnabled] = useState(false);
-  const lastPlanningRequest = useRef(0);
+  const handledPlanStart = useRef(0);
   const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
   const [cycleModePage, setCycleModePage] = useState(0);
-  const planningScrollInitialized = useRef(false);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
 
   useEffect(() => {
-    if (openPlanningRequest <= lastPlanningRequest.current) return;
-    lastPlanningRequest.current = openPlanningRequest;
-    setPlanningEnabled(true);
-  }, [openPlanningRequest]);
+    if (!planStartRequest || planStartRequest.nonce <= handledPlanStart.current) return;
+    const item = planItems.find((candidate) => candidate.id === planStartRequest.id);
+    if (!item) return;
+    handledPlanStart.current = planStartRequest.nonce;
+    if (item.completed || focusTimer.running || focusTimer.paused || isBreak) return;
+    setSelectedPlanIds([item.id]);
+    setFocusTimerDuration(Math.max(1, Number(item.targetMinutes) || 25) * 60);
+    setPendingPlanStart(item.id);
+  }, [planStartRequest, planItems, focusTimer.running, focusTimer.paused, isBreak, setFocusTimerDuration]);
 
   useEffect(() => {
     const timer = setInterval(() => setVoiceInputMode((current) => !current), 4800);
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    if (!planningScrollInitialized.current) {
-      planningScrollInitialized.current = true;
-      return;
-    }
-
-    const target = document.querySelector(
-      planningEnabled ? '.focus-feature-cards' : '.focus-action-widget',
-    );
-    if (!target) return;
-
-    const navigation = document.querySelector('.top-nav-shell');
-    const navigationHeight = navigation?.getBoundingClientRect().height || 0;
-    const verticalGap = 32;
-    const targetTop = target.getBoundingClientRect().top + window.scrollY;
-
-    window.scrollTo({
-      top: Math.max(0, targetTop - navigationHeight - verticalGap),
-      behavior: 'smooth',
-    });
-  }, [planningEnabled]);
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
@@ -410,13 +388,6 @@ export default function Focus({
     setSessionTitle(value);
   };
 
-  const startPlanTask = (item) => {
-    if (isSessionActive || isBreak) return;
-    setSelectedPlanIds([item.id]);
-    setFocusTimerDuration(Math.max(1, Number(item.targetMinutes) || 25) * 60);
-    setPendingPlanStart(item.id);
-  };
-
   useEffect(() => {
     if (!pendingPlanStart || !selectedPlanIds.includes(pendingPlanStart)) return;
     setPendingPlanStart(null);
@@ -492,7 +463,7 @@ export default function Focus({
     window.setTimeout(() => {
       setGoalCreated(false);
       setModal('');
-    }, 1100);
+    }, 3400);
   };
 
   const saveRoutine = () => {
@@ -517,7 +488,7 @@ export default function Focus({
         setRoutineSaved(false);
         setIsEditingRoutine(false);
         setEditingRoutine(null);
-      }, 1100);
+      }, 3400);
     } catch (error) {
       setRoutineError(error.message);
     }
@@ -746,6 +717,34 @@ export default function Focus({
         modes={allModes.filter((item) => item !== 'Novo')}
         mode={activeMode}
         selectionLocked={cycleSelectionLocked}
+        cycleEnabled={cycle.enabled}
+        onCycleStart={handleToggle}
+        onCycleEnd={endFocusCycle}
+        cycleActions={cycle.enabled && !isBreak && !isSessionActive ? (
+          <>
+            {cycle.pendingBreak && (
+              <button
+                ref={plannedBreakRef}
+                type="button"
+                className="primary start cycle-break-start"
+                onClick={startPlannedBreak}
+              >
+                Iniciar descanso planejado • {plannedBreakMinutes(cycle)}min
+                <Coffee size={16} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+            {(cycle.completedFocus || 0) > 0 && (
+              <button
+                type="button"
+                className="primary start cycle-break-start cycle-reset-cycle-button"
+                onClick={resetRoutineProgress}
+              >
+                reiniciar contagem de ciclos
+                <ArrowCounterClockwise size={16} weight="bold" aria-hidden="true" />
+              </button>
+            )}
+          </>
+        ) : null}
         durations={durations}
         colors={colors}
         title={sessionTitle}
@@ -798,12 +797,22 @@ export default function Focus({
             routineFocusCount={cycle.routine?.focusCount}
           />
         )}
-        {isSessionActive && cycle.enabled && (
+        {cycle.enabled && !isBreak && (
           <p className="cycle-current-summary" aria-label="Ciclo atual">
             ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
             {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
           </p>
         )}
+        {cycle.enabled && !isBreak && (
+          <CycleStepper
+            value={routine.focusCount}
+            completed={cycle.completedFocus || 0}
+            dots={routine.focusCount}
+            nextBreakMinutes={plannedBreakMinutes(cycle)}
+            disabled={isSessionActive || cycle.pendingBreak}
+          />
+        )}
+        {(!cycle.enabled || isSessionActive || isBreak) && (
         <div className="focus-start-row">
           <button
             className={`primary${cycle.enabled && !focusTimer.running && !focusTimer.paused && !isBreak ? ' focus-home-play cycle-start-play-button' : ' start'}`}
@@ -853,6 +862,7 @@ export default function Focus({
             </button>
           )}
         </div>
+        )}
         {!isSessionActive && (
           <CycleHistorySummary
             cycleHistory={cycleHistory}
@@ -860,12 +870,6 @@ export default function Focus({
             routineId={cycle.preset}
             routineFocusCount={cycle.routine?.focusCount}
           />
-        )}
-        {cycle.enabled && !isSessionActive && (
-          <p className="cycle-current-summary" aria-label="Ciclo atual">
-            ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
-            {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
-          </p>
         )}
       </section>
       )}
@@ -1082,92 +1086,6 @@ export default function Focus({
         className={`focus-immersive-content${isSessionActive ? ' is-immersive' : ''}`}
         aria-hidden={isSessionActive}
       >
-        {cycle.enabled && !isBreak && !isSessionActive && cycle.pendingBreak && (
-          <button
-            ref={plannedBreakRef}
-            type="button"
-            className="primary start cycle-break-start"
-            onClick={startPlannedBreak}
-          >
-            Iniciar descanso planejado • {plannedBreakMinutes(cycle)}min
-            <Coffee size={16} weight="bold" aria-hidden="true" />
-          </button>
-        )}
-        {cycle.enabled && !isBreak && !isSessionActive && (cycle.completedFocus || 0) > 0 && (
-          <button
-            type="button"
-            className="primary start cycle-break-start cycle-reset-cycle-button"
-            onClick={resetRoutineProgress}
-          >
-            reiniciar contagem de ciclos
-            <ArrowCounterClockwise size={16} weight="bold" aria-hidden="true" />
-          </button>
-        )}
-
-        <h2 className="focus-home-section-title" hidden={isSessionActive}>atalhos</h2>
-        <div className="focus-feature-cards" aria-label="Recursos de foco">
-          <article className="focus-feature-card">
-            <span>ciclos</span>
-            {cycle.completedFocus > 0 && (
-              <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
-            )}
-            <label className="ios-focus-toggle">
-              <input
-                type="checkbox"
-                checked={cycle.enabled}
-                disabled={isSessionActive || isBreak}
-                onChange={(event) => {
-                  const enabled = event.target.checked;
-                  configureCycle({
-                    enabled,
-                    ...(enabled ? {
-                      routine,
-                      preset: cycle.preset || 'classic',
-                      cycleStartFocusName: cycle.cycleStartFocusName || mode || 'Foco profundo',
-                      cycleStartCategory: cycle.cycleStartCategory || goal || 'Fundação',
-                    } : {}),
-                  });
-                  if (enabled) {
-                    setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
-                    requestAnimationFrame(() => {
-                      const target = document.querySelector('.focus-feature-cards');
-                      if (!target) return;
-                      const navigation = document.querySelector('.top-nav-shell');
-                      const navigationHeight = navigation?.getBoundingClientRect().height || 0;
-                      const targetTop = target.getBoundingClientRect().top + window.scrollY;
-
-                      window.scrollTo({
-                        top: Math.max(0, targetTop - navigationHeight - 32),
-                        behavior: 'smooth',
-                      });
-                    });
-                  }
-                }}
-              />
-              <span aria-hidden="true"><i /></span>
-            </label>
-          </article>
-          <PlanningToggle
-            enabled={planningEnabled}
-            onChange={setPlanningEnabled}
-          />
-        </div>
-
-        <div hidden={isSessionActive || !planningEnabled}>
-          <FocusPlanner
-            items={planItems}
-            setItems={setPlanItems}
-            sessions={sessions}
-            selectedIds={selectedPlanIds}
-            setSelectedIds={setSelectedPlanIds}
-            disabled={isSessionActive || isBreak}
-            onStart={startPlanTask}
-            navigate={navigate}
-            askCompleteId={askCompleteId}
-            onResolveAsk={() => setAskCompleteId(null)}
-          />
-        </div>
-
         {!isSessionActive && !isBreak && (
           <label
             className="focus-coming-soon-input"

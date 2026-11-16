@@ -51,3 +51,5 @@
 .diary-link-item>button.diary-notes-message-delete:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 .diary-links-empty{margin:0;color:var(--color-text-secondary);font-size:11px}
 @media(max-width:600px){.diary-links-form{grid-template-columns:1fr}.diary-links-form button{width:max-content}}
+
+.diary-insights-heading{margin:16px 12px 0;font-size:12px;color:var(--color-text)}

@@ -10,13 +10,13 @@ describe('FocusHome', () => {
   it('mostra o estado vazio sem sessões', () => {
     const html = render({ sessions: [], modes: ['Leve'], mode: 'Leve' });
     expect(html).toContain('focus-home-empty');
-    expect(html).not.toContain('focus-home-carousel');
+    expect(html).toContain('focus-home-carousel');
   });
 
-  it('mostra banner de revisão e métricas com sessões não revisadas', () => {
+  it('mostra métricas com sessões registradas', () => {
     const html = render({ sessions: [session], modes: ['Leve'], mode: 'Leve', onReview: () => {} });
-    expect(html).toContain('focus-home-banner');
     expect(html).toContain('focus-home-carousel');
+    expect(html).not.toContain('focus-home-banner');
   });
 
   it('oculta o hero durante uma sessão ativa', () => {

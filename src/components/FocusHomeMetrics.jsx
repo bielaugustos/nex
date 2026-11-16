@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Flame } from '@phosphor-icons/react';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
-import { currentStreak, dailyBars, hoursToday } from '../lib/analytics.js';
+import { currentStreak, dailyBars, dailyBarActivity, hoursToday } from '../lib/analytics.js';
 import {
   DEFAULT_DAILY_GOAL_MINUTES,
   MAX_DAILY_GOAL_MINUTES,
@@ -12,10 +12,25 @@ import {
   normalizeDailyGoalMinutes,
 } from '../lib/focusHome.js';
 
-const RADIUS = 22;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const RING_PATH_LENGTH = 100;
+const GOAL_PROGRESS_COLORS = [
+  'var(--color-danger)',
+  '#f97316',
+  '#eab308',
+  '#22c55e',
+  '#06b6d4',
+  '#3b82f6',
+  '#8b5cf6',
+  '#ec4899',
+];
 const WEEK_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const GOAL_STEP = 30;
+
+function splitFocusTime(hours) {
+  const formatted = formatFocusHours(hours);
+  const match = formatted.match(/^(\d+)(.*)$/);
+  return { value: match?.[1] || formatted, unit: match?.[2] || '' };
+}
 
 export default function FocusHomeMetrics({ sessions = [] }) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
@@ -24,9 +39,16 @@ export default function FocusHomeMetrics({ sessions = [] }) {
   const goalHours = goalMinutes / 60;
   const today = React.useMemo(() => hoursToday(sessions), [sessions]);
   const progress = goalProgress(today, goalHours);
+  const remainingMinutes = Math.max(0, Math.round(goalMinutes - today * 60));
   const streak = React.useMemo(() => currentStreak(sessions), [sessions]);
   const bars = React.useMemo(() => dailyBars(sessions, goalHours * 2), [sessions, goalHours]);
+  const activity = React.useMemo(() => dailyBarActivity(sessions), [sessions]);
   const todayIndex = new Date().getDay();
+  const todayDisplay = splitFocusTime(today);
+  const goalDisplay = splitFocusTime(goalHours);
+  const progressColor = GOAL_PROGRESS_COLORS[
+    Math.min(GOAL_PROGRESS_COLORS.length - 1, Math.floor(progress * GOAL_PROGRESS_COLORS.length))
+  ];
   const changeGoal = (delta) => setStoredGoal(normalizeDailyGoalMinutes(goalMinutes + delta));
 
   return (
@@ -39,39 +61,84 @@ export default function FocusHomeMetrics({ sessions = [] }) {
           aria-label={`Meta do dia: ${Math.round(progress * 100)}% de ${formatFocusHours(goalHours)}. Ajustar meta`}
           onClick={() => setEditing(true)}
         >
-          <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
-            <circle cx="28" cy="28" r={RADIUS} className="focus-home-ring-track" />
-            <circle
-              cx="28"
-              cy="28"
-              r={RADIUS}
-              className="focus-home-ring-value"
-              strokeDasharray={CIRCUMFERENCE}
-              strokeDashoffset={CIRCUMFERENCE * (1 - progress)}
-              transform="rotate(-90 28 28)"
-            />
-          </svg>
-          <strong>{formatFocusHours(today)}/{formatFocusHours(goalHours)}</strong>
-          <small>meta</small>
-        </button>
-        <article className="focus-home-metric" role="listitem" aria-label={`Sequência de ${streak} dias`}>
-          <Flame size={32} weight="fill" aria-hidden="true" />
-          <strong>{streak}</strong>
-          <small>{streak === 1 ? 'dia seq.' : 'dias seq.'}</small>
-        </article>
-        <article className="focus-home-metric" role="listitem" aria-label="Foco da semana">
-          <div className="focus-home-bars" aria-hidden="true">
-            {bars.map((height, index) => (
-              <span key={WEEK_LABELS[index]} className="focus-home-bar-col">
-                <i
-                  className={index === todayIndex ? 'is-today' : ''}
-                  style={{ height: `${Math.min(100, height)}%` }}
+          <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+            <defs>
+              <filter id="focus-home-ring-wave" x="-8%" y="-8%" width="116%" height="116%">
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency="0.018 0.06"
+                  numOctaves="1"
+                  seed="3"
+                  result="ring-noise"
+                >
+                  <animate
+                    attributeName="baseFrequency"
+                    values="0.018 0.06;0.022 0.07;0.018 0.06"
+                    dur="6s"
+                    repeatCount="indefinite"
+                  />
+                </feTurbulence>
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="ring-noise"
+                  scale="1.4"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
                 />
-                <b>{WEEK_LABELS[index].charAt(0)}</b>
+              </filter>
+            </defs>
+            <rect x="10" y="10" width="100" height="100" rx="34" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
+            <rect
+              x="10"
+              y="10"
+              width="100"
+              height="100"
+              rx="34"
+              className="focus-home-ring-value"
+              style={{ stroke: progressColor }}
+              pathLength={RING_PATH_LENGTH}
+              strokeDasharray={RING_PATH_LENGTH}
+              strokeDashoffset={RING_PATH_LENGTH * (1 - progress)}
+              filter="url(#focus-home-ring-wave)"
+            />
+            <text x="60" y="60" textAnchor="middle" dominantBaseline="central" className="focus-home-ring-label">
+              {Math.round(progress * 100)}%
+            </text>
+          </svg>
+          <span className="focus-home-metric-goal-content">
+            <small>meta de hoje</small>
+            <strong className="focus-home-goal-progress">
+              <span className="focus-home-goal-current">
+                <b>{todayDisplay.value}</b>
+                <em>{todayDisplay.unit}</em>
               </span>
+              <span className="focus-home-goal-divider"> / </span>
+              <span className="focus-home-goal-target">
+                {goalDisplay.value}<em>{goalDisplay.unit}</em>
+              </span>
+            </strong>
+            <span className="focus-home-metric-goal-remaining">
+              {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
+            </span>
+          </span>
+        </button>
+        <article className="focus-home-metric focus-home-metric-streak" role="listitem" aria-label={`Sequência de ${streak} dias`}>
+          <Flame size={28} weight="fill" aria-hidden="true" />
+          <span>
+            <strong>{streak}</strong>
+            <small>{streak === 1 ? 'dia seguido' : 'dias seguidos'}</small>
+          </span>
+        </article>
+        <article className="focus-home-metric focus-home-metric-week" role="listitem" aria-label="Foco da semana">
+          <small>esta semana</small>
+          <div className="focus-home-week-dots" aria-hidden="true">
+            {bars.map((_, index) => (
+              <i
+                key={WEEK_LABELS[index]}
+                className={`${activity[index] ? 'is-active' : ''}${index === todayIndex ? ' is-today' : ''}`}
+              />
             ))}
           </div>
-          <small>semana</small>
         </article>
       </div>
       <Modal

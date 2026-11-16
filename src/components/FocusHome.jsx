@@ -1,12 +1,12 @@
 import React from 'react';
-import { Gear, Play } from '@phosphor-icons/react';
+import { Gear, Play, Stop } from '@phosphor-icons/react';
 import FocusHomeMetrics from './FocusHomeMetrics.jsx';
 import FocusHomeActivities from './FocusHomeActivities.jsx';
 import SessionHistorySummary from './SessionHistorySummary.jsx';
+import TextLoop from './TextLoop.jsx';
 import { useStored } from '../hooks/useStored';
-import { hoursToday } from '../lib/analytics.js';
 import {
-  firstName, formatFocusHours, greetingForHour,
+  firstName, greetingForHour,
 } from '../lib/focusHome.js';
 
 export default function FocusHome({
@@ -26,6 +26,10 @@ export default function FocusHome({
   onOpenSession,
   goals = [],
   activeGoal = '',
+  cycleEnabled = false,
+  onCycleStart,
+  onCycleEnd,
+  cycleActions = null,
   onSelectGoal,
   onNewGoal,
   onManageModes,
@@ -34,14 +38,13 @@ export default function FocusHome({
 }) {
   const [profile] = useStored('professional-profile', {});
   const [tagCollapsed, setTagCollapsed] = React.useState(false);
-  const [selectionGhost, setSelectionGhost] = React.useState(null);
-  const tagRef = React.useRef(null);
+  const [revealingMode, setRevealingMode] = React.useState('');
   const chipRefs = React.useRef({});
   // dados salvos corrompidos (null, itens não-objeto) não podem derrubar a Home
   const sessions = React.useMemo(() => (Array.isArray(sessionsProp)
     ? sessionsProp.filter((item) => item && typeof item === 'object') : []), [sessionsProp]);
   const modes = Array.isArray(modesProp) ? modesProp.filter((item) => typeof item === 'string') : [];
-  const todayLabel = React.useMemo(() => formatFocusHours(hoursToday(sessions)), [sessions]);
+  const safeMode = typeof mode === 'string' ? mode : '';
   const name = firstName(profile);
   const greeting = `${greetingForHour(new Date().getHours())}${name ? `, ${name}` : ''}`;
   const compactTag = tagCollapsed || Boolean(title.trim());
@@ -51,50 +54,17 @@ export default function FocusHome({
   }, [mode]);
 
   React.useEffect(() => {
-    if (!selectionGhost || selectionGhost.name !== mode || !tagRef.current) return undefined;
-    const ghost = document.querySelector('.focus-home-selection-ghost');
-    if (!ghost) return undefined;
-    const target = tagRef.current.getBoundingClientRect();
-    const animation = ghost.animate([
-      {
-        left: `${selectionGhost.rect.left}px`,
-        top: `${selectionGhost.rect.top}px`,
-        width: `${selectionGhost.rect.width}px`,
-        height: `${selectionGhost.rect.height}px`,
-        borderRadius: `${selectionGhost.radius}px`,
-        opacity: 1,
-      },
-      {
-        left: `${target.left}px`,
-        top: `${target.top}px`,
-        width: `${target.width}px`,
-        height: `${target.height}px`,
-        borderRadius: '8px',
-        opacity: 0,
-      },
-    ], { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
-    animation.finished.then(() => setSelectionGhost(null)).catch(() => {});
-    return () => animation.cancel();
-  }, [mode, selectionGhost]);
+    if (!revealingMode) return undefined;
+    const timer = window.setTimeout(() => setRevealingMode(''), 280);
+    return () => window.clearTimeout(timer);
+  }, [revealingMode]);
 
   const selectMode = (item) => {
     if (item === mode) {
       onModeChange?.(item);
       return;
     }
-    const chip = chipRefs.current[item];
-    const rect = chip?.getBoundingClientRect();
-    const computed = chip ? window.getComputedStyle(chip) : null;
-    if (rect && computed) {
-      setSelectionGhost({
-        name: item,
-        rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
-        radius: Number.parseFloat(computed.borderTopLeftRadius) || 6,
-        background: computed.backgroundColor,
-        border: computed.borderTopColor,
-        color: computed.color,
-      });
-    }
+    setRevealingMode(item);
     onModeChange?.(item);
   };
 
@@ -103,7 +73,6 @@ export default function FocusHome({
       {!active && (
         <div className="focus-home-intro">
           <h1 className="focus-home-greeting">{greeting}.</h1>
-          <p className="focus-home-today">{todayLabel} de foco</p>
           <SessionHistorySummary sessions={sessions} goals={goals} />
         </div>
       )}
@@ -111,47 +80,6 @@ export default function FocusHome({
       {!active && (
         <section className="focus-home-hero" aria-label="Início rápido">
           <p className="focus-home-label">foco rápido</p>
-          <form
-            className="focus-home-quick"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <div className="focus-home-field">
-              {mode && (
-                <button
-                  type="button"
-                  ref={tagRef}
-                  className={`focus-home-tag${compactTag ? ' is-collapsed' : ''}`}
-                  style={colors[mode] ? { '--chip-color': colors[mode] } : undefined}
-                  aria-label={`${mode.toLocaleLowerCase('pt-BR')}. ${tagCollapsed ? 'Expandir atividade' : 'Minimizar atividade'}`}
-                  aria-expanded={!compactTag}
-                  onClick={() => setTagCollapsed((collapsed) => !collapsed)}
-                >
-                  <span className="focus-home-tag-text">
-                    <span className="focus-home-tag-name">{mode.toLocaleLowerCase('pt-BR')}</span>
-                    {Number.isFinite(durations[mode]) && (
-                      <span className="focus-home-tag-duration">
-                        {' • '}
-                        {Math.round(durations[mode] / 60)}
-                        min
-                      </span>
-                    )}
-                  </span>
-                </button>
-              )}
-              <input
-                className="focus-home-input"
-                value={title}
-                maxLength={90}
-                autoComplete="off"
-                placeholder="o que vai focar?"
-                aria-label="o que vai focar"
-                onChange={(event) => onTitleChange?.(event.target.value)}
-              />
-            </div>
-            <button type="button" className="focus-home-play" aria-label="Iniciar foco" title="Iniciar foco" onClick={() => onStart?.()}>
-              <Play size={14} weight="fill" aria-hidden="true" />
-            </button>
-          </form>
           <div className="focus-home-chips" role="group" aria-label="Modo de foco">
             {onManageModes && (
               <button
@@ -181,26 +109,101 @@ export default function FocusHome({
             ))}
             <button type="button" className="focus-home-chip is-new" onClick={onNewMode}>+ novo</button>
           </div>
+          <form
+            className="focus-home-quick"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <div className="focus-home-field">
+              {safeMode && (
+                <button
+                  type="button"
+                  className={`focus-home-tag${compactTag ? ' is-collapsed' : ''}${revealingMode === safeMode ? ' is-revealing' : ''}`}
+                  style={colors[safeMode] ? { '--chip-color': colors[safeMode] } : undefined}
+                  aria-label={`${safeMode.toLocaleLowerCase('pt-BR')}. ${tagCollapsed ? 'Expandir atividade' : 'Minimizar atividade'}`}
+                  aria-expanded={!compactTag}
+                  onClick={() => setTagCollapsed((collapsed) => !collapsed)}
+                >
+                  <span className="focus-home-tag-text">
+                    <span className="focus-home-tag-name">{safeMode.toLocaleLowerCase('pt-BR')}</span>
+                    {Number.isFinite(durations[safeMode]) && (
+                      <span className="focus-home-tag-duration">
+                        {' • '}
+                        {Math.round(durations[safeMode] / 60)}
+                        min
+                      </span>
+                    )}
+                  </span>
+                </button>
+              )}
+              <input
+                className="focus-home-input"
+                value={title}
+                maxLength={90}
+                autoComplete="off"
+                placeholder="o que vai focar?"
+                aria-label="o que vai focar"
+                onChange={(event) => onTitleChange?.(event.target.value)}
+              />
+            </div>
+            {!cycleEnabled && (
+              <button type="button" className="focus-home-play" aria-label="Iniciar foco" title="Iniciar foco" onClick={() => onStart?.()}>
+                <Play size={14} weight="fill" aria-hidden="true" />
+              </button>
+            )}
+            {cycleEnabled && !active && (
+              <>
+                <button
+                  type="button"
+                  className="focus-home-play cycle-start-play-button"
+                  aria-label="Iniciar ciclo"
+                  title="Iniciar ciclo"
+                  onClick={() => onCycleStart?.()}
+                >
+                  <Play size={14} weight="fill" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="start-play-button cycle-end-cycle-button focus-home-cycle-end"
+                  aria-label="Encerrar ciclo"
+                  title="Encerrar ciclo"
+                  onClick={() => onCycleEnd?.()}
+                >
+                  <Stop size={14} weight="fill" aria-hidden="true" />
+                </button>
+              </>
+            )}
+          </form>
+          <div className="focus-home-text-loop" aria-hidden="true">
+            <TextLoop
+              text="foco"
+              shape="wave"
+              speed={35}
+              direction="forward"
+              separator="꩜"
+              curviness={24}
+              tilt={0}
+              fontSize={12}
+              fontWeight={800}
+              letterSpacing={0}
+              uppercase={false}
+              ribbon
+              ribbonColor="#f97316"
+              ribbonWidth={60}
+              edgeFade={0}
+              cross
+              crossAngle={16}
+              draggable={false}
+              scrollBoost={0}
+              outline={false}
+              pauseOnHover={false}
+              crossColor="#f9d1b5"
+            />
+          </div>
+          {cycleActions}
+          {children}
         </section>
       )}
-      {selectionGhost && (
-        <span
-          className="focus-home-selection-ghost"
-          style={{
-            left: selectionGhost.rect.left,
-            top: selectionGhost.rect.top,
-            width: selectionGhost.rect.width,
-            height: selectionGhost.rect.height,
-            borderRadius: selectionGhost.radius,
-            background: selectionGhost.background,
-            borderColor: selectionGhost.border,
-            color: selectionGhost.color,
-          }}
-          aria-hidden="true"
-        >
-          {selectionGhost.name.toLocaleLowerCase('pt-BR')}
-        </span>
-      )}
+      {active && children}
       {!active && sessions.length === 0 && (
         <section className="focus-home-empty" aria-label="Primeiro foco">
           <strong>seu primeiro foco começa aqui</strong>
@@ -211,14 +214,15 @@ export default function FocusHome({
         <FocusHomeActivities
           sessions={sessions}
           goals={goals}
+          colors={colors}
           activeGoal={activeGoal}
           selectionLocked={selectionLocked}
           onSelect={onSelectGoal}
           onNew={onNewGoal}
           onManage={onManageGoals}
+          onViewAll={onReview}
         />
       )}
-      {children}
     </div>
   );
 }

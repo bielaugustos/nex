@@ -144,6 +144,7 @@ export default function Jobs({ navigate }) {
   const [source, setSource] = React.useState('manual');
   const [space, setSpace] = React.useState('mine');
   const [publicPosts34_14, setPublicPosts34_14] = React.useState([]);
+  const [publicLoaded34_14, setPublicLoaded34_14] = React.useState(false);
   const [ownedReload35_01, refreshOwned35_01] = React.useReducer((value) => value + 1, 0);
   const [publicError34_14, setPublicError34_14] = React.useState(false);
   const [publicReload34_14, reloadPublic34_14] = React.useReducer((n) => n + 1, 0);
@@ -163,7 +164,10 @@ export default function Jobs({ navigate }) {
         setPublicError34_14(true);
       })
       .finally(() => {
-        if (live) setPublicRefreshing34_14(false);
+        if (live) {
+          setPublicRefreshing34_14(false);
+          setPublicLoaded34_14(true);
+        }
       });
     return () => {live = false;};
   }, [publicReload34_14, setJobs, setMyTracking34_99]);
@@ -651,11 +655,9 @@ export default function Jobs({ navigate }) {
       />
       {portalReady && (
         <section className={`nexo-job-space nexo-job-space-${space}`} aria-label="Espaço de vagas">
-          <div className="nexo-job-space-tabs" role="tablist" aria-label="Espaço de vagas">
+          <div className="nexo-job-space-tabs" role="group" aria-label="Espaço de vagas">
             <button
               type="button"
-              role="tab"
-              aria-selected={space === 'community'}
               aria-pressed={space === 'community'}
               className={space === 'community' ? 'is-active' : ''}
               onClick={() => changeSpace('community')}
@@ -664,8 +666,6 @@ export default function Jobs({ navigate }) {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={space === 'tracking'}
               aria-pressed={space === 'tracking'}
               className={space === 'tracking' ? 'is-active' : ''}
               onClick={() => changeSpace('tracking')}
@@ -674,8 +674,6 @@ export default function Jobs({ navigate }) {
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={space === 'mine'}
               aria-pressed={space === 'mine'}
               className={space === 'mine' ? 'is-active' : ''}
               onClick={() => changeSpace('mine')}
@@ -1045,11 +1043,19 @@ export default function Jobs({ navigate }) {
               </button>
             )}
           </div>
-          <div className="nexo-jobs-list" key={`search-results-${search}`}>
+          <div
+            className="nexo-jobs-list"
+            key={`search-results-${search}`}
+            aria-busy={space === 'community' && publicRefreshing34_14}
+          >
             {publicError34_14 && (source === 'community' || source === 'Todas') && (
               <p role="alert" className="nexo-jobs-empty">Não foi possível atualizar as vagas públicas. <button type="button" onClick={reloadPublic34_14}>Tentar novamente</button></p>
             )}
-            {displayedJobs.length === 0 ? (
+            {space === 'community' && !publicLoaded34_14 && publicRefreshing34_14 ? (
+              <div className="nexo-jobs-empty" role="status" aria-live="polite">
+                Carregando oportunidades…
+              </div>
+            ) : displayedJobs.length === 0 ? (
               <div className="nexo-jobs-empty">
                 {jobs.length === 0
                   ? 'Nenhuma oportunidade salva neste dispositivo.'

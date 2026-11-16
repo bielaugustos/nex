@@ -1,0 +1,117 @@
+/* NEXO Gloss UI — zero dependencies, no images, mobile-first */
+.nexo-gloss {
+  --ng-size: 88px;
+  --ng-ring: rgba(255,255,255,.65);
+  --ng-top: #ffcf9a;
+  --ng-mid: #ff855a;
+  --ng-bottom: #e53c35;
+  --ng-edge: #b92c22;
+  --ng-glow: rgba(255,108,74,.32);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  border-radius: 24px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-width: max(44px, var(--ng-size));
+  min-height: max(44px, var(--ng-size));
+  user-select: none;
+}
+.nexo-gloss[data-tone="graphite"] { --ng-top:#f2f3f4;--ng-mid:#939696;--ng-bottom:#3a3d40;--ng-edge:#23272a;--ng-glow:rgba(80,86,91,.28) }
+.nexo-gloss[data-tone="lime"] { --ng-top:#c7ff75;--ng-mid:#8fff00;--ng-bottom:#4fc900;--ng-edge:#4c9f00;--ng-glow:rgba(141,239,18,.32) }
+.nexo-gloss[data-tone="rose"] { --ng-top:#ffe1ee;--ng-mid:#ff8eba;--ng-bottom:#fc3995;--ng-edge:#d22f80;--ng-glow:rgba(250,90,168,.27) }
+.nexo-gloss[data-tone="aqua"] { --ng-top:#b9ffff;--ng-mid:#3ee6f1;--ng-bottom:#08b9d9;--ng-edge:#079bb9;--ng-glow:rgba(29,210,237,.27) }
+.nexo-gloss[data-tone="tangerine"] { --ng-top:#fff4a9;--ng-mid:#ffb700;--ng-bottom:#ff8506;--ng-edge:#d96b04;--ng-glow:rgba(253,170,20,.28) }
+.nexo-gloss[data-tone="fuchsia"] { --ng-top:#ffa7fb;--ng-mid:#fc00c7;--ng-bottom:#e40093;--ng-edge:#b90080;--ng-glow:rgba(237,37,181,.31) }
+.nexo-gloss[data-tone="coral"] { --ng-top:#ffceb1;--ng-mid:#ff845f;--ng-bottom:#ed4e44;--ng-edge:#ce3936;--ng-glow:rgba(247,98,70,.27) }
+.nexo-gloss[data-tone="violet"] { --ng-top:#e1c6ff;--ng-mid:#a16bff;--ng-bottom:#673ce0;--ng-edge:#4e2ab0;--ng-glow:rgba(131,99,232,.29) }
+
+.nexo-gloss__orb {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--ng-size);
+  height: var(--ng-size);
+  border-radius: 50%;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 78% 54% at 32% 8%, rgba(255,255,255,.72), transparent 72%),
+    radial-gradient(circle at 30% 22%, var(--ng-top) -15%, var(--ng-mid) 46%, var(--ng-bottom) 82%, var(--ng-edge) 110%);
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.88),
+    inset 3px 4px 10px rgba(255,255,255,.23),
+    inset -3px -7px 13px rgba(36,30,45,.16),
+    0 2px 0 rgba(255,255,255,.8),
+    0 9px 19px -11px var(--ng-glow);
+  transition: transform .23s cubic-bezier(.2,.75,.2,1.3), box-shadow .23s ease, filter .23s ease;
+}
+.nexo-gloss__orb::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset: 2.2%;
+  border-radius: inherit;
+  border: 1px solid rgba(255,255,255,.42);
+  pointer-events:none;
+}
+.nexo-gloss__orb::after {
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:13%; top:4%; width:74%; height:35%;
+  border-radius: 50% 50% 46% 46%;
+  background: linear-gradient(180deg, rgba(255,255,255,.37), rgba(255,255,255,0));
+  filter: blur(3px);
+  pointer-events:none;
+}
+.nexo-gloss__symbol {
+  position:relative;
+  z-index:2;
+  width: 77%;
+  height:77%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 3px rgba(50,35,40,.20));
+  transform: translateY(1%);
+}
+.nexo-gloss__label {
+  font-size: clamp(11px, 1.7vw, 13px);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ng-label, currentColor);
+}
+.nexo-gloss:hover:not(:disabled) .nexo-gloss__orb {
+  transform: translateY(-3px) scale(1.035);
+  filter: saturate(1.09);
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.88),inset 3px 4px 10px rgba(255,255,255,.25),inset -3px -7px 13px rgba(36,30,45,.16), 0 4px 0 rgba(255,255,255,.6), 0 14px 22px -9px var(--ng-glow);
+}
+.nexo-gloss:active:not(:disabled) .nexo-gloss__orb {
+  transform: translateY(2px) scale(.94);
+  filter: brightness(.96) saturate(1.13);
+}
+.nexo-gloss:focus-visible { outline: 3px solid var(--ng-focus, #ff754e); outline-offset: 2px; }
+.nexo-gloss[data-selected="true"] .nexo-gloss__orb {
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.88),inset -3px -7px 13px rgba(36,30,45,.16),0 0 0 3px var(--ng-selected-bg,#fff),0 0 0 5px var(--ng-focus,#ff754e),0 10px 22px -7px var(--ng-glow);
+}
+.nexo-gloss:disabled { opacity:.5;cursor:not-allowed; }
+.nexo-gloss:disabled .nexo-gloss__orb { filter:grayscale(.65); }
+.nexo-gloss[data-finish="satin"] .nexo-gloss__orb { filter:saturate(.78);box-shadow:inset 0 2px 4px rgba(255,255,255,.52),inset -3px -7px 12px rgba(35,30,40,.14),0 8px 18px -12px var(--ng-glow); }
+.nexo-gloss[data-finish="satin"] .nexo-gloss__orb::after {opacity:.25;}
+.nexo-gloss[data-finish="glass"] .nexo-gloss__orb {background: radial-gradient(circle at 30% 14%,rgba(255,255,255,.86),rgba(255,255,255,.1) 45%,transparent 75%),linear-gradient(145deg,var(--ng-top),var(--ng-mid) 50%,var(--ng-bottom));box-shadow:inset 0 3px 7px rgba(255,255,255,.92),inset 0 -11px 17px rgba(255,255,255,.18),0 10px 22px -10px var(--ng-glow);}
+.nexo-gloss[data-finish="flat"] .nexo-gloss__orb {background:var(--ng-mid);box-shadow:none;}
+.nexo-gloss[data-finish="flat"] .nexo-gloss__orb::before,.nexo-gloss[data-finish="flat"] .nexo-gloss__orb::after {display:none;}
+.nexo-gloss[data-finish="flat"] .nexo-gloss__symbol {filter:none;}
+@media (prefers-reduced-motion: reduce) {
+  .nexo-gloss__orb {transition:none;}
+  .nexo-gloss:hover:not(:disabled) .nexo-gloss__orb {transform:none;}
+}

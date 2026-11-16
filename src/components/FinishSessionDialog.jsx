@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowCounterClockwise, Star } from '@phosphor-icons/react';
+import { ArrowCounterClockwise } from '@phosphor-icons/react';
+import PeekRating from './PeekRating';
 
 export default function FinishSessionDialog({
   elapsed,
@@ -51,26 +52,26 @@ export default function FinishSessionDialog({
       </label>
       <fieldset className="rating">
         <legend>avaliação {requireRating ? "· obrigatória para concluir a introdução" : ""}</legend>
-        <div className="rating-options">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={value === rating ? 'rating-option selected' : 'rating-option'}
-              onClick={() => onRatingChange(value === rating ? null : value)}
-              aria-label={`${value} de 5`}
-              aria-pressed={value === rating}
-            >
-              <Star
-                className="rating-icon"
-                size={20}
-                weight={rating != null && value <= rating ? 'fill' : 'regular'}
-                aria-hidden="true"
-              />
-              <span>{value}</span>
-            </button>
-          ))}
-        </div>
+        <PeekRating
+          value={rating ?? 0}
+          count={5}
+          shape="star"
+          labels={['Ruim', 'Regular', 'Boa', 'Ótima', 'Excelente']}
+          activeColor="#f5b400"
+          idleColor="#52525b"
+          tipColor="#27272a"
+          tipTextColor="#f5f5f5"
+          size={32}
+          lift={7}
+          magnify={1.15}
+          riseDuration={320}
+          popScale={1.3}
+          showTip
+          allowClear
+          ariaLabel="Avaliação da sessão"
+          onChange={(value) => onRatingChange(value === 0 ? null : value)}
+          showLabels={false}
+        />
       </fieldset>
       <div className="session-actions">
         <button

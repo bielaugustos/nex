@@ -48,15 +48,7 @@ export default function RulesOnboarding({ onFinish }) {
     onFinish();
   };
 
-  const begin = async () => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') setNotificationMessage('Sem permissão, o aviso aparecerá nesta tela.');
-      } catch {
-        setNotificationMessage('O aviso aparecerá nesta tela.');
-      }
-    }
+  const begin = () => {
     notified.current = false;
     const nextEndsAt = Date.now() + DEMO_MS;
     setNow(Date.now());

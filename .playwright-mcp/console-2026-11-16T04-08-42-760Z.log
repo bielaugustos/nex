@@ -1,0 +1,113 @@
+[    1706ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[    2921ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/:1
+[   64770ms] [LOG] [vite] server connection lost. Polling for restart... @ http://127.0.0.1:5173/@vite/client:964
+[   66633ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[   67023ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/:1
+[  219847ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  222749ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  223349ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  225390ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  227348ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  227500ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  232110ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  236914ms] [ERROR] Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s mais um foco 
+    at div
+    at section
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794802216736:30:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794802038931:131:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794802038931:46:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794802038931:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[  496735ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[  497375ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?:1
+[  607980ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[  608327ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?:1

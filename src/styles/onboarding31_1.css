@@ -1,5 +1,5 @@
 /* Etapa 31.1 — introdução guiada, isolada da experiência já homologada */
-.nexo-welcome-shell{position:relative;left:50%;width:100vw;min-height:100dvh;margin:-30px 0 calc(-24px - env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;padding:0;background:#000000 url('/background-logo-raw.png') center / cover no-repeat}
+.nexo-welcome-shell{position:relative;left:50%;width:100vw;min-height:100dvh;margin:-30px 0 calc(-24px - env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;padding:0;background:var(--bg) url('/logo.svg') center / min(78vw,420px) auto no-repeat}
 .nexo-welcome{width:100%;max-width:620px;margin:0 auto;padding:clamp(24px,5vw,44px);border:0;border-radius:24px;background:#000000;display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;text-transform:lowercase}
 .nexo-welcome-animation{display:block;width:min(100%,150px);height:auto;max-height:130px;align-self:center;object-fit:contain;transform:rotate(-70deg)}
 .nexo-welcome h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.14}

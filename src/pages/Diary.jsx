@@ -21,6 +21,8 @@ import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
+import { deriveProductivityInsights } from '../lib/productivityInsights.js';
+import InsightCard from '../components/InsightCard.jsx';
 import { addLink, trashLinks } from '../models/link.js';
 
 const defaultCategoryColors = {
@@ -148,12 +150,14 @@ export default function Diary({
       reviewedAt: Date.now(),
     });
     closeEdit();
+    onNotice?.({ variant: 'reminder', title: 'sessão atualizada' });
   };
 
   const confirmDelete = (sessionId) => {
     const session = sessions.find((item) => item.id === sessionId);
     if (!session || !window.confirm(`Excluir a sessão "${session.title}"?`)) return;
     deleteSession(sessionId);
+    onNotice?.({ variant: 'reminder', title: 'sessão excluída' });
   };
 
   const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -179,6 +183,10 @@ export default function Diary({
     ...Object.fromEntries(customGoals.map((item) => [item.name, item.color])),
   };
   const visibleCycleHistory = cycleHistory.slice(0, showAllCycleHistory ? 20 : 3);
+  const productivityInsights = React.useMemo(
+    () => deriveProductivityInsights(sessions),
+    [sessions],
+  );
   const visibleDiaryLinks = links.filter((item) => item && item.url && !item.deletedAt && !item.collectionId);
 
   return (
@@ -343,7 +351,7 @@ export default function Diary({
             setEntries={setDiaryEntries}
             planItems={planItems}
             setPlanItems={setPlanItems}
-            onOpenPlanning={() => navigate?.('Foco', { openPlanning: true })}
+            onOpenPlanning={() => navigate?.('Regras', { openPlanning: true })}
             cloudUserId={cloudUserId}
             editingEntry={editingDiaryEntry}
             onEditingChange={setEditingDiaryEntry}
@@ -362,6 +370,13 @@ export default function Diary({
       {view === 'analises' && (
         <div className="diary-workspace-content" id="diary-analises">
           <p className="diary-workspace-intro">indicadores para entender seus padrões, sem sobrecarregar a rotina.</p>
+          <section className="diary-workspace-details" aria-labelledby="diary-insights-title">
+            <h3 id="diary-insights-title" className="diary-insights-heading">observações sobre seu foco</h3>
+            <InsightCard
+              result={productivityInsights}
+              onAction={(action) => navigate?.(action.target)}
+            />
+          </section>
           <NexoPlusOffer />
           <WeeklyStats seconds={weeklySeconds} trend={ratingSummary} bars={bars} activity={activity} />
           <ProductivityReport sessions={sessions} categoryColors={categoryColors} />

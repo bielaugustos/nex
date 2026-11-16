@@ -7,6 +7,12 @@
 .cycle-history-line{margin-top:4px}
 .focus-action-widget.is-immersive.has-cycle .cycle-history-line{justify-content:center;margin:0 0 12px;text-align:center}
 .focus-action-widget.is-immersive.has-cycle .cycle-current-summary{margin:0 0 12px;text-align:center}
+.focus-action-widget.is-immersive{width:100%;text-align:center}
+.focus-action-widget.is-immersive .focus-current-summary,.focus-action-widget.is-immersive .cycle-current-summary{width:100%;margin-inline:auto;justify-content:center;text-align:center}
+.focus-action-widget.is-immersive .cycle-stepper{justify-content:center;justify-items:center;margin-inline:auto;text-align:center}
+.focus-action-widget.is-immersive .cycle-stepper-preview{justify-items:center;text-align:center}
+.focus-action-widget.is-immersive .cycle-stepper-progress{justify-items:center;text-align:center}
+.focus-action-widget.is-immersive .cycle-stepper-dots{justify-content:center}
 .cycle-current-summary{margin:4px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;text-align:left;text-transform:lowercase}
 .focus-action-widget .cycle-current-summary{text-align:center}
 .focus-action-widget.has-cycle .cycle-current-summary{text-align:left}

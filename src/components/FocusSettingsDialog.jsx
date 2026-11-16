@@ -2,6 +2,8 @@ import React from 'react';
 import { CaretLineDown, Check, Square } from '@phosphor-icons/react';
 import FocusSettingsItem from './FocusSettingsItem.jsx';
 
+const SUCCESS_TRANSITION_DURATION = 3400;
+
 export default function FocusSettingsDialog({
   modes, onSave, onClose, onSaved, newFocusPresentation, onNewFocusPresentationChange,
 }) {
@@ -76,7 +78,7 @@ export default function FocusSettingsDialog({
                   onSave(draft);
                   setSaved(true);
                   onSaved?.();
-                  window.setTimeout(onClose, 1100);
+                  window.setTimeout(onClose, SUCCESS_TRANSITION_DURATION);
                 }}
               >
                 salvar ajustes
@@ -90,7 +92,7 @@ export default function FocusSettingsDialog({
                   onSave(draft);
                   setSaved(true);
                   onSaved?.();
-                  window.setTimeout(onClose, 1100);
+                  window.setTimeout(onClose, SUCCESS_TRANSITION_DURATION);
                 }}
               >
                 salvar ajustes

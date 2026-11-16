@@ -3,12 +3,88 @@ import {
   ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
+function GlassFocusIcon() {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-focus-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <defs>
+          <radialGradient id="top-nav-glass-focus-bg" cx="30%" cy="14%" r="85%">
+            <stop offset="0" stopColor="#ffceb1" />
+            <stop offset=".5" stopColor="#ff845f" />
+            <stop offset="1" stopColor="#ed4e44" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="52" r="34" fill="url(#top-nav-glass-focus-bg)" />
+        <circle cx="50" cy="52" r="25" fill="none" stroke="#fff" strokeWidth="6" strokeDasharray="122 36" strokeLinecap="round" transform="rotate(-90 50 52)" />
+        <path d="M46 41 L63 52 L46 63 Z" fill="#fffaf5" />
+      </svg>
+    </span>
+  );
+}
+
+function GlassRulesIcon() {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-rules-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <defs>
+          <radialGradient id="top-nav-glass-rules-bg" cx="30%" cy="14%" r="85%">
+            <stop offset="0" stopColor="#c7ff75" />
+            <stop offset=".5" stopColor="#8fff00" />
+            <stop offset="1" stopColor="#4fc900" />
+          </radialGradient>
+        </defs>
+        <rect x="18" y="16" width="64" height="70" rx="15" fill="url(#top-nav-glass-rules-bg)" />
+        <path d="M30 39 L39 48 L55 30 M30 66 L39 74 L55 57" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M62 37 H72 M62 65 H72" stroke="#f4ffe8" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+function GlassNotesIcon() {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-notes-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <path d="M24 13 H68 L82 29 V82 Q82 88 75 88 H24 Q18 88 18 82 V20 Q18 13 24 13Z" fill="#fff0c7" stroke="#fff" strokeWidth="2" />
+        <path d="M68 13 V28 H82" fill="#ffe3b5" stroke="#e4b884" strokeWidth="1.5" />
+        <path d="M31 44 H67 M31 55 H63 M31 66 H54" stroke="#c79564" strokeWidth="5" strokeLinecap="round" />
+        <path d="M69 59 L83 73 L62 88 L54 89 L56 81Z" fill="#b583ff" stroke="#fff" strokeWidth="1.2" />
+      </svg>
+    </span>
+  );
+}
+
+function GlassJobsIcon() {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-jobs-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <rect x="14" y="35" width="72" height="47" rx="10" fill="#f4fff9" stroke="#fff" strokeWidth="2" />
+        <path d="M34 35 V27 Q34 21 40 21 H60 Q66 21 66 27 V35" fill="none" stroke="#fcfff9" strokeWidth="7" />
+        <path d="M15 46 Q50 68 85 46" fill="none" stroke="#b3c0c0" strokeWidth="2.8" />
+        <rect x="43" y="54" width="14" height="12" rx="3" fill="#8f9b9b" />
+      </svg>
+    </span>
+  );
+}
+
+function GlassLinksIcon() {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-links-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <circle cx="45" cy="42" r="23" stroke="#fff" strokeWidth="12" fill="none" />
+        <circle cx="45" cy="42" r="21" stroke="#c1d5e2" strokeWidth="3" fill="none" />
+        <path d="M63 61 L84 83" stroke="#eaf8fc" strokeWidth="13" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
 export const tabs = [
-  { name: 'Foco', icon: Target },
-  { name: 'Regras', icon: SlidersHorizontal },
-  { name: 'Notas', icon: NotePencil },
-  { name: 'Vagas', icon: Briefcase },
-  { name: 'Links', icon: LinkSimple },
+  { name: 'Foco', icon: Target, glass: 'focus' },
+  { name: 'Regras', icon: SlidersHorizontal, glass: 'rules' },
+  { name: 'Notas', icon: NotePencil, glass: 'notes' },
+  { name: 'Vagas', icon: Briefcase, glass: 'jobs' },
+  { name: 'Links', icon: LinkSimple, glass: 'links' },
 ];
 
 export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
@@ -66,21 +142,25 @@ export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
           style={{ '--active-index': tabs.findIndex(({ name }) => name === tab) }}
           aria-label="Navegação principal"
         >
-          {tabs.map(({ name, icon: Icon }) => (
+          {tabs.map(({ name, icon: Icon, glass }) => (
             <button
               key={name}
-              className={`nav-item${tab === name ? ' current' : ''}`}
+              className={`nav-item${tab === name ? ' current' : ''}${glass ? ` glass-${glass}-nav-item` : ''}`}
               type="button"
               aria-current={tab === name ? 'page' : undefined}
               onClick={() => navigate(name)}
             >
               <span className="top-nav-indicator">
-                <Icon
-                  size={20}
-                  weight={tab === name && name !== 'Links' ? 'fill' : 'regular'}
-                  aria-hidden="true"
-                />
-                <span className="top-nav-label nav-label">{name}</span>
+                {glass === 'focus' ? <GlassFocusIcon /> : glass === 'rules' ? <GlassRulesIcon />
+                  : glass === 'notes' ? <GlassNotesIcon /> : glass === 'jobs' ? <GlassJobsIcon />
+                    : glass === 'links' ? <GlassLinksIcon /> : (
+                  <Icon
+                    size={20}
+                    weight={tab === name && name !== 'Links' ? 'fill' : 'regular'}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className={`top-nav-label nav-label${glass ? ` glass-${glass}-nav-label` : ''}`}>{name}</span>
               </span>
             </button>
           ))}

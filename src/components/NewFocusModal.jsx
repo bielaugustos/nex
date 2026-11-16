@@ -3,6 +3,7 @@ import { Check } from '@phosphor-icons/react';
 import NewFocusDialog from './NewFocusDialog';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
+const SUCCESS_TRANSITION_DURATION = 3400;
 
 export default function NewFocusModal({
   open,
@@ -61,7 +62,7 @@ export default function NewFocusModal({
 
   useEffect(() => {
     if (!created) return undefined;
-    const timeout = window.setTimeout(() => onCloseRef.current(), 1100);
+    const timeout = window.setTimeout(() => onCloseRef.current(), SUCCESS_TRANSITION_DURATION);
     return () => window.clearTimeout(timeout);
   }, [created]);
 

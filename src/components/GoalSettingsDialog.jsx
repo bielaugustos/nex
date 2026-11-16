@@ -2,6 +2,8 @@ import React from 'react';
 import { Check, Trash } from '@phosphor-icons/react';
 import { focusColors } from './focusColors';
 
+const SUCCESS_TRANSITION_DURATION = 3400;
+
 export default function GoalSettingsDialog({ goals, onSave, onClose, onSaved }) {
   const [draft, setDraft] = React.useState(() => goals.map((item) => ({ ...item })));
   const [saved, setSaved] = React.useState(false);
@@ -81,7 +83,7 @@ export default function GoalSettingsDialog({ goals, onSave, onClose, onSaved }) 
               onSave(draft);
               setSaved(true);
               onSaved?.();
-              window.setTimeout(onClose, 1100);
+              window.setTimeout(onClose, SUCCESS_TRANSITION_DURATION);
             }}
           >
             salvar ajustes

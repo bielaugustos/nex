@@ -8,22 +8,32 @@ import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
 import FlashcardStudy from '../components/FlashcardStudy.jsx';
+import FocusShortcuts from '../components/FocusShortcuts.jsx';
+import FocusPlanner from '../components/FocusPlanner.jsx';
+import FocusCycleContent from '../components/FocusCycleContent.jsx';
+import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../components/ExplorationGuide.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
+import { normalizeNamedRoutine } from '../lib/focusCycle.js';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
+  planningEnabled = false, onPlanningChange,
 }) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
+    sessions, cycle, cycleHistory, customRoutines, configureCycle, setFocusTimerDuration, focusTimer,
+    saveCustomRoutine,
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [flashcards, setFlashcards] = useStored('flashcards', []);
   const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
+  const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const [modal, setModal] = useState('');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
@@ -36,6 +46,8 @@ export default function Habits({
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
   const [rulesEnabled, setRulesEnabled] = useState(false);
   const [flashcardsEnabled, setFlashcardsEnabled] = useState(Boolean(studyRequest));
+  const [newCycle, setNewCycle] = useState(null);
+  const [cycleError, setCycleError] = useState('');
   const handledAddRequest = React.useRef(0);
   useEffect(() => {
     if (addRequest?.target !== 'Regras' || addRequest.nonce <= handledAddRequest.current) return;
@@ -160,6 +172,43 @@ export default function Habits({
   };
 
   const visibleRules = rules;
+  const handleCycleShortcutChange = (enabled) => {
+    configureCycle({
+      enabled,
+      ...(enabled ? {
+        routine: cycle.routine,
+        preset: cycle.preset || 'classic',
+        cycleStartFocusName: cycle.cycleStartFocusName || 'Foco profundo',
+        cycleStartCategory: cycle.cycleStartCategory || 'Fundação',
+      } : {}),
+    });
+    if (enabled) {
+      setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
+    }
+  };
+
+  const saveNewCycle = () => {
+    try {
+      const routine = normalizeNamedRoutine(newCycle);
+      const saved = saveCustomRoutine(routine);
+      configureCycle({
+        preset: `custom:${saved.id}`,
+        routine: saved,
+        completedFocus: 0,
+        pendingBreak: false,
+      });
+      setFocusTimerDuration(saved.focusMinutes * 60);
+      setCycleError('');
+      setNewCycle(null);
+      onNotice?.({ variant: 'reminder', title: 'ciclo criado' });
+    } catch (error) {
+      setCycleError(error.message);
+    }
+  };
+
+  const handleStartPlanTask = (item) => {
+    navigate?.('Foco', { openPlanId: item.id });
+  };
 
   if (rulesIntro?.status !== 'finished') {
     return (
@@ -171,7 +220,20 @@ export default function Habits({
 
   return (
     <div className="rules-page">
-      <div className="rules-toggle-cards">
+      <h2 className="focus-home-section-title">atalhos</h2>
+      <FocusShortcuts
+        cycle={cycle}
+        planningEnabled={planningEnabled}
+        onCycleChange={handleCycleShortcutChange}
+        onPlanningChange={onPlanningChange}
+        cycleDisabled={Boolean(
+          focusTimer.running
+          || focusTimer.paused
+          || focusTimer.elapsed > 0
+          || cycle.phase === 'break',
+        )}
+        wrapperClassName="rules-toggle-cards"
+      >
         <article className="planning-toggle-card rules-toggle-card">
           <span>regras</span>
           <label className="planning-toggle">
@@ -194,7 +256,67 @@ export default function Habits({
             <span aria-hidden="true"><i /></span>
           </label>
         </article>
+      </FocusShortcuts>
+
+      <div hidden={!planningEnabled}>
+        <FocusPlanner
+          items={planItems}
+          setItems={setPlanItems}
+          sessions={sessions}
+          selectedIds={selectedPlanIds}
+          setSelectedIds={setSelectedPlanIds}
+          disabled={focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0 || cycle.phase === 'break'}
+          onStart={handleStartPlanTask}
+          navigate={navigate}
+          askCompleteId={null}
+        />
       </div>
+      <div hidden={!cycle.enabled}>
+        <FocusCycleContent
+          cycle={cycle}
+          customRoutines={customRoutines}
+          cycleHistory={cycleHistory}
+          onConfigure={configureCycle}
+          onSetDuration={setFocusTimerDuration}
+          onNewRoutine={() => {
+            setCycleError('');
+            setNewCycle({
+              name: '',
+              focusMinutes: 25,
+              shortBreakMinutes: 5,
+              longBreakMinutes: 15,
+              focusCount: 4,
+            });
+          }}
+          disabled={Boolean(
+            focusTimer.running
+            || focusTimer.paused
+            || focusTimer.elapsed > 0
+            || cycle.phase === 'break',
+          )}
+        />
+      </div>
+
+      <Modal
+        open={Boolean(newCycle)}
+        title="Novo ciclo"
+        onClose={() => {
+          setCycleError('');
+          setNewCycle(null);
+        }}
+        variant="drawer"
+        closeIcon="caret"
+        className="cycle-routine-modal"
+      >
+        {newCycle && (
+          <CycleRoutineDialog
+            routine={newCycle}
+            error={cycleError}
+            onChange={(changes) => setNewCycle((current) => ({ ...current, ...changes }))}
+            onSave={saveNewCycle}
+          />
+        )}
+      </Modal>
 
       <div hidden={!rulesEnabled}>
       <ActiveRulesSelector

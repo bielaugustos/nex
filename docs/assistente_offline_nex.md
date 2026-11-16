@@ -528,3 +528,31 @@ Exige runtime local, pesos legalmente distribuíveis, memória e desempenho comp
 
 ### Dependência da auditoria
 Antes da implementação, examinar o ZIP atual para identificar stores, autenticação, persistência, service worker, roteamento, serviços de domínio e requisitos de segurança. A especificação não implica que essas funções já estejam implementadas.
+
+## 12. Estado da implementação no repositório atual
+
+A auditoria foi concluída sobre o código atual. O primeiro núcleo executável
+foi criado em `src/lib/offlineAssistant.js`, com testes em
+`src/lib/offlineAssistant.test.js`.
+
+### Fluxos já executáveis
+
+- `focus.create`: interpreta título, data relativa, horário e duração; grava
+  um item validado em `plan-items`. O fluxo não inicia o temporizador.
+- `note.create`: preserva o texto entre aspas e grava uma entrada validada em
+  `diary-entries`.
+- `rule.create_focus_start_confirmation`: cria uma regra local com o gatilho
+  real `focus_start` e ação `reminder`.
+- Todos os fluxos exigem prévia (`ready`), confirmação explícita
+  (`confirmed`) e adapter; comandos desconhecidos não escrevem dados.
+- A operação confirmada é deduplicada durante a vida do adapter pelo
+  identificador determinístico do comando.
+
+### Próxima integração
+
+O núcleo ainda não está montado em um painel React. A próxima etapa deve
+conectar `parseOfflineCommand`, `confirmOfflineDraft` e
+`executeOfflineDraft` a uma UI acessível em Foco/Notas/Regras, usando os
+setters escopados já existentes. Depois disso devem entrar seleção
+inequívoca para editar/adiar/excluir, consulta somente leitura e persistência
+opcional do rascunho da conversa. Não adicionar Vagas ao interpretador.

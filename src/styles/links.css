@@ -4,7 +4,7 @@
 .links-head h2{flex:1;margin:0;font-size:16px;font-weight:400}
 .links-title{margin:4px 0 0;font-size:24px;line-height:1.25;font-weight:400}
 .links-hint,.links-empty{margin:0;color:var(--color-text-secondary);font-size:13px}
-.links-icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--color-text-secondary)}
+.links-icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--color-text-secondary)}
 .links-icon-btn:hover{color:var(--color-accent)}
 .links-search,.links-capture input,.links-card input,.links-row select{min-height:42px;padding:0 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-text);font:inherit;font-size:14px}
 .links-capture{display:flex;gap:10px;align-items:stretch}

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
-import { storage } from './hooks/useStored';
 import BottomNav from './components/BottomNav.jsx';
 import NexoNotifications from './components/NexoNotifications.jsx';
 import StorageWarning from './components/StorageWarning.jsx';
@@ -23,14 +22,11 @@ const pages = {
 
 export default function App() {
   const [tab, setTab] = useState('Foco');
-  const [openPlanningRequest, setOpenPlanningRequest] = useState(0);
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
   const [addRequest, setAddRequest] = useState(null);
-  const [onboardingActive, setOnboardingActive] = useState(() => {
-    const status = storage.get('nexo-focus-onboarding-v1', { status: 'new' })?.status;
-    return status !== 'done' && status !== 'skipped';
-  });
   const [studyRequest, setStudyRequest] = useState(null);
+  const [planningEnabled, setPlanningEnabled] = useState(false);
+  const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
@@ -39,8 +35,14 @@ export default function App() {
   const navigate = (nextTab, options = {}) => {
     setAddRequest(null);
     setTab(nextTab);
-    if (nextTab === 'Foco' && options.openPlanning) {
-      setOpenPlanningRequest((request) => request + 1);
+    if (nextTab === 'Regras' && options.openPlanning) {
+      setPlanningEnabled(true);
+    }
+    if (nextTab === 'Foco' && options.openPlanId != null) {
+      setPlanStartRequest((request) => ({
+        id: options.openPlanId,
+        nonce: (request?.nonce || 0) + 1,
+      }));
     }
     if (nextTab === 'Notas' && options.openSessionId != null) {
       setOpenSessionRequest((request) => ({ id: options.openSessionId, nonce: (request?.nonce || 0) + 1 }));
@@ -126,13 +128,13 @@ export default function App() {
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
         <NexoNotifications navigate={setTab} currentTab={tab} />
-        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} addDisabled={onboardingActive} />
+        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} />
         <main
           ref={contentRef}
           id="nexo-content"
           className="content"
           tabIndex={-1}
-          aria-label={`Conteúdo: ${tab === 'Regras' ? 'Hábitos' : tab === 'Notas' ? 'Diário' : tab === 'Vagas' ? 'Carreira' : tab === 'Links' ? 'Links' : 'Foco'}`}
+          aria-label={`Conteúdo: ${tab}`}
         >
           <React.Suspense fallback={(
             <div className="nexo-page-loading" role="status" aria-live="polite">
@@ -142,9 +144,10 @@ export default function App() {
           >
             <Page
               onNotice={setNotice}
-              onOnboardingChange={setOnboardingActive}
               navigate={navigate}
-              openPlanningRequest={openPlanningRequest}
+              planningEnabled={planningEnabled}
+              onPlanningChange={setPlanningEnabled}
+              planStartRequest={planStartRequest}
               openSessionRequest={openSessionRequest}
               addRequest={addRequest}
               studyRequest={studyRequest}

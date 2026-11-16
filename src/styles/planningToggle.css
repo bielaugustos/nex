@@ -11,5 +11,9 @@
 .flashcard-toggle-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-sizing:border-box;width:120px;height:78px;padding:13px 16px 11px;border-radius:10px;background:#242426;color:#9b9b9f}
 .flashcard-toggle-card>span{font-size:11px;line-height:1}
 .rules-toggle-card{margin:0 auto 20px}
-.rules-toggle-cards{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 20px}
+.rules-toggle-cards{display:grid;grid-template-columns:repeat(2,minmax(0,120px));align-items:stretch;justify-content:center;gap:8px;margin:0 auto 20px}
 .rules-toggle-cards .rules-toggle-card{margin:0}
+.rules-toggle-cards .focus-feature-card:first-child,
+.rules-toggle-cards .focus-feature-card:last-child,
+.rules-toggle-cards .planning-toggle-card,
+.rules-toggle-cards .flashcard-toggle-card{width:120px}
