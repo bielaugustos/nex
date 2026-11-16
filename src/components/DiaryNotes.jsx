@@ -245,7 +245,7 @@ export default function DiaryNotes({
         task = createPlanItem({
           title: taskTitle,
           date: localDate(),
-          targetMinutes: 25,
+          targetMinutes: 0,
           priority: 'media',
         });
         setPlanItems((previous) => [...previous, task]);

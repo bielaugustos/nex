@@ -57,4 +57,20 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
     }));
     expect(document.activeElement).toBe(buttons[0]);
   });
+
+  it('usa o botão primário da navbar para voltar da tela de hoje', async () => {
+    const onBack = vi.fn();
+    await mount(React.createElement(BottomNav, {
+      tab: 'Foco',
+      setTab: vi.fn(),
+      focusOrganizationView: 'today',
+      onFocusBack: onBack,
+    }));
+
+    const backButton = host.querySelector('.top-nav-plus');
+    expect(backButton.getAttribute('aria-label')).toBe('Voltar para foco');
+    expect(backButton.querySelector('svg')).not.toBeNull();
+    await act(async () => backButton.click());
+    expect(onBack).toHaveBeenCalledOnce();
+  });
 });

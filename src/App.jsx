@@ -25,7 +25,8 @@ export default function App() {
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
-  const [planningEnabled, setPlanningEnabled] = useState(false);
+  const [focusOrganizationView, setFocusOrganizationView] = useState('');
+  const [diaryCalendarView, setDiaryCalendarView] = useState('month');
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -35,9 +36,7 @@ export default function App() {
   const navigate = useCallback((nextTab, options = {}) => {
     setAddRequest(null);
     setTab(nextTab);
-    if (nextTab === 'Regras' && options.openPlanning) {
-      setPlanningEnabled(true);
-    }
+    setFocusOrganizationView('');
     if (nextTab === 'Foco' && options.openPlanId != null) {
       setPlanStartRequest((request) => ({
         id: options.openPlanId,
@@ -56,6 +55,9 @@ export default function App() {
       target,
       nonce: (request?.nonce || 0) + 1,
     }));
+  }, []);
+  const handleDiaryCalendarBack = useCallback(() => {
+    setDiaryCalendarView('year');
   }, []);
 
   useEffect(() => {
@@ -132,7 +134,15 @@ export default function App() {
         <React.Suspense fallback={null}>
           <NexoNotifications navigate={navigate} currentTab={tab} />
         </React.Suspense>
-        <BottomNav tab={tab} setTab={navigate} onAdd={addFromNavigation} />
+        <BottomNav
+          tab={tab}
+          setTab={navigate}
+          onAdd={addFromNavigation}
+          focusOrganizationView={focusOrganizationView}
+          onFocusBack={() => setFocusOrganizationView('')}
+          diaryCalendarView={diaryCalendarView}
+          onDiaryCalendarBack={handleDiaryCalendarBack}
+        />
         <main
           ref={contentRef}
           id="nexo-content"
@@ -149,15 +159,16 @@ export default function App() {
             <Page
               onNotice={setNotice}
               navigate={navigate}
-              planningEnabled={planningEnabled}
-              onPlanningChange={setPlanningEnabled}
               planStartRequest={planStartRequest}
               openSessionRequest={openSessionRequest}
               addRequest={addRequest}
+              organizationView={tab === 'Foco' ? focusOrganizationView : ''}
+              onOrganizationViewChange={setFocusOrganizationView}
               studyRequest={studyRequest}
               onStudyConsumed={consumeStudyRequest}
               shareDraft={shareDraft}
               onShareConsumed={consumeShareDraft}
+              onCalendarViewChange={setDiaryCalendarView}
             />
           </React.Suspense>
         </main>

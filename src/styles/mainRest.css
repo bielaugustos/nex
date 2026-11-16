@@ -366,9 +366,9 @@
 .cycle-controls:not(.is-collapsed) .cycle-controls-content{overflow:visible}
 .cycle-mode-section{display:grid;gap:18px;margin-top:12px}
 .cycle-mode-heading{display:grid;gap:6px;padding:0;color:var(--color-text-secondary);white-space:normal}
-.cycle-mode-heading-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-.cycle-mode-heading-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
-.cycle-new-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:6px 10px;border:3px solid #121212;border-radius:8px;background:linear-gradient(135deg,#ff9b61,#ff7015);color:#121212;box-shadow:-4px 4px 0 #121212;font-size:10px;font-weight:400;letter-spacing:.1px;line-height:1;overflow:hidden;animation:cycle-new-button-pulse 2.8s ease-in-out infinite}
+.cycle-mode-heading-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;flex-wrap:wrap}
+.cycle-mode-heading-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+.cycle-new-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-sizing:border-box;max-width:100%;min-height:30px;padding:6px 10px;border:3px solid #121212;border-radius:8px;background:linear-gradient(135deg,#ff9b61,#ff7015);color:#121212;box-shadow:-4px 4px 0 #121212;font-size:10px;font-weight:400;letter-spacing:.1px;line-height:1;white-space:nowrap;overflow:visible;animation:cycle-new-button-pulse 2.8s ease-in-out infinite}
 .cycle-new-button::before{content:'';position:absolute;top:3px;left:12px;right:12px;height:9px;border-radius:5px;background:rgba(255,255,255,.2);pointer-events:none}
 .cycle-new-button>*{position:relative;z-index:1}
 .cycle-new-button:hover:not(:disabled),.cycle-new-button:focus-visible{background:linear-gradient(135deg,#ffb078,#ff8a45);color:#121212;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}
@@ -545,7 +545,7 @@
 .cycle-routine-list{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
 .cycle-routine-card{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
 .cycle-routine-card-heading{min-width:0;max-width:100%}
-.cycle-routine-card-heading strong{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cycle-routine-card-heading strong{min-width:0;max-width:100%;overflow:visible;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
 .cycle-routine-card p{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .wave-divider{display:block;width:100vw;height:28px;margin:0 0 0 calc(50% - 50vw);overflow:visible}
 .cycle-stepper{box-sizing:border-box;justify-self:start;justify-items:start;width:100%!important;max-width:none;min-height:0;margin:0!important;gap:18px;background:transparent;border-radius:0;color:var(--color-text);font-family:'DM Sans',sans-serif;font-weight:400;text-align:left}

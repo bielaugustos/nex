@@ -145,7 +145,7 @@ export default function TaskDetailsDrawer({
                 {priorityLabel(item.priority)}
               </dd>
             </div>
-            <div><dt>Duração</dt><dd>{item.targetMinutes} min</dd></div>
+            <div><dt>Duração</dt><dd>{item.targetMinutes ? `${item.targetMinutes} min` : 'sem duração'}</dd></div>
             <div><dt>Tempo concluído</dt><dd>{formatDuration(detailsProgress.recordedSeconds)}</dd></div>
             <div><dt>Progresso</dt><dd>{detailsProgress.percent}%</dd></div>
           </dl>

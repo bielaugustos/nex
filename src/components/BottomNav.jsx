@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
+  ArrowLeft, ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
 function GlassFocusIcon() {
@@ -87,7 +87,10 @@ export const tabs = [
   { name: 'Links', icon: LinkSimple, glass: 'links' },
 ];
 
-export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
+export default function BottomNav({
+  tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
+  diaryCalendarView = 'month', onDiaryCalendarBack,
+}) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
   const updateEdges = React.useCallback(() => {
@@ -118,6 +121,8 @@ export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
     setTab(name);
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
+  const isFocusToday = tab === 'Foco' && focusOrganizationView === 'today';
+  const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
 
   return (
     <div className="top-nav-shell">
@@ -125,11 +130,27 @@ export default function BottomNav({ tab, setTab, onAdd, addDisabled = false }) {
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className="primary start-play-button focus-play-button top-nav-plus"
+            className={isFocusToday || isDiaryMonth
+              ? 'cycle-mode-page-next-button top-nav-back'
+              : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={`Adicionar em ${tab}`}
-            onClick={() => { if (!addDisabled) onAdd?.(tab); }}
+            aria-label={isFocusToday ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
+            title={isFocusToday ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
+            onClick={() => {
+              if (isFocusToday) {
+                onFocusBack?.();
+                return;
+              }
+              if (isDiaryMonth) {
+                onDiaryCalendarBack?.();
+                return;
+              }
+              if (!addDisabled) onAdd?.(tab);
+            }}
           >
+            {(isFocusToday || isDiaryMonth) && (
+              <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+            )}
           </button>
         </div>
         <nav

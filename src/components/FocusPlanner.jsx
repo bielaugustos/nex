@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownRight, Cards, CaretDown, Check, DotsSixVertical, DotsThreeVertical, Info, PencilSimple, Play, Plus, Repeat, Target, Trash, X,
+  ArrowDownRight, Cards, CaretDown, Copy, DotsSixVertical, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
 import TaskEditorDrawer from './TaskEditorDrawer.jsx';
 import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
 import {
-  addSubtask, applyFilters, createPlanItem, dayLoad, exportPlanCsv, filterAndSortPlan, isOverdue, localDate, monthGrid,
-  moveToDate, normalizeCapacity, parseQuickTask, planTimeMetrics, postponeDate, removeSubtask, shiftDate, subtaskProgress,
+  applyFilters, createPlanItem, dayLoad, filterAndSortPlan, isOverdue, localDate, monthGrid,
+  moveToDate, normalizeCapacity, parseQuickTask, planTimeMetrics, removeSubtask, shiftDate, subtaskProgress,
   summarizePlan, summarizeTimeGoals, toggleCompleted as toggleDone, toggleSubtask, weekDates, weekStrip,
 } from '../models/plan.js';
 import { useTaskFilters } from '../hooks/useTaskFilters.js';
@@ -22,6 +22,7 @@ const EMPTY_EXTRAS = {
 };
 const UNDO_MS = 5000;
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+const REORDER_MIME = 'application/x-nexo-task-reorder';
 const dayLabel = (date) => (date
   ? new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })
   : 'sem data');
@@ -46,13 +47,13 @@ const editorPayload = (values) => ({
 });
 
 export default function FocusPlanner({
-  items, setItems, sessions, selectedIds, setSelectedIds, disabled, onStart, navigate, askCompleteId, onResolveAsk,
+  items, setItems, sessions, selectedIds, setSelectedIds, disabled, navigate, askCompleteId, onResolveAsk,
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
   const [quickTitle, setQuickTitle] = useState('');
   const [notes, setNotes] = useState('');
-  const [targetMinutes, setTargetMinutes] = useState(25);
+  const [targetMinutes, setTargetMinutes] = useState(0);
   const [priority, setPriority] = useState('media');
   const [editingId, setEditingId] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -61,22 +62,24 @@ export default function FocusPlanner({
   const [priorityMenu, setPriorityMenu] = useState(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [detailsId, setDetailsId] = useState(null);
-  const [expandedItemId, setExpandedItemId] = useState(null);
+  const [expandedItemIds, setExpandedItemIds] = useState(() => new Set());
   const [inlineEditingId, setInlineEditingId] = useState(null);
   const [inlineTitle, setInlineTitle] = useState('');
   const {
     filters, query, setFilter, reset, activeCount,
   } = useTaskFilters();
-  const [subtaskTitle, setSubtaskTitle] = useState('');
   const [undo, setUndo] = useState(null);
-  const [storedCapacity, setStoredCapacity] = useStored('plan-capacity', 120);
+  const [storedCapacity] = useStored('plan-capacity', 120);
   const [decks] = useStored('flashcard-decks', []);
   const [extras, setExtras] = useState(EMPTY_EXTRAS);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState({ upcoming: true, undated: true });
+  const [collapsed, setCollapsed] = useState({ upcoming: true, undated: false });
   const [swipeState, setSwipeState] = useState(null);
-  const [postponeId, setPostponeId] = useState(null);
+  const [draggedId, setDraggedId] = useState(null);
+  const [dropTargetId, setDropTargetId] = useState(null);
+  const [bulkSelectedIds, setBulkSelectedIds] = useState([]);
+  const [bulkSelectionMode, setBulkSelectionMode] = useState(false);
+  const [bulkMoveDate, setBulkMoveDate] = useState(filters.date);
   const swipe = React.useRef(null);
   const capacity = normalizeCapacity(storedCapacity);
   const safeDecks = Array.isArray(decks) ? decks : [];
@@ -84,27 +87,54 @@ export default function FocusPlanner({
   const period = filters.period;
   const searching = Boolean(filters.q);
   const listFilters = period === 'mes' ? { ...filters, period: 'dia' } : filters;
-  const visible = applyFilters(items, { ...listFilters, linkedIds: selectedIds });
+  const sectioned = period === 'dia' && !searching;
+  const visible = applyFilters(items, {
+    ...listFilters,
+    linkedIds: selectedIds,
+    includeUndated: !searching && !sectioned,
+  });
   const quickPreview = useMemo(() => parseQuickTask(quickTitle, filters.date), [quickTitle, filters.date]);
   const overdue = items.filter((item) => isOverdue(item, today));
-  const sectioned = period === 'dia' && !searching && filters.status === 'pendentes';
-  const allPending = sectioned ? applyFilters(items, { ...filters, period: 'todos', linkedIds: selectedIds }) : [];
+  const allPeriod = sectioned
+    ? applyFilters(items, { ...filters, status: 'todas', period: 'todos', linkedIds: selectedIds })
+    : [];
+  const allPending = allPeriod.filter((item) => !item.completed);
+  const undatedItems = items.filter((item) => (
+    !item.date
+    && !item.completed
+    && filters.status !== 'concluidas'
+    && (filters.status !== 'vinculadas' || selectedIds.includes(item.id))
+  ));
   const sections = sectioned ? [
     {
       key: 'overdue', label: 'atrasadas', date: null, items: allPending.filter((item) => isOverdue(item, today) && item.date !== filters.date),
     },
     {
-      key: 'day', label: filters.date === today ? 'hoje' : dayLabel(filters.date), date: filters.date, items: visible,
+      key: 'day',
+      label: filters.date === today ? 'hoje' : dayLabel(filters.date),
+      date: filters.date,
+      items: visible.filter((item) => !item.completed),
+    },
+    {
+      key: 'completed', label: 'concluídos', date: null,
+      items: allPeriod.filter((item) => item.completed && (item.date === filters.date || !item.date)),
     },
     {
       key: 'upcoming', label: 'próximas', date: null, items: allPending.filter((item) => item.date > filters.date).sort((a, b) => a.date.localeCompare(b.date)),
     },
     {
-      key: 'undated', label: 'sem data', date: '', items: allPending.filter((item) => !item.date),
+      key: 'undated', label: 'sem data', date: '', items: undatedItems,
     },
   ] : [];
   const shownCount = sectioned ? sections.reduce((total, section) => total + section.items.length, 0) : visible.length;
   const pendingPeriodItems = visible.filter((item) => !item.completed);
+  const dayWidgetItems = items.filter((item) => item.date === filters.date);
+  const dayWidgetCompleted = dayWidgetItems.filter((item) => item.completed).length;
+  const dayWidgetTotal = dayWidgetItems.length;
+  const dayWidgetMinutes = dayWidgetItems.reduce((total, item) => total + Number(item.targetMinutes || 0), 0);
+  const dayWidgetProgress = dayWidgetTotal
+    ? Math.round((dayWidgetCompleted / dayWidgetTotal) * 100)
+    : 0;
   const summary = summarizePlan(visible, sessions);
   const timeGoals = summarizeTimeGoals(visible, sessions);
   const pendingTimeGoals = summarizeTimeGoals(pendingPeriodItems, sessions);
@@ -116,7 +146,9 @@ export default function FocusPlanner({
   const add = (event) => {
     event.preventDefault();
     try {
-      const item = createPlanItem(editorPayload(editorValues));
+      const item = createPlanItem(editorPayload(
+        editorValues.undated ? { ...editorValues, date: '' } : editorValues,
+      ));
       setItems((previous) => [...previous, item]);
       setTitle('');
       setNotes('');
@@ -196,7 +228,7 @@ export default function FocusPlanner({
     setTaskDate(filters.date);
     setTitle('');
     setNotes('');
-    setTargetMinutes(25);
+    setTargetMinutes(0);
     setPriority('media');
     setExtras(EMPTY_EXTRAS);
     setError('');
@@ -243,8 +275,18 @@ export default function FocusPlanner({
     ));
   };
 
+  const toggleBulkSelection = (id) => {
+    setBulkSelectedIds((current) => {
+      const next = current.includes(id)
+        ? current.filter((selectedId) => selectedId !== id)
+        : [...current, id];
+      if (!next.length) setBulkSelectionMode(false);
+      return next;
+    });
+  };
+
   const startInlineTitleEdit = (item) => {
-    setExpandedItemId(item.id);
+    setExpandedItemIds((current) => new Set(current).add(item.id));
     setInlineEditingId(item.id);
     setInlineTitle(item.title);
     setError('');
@@ -253,27 +295,39 @@ export default function FocusPlanner({
   const cancelInlineTitleEdit = () => {
     setInlineEditingId(null);
     setInlineTitle('');
-    setExpandedItemId(null);
+    setExpandedItemIds((current) => {
+      const next = new Set(current);
+      if (inlineEditingId) next.delete(inlineEditingId);
+      return next;
+    });
     setError('');
   };
 
   useEffect(() => {
-    if (!expandedItemId) return undefined;
+    if (!expandedItemIds.size) return undefined;
     const handleOutsidePointerDown = (event) => {
-      if (event.target?.closest?.('.nexo-planner-item')) return;
-      setExpandedItemId(null);
+      if (
+        event.target?.closest?.('.nexo-planner-item')
+        || event.target?.closest?.('.overlay, .dialog, .nexo-task-editor-overlay, .nexo-task-editor-drawer')
+      ) return;
+      setExpandedItemIds(new Set());
       setInlineEditingId(null);
       setInlineTitle('');
     };
     document.addEventListener('pointerdown', handleOutsidePointerDown);
     return () => document.removeEventListener('pointerdown', handleOutsidePointerDown);
-  }, [expandedItemId]);
+  }, [expandedItemIds]);
 
   const toggleItemExpanded = (event, item) => {
     if (event.target?.closest?.('button, input, textarea, select, a, label, form')) return;
     setInlineEditingId(null);
     setInlineTitle('');
-    setExpandedItemId((current) => (current === item.id ? null : item.id));
+    setExpandedItemIds((current) => {
+      const next = new Set(current);
+      if (next.has(item.id)) next.delete(item.id);
+      else next.add(item.id);
+      return next;
+    });
   };
 
   const saveInlineTitle = (event, item) => {
@@ -331,14 +385,53 @@ export default function FocusPlanner({
     const selected = ids.filter((id) => selectedIds.includes(id));
     if (selected.length) setSelectedIds((current) => current.filter((selectedId) => !ids.includes(selectedId)));
     setItems((previous) => previous.filter((current) => !ids.includes(current.id)));
-    setExpandedItemId(null);
-    setPostponeId(null);
+    setExpandedItemIds((current) => {
+      const next = new Set(current);
+      ids.forEach((id) => next.delete(id));
+      return next;
+    });
     setUndo({ label, entries, selected });
     window.clearTimeout(undoTimer.current);
     undoTimer.current = window.setTimeout(() => setUndo(null), UNDO_MS);
   };
 
   const remove = (item) => removeMany([item], `"${item.title}" excluída`);
+
+  const bulkItems = items.filter((item) => bulkSelectedIds.includes(item.id));
+
+  useEffect(() => {
+    setBulkSelectedIds((current) => current.filter((id) => items.some((item) => item.id === id)));
+  }, [items]);
+
+  const duplicateSelected = () => {
+    if (!bulkItems.length) return;
+    const copies = bulkItems.map((item) => createPlanItem({
+      ...item,
+      id: undefined,
+      title: `${item.title} (cópia)`,
+      completed: false,
+      completedAt: undefined,
+      subtasks: (item.subtasks || []).map((subtask) => ({ title: subtask.title, done: false })),
+    }));
+    setItems((previous) => [...previous, ...copies]);
+    setBulkSelectedIds([]);
+    setBulkSelectionMode(false);
+  };
+
+  const moveSelectedToDate = (date) => {
+    if (!bulkItems.length) return;
+    try {
+      const selected = new Set(bulkSelectedIds);
+      setItems((previous) => previous.map((item) => (
+        selected.has(item.id) ? moveToDate(item, date) : item
+      )));
+      setBulkSelectedIds([]);
+      setBulkSelectionMode(false);
+      setError('');
+    } catch (caughtError) {
+      setError(caughtError.message);
+    }
+  };
 
   const undoRemove = () => {
     if (!undo) return;
@@ -364,18 +457,41 @@ export default function FocusPlanner({
     }
   };
 
+  const reorderItems = (sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const source = items.find((item) => item.id === sourceId);
+    const target = items.find((item) => item.id === targetId);
+    if (!source || !target || source.completed !== target.completed || (source.date || '') !== (target.date || '')) return;
+    setItems((previous) => {
+      const sourceIndex = previous.findIndex((item) => item.id === sourceId);
+      const targetIndex = previous.findIndex((item) => item.id === targetId);
+      if (sourceIndex < 0 || targetIndex < 0) return previous;
+      const next = [...previous];
+      const [moved] = next.splice(sourceIndex, 1);
+      next.splice(next.findIndex((item) => item.id === targetId), 0, moved);
+      return next;
+    });
+    setFilter('sort', { key: 'manual', dir: 'asc' });
+  };
+
   const dropProps = (date) => ({
-    onDragOver: (event) => event.preventDefault(),
+    onDragOver: (event) => {
+      if (event.dataTransfer?.types.includes(REORDER_MIME)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      event.preventDefault();
+    },
     onDrop: (event) => {
       event.preventDefault();
+      if (event.dataTransfer?.types.includes(REORDER_MIME)) {
+        event.stopPropagation();
+        return;
+      }
       moveItem(event.dataTransfer?.getData('text/plain'), date);
     },
   });
-
-  const postpone = (item, kind) => {
-    moveItem(item.id, postponeDate(kind, today));
-    setPostponeId(null);
-  };
 
   const finishSwipe = (item) => {
     const state = swipe.current;
@@ -384,7 +500,10 @@ export default function FocusPlanner({
     setSwipeState(null);
     if (!state?.active) return;
     if (dx >= SWIPE_DISTANCE) toggleCompleted(item);
-    else if (dx <= -SWIPE_DISTANCE) setPostponeId(item.id);
+    else if (dx <= -SWIPE_DISTANCE) {
+      setBulkSelectionMode(true);
+      setBulkSelectedIds((current) => (current.includes(item.id) ? current : [...current, item.id]));
+    }
   };
 
   const swipeHandlers = (item, locked) => ({
@@ -415,34 +534,11 @@ export default function FocusPlanner({
     },
   });
 
-  const exportCsv = () => {
-    const blob = new Blob([`\ufeff${exportPlanCsv(items)}`], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'nexo-tarefas.csv';
-    link.click();
-    URL.revokeObjectURL(url);
-    setMenuOpen(false);
-  };
-
-  const clearCompleted = () => {
-    removeMany(items.filter((item) => item.completed), 'concluídas removidas');
-    setMenuOpen(false);
-  };
-
   const toggleSection = (key) => setCollapsed((current) => ({ ...current, [key]: !current[key] }));
 
   const patchItem = (id, change) => setItems((previous) => previous.map((current) => (
     current.id === id ? change(current) : current
   )));
-
-  const submitSubtask = (event, item) => {
-    event.preventDefault();
-    if (!subtaskTitle.trim()) return;
-    patchItem(item.id, (current) => addSubtask(current, subtaskTitle));
-    setSubtaskTitle('');
-  };
 
   const moveOverdueToToday = () => setItems((previous) => previous.map((item) => (
     isOverdue(item, today) ? { ...item, date: today } : item
@@ -476,9 +572,26 @@ export default function FocusPlanner({
   };
 
   const renderRows = (renderItem) => {
+    const renderUndatedSection = (undatedItems) => (
+      undatedItems.length > 0 && (
+        <div key="undated" className="nexo-planner-section is-undated" role="group" aria-label="Sem data">
+          <button
+            type="button"
+            className="nexo-planner-section-head"
+            aria-expanded={!collapsed.undated}
+            onClick={() => toggleSection('undated')}
+          >
+            <CaretDown size={12} weight="bold" aria-hidden="true" className={collapsed.undated ? 'is-closed' : ''} />
+            {`sem data (${undatedItems.length})`}
+          </button>
+          {!collapsed.undated && undatedItems.map(renderItem)}
+        </div>
+      )
+    );
+
     if (sectioned) {
       return sections.map((section) => {
-        if (!section.items.length && section.key !== 'day') return null;
+        if (!section.items.length && !['day', 'completed', 'undated'].includes(section.key)) return null;
         const open = !collapsed[section.key];
         return (
           <div
@@ -504,16 +617,25 @@ export default function FocusPlanner({
         );
       });
     }
-    if (period !== 'semana' && !searching) return visible.map(renderItem);
+    if (period !== 'semana' && !searching) {
+      return [
+        ...visible.filter((item) => item.date).map(renderItem),
+        renderUndatedSection(visible.filter((item) => !item.date)),
+      ];
+    }
     const dates = period === 'semana' && !searching
       ? weekDates(filters.date)
       : [...new Set(visible.map((item) => item.date))].sort();
-    return dates.map((date) => (
+    const datedRows = dates.filter(Boolean).map((date) => (
       <div key={date} className="nexo-planner-day" {...dropProps(date)}>
         {dayHeader(date)}
         {visible.filter((item) => item.date === date).map(renderItem)}
       </div>
     ));
+    return [
+      ...datedRows,
+      renderUndatedSection(visible.filter((item) => !item.date)),
+    ];
   };
 
   return (
@@ -521,6 +643,23 @@ export default function FocusPlanner({
       className={`nexo-planner${expanded ? '' : ' is-collapsed'}`}
       aria-label="Planejamento diário e semanal"
     >
+      <FilterBar
+        filters={filters}
+        query={query}
+        setFilter={setFilter}
+        reset={reset}
+        activeCount={activeCount}
+        visibleCount={visible.length}
+        onPickMonth={() => setPickerOpen((open) => !open)}
+      />
+      {pickerOpen && (
+        <PlannerMonthPicker
+          items={items}
+          value={filters.date}
+          onSelect={(date) => setFilter('date', date)}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
       <div className="nexo-planner-heading">
         <div className="nexo-planner-heading-title">
           <h2>lista de tarefas</h2>
@@ -530,42 +669,27 @@ export default function FocusPlanner({
             {' '}({pendingPeriodItems.length} tarefas totais)
           </span>
         </div>
-        <button
-          type="button"
-          className="nexo-planner-menu-button"
-          aria-label="Menu da lista de tarefas"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <DotsThreeVertical size={20} weight="bold" aria-hidden="true" />
-        </button>
+
+        {bulkSelectionMode && bulkSelectedIds.length > 0 && (
+          <div className="nexo-planner-bulk-actions" role="toolbar" aria-label="Ações em lote">
+            <strong>{bulkSelectedIds.length} selecionada(s)</strong>
+            <button type="button" onClick={() => { removeMany(bulkItems, `${bulkSelectedIds.length} tarefa(s) excluída(s)`); setBulkSelectionMode(false); }} title="Excluir selecionadas">
+              <Trash size={15} aria-hidden="true" /> excluir
+            </button>
+            <button type="button" onClick={duplicateSelected} title="Duplicar selecionadas">
+              <Copy size={15} aria-hidden="true" /> duplicar
+            </button>
+            <label>
+              <span className="sr-only">Mover para data</span>
+              <input type="date" value={bulkMoveDate} onChange={(event) => setBulkMoveDate(event.target.value)} />
+            </label>
+            <button type="button" onClick={() => moveSelectedToDate(bulkMoveDate)} title={bulkMoveDate ? 'Mover para a data selecionada' : 'Mover para sem data'}>
+              mover
+            </button>
+            <button type="button" onClick={() => { setBulkSelectedIds([]); setBulkSelectionMode(false); }} title="Sair da seleção">fechar</button>
+          </div>
+        )}
       </div>
-      {menuOpen && (
-        <div className="nexo-planner-menu" role="menu" aria-label="Opções da lista">
-          <label>
-            capacidade diária (min)
-            <input
-              key={capacity}
-              type="number"
-              min="30"
-              max="720"
-              step="15"
-              defaultValue={capacity}
-              aria-label="Capacidade diária em minutos"
-              onBlur={(event) => setStoredCapacity(normalizeCapacity(event.target.value))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
-            />
-          </label>
-          <button type="button" role="menuitem" disabled={!items.some((item) => item.completed)} onClick={clearCompleted}>
-            limpar concluídas
-          </button>
-          <button type="button" role="menuitem" disabled={!items.length} onClick={exportCsv}>
-            exportar (CSV)
-          </button>
-        </div>
-      )}
 
       <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
         <span><strong>{summary.pending}</strong> pendentes</span>
@@ -594,7 +718,7 @@ export default function FocusPlanner({
                   />
                   <div className="nexo-planner-quick-copy">
                     <span className="nexo-planner-quick-title">{item.title}</span>
-                    <small>{item.targetMinutes} min · {item.priority}</small>
+                    <small>{item.targetMinutes ? `${item.targetMinutes} min · ` : ''}{item.priority}</small>
                   </div>
                   <button
                     type="button"
@@ -644,7 +768,7 @@ export default function FocusPlanner({
         <div className="nexo-planner-parsed" aria-label="Interpretação da tarefa" aria-live="polite">
           {[
             ['data', dayLabel(quickPreview.date)],
-            ['tempo', `${quickPreview.targetMinutes} min`],
+            ...(quickPreview.targetMinutes ? [['tempo', `${quickPreview.targetMinutes} min`]] : []),
             ['prioridade', priorityLabel(quickPreview.priority).toLowerCase()],
             ...quickPreview.tags.map((tag) => ['etiqueta', `#${tag}`]),
           ].map(([kind, value]) => <span key={`${kind}${value}`}>{value}</span>)}
@@ -669,23 +793,6 @@ export default function FocusPlanner({
         <p className="nexo-planner-full" role="status">{`dia cheio: ${dayLoad(items, filters.date, capacity).minutes} de ${capacity} min planejados`}</p>
       )}
 
-      <FilterBar
-        filters={filters}
-        query={query}
-        setFilter={setFilter}
-        reset={reset}
-        activeCount={activeCount}
-        visibleCount={visible.length}
-        onPickMonth={() => setPickerOpen((open) => !open)}
-      />
-      {pickerOpen && (
-        <PlannerMonthPicker
-          items={items}
-          value={filters.date}
-          onSelect={(date) => setFilter('date', date)}
-          onClose={() => setPickerOpen(false)}
-        />
-      )}
       {period === 'dia' && !searching && (
         <div className="nexo-planner-strip" role="group" aria-label="Semana">
           {weekStrip(items, filters.date).map(({ date, count }, index) => (
@@ -750,8 +857,23 @@ export default function FocusPlanner({
           <button type="button" onClick={undoRemove}>desfazer</button>
         </div>
       )}
+      {period === 'dia' && !searching && filters.date === today && (
+        <div className="nexo-planner-day-widget" aria-label="Resumo de hoje">
+          <div
+            className="nexo-planner-day-widget-ring"
+            style={{ '--planner-day-progress': `${dayWidgetProgress}%` }}
+            aria-hidden="true"
+          >
+            <span>{dayWidgetCompleted}/{dayWidgetTotal}</span>
+          </div>
+          <div className="nexo-planner-day-widget-copy">
+            <strong>tarefas · hoje</strong>
+            <span>{dayWidgetCompleted} de {dayWidgetTotal} concluídas · {dayWidgetMinutes}min estimados</span>
+          </div>
+        </div>
+      )}
 
-      {shownCount === 0 && period !== 'semana' ? (
+      {shownCount === 0 && period !== 'semana' && !sectioned ? (
         <div className="nexo-planner-empty">
           {searching ? (
             <>
@@ -769,7 +891,7 @@ export default function FocusPlanner({
             const progress = planTimeMetrics(item, sessions);
             const isSelected = selectedIds.includes(item.id);
             const isLinkedActive = disabled && isSelected;
-            const isExpanded = expandedItemId === item.id;
+            const isExpanded = expandedItemIds.has(item.id);
             const status = item.completed
               ? 'Concluída'
               : isOverdue(item, today) ? 'Atrasada' : 'Pendente';
@@ -777,9 +899,39 @@ export default function FocusPlanner({
             return (
               <article
                 className={`nexo-planner-item${item.completed ? ' is-completed' : ''}${isSelected ? ' is-selected' : ''}${isExpanded ? ' is-expanded' : ''}${swipeState?.id === item.id ? ' is-swiping' : ''}`}
+                data-dragging={draggedId === item.id ? 'true' : undefined}
+                data-drop-target={dropTargetId === item.id ? 'true' : undefined}
                 key={item.id}
                 style={swipeState?.id === item.id ? { transform: `translateX(${swipeState.dx}px)` } : undefined}
                 onClick={(event) => toggleItemExpanded(event, item)}
+                onDragOver={(event) => {
+                  if (!event.dataTransfer?.types.includes(REORDER_MIME)) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  event.dataTransfer.dropEffect = 'move';
+                  const source = items.find((current) => current.id === draggedId);
+                  if (
+                    source
+                    && source.id !== item.id
+                    && source.completed === item.completed
+                    && (source.date || '') === (item.date || '')
+                  ) {
+                    setDropTargetId(item.id);
+                  } else {
+                    setDropTargetId(null);
+                  }
+                }}
+                onDragLeave={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setDropTargetId(null);
+                }}
+                onDrop={(event) => {
+                  if (!event.dataTransfer?.types.includes(REORDER_MIME)) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  reorderItems(event.dataTransfer.getData(REORDER_MIME), item.id);
+                  setDraggedId(null);
+                  setDropTargetId(null);
+                }}
                 {...swipeHandlers(item, isLinkedActive)}
               >
                 {editingId === item.id && draft && !editorOpen ? (
@@ -871,14 +1023,31 @@ export default function FocusPlanner({
                   <>
                     <div className="nexo-planner-item-top">
                       <div className="nexo-planner-item-title">
+                        {bulkSelectionMode && (
+                          <input
+                            className="nexo-planner-bulk-check"
+                            type="checkbox"
+                            checked={bulkSelectedIds.includes(item.id)}
+                            onChange={() => toggleBulkSelection(item.id)}
+                            aria-label={`Selecionar ${item.title}`}
+                          />
+                        )}
                         <span
                           className="nexo-planner-grip"
                           draggable={!isLinkedActive}
                           role="img"
                           aria-label={`Arrastar ${item.title} para outro dia`}
                           onDragStart={(event) => {
+                            event.stopPropagation();
+                            setDraggedId(item.id);
+                            setDropTargetId(null);
+                            event.dataTransfer.setData(REORDER_MIME, item.id);
                             event.dataTransfer.setData('text/plain', item.id);
                             event.dataTransfer.effectAllowed = 'move';
+                          }}
+                          onDragEnd={() => {
+                            setDraggedId(null);
+                            setDropTargetId(null);
                           }}
                         >
                           <DotsSixVertical size={14} weight="bold" aria-hidden="true" />
@@ -892,7 +1061,7 @@ export default function FocusPlanner({
                           aria-label={`${item.completed ? 'Reabrir' : 'Concluir'} ${item.title}`}
                           onClick={() => toggleCompleted(item)}
                         >
-                          {item.completed && <Check size={13} weight="bold" aria-hidden="true" />}
+                          {item.completed && <span className="nexo-planner-check-dot" aria-hidden="true" />}
                         </button>
                         {inlineEditingId === item.id ? (
                           <form
@@ -927,18 +1096,6 @@ export default function FocusPlanner({
                         )}
                       </div>
                       <span className={`nexo-planner-status${item.completed ? ' is-completed' : ''}`}>{status}</span>
-                      {!item.completed && onStart && (
-                        <button
-                          type="button"
-                          className="nexo-planner-icon-button nexo-planner-play"
-                          disabled={disabled}
-                          aria-label={`Iniciar foco com ${item.title}`}
-                          title="Iniciar foco com esta tarefa"
-                          onClick={() => onStart(item)}
-                        >
-                          <Play size={16} weight="fill" aria-hidden="true" />
-                        </button>
-                      )}
                       {!item.completed && item.deckId && navigate && safeDecks.some((deck) => deck.id === item.deckId) && (
                         <button
                           type="button"
@@ -961,39 +1118,18 @@ export default function FocusPlanner({
                     >
                       <span style={{ width: `${progress.percent}%` }} />
                     </div>
-                    <p className="nexo-planner-item-tags">
-                      <span className="nexo-planner-item-summary">
-                        {formatDate(item.date)}
-                        {' • '}
-                        <b className={`nexo-planner-priority is-${item.priority}`}>{priorityLabel(item.priority).toLowerCase()}</b>
-                        {' • '}
-                        {Math.floor(progress.recordedSeconds / 60)}min/{item.targetMinutes}min
-                        {!progress.reached && ` · faltam ${Math.ceil(progress.remainingSeconds / 60)}min`}
-                        {' • '}
-                        <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
-                        {item.subtasks?.length > 0 && ` · ▣ ${subtaskProgress(item).done}/${subtaskProgress(item).total}`}
-                      </span>
-                      {item.repeat && (
-                        <span aria-label={`Repete: ${item.repeat}`}>
-                          <Repeat size={11} aria-hidden="true" />{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
-                        </span>
-                      )}
-                      {(item.tags || []).map((tag) => <span key={tag}>{`#${tag}`}</span>)}
-                    </p>
-                    {isExpanded && (
-                      <>
-                        <p className="nexo-planner-item-notes">{item.notes || 'sem notas adicionadas.'}</p>
-                        <ul className="nexo-planner-subtasks" aria-label={`Subtarefas de ${item.title}`}>
-                          {(item.subtasks || []).map((subtask) => (
-                            <li key={subtask.id}>
-                              <label>
-                                <input
-                                  type="checkbox"
-                                  checked={subtask.done}
-                                  onChange={() => patchItem(item.id, (current) => toggleSubtask(current, subtask.id))}
-                                />
-                                <span className={subtask.done ? 'is-completed' : ''}>{subtask.title}</span>
-                              </label>
+                    {item.subtasks?.length > 0 && (
+                      <ul className="nexo-planner-subtasks nexo-planner-subtasks-visible" aria-label={`Subtarefas de ${item.title}`}>
+                        {item.subtasks.map((subtask) => (
+                          <li key={subtask.id}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={subtask.done}
+                                onChange={() => patchItem(item.id, (current) => toggleSubtask(current, subtask.id))}
+                              />
+                              <span className={subtask.done ? 'is-completed' : ''}>{subtask.title}</span>
+                            </label>
                               <button
                                 type="button"
                                 aria-label={`Remover subtarefa ${subtask.title}`}
@@ -1001,18 +1137,50 @@ export default function FocusPlanner({
                               >
                                 <X size={12} aria-hidden="true" />
                               </button>
-                            </li>
-                          ))}
-                        </ul>
-                        <form className="nexo-planner-subtask-form" onSubmit={(event) => submitSubtask(event, item)}>
-                          <input
-                            value={subtaskTitle}
-                            maxLength="120"
-                            placeholder="+ subtarefa"
-                            aria-label={`Nova subtarefa de ${item.title}`}
-                            onChange={(event) => setSubtaskTitle(event.target.value)}
-                          />
-                        </form>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {isExpanded && (
+                      <>
+                        <p className="nexo-planner-item-tags">
+                          <span className="nexo-planner-item-summary">
+                            {item.date && (
+                              <>
+                                {formatDate(item.date)}
+                                {' • '}
+                              </>
+                            )}
+                            <b className={`nexo-planner-priority is-${item.priority}`}>
+                              <i aria-hidden="true" />
+                              {priorityLabel(item.priority).toLowerCase()}
+                            </b>
+                            {item.date && (
+                              <>
+                                {' • '}
+                                <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
+                              </>
+                            )}
+                          </span>
+                          {item.repeat && (
+                            <span aria-label={`Repete: ${item.repeat}`}>
+                              <Repeat size={11} aria-hidden="true" />{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
+                            </span>
+                          )}
+                          {(item.tags || []).map((tag) => <span key={tag}>{`#${tag}`}</span>)}
+                          {item.targetMinutes && (
+                            <span
+                              className={`nexo-planner-duration-progress${progress.percent === 0 ? ' is-not-started' : ''}`}
+                              role="img"
+                              aria-label={`Duração: ${progress.percent}% concluída`}
+                              title={`Duração: ${progress.percent}% concluída`}
+                              style={{ '--duration-progress': `${progress.percent}%` }}
+                            >
+                              <b>{progress.percent}%</b>
+                            </span>
+                          )}
+                        </p>
+                        <p className="nexo-planner-item-notes">{item.notes || 'sem notas adicionadas.'}</p>
                         <div className="nexo-planner-actions">
                           <button
                             type="button"
@@ -1058,14 +1226,6 @@ export default function FocusPlanner({
                       </>
                     )}
                   </>
-                )}
-                {postponeId === item.id && (
-                  <div className="nexo-planner-postpone" role="group" aria-label={`Adiar ${item.title}`}>
-                    <button type="button" onClick={() => postpone(item, 'amanha')}>amanhã</button>
-                    <button type="button" onClick={() => postpone(item, 'semana')}>semana que vem</button>
-                    <button type="button" className="danger" onClick={() => remove(item)}>excluir</button>
-                    <button type="button" onClick={() => setPostponeId(null)}>cancelar</button>
-                  </div>
                 )}
               </article>
             );

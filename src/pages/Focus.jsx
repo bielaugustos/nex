@@ -76,6 +76,7 @@ function PendingRulePrompt({ pendingRules, goals, acknowledgeRule }) {
 
 export default function Focus({
   onNotice, navigate, planStartRequest = null, addRequest = null, onOnboardingChange,
+  organizationView = '', onOrganizationViewChange,
 }) {
   const {
     sessions,
@@ -756,6 +757,11 @@ export default function Focus({
         onStart={handleQuickStart}
         onReview={navigate ? () => navigate('Notas') : undefined}
         onOpenSession={navigate ? (sessionId) => navigate('Notas', { openSessionId: sessionId }) : undefined}
+        onOpenOrganization={navigate ? () => navigate('Regras') : undefined}
+        organizationView={organizationView}
+        onOrganizationViewChange={onOrganizationViewChange}
+        selectedPlanIds={selectedPlanIds}
+        setSelectedPlanIds={setSelectedPlanIds}
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {

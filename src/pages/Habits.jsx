@@ -8,7 +8,6 @@ import RuleFormDialog from '../components/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
 import FlashcardStudy from '../components/FlashcardStudy.jsx';
-import FocusPlanner from '../components/FocusPlanner.jsx';
 import FocusCycleContent from '../components/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../components/ExplorationGuide.jsx';
@@ -29,7 +28,6 @@ const formatRuleEventRelativeTime = (timestamp) => {
 
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
-  planningEnabled = false, onPlanningChange,
 }) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
@@ -40,8 +38,6 @@ export default function Habits({
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [flashcards, setFlashcards] = useStored('flashcards', []);
   const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
-  const [planItems, setPlanItems] = useStored('plan-items', []);
-  const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const [modal, setModal] = useState('');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
@@ -70,6 +66,9 @@ export default function Habits({
       onStudyConsumed?.();
     }
   }, []);
+  useEffect(() => {
+    if (selectedModule === 'planning') setSelectedModule('cycles');
+  }, [selectedModule]);
 
   useEffect(() => {
     const defaultDeckId = 'default';
@@ -229,11 +228,7 @@ export default function Habits({
       setCycleError(error.message);
     }
   };
-  const hasEnabledModule = cycle.enabled || planningEnabled || rulesEnabled || flashcardsEnabled;
-
-  const handleStartPlanTask = (item) => {
-    navigate?.('Foco', { openPlanId: item.id });
-  };
+  const hasEnabledModule = cycle.enabled || rulesEnabled || flashcardsEnabled;
 
   if (rulesIntro?.status !== 'finished') {
     return (
@@ -276,24 +271,23 @@ export default function Habits({
         {[
         { id: 'rules', label: 'regras', enabled: rulesEnabled },
         { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
-        { id: 'planning', label: 'planejamento', enabled: planningEnabled },
         { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
         ].map((module) => (
         <article
           key={module.id}
-          className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && ['planning', 'flashcards'].includes(module.id) ? ' is-disabled' : ''}`}
+          className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && module.id === 'flashcards' ? ' is-disabled' : ''}`}
           role="button"
-          tabIndex={!module.enabled && ['planning', 'flashcards'].includes(module.id) ? -1 : 0}
-          aria-disabled={!module.enabled && ['planning', 'flashcards'].includes(module.id)}
+          tabIndex={!module.enabled && module.id === 'flashcards' ? -1 : 0}
+          aria-disabled={!module.enabled && module.id === 'flashcards'}
           aria-pressed={selectedModule === module.id}
           onClick={() => {
-            if (!module.enabled && ['planning', 'flashcards'].includes(module.id)) return;
+            if (!module.enabled && module.id === 'flashcards') return;
             setSelectedModule(module.id);
           }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
-              if (!module.enabled && ['planning', 'flashcards'].includes(module.id)) return;
+              if (!module.enabled && module.id === 'flashcards') return;
               setSelectedModule(module.id);
             }
           }}
@@ -321,7 +315,6 @@ export default function Habits({
                 onChange={(event) => {
                   setSelectedModule(module.id);
                   if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
-                  if (module.id === 'planning') onPlanningChange?.(event.target.checked);
                   if (module.id === 'rules') setRulesEnabled(event.target.checked);
                   if (module.id === 'flashcards') setFlashcardsEnabled(event.target.checked);
                 }}
@@ -336,19 +329,6 @@ export default function Habits({
         <p className="rules-module-empty">selecione um módulo acima para configurar</p>
       )}
 
-      {planningEnabled && selectedModule === 'planning' && (
-        <FocusPlanner
-          items={planItems}
-          setItems={setPlanItems}
-          sessions={sessions}
-          selectedIds={selectedPlanIds}
-          setSelectedIds={setSelectedPlanIds}
-          disabled={focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0 || cycle.phase === 'break'}
-          onStart={handleStartPlanTask}
-          navigate={navigate}
-          askCompleteId={null}
-        />
-      )}
       {hasEnabledModule && selectedModule === 'cycles' && (
         <FocusCycleContent
           cycle={cycle}

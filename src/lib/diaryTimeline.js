@@ -19,6 +19,15 @@ export function monthDays(year, month) {
   return Array.from({ length: count }, (_, index) => localDayKey(new Date(year, month, index + 1, 12)));
 }
 
+export function yearMonths(year) {
+  if (!Number.isInteger(year) || year < 1) throw new Error('Ano inválido');
+  return Array.from({ length: 12 }, (_, month) => ({
+    month,
+    days: monthDays(year, month),
+    offset: new Date(year, month, 1).getDay(),
+  }));
+}
+
 export function timelineForDay(sessions, entries, day, goalColors = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
   return timelineForAll(sessions, entries, goalColors)
@@ -70,6 +79,19 @@ export function daysWithActivity(sessions, entries) {
   return new Set(keys);
 }
 
+export function eventTypesByDay(sessions, entries) {
+  const result = new Map();
+  const add = (value, type) => {
+    const day = localDayKey(value);
+    if (!day) return;
+    if (!result.has(day)) result.set(day, new Set());
+    result.get(day).add(type);
+  };
+  (Array.isArray(sessions) ? sessions : []).forEach((session) => add(session?.timestamp, 'session'));
+  (Array.isArray(entries) ? entries : []).forEach((entry) => add(entry?.createdAt, 'note'));
+  return result;
+}
+
 export const HOUR_PX = 72;
 export const MIN_ZOOM = 48;
 export const MAX_ZOOM = 160;
@@ -115,7 +137,7 @@ export function timelineBlocksForDay({ sessions, entries, planItems, day, now = 
     });
   });
   (Array.isArray(planItems) ? planItems : []).forEach((item) => {
-    if (!item || item.date !== day || !item.startTime || item.completed) return;
+    if (!item || item.date !== day || !item.startTime || !item.targetMinutes || item.completed) return;
     const [h, m] = item.startTime.split(':').map(Number);
     const ini = h * 60 + m;
     blocks.push({

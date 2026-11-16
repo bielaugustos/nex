@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { detailLevel, freeSlots, hideHourLabel, layoutColumns, timelineBlocksForDay, visibleRange, daysWithActivity, localDayKey, monthDays, timelineForDay } from '../diaryTimeline.js';
+import { detailLevel, eventTypesByDay, freeSlots, hideHourLabel, layoutColumns, timelineBlocksForDay, visibleRange, daysWithActivity, localDayKey, monthDays, timelineForDay, yearMonths } from '../diaryTimeline.js';
 
 describe('linha do tempo do Diário', () => {
   it('lida com meses bissextos', () => {
     expect(monthDays(2024, 1)).toHaveLength(29);
+  });
+
+  it('gera os doze meses do ano com deslocamento correto', () => {
+    const months = yearMonths(2026);
+    expect(months).toHaveLength(12);
+    expect(months[0].days).toHaveLength(31);
+    expect(months[1].days).toHaveLength(28);
+    expect(months[0].offset).toBe(new Date(2026, 0, 1).getDay());
   });
 
   it('usa a data local do calendário', () => {
@@ -19,6 +27,16 @@ describe('linha do tempo do Diário', () => {
       .toEqual(['note', 'session']);
     expect(daysWithActivity(sessions, notes).size).toBe(1);
     expect(sessions).toHaveLength(1);
+  });
+
+  it('separa sessões e notas por dia para os indicadores do calendário', () => {
+    const stamp = new Date(2026, 9, 17, 12).getTime();
+    const types = eventTypesByDay(
+      [{ timestamp: stamp }],
+      [{ createdAt: stamp }, { createdAt: new Date(2026, 9, 18).getTime() }],
+    );
+    expect([...types.get('2026-10-17')]).toEqual(['session', 'note']);
+    expect([...types.get('2026-10-18')]).toEqual(['note']);
   });
 
   it('retorna vazio para uma data inválida', () => {

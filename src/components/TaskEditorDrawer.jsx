@@ -150,6 +150,7 @@ export default function TaskEditorDrawer({
               Duração
               <DurationStepper
                 value={editorValues.targetMinutes}
+                min={0}
                 max={480}
                 onChange={(value) => onFieldChange('targetMinutes', value)}
               />
@@ -171,12 +172,12 @@ export default function TaskEditorDrawer({
             </fieldset>
           </div>
           <div className="nexo-task-editor-row">
-            {!editorValues.undated && editingId && (
+            {!editorValues.undated && (
               <label>
                 Data
                 <input
                   type="date"
-                  value={editorValues.date}
+                  value={editorValues.date || ''}
                   onChange={(event) => onFieldChange('date', event.target.value)}
                   required
                 />
@@ -186,7 +187,15 @@ export default function TaskEditorDrawer({
               <input
                 type="checkbox"
                 checked={Boolean(editorValues.undated)}
-                onChange={(event) => onFieldChange('undated', event.target.checked)}
+                onChange={(event) => {
+                  const undated = event.target.checked;
+                  onFieldChange('undated', undated);
+                  if (undated) {
+                    onFieldChange('date', '');
+                    onFieldChange('startTime', '');
+                    onFieldChange('repeat', '');
+                  }
+                }}
               />
               <span>sem data</span>
             </label>

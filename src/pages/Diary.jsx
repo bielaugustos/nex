@@ -35,6 +35,7 @@ const defaultCategoryColors = {
 
 export default function Diary({
   navigate, onNotice, openSessionRequest = null, addRequest = null,
+  onCalendarViewChange,
 }) {
   const cloudUserId = useCloudReviewIdentity();
   const {
@@ -354,6 +355,8 @@ export default function Diary({
             goalColors={categoryColors}
             sectionRef={diaryCalendarRef}
             addEventRequest={calendarAddRequest}
+            onCalendarViewChange={onCalendarViewChange}
+            onEditSession={openEdit}
             onSelectNote={(entry) => {
               if (entry) setFocusMessageId(entry.id);
             }}
@@ -489,6 +492,8 @@ export default function Diary({
         onClose={closeEdit}
         variant="drawer"
         closeIcon="caret"
+        title="Editar sessão"
+        className="edit-session-drawer"
       >
         {editingSession && (
           <>

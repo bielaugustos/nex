@@ -24,7 +24,6 @@ export default function FocusHomeActivities({
       .map((item) => [item.name, item.color])),
     [goals],
   );
-
   const formatRecentDate = (timestamp) => new Date(Number(timestamp)).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'short',

@@ -59,7 +59,6 @@ export default function FilterBar({
           onChange={(value) => setFilter('status', value)}
           options={[
             { value: 'pendentes', label: 'pendentes' },
-            { value: 'concluidas', label: 'concluídos' },
             { value: 'todas', label: 'todas' },
             { value: 'vinculadas', label: 'vinculadas' },
           ]}

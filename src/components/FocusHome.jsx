@@ -2,6 +2,8 @@ import React from 'react';
 import { Gear, Play, Stop } from '@phosphor-icons/react';
 import FocusHomeMetrics from './FocusHomeMetrics.jsx';
 import FocusHomeActivities from './FocusHomeActivities.jsx';
+import FocusTodayTasks from './FocusTodayTasks.jsx';
+import FocusOrganization from './FocusOrganization.jsx';
 import SessionHistorySummary from './SessionHistorySummary.jsx';
 import TextLoop from './TextLoop.jsx';
 import { useStored } from '../hooks/useStored';
@@ -34,9 +36,21 @@ export default function FocusHome({
   onNewGoal,
   onManageModes,
   onManageGoals,
+  onOpenOrganization,
+  organizationView,
+  onOrganizationViewChange,
+  selectedPlanIds = [],
+  setSelectedPlanIds,
   children,
 }) {
   const [profile] = useStored('professional-profile', {});
+  const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [storedHiddenOrganizationCards, setStoredHiddenOrganizationCards] = useStored(
+    'focus-organization-hidden-cards',
+    [],
+  );
+  const [organizationEditing, setOrganizationEditing] = React.useState(false);
+  const [localOrganizationView, setLocalOrganizationView] = React.useState('');
   const [tagCollapsed, setTagCollapsed] = React.useState(false);
   const [revealingMode, setRevealingMode] = React.useState('');
   const chipRefs = React.useRef({});
@@ -48,6 +62,12 @@ export default function FocusHome({
   const name = firstName(profile);
   const greeting = `${greetingForHour(new Date().getHours())}${name ? `, ${name}` : ''}`;
   const compactTag = tagCollapsed || Boolean(title.trim());
+  const organizationCards = storedHiddenOrganizationCards;
+  const currentOrganizationView = organizationView ?? localOrganizationView;
+  const setOrganizationView = (nextView) => {
+    if (onOrganizationViewChange) onOrganizationViewChange(nextView);
+    else setLocalOrganizationView(nextView);
+  };
 
   React.useEffect(() => {
     setTagCollapsed(false);
@@ -68,6 +88,32 @@ export default function FocusHome({
     onModeChange?.(item);
   };
 
+  const openOrganization = (key) => {
+    if (key === 'today') {
+      setOrganizationView('today');
+      return;
+    }
+    onOpenOrganization?.(key);
+  };
+
+  if (!active && currentOrganizationView === 'today') {
+    return (
+      <div className="focus-home focus-home-subpage" data-state="idle">
+        <div className="focus-home-subpage-head">
+          <h1>hoje</h1>
+          <p>suas tarefas planejadas para hoje.</p>
+        </div>
+        <FocusTodayTasks
+          planItems={planItems}
+          setPlanItems={setPlanItems}
+          sessions={sessions}
+          selectedIds={selectedPlanIds}
+          setSelectedIds={setSelectedPlanIds}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="focus-home" data-state={active ? 'active' : 'idle'}>
       {!active && (
@@ -78,20 +124,34 @@ export default function FocusHome({
       )}
       {!active && <FocusHomeMetrics sessions={sessions} />}
       {!active && (
+        <FocusOrganization
+          onOpen={openOrganization}
+          editing={organizationEditing}
+          hiddenCards={organizationCards}
+          onToggleEditing={() => setOrganizationEditing((current) => !current)}
+          onToggleCard={(key) => setStoredHiddenOrganizationCards((current) => {
+            const selected = new Set(Array.isArray(current) ? current : []);
+            if (selected.has(key)) selected.delete(key);
+            else selected.add(key);
+            return [...selected];
+          })}
+        />
+      )}
+      {!active && (
         <section className="focus-home-hero" aria-label="Início rápido">
-          <p className="focus-home-label">foco rápido</p>
+          <div className="focus-home-quick-heading">
+            <button
+              type="button"
+              className="focus-home-gear"
+              onClick={onManageModes}
+              aria-label="Ajustar modos de foco"
+              title="Ajustar modos de foco"
+            >
+              <Gear size={16} aria-hidden="true" />
+            </button>
+            <p className="focus-home-label">foco rápido</p>
+          </div>
           <div className="focus-home-chips" role="group" aria-label="Modo de foco">
-            {onManageModes && (
-              <button
-                type="button"
-                className="focus-home-gear"
-                onClick={onManageModes}
-                aria-label="Ajustar modos de foco"
-                title="Ajustar modos de foco"
-              >
-                <Gear size={16} aria-hidden="true" />
-              </button>
-            )}
             {modes.map((item) => (
               <button
                 key={item}
@@ -204,12 +264,6 @@ export default function FocusHome({
         </section>
       )}
       {active && children}
-      {!active && sessions.length === 0 && (
-        <section className="focus-home-empty" aria-label="Primeiro foco">
-          <strong>seu primeiro foco começa aqui</strong>
-          <p>escolha um modo, escreva o que vai fazer e toque em play. seu progresso aparece aqui depois.</p>
-        </section>
-      )}
       {!active && (
         <FocusHomeActivities
           sessions={sessions}
@@ -222,6 +276,12 @@ export default function FocusHome({
           onManage={onManageGoals}
           onViewAll={onReview}
         />
+      )}
+      {!active && sessions.length === 0 && (
+        <section className="focus-home-empty" aria-label="Primeiro foco">
+          <strong>seu primeiro foco começa aqui</strong>
+          <p>escolha um modo, escreva o que vai fazer e toque em play. seu progresso aparece aqui depois.</p>
+        </section>
       )}
     </div>
   );

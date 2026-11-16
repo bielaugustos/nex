@@ -11,7 +11,7 @@ const DEFAULTS = {
   sort: { key: 'prioridade', dir: 'asc' },
 };
 
-const validSortKeys = ['prioridade', 'nome', 'data', 'tempo'];
+const validSortKeys = ['prioridade', 'nome', 'data', 'tempo', 'manual'];
 const validDirections = ['asc', 'desc'];
 
 function isValidDate(value) {

@@ -1,0 +1,27 @@
+[    1073ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[    1439ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?tab=Foco:1
+[   23552ms] [ERROR] Warning: `value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components.%s input 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx?t=1794867617573:96:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1794867617573:20:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1794867617573:32:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1794867617573:136:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1794867617573:47:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1794867617573:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521

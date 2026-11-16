@@ -1,5 +1,4 @@
 import React from 'react';
-import { Check } from '@phosphor-icons/react';
 import PeekRating from './PeekRating';
 
 export default function EditSessionDialog({
@@ -21,7 +20,7 @@ export default function EditSessionDialog({
 
   return (
     <>
-      <h2>Editar sessão</h2>
+      <h2>editar sessão</h2>
       <p className="finish-session-summary">
         <span>{duration} realizados</span>
         <span aria-hidden="true">·</span>
@@ -30,23 +29,22 @@ export default function EditSessionDialog({
         <span>Modo {mode || 'Foco profundo'}</span>
       </p>
       <label>
-        Título
+        título
         <input
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder="O que você realizou?"
+          placeholder="conhecer o aplicativo"
         />
       </label>
       <label>
-        Reflexão
+        reflexão
         <textarea
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
-          placeholder="Como foi sua concentração?"
+          placeholder="como foi sua concentração?"
         />
       </label>
       <fieldset className="rating">
-        <legend>Avaliação (opcional)</legend>
         <PeekRating
           value={rating ?? 0}
           count={5}
@@ -69,14 +67,11 @@ export default function EditSessionDialog({
         />
       </fieldset>
       <button
-        className="primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+        className="primary start focus-settings-save"
         onClick={onSave}
         disabled={!title.trim()}
       >
-        Salvar alterações
-        <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-          <Check size={11} aria-hidden="true" />
-        </span>
+        salvar alterações
       </button>
     </>
   );

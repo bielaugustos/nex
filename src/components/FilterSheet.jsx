@@ -123,6 +123,7 @@ export default function FilterSheet({
                 { value: 'nome', label: 'nome' },
                 { value: 'data', label: 'data' },
                 { value: 'tempo', label: 'tempo' },
+                { value: 'manual', label: 'ordem manual' },
               ]}
             />
           </section>

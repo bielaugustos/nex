@@ -60,7 +60,10 @@ export function createPlanItem(input) {
   const title = String(input.title || '').trim();
   const notes = String(input.notes || '').trim();
   const date = String(input.date || '');
-  const targetMinutes = Number(input.targetMinutes);
+  const numericTargetMinutes = input.targetMinutes == null || input.targetMinutes === ''
+    ? null
+    : Number(input.targetMinutes);
+  const targetMinutes = numericTargetMinutes === 0 ? null : numericTargetMinutes;
 
   if (!title || title.length > 120) {
     throw new Error('Informe um título de até 120 caracteres');
@@ -72,7 +75,7 @@ export function createPlanItem(input) {
   if (!undated && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || localDate(`${date}T12:00:00`) !== date)) {
     throw new Error('Data inválida');
   }
-  if (!Number.isInteger(targetMinutes) || targetMinutes < 1 || targetMinutes > 480) {
+  if (targetMinutes !== null && (!Number.isInteger(targetMinutes) || targetMinutes < 1 || targetMinutes > 480)) {
     throw new Error('Meta deve ser de 1 a 480 minutos');
   }
   if (!['alta', 'media', 'baixa'].includes(input.priority)) {
@@ -187,7 +190,9 @@ export function planProgress(item, sessions) {
 
   return {
     seconds,
-    percent: Math.min(100, Math.round(seconds / (item.targetMinutes * 60) * 100)),
+    percent: item.targetMinutes > 0
+      ? Math.min(100, Math.round(seconds / (item.targetMinutes * 60) * 100))
+      : 0,
   };
 }
 
@@ -253,7 +258,7 @@ export function parseQuickTask(text, today = localDate()) {
     date: null, duration: null, priority: null, tags: [],
   };
   let date = today;
-  let targetMinutes = 25;
+  let targetMinutes = 0;
   let priority = 'media';
   const fold = (word) => normalizePlanText(word);
 
@@ -321,7 +326,12 @@ export function applyFilters(tasks, filters = {}) {
     .map((task, index) => ({ task, index }))
     .filter(({ task }) => {
       // busca ignora o período e procura em todas as datas
-      if (!query && period !== 'todos' && !days.includes(task.date)) return false;
+      if (
+        !query
+        && period !== 'todos'
+        && !days.includes(task.date)
+        && !(filters.includeUndated && !task.date)
+      ) return false;
       if (
         status === 'vinculadas'
         && !(Array.isArray(filters.linkedIds)

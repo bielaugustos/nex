@@ -17,9 +17,17 @@ describe('planejamento diário e semanal', () => {
     expect(createPlanItem(input)).toMatchObject(input);
   });
 
-  it('rejeita metas e datas inválidas', () => {
-    expect(() => createPlanItem({ ...input, targetMinutes: 0 })).toThrow();
+  it('aceita duração zero como sem duração e rejeita datas inválidas', () => {
+    expect(createPlanItem({ ...input, targetMinutes: 0 }).targetMinutes).toBeNull();
+    expect(() => createPlanItem({ ...input, targetMinutes: -1 })).toThrow();
     expect(() => createPlanItem({ ...input, date: '2026-02-30' })).toThrow();
+  });
+
+  it('permite remover duração e preserva horário em tarefas datadas', () => {
+    const item = createPlanItem({ ...input, targetMinutes: '', startTime: '14:30' });
+    expect(item).toMatchObject({ targetMinutes: null, startTime: '14:30' });
+    expect(planProgress(item, [{ planItemId: item.id, actualSeconds: 600 }]).percent).toBe(0);
+    expect(createPlanItem({ ...item, date: '', startTime: '14:30' })).not.toHaveProperty('startTime');
   });
 
   it('calcula progresso por segundos de sessões vinculadas', () => {
@@ -148,7 +156,8 @@ describe('planejamento diário e semanal', () => {
     });
     expect(parseQuickTask('revisar 1h sex', '2026-11-08')).toMatchObject({ date: '2026-11-13', targetMinutes: 60, title: 'revisar' });
     expect(parseQuickTask('pagar 15/11', '2026-11-08').date).toBe('2026-11-15');
-    expect(parseQuickTask('só título', '2026-11-08')).toMatchObject({ date: '2026-11-08', priority: 'media', targetMinutes: 25 });
+    expect(parseQuickTask('só título', '2026-11-08')).toMatchObject({ date: '2026-11-08', priority: 'media', targetMinutes: 0 });
+    expect(createPlanItem({ title: 'sem duração', date: '2026-11-08', targetMinutes: 0, priority: 'media' }).targetMinutes).toBeNull();
   });
 
   it('agrupa por atrasadas, hoje e próximas', () => {
