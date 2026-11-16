@@ -768,11 +768,11 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .glass-focus-nav-item:active:not(:disabled) .top-nav-glass-focus-icon{transform:translateY(1px) scale(.94);filter:brightness(.96) saturate(1.13)}
 .glass-focus-nav-item.current .top-nav-glass-focus-icon{box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 0 0 2px var(--color-surface),0 0 0 3px #ff754e,0 4px 8px -3px rgba(255,108,74,.5)}
 .glass-focus-nav-label{color:#ff845f}
-.glass-focus-nav-item .top-nav-indicator{flex-direction:column;gap:2px}
+.glass-focus-nav-item .top-nav-indicator{flex-direction:column;gap:6px}
 .glass-focus-nav-item .top-nav-glass-focus-icon{order:1}
 .glass-focus-nav-item .glass-focus-nav-label{order:2}
 .glass-rules-nav-label{color:#8fff00}
-.glass-rules-nav-item .top-nav-indicator{flex-direction:column;gap:2px}
+.glass-rules-nav-item .top-nav-indicator{flex-direction:column;gap:6px}
 .glass-rules-nav-item .top-nav-glass-rules-icon{order:1}
 .glass-rules-nav-item .glass-rules-nav-label{order:2}
 .top-nav-glass-rules-icon{position:relative;order:2;align-self:center;display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;margin-top:6px;border-radius:10px;background:radial-gradient(ellipse 78% 54% at 32% 8%,rgba(255,255,255,.72),transparent 72%),radial-gradient(circle at 30% 22%,#c7ff75 -15%,#8fff00 46%,#4fc900 82%,#4c9f00 110%);box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 3px 6px -4px rgba(141,239,18,.5);overflow:hidden;transition:transform .23s cubic-bezier(.2,.75,.2,1.3),filter .23s ease}
@@ -784,7 +784,7 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .glass-notes-nav-label{color:#ffb700}
 .glass-jobs-nav-label{color:#3ee6f1}
 .glass-links-nav-label{color:#a16bff}
-.glass-notes-nav-item .top-nav-indicator,.glass-jobs-nav-item .top-nav-indicator,.glass-links-nav-item .top-nav-indicator{flex-direction:column;gap:2px}
+.glass-notes-nav-item .top-nav-indicator,.glass-jobs-nav-item .top-nav-indicator,.glass-links-nav-item .top-nav-indicator{flex-direction:column;gap:6px}
 .glass-notes-nav-item .glass-notes-nav-label,.glass-jobs-nav-item .glass-jobs-nav-label,.glass-links-nav-item .glass-links-nav-label{order:2}
 .glass-notes-nav-item .top-nav-glass-notes-icon,.glass-jobs-nav-item .top-nav-glass-jobs-icon,.glass-links-nav-item .top-nav-glass-links-icon{order:1}
 .top-nav-glass-notes-icon,.top-nav-glass-jobs-icon,.top-nav-glass-links-icon{position:relative;align-self:center;display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;margin-top:6px;border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 3px 6px -4px rgba(80,86,91,.5);transition:transform .23s cubic-bezier(.2,.75,.2,1.3),filter .23s ease}
@@ -799,7 +799,7 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .glass-jobs-nav-item.current .top-nav-glass-jobs-icon{box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 0 0 2px var(--color-surface),0 0 0 3px #3ee6f1,0 4px 8px -3px rgba(29,210,237,.5)}
 .glass-links-nav-item.current .top-nav-glass-links-icon{box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 0 0 2px var(--color-surface),0 0 0 3px #a16bff,0 4px 8px -3px rgba(131,99,232,.5)}
 .top-nav button.current .top-nav-indicator{position:relative;z-index:1;gap:6px;transform:none;transition:none}
-.top-nav button.current.glass-focus-nav-item .top-nav-indicator,.top-nav button.current.glass-rules-nav-item .top-nav-indicator,.top-nav button.current.glass-notes-nav-item .top-nav-indicator,.top-nav button.current.glass-jobs-nav-item .top-nav-indicator,.top-nav button.current.glass-links-nav-item .top-nav-indicator{gap:2px}
+.top-nav button.current.glass-focus-nav-item .top-nav-indicator,.top-nav button.current.glass-rules-nav-item .top-nav-indicator,.top-nav button.current.glass-notes-nav-item .top-nav-indicator,.top-nav button.current.glass-jobs-nav-item .top-nav-indicator,.top-nav button.current.glass-links-nav-item .top-nav-indicator{gap:6px}
 .top-nav .glass-focus-nav-item .top-nav-indicator,.top-nav .glass-rules-nav-item .top-nav-indicator,.top-nav .glass-notes-nav-item .top-nav-indicator,.top-nav .glass-jobs-nav-item .top-nav-indicator,.top-nav .glass-links-nav-item .top-nav-indicator{transform:translateY(3px)}
 .top-nav-label{display:inline-block;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .22s ease,opacity .16s ease}
 .top-nav button.current .top-nav-label{position:static;max-width:56px;overflow:visible;opacity:1;transform:none;z-index:2}

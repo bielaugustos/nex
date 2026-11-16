@@ -29,6 +29,11 @@ const defaultGoals = [
   { name: 'Fundação', color: '#f97316' },
 ];
 const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
+const modeColors = {
+  'Foco profundo': '#f97316',
+  Leve: '#22c55e',
+  Estudo: '#3b82f6',
+};
 
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 const cyclePresetKeys = ['classic', 'extended', 'regular'];
@@ -171,7 +176,10 @@ export default function Focus({
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
   const allGoals = [...defaultGoals, ...customGoals];
   const durations = { ...modeDurations, ...Object.fromEntries(customModes.map((item) => [item.name, item.duration])) };
-  const colors = Object.fromEntries(customModes.map((item) => [item.name, item.color]));
+  const colors = {
+    ...modeColors,
+    ...Object.fromEntries(customModes.map((item) => [item.name, item.color])),
+  };
   const icons = Object.fromEntries(customModes.map((item) => [item.name, item.icon]));
   const sessionSelection = focusTimer.selection;
   const activeMode = sessionSelection?.focusName || mode;
@@ -780,7 +788,7 @@ export default function Focus({
       >
       {(isSessionActive || cycle.enabled) && (
       <section className={`focus-action-widget${isSessionActive ? ' is-immersive' : ''}${cycle.enabled ? ' has-cycle' : ''}`} aria-label="Controles do foco e histórico">
-        {isSessionActive && !isBreak && (
+        {isSessionActive && !isBreak && !cycle.enabled && (
           <p className="focus-current-summary" aria-label="Foco e atividade atuais">
             <span>foco atual</span>
             <i aria-hidden="true">•</i>
@@ -798,17 +806,21 @@ export default function Focus({
           />
         )}
         {cycle.enabled && !isBreak && (
-          <p className="cycle-current-summary" aria-label="Ciclo atual">
-            ciclo atual {routine.name || routine.label || 'ciclo'} •{' '}
-            {cycle.cycleStartFocusName || activeMode} • {cycle.cycleStartCategory || activeGoal}
-          </p>
-        )}
-        {cycle.enabled && !isBreak && (
           <CycleStepper
             value={routine.focusCount}
             completed={cycle.completedFocus || 0}
             dots={routine.focusCount}
             nextBreakMinutes={plannedBreakMinutes(cycle)}
+            context={{
+              focus: cycle.cycleStartFocusName || activeMode,
+              category: cycle.cycleStartCategory || activeGoal,
+              routine: routine.name || routine.label || 'pomodoro',
+            }}
+            completedBreaks={cycleHistory.filter((event) => (
+              event.routineId === cycle.preset
+              && event.type === 'break'
+              && event.status === 'completed'
+            )).length}
             disabled={isSessionActive || cycle.pendingBreak}
           />
         )}
@@ -1051,6 +1063,16 @@ export default function Focus({
               completed={cycle.completedFocus || 0}
               dots={routine.focusCount}
               nextBreakMinutes={plannedBreakMinutes(cycle)}
+              context={{
+                focus: cycle.cycleStartFocusName || activeMode,
+                category: cycle.cycleStartCategory || activeGoal,
+                routine: routine.name || routine.label || 'pomodoro',
+              }}
+              completedBreaks={cycleHistory.filter((event) => (
+                event.routineId === cycle.preset
+                && event.type === 'break'
+                && event.status === 'completed'
+              )).length}
               disabled={isSessionActive || cycle.pendingBreak}
             />
           </div>
@@ -1121,11 +1143,10 @@ export default function Focus({
       <Modal
         open={modal === 'finish'}
         title="Registrar sessão"
-        onClose={discard}
+        onClose={() => setModal('')}
         variant="drawer"
-        closeIcon={onboardingActive && welcomeSelection ? 'caret' : 'arrow-down'}
+        closeIcon="arrow-down"
         className="finish-session-drawer"
-        onboardingClose={onboardingActive && welcomeSelection}
       >
         <PendingRulePrompt
           pendingRules={pendingRules}

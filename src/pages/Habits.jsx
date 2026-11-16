@@ -14,6 +14,7 @@ import FocusCycleContent from '../components/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../components/ExplorationGuide.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
+import TextLoop from '../components/TextLoop.jsx';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 import { normalizeNamedRoutine } from '../lib/focusCycle.js';
@@ -220,6 +221,32 @@ export default function Habits({
 
   return (
     <div className="rules-page">
+      <div className="rules-text-loop" aria-hidden="true">
+        <TextLoop
+          text="regras"
+          shape="wave"
+          speed={35}
+          direction="forward"
+          separator="꩜"
+          curviness={24}
+          tilt={0}
+          fontSize={12}
+          fontWeight={800}
+          letterSpacing={0}
+          uppercase={false}
+          ribbon
+          ribbonColor="#22C55E"
+          ribbonWidth={60}
+          edgeFade={0}
+          cross
+          crossAngle={16}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
+          pauseOnHover={false}
+          crossColor="#bbf7d0"
+        />
+      </div>
       <h2 className="focus-home-section-title">atalhos</h2>
       <FocusShortcuts
         cycle={cycle}

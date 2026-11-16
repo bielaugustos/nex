@@ -231,7 +231,7 @@
 .goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions{display:flex;grid-column:auto;grid-row:auto;justify-self:start;align-self:center;flex:0 0 28px;margin:0;padding:0}
 .goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions button{width:28px;min-width:28px;height:28px;padding:0;border:0;border-radius:4px;background:#EF4444;color:#fff}
 .goal-settings-modal:not(.dialog-drawer) .focus-settings-colors .focus-settings-actions button:hover{background:#dc2626;color:#fff}
-.dialog-drawer .focus-settings-save{display:flex;width:max-content;min-width:0;margin:4px 0 0 auto;padding:7px 14px}
+.dialog-drawer .focus-settings-save{display:flex;align-items:center;justify-content:center;width:max-content;min-width:0;margin:4px 0 0 auto;padding:7px 14px;line-height:1}
 .dialog-drawer .session-actions{justify-content:flex-start}
 .dialog-drawer .session-actions .secondary{margin-left:0}
 .dialog-drawer .session-actions .nexo-welcome-neobrutalist-button{margin-left:auto}
@@ -365,14 +365,15 @@
 .cycle-controls:not(.is-collapsed) .cycle-controls-content{overflow:visible}
 .cycle-mode-section{display:grid;gap:18px;margin-top:12px}
 .cycle-mode-heading{display:grid;gap:6px;padding:0;color:var(--color-text-secondary);white-space:normal}
-.cycle-mode-heading-title{display:flex;align-items:center;gap:8px}
+.cycle-mode-heading-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.cycle-mode-heading-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .cycle-new-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:6px 10px;border:3px solid #121212;border-radius:8px;background:linear-gradient(135deg,#ff9b61,#ff7015);color:#121212;box-shadow:-4px 4px 0 #121212;font-size:10px;font-weight:400;letter-spacing:.1px;line-height:1;overflow:hidden;animation:cycle-new-button-pulse 2.8s ease-in-out infinite}
 .cycle-new-button::before{content:'';position:absolute;top:3px;left:12px;right:12px;height:9px;border-radius:5px;background:rgba(255,255,255,.2);pointer-events:none}
 .cycle-new-button>*{position:relative;z-index:1}
 .cycle-new-button:hover:not(:disabled),.cycle-new-button:focus-visible{background:linear-gradient(135deg,#ffb078,#ff8a45);color:#121212;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}
 .cycle-new-button:active:not(:disabled){transform:translate(-4px,4px);box-shadow:none}
 .cycle-new-button:disabled{animation:none}
-@keyframes cycle-new-button-pulse{0%,100%{box-shadow:-4px 4px 0 #121212}50%{box-shadow:-4px 4px 0 #121212,0 0 0 5px rgba(255,112,21,.12)}}
+@keyframes cycle-new-button-pulse{0%,100%{box-shadow:-4px 4px 0 #121212}50%{box-shadow:-4px 4px 0 #121212,0 0 0 5px rgba(34,197,94,.18)}}
 @media(prefers-reduced-motion:reduce){.cycle-new-button{animation:none;transition:none}}
 .cycle-mode-heading strong{font-size:12px;font-weight:700;letter-spacing:0}
 .cycle-mode-heading span{font-size:10px}
@@ -461,7 +462,7 @@
 .cycle-routine-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cycle-routine-card-heading strong{min-width:0;overflow:hidden;color:var(--color-text);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .cycle-routine-card-heading span{flex-shrink:0;color:var(--color-accent);font-size:9px;font-weight:800;text-transform:uppercase}
-.cycle-routine-card-heading .cycle-routine-in-use{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--color-accent) 18%,transparent)}
+.cycle-routine-card-heading .cycle-routine-in-use{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
 .cycle-routine-card p{margin:0;color:var(--color-text-secondary);font-size:9px;line-height:1.45}
 .cycle-routine-card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .cycle-routine-card-actions .secondary{min-height:30px;margin:0;padding:6px 3px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text-secondary);font-size:9px;align-items:center;justify-content:center;text-align:center}
@@ -491,9 +492,9 @@
 .cycle-next-break strong{color:var(--color-accent)}
 .cycle-reset-button{margin:0;padding:8px;border:1px solid var(--color-border);border-radius:10px;color:var(--color-text-secondary);font-size:10px}
 .cycle-reset-button:hover{border-color:var(--color-accent);color:var(--color-text)}
-.cycle-break-start{width:280px;max-width:100%;height:38px;min-height:38px;margin:16px 0 0;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;font-size:12px;text-align:left;box-shadow:-2px 2px 0 #1e1e1e;position:relative;overflow:hidden}
+.cycle-break-start{width:280px;max-width:100%;height:38px;min-height:38px;margin:16px 0 0;padding:6px 12px;border:2px solid #60a5fa;border-radius:10px;background:#3b82f6;color:#121212;font-size:12px;text-align:left;box-shadow:-2px 2px 0 #1e1e1e;position:relative;overflow:hidden}
 .cycle-break-start::before{width:calc(100% - 24px)}
-.cycle-break-start:hover{background:#FF701F;transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
+.cycle-break-start:hover{background:#3b82f6;transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
 .cycle-break-start:active{transform:translate(-2px,2px);box-shadow:0 0 0 #1e1e1e}
 .cycle-reset-cycle-button{width:240px;margin-top:32px;background:#EF4444;border-color:#F87171}
 .cycle-reset-cycle-button:hover{background:#EF4444}
@@ -519,7 +520,7 @@
 .cycle-routine-card-heading strong{font-size:12px;font-weight:500;line-height:24px;color:#8a8a8e}
 .cycle-routine-card p{font-size:10px;font-weight:400;line-height:24px;color:#8a8a8e}
 .cycle-routine-card.is-selected .cycle-routine-card-heading strong{color:#fff}
-.cycle-routine-card-heading .cycle-routine-in-use{width:50px!important;height:6px!important;flex:0 0 50px!important;border-radius:999px!important;background:linear-gradient(90deg,#ff7015 0 60%,#ffb078 60%)!important;box-shadow:none!important}
+.cycle-routine-card-heading .cycle-routine-in-use{width:50px!important;height:6px!important;flex:0 0 50px!important;border-radius:999px!important;background:linear-gradient(90deg,#22C55E 0 60%,#86efac 60%)!important;box-shadow:none!important}
 .cycle-routine-card-actions{position:static;grid-column:2;grid-row:1;align-self:center;right:auto!important;top:auto;transform:none;align-items:center;gap:12px;margin:0}
 .cycle-routine-card.is-selected.has-actions .cycle-routine-card-heading{grid-column:1}
 .cycle-routine-card.is-selected.has-actions{grid-template-columns:minmax(0,1fr) auto}
@@ -591,6 +592,25 @@
 .nexo-storage-warning{padding:12px 16px;background:#fff1e6;color:#602700;border:2px solid #d97706;font-size:.875rem;line-height:1.5}
 
 @media(min-width:600px){.shell{box-shadow:none}}
+
+/* Ciclos: leitura rápida do contexto, progresso e resumo. */
+.cycle-stepper-preview{gap:14px}
+.cycle-stepper-context{display:flex;align-items:center;gap:7px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.cycle-stepper-context::-webkit-scrollbar{display:none}
+.cycle-context-chip{display:inline-flex;align-items:center;gap:6px;min-width:0;height:24px;padding:0 8px;border:0;border-radius:7px;background:var(--cycle-chip-color);color:#121212;font-size:8px;font-weight:400;line-height:1;white-space:nowrap}
+.cycle-context-chip i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#121212;box-shadow:none}
+.cycle-stepper-progress{display:block}
+.cycle-stepper-heading{display:grid;justify-items:stretch;gap:8px}
+.cycle-stepper-heading>div{display:grid;gap:5px;min-width:0}
+.cycle-stepper-progress strong{font-size:24px;line-height:1;font-weight:800;letter-spacing:-.4px}
+.cycle-stepper-progress small{margin:0;color:var(--color-text-secondary);font-size:10px;font-weight:700;letter-spacing:.1px}
+.cycle-next-break-pill{justify-self:center;height:24px;padding:0 8px;border:0;border-radius:7px;background:#3b82f6;color:#121212;display:inline-flex;align-items:center;font-size:8px;font-weight:400;line-height:1;white-space:nowrap}
+.focus-action-widget:not(.is-immersive) .cycle-next-break-pill{justify-self:start}
+.cycle-stepper-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--color-border);border-radius:12px;overflow:hidden}
+.cycle-stepper-stats>div{display:grid;gap:3px;padding:9px 6px;text-align:center}
+.cycle-stepper-stats>div+div{border-left:1px solid var(--color-border)}
+.cycle-stepper-stats strong{color:var(--color-text);font-size:19px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cycle-stepper-stats span{color:var(--color-text-secondary);font-size:9px;font-weight:700;letter-spacing:.2px;text-transform:lowercase}
 
 /* Etapa 13 — Planejamento local */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

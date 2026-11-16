@@ -12,6 +12,7 @@
 .flashcard-toggle-card>span{font-size:11px;line-height:1}
 .rules-toggle-card{margin:0 auto 20px}
 .rules-toggle-cards{display:grid;grid-template-columns:repeat(2,minmax(0,120px));align-items:stretch;justify-content:center;gap:8px;margin:0 auto 20px}
+.rules-text-loop{width:100vw;margin:0 calc(50% - 50vw) -8px;overflow:hidden}
 .rules-toggle-cards .rules-toggle-card{margin:0}
 .rules-toggle-cards .focus-feature-card:first-child,
 .rules-toggle-cards .focus-feature-card:last-child,

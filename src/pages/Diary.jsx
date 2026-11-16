@@ -24,6 +24,7 @@ import { cycleHistorySummary } from '../lib/cycleHistory.js';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
 import InsightCard from '../components/InsightCard.jsx';
 import { addLink, trashLinks } from '../models/link.js';
+import TextLoop from '../components/TextLoop.jsx';
 
 const defaultCategoryColors = {
   Fundação: '#f97316',
@@ -198,6 +199,31 @@ export default function Diary({
           <p>registre momentos, acompanhe sua evolução e planeje o próximo passo.</p>
         </div>
       </header>
+      <div className="diary-text-loop" aria-hidden="true">
+        <TextLoop
+          text="notas"
+          shape="wave"
+          speed={90}
+          direction="forward"
+          separator="ᝰ"
+          curviness={22}
+          tilt={0}
+          fontSize={18}
+          fontWeight={800}
+          letterSpacing={2}
+          uppercase={false}
+          ribbon
+          ribbonColor="#ffd23f"
+          ribbonWidth={20}
+          edgeFade={0}
+          cross
+          crossAngle={12}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
+          pauseOnHover
+        />
+      </div>
       <nav className="diary-workspace-tabs" aria-label="Visualizações do Diário">
         {[
           ['registros', 'registros'],

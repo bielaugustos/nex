@@ -39,11 +39,11 @@
 .focus-home-play:hover{background:#FA7321;border-color:#FFA76E;color:#121212;transform:translate(-1.5px,1.5px);box-shadow:-1px 1px 0 #1e1e1e}
 .focus-home-play:active{transform:translate(-3px,3px) scale(.86);box-shadow:0 0 0 #1e1e1e}
 .focus-home-chips{display:flex;flex-wrap:wrap;align-items:center;gap:12px 8px;padding-block:8px}
-.focus-home-chip{position:relative;min-height:26px;padding:0 10px;border:1px solid var(--nx-line);border-radius:6px;background:var(--color-surface-alt);color:var(--color-text-secondary);font-size:8px;font-weight:400;cursor:pointer;box-shadow:-1px 1px 0 var(--nx-line);transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease;overflow:hidden}
+.focus-home-chip{position:relative;min-height:26px;padding:0 10px;border:1px solid #d6530f;border-radius:6px;background:var(--nx-orange);color:#121212;font-size:8px;font-weight:400;cursor:pointer;box-shadow:-1px 1px 0 #8f350d;transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease;overflow:hidden}
 .focus-home-chip:not(.is-new)::before{content:'';position:absolute;top:3px;left:8%;width:84%;height:25%;border-radius:5px;background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-chip:not(.is-new):hover{transform:translate(-.5px,.5px);box-shadow:-.5px .5px 0 var(--nx-line)}
 .focus-home-chip:not(.is-new):active{transform:translate(-1px,1px);box-shadow:0 0 0 var(--nx-line)}
-.focus-home-chip.is-new{border-style:dashed;background:transparent;box-shadow:none;margin-left:4px}
+.focus-home-chip.is-new{border-style:dashed;border-color:var(--nx-line);background:transparent;color:var(--color-text-secondary);box-shadow:none;margin-left:4px}
 .focus-home-banner{width:100%;min-height:44px;margin:0 0 16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--nx-line);border-radius:14px;background:var(--color-surface-card);color:inherit;text-align:left;box-shadow:-3px 3px 0 var(--nx-orange);cursor:pointer}
 .focus-home-banner-text{display:grid;gap:2px}
 .focus-home-banner-text strong{font-size:13px}

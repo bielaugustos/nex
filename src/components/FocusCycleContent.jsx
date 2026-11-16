@@ -36,28 +36,30 @@ export default function FocusCycleContent({
           <div className="cycle-mode-heading">
             <div className="cycle-mode-heading-title">
               <strong>modos de ciclos</strong>
-              {onNewRoutine && (
-                <button
-                  type="button"
-                  className="text-action cycle-new-button"
-                  disabled={disabled}
-                  onClick={onNewRoutine}
-                >
-                  <Sparkle size={13} weight="fill" aria-hidden="true" />
-                  novo ciclo
-                </button>
-              )}
-              {pages > 1 && (
-                <button
-                  type="button"
-                  className="cycle-mode-page-next-button"
-                  aria-label="Próxima página de modos de ciclos"
-                  title="Próxima página"
-                  onClick={() => setPage((current) => (current + 1) % pages)}
-                >
-                  <ArrowRight size={14} weight="bold" aria-hidden="true" />
-                </button>
-              )}
+              <div className="cycle-mode-heading-actions">
+                {onNewRoutine && (
+                  <button
+                    type="button"
+                    className="text-action cycle-new-button"
+                    disabled={disabled}
+                    onClick={onNewRoutine}
+                  >
+                    <Sparkle size={13} weight="fill" aria-hidden="true" />
+                    novo ciclo
+                  </button>
+                )}
+                {pages > 1 && (
+                  <button
+                    type="button"
+                    className="cycle-mode-page-next-button"
+                    aria-label="Próxima página de modos de ciclos"
+                    title="Próxima página"
+                    onClick={() => setPage((current) => (current + 1) % pages)}
+                  >
+                    <ArrowRight size={14} weight="bold" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
             <span>• {routine.focusMinutes}min | {routine.shortBreakMinutes}min | {routine.longBreakMinutes}min ({routine.focusCount} atividades)</span>
           </div>

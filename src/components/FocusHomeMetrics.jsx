@@ -87,13 +87,13 @@ export default function FocusHomeMetrics({ sessions = [] }) {
                 />
               </filter>
             </defs>
-            <rect x="10" y="10" width="100" height="100" rx="34" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
+            <rect x="10" y="10" width="100" height="100" rx="42" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
             <rect
               x="10"
               y="10"
               width="100"
               height="100"
-              rx="34"
+              rx="42"
               className="focus-home-ring-value"
               style={{ stroke: progressColor }}
               pathLength={RING_PATH_LENGTH}

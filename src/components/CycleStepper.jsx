@@ -27,11 +27,14 @@ export default function CycleStepper({
   dots = 7,
   label = 'progresso atual',
   nextBreakMinutes = null,
+  context = null,
+  completedBreaks = 0,
   showControls = Boolean(onChange),
   disabled = false,
 }) {
   const sequenceLength = Math.max(1, value || 0);
   const sequenceCompleted = value ? completed % value : 0;
+  const remaining = Math.max(0, sequenceLength - sequenceCompleted);
   const visibleDots = Math.max(dots, sequenceLength);
   const completedColorIndex = completed >= visibleDots
     ? Math.floor(completed / visibleDots) % cycleColors.length
@@ -41,15 +44,35 @@ export default function CycleStepper({
   return (
     <section className="cycle-stepper" aria-label="Progresso da rotina">
       <div className="cycle-stepper-preview">
-        <span id="cycles-label" className="cycle-stepper-label">{label}</span>
+        {context && (
+          <div className="cycle-stepper-context" aria-label="Contexto do ciclo">
+            {[
+              ['focus', context.focus, '#ff7015'],
+              ['category', context.category, '#22c55e'],
+              ['routine', context.routine, '#3b82f6'],
+            ].map(([kind, text, color]) => text && (
+              <span
+                className={`cycle-context-chip cycle-context-chip-${kind}`}
+                style={{ '--cycle-chip-color': color }}
+                key={kind}
+              >
+                <i aria-hidden="true" />
+                {String(text).toLocaleLowerCase('pt-BR')}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="cycle-stepper-progress">
-          <strong>{completed} {completed === 1 ? 'ciclo concluído' : 'ciclos concluídos'}</strong>
-          <small>
-            • sequência {value ? `${sequenceCompleted}/${sequenceLength}` : 'desativada'}
-            {nextBreakMinutes != null ? ` • próximo descanso ${nextBreakMinutes}min` : ''}
-          </small>
+          <div className="cycle-stepper-heading">
+            <div>
+              <strong>{sequenceCompleted} de {sequenceLength} ciclos</strong>
+            </div>
+            {nextBreakMinutes != null && (
+              <span className="cycle-next-break-pill">descanso em {nextBreakMinutes}min</span>
+            )}
+          </div>
         </div>
-        <div role="group" aria-labelledby="cycles-label" className="cycle-stepper-dots">
+        <div role="group" aria-label="Focos da sequência" className="cycle-stepper-dots">
           {Array.from({ length: visibleDots }, (_, index) => {
             const isSelected = index < value;
             const isComplete = index < sequenceCompleted;
@@ -70,6 +93,20 @@ export default function CycleStepper({
               />
             );
           })}
+        </div>
+        <div className="cycle-stepper-stats" aria-label="Resumo do ciclo">
+          <div>
+            <strong>{sequenceCompleted}</strong>
+            <span>focos</span>
+          </div>
+          <div>
+            <strong>{completedBreaks}</strong>
+            <span>pausas</span>
+          </div>
+          <div>
+            <strong>{remaining}</strong>
+            <span>restantes</span>
+          </div>
         </div>
       </div>
 
