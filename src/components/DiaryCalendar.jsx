@@ -31,14 +31,13 @@ export default function DiaryCalendar({
   });
   const [calendarView, setCalendarView] = React.useState('month');
   const [planItems, setPlanItems] = useStored('plan-items', []);
-  const [showFloatingDateNav, setShowFloatingDateNav] = React.useState(false);
-  const lastScrollY = React.useRef(0);
   const year = month.getFullYear();
   const index = month.getMonth();
   const todayKey = localDayKey(Date.now());
   const dates = monthDays(year, index);
   const offset = new Date(year, index, 1).getDay();
   const eventTypes = eventTypesByDay(sessions, entries);
+  const recordCount = (day) => timelineForDay(sessions, entries, day).length;
   const roadmapEvents = timelineForAll(sessions, entries, goalColors);
   const updatePlan = React.useCallback((id, patch) => {
     setPlanItems((previous) => (Array.isArray(previous) ? previous : []).map((item) => {
@@ -70,14 +69,6 @@ export default function DiaryCalendar({
     const date = new Date(`${value}T12:00:00`);
     setMonth(new Date(date.getFullYear(), date.getMonth(), 1));
   };
-  const floatingMonthLabel = new Intl.DateTimeFormat('pt-BR', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(`${selected}T12:00:00`));
-  const floatingDayLabel = new Intl.DateTimeFormat('pt-BR', {
-    weekday: 'short',
-    day: 'numeric',
-  }).format(new Date(`${selected}T12:00:00`));
   const selectedDate = new Date(`${selected}T12:00:00`);
   const weekStart = new Date(selectedDate);
   weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
@@ -93,33 +84,6 @@ export default function DiaryCalendar({
   const changeCalendarView = (view) => {
     setCalendarView(view);
     onCalendarViewChange?.(view);
-  };
-
-  React.useEffect(() => {
-    lastScrollY.current = window.scrollY;
-    const updateFloatingDateNav = () => {
-      const calendar = sectionRef?.current;
-      if (!calendar) return;
-      const calendarTop = calendar.getBoundingClientRect().top;
-      const currentScrollY = window.scrollY;
-      const scrollingDown = currentScrollY > lastScrollY.current;
-      if (scrollingDown && calendarTop <= 70) setShowFloatingDateNav(true);
-      if (!scrollingDown && calendarTop > 70) setShowFloatingDateNav(false);
-      lastScrollY.current = currentScrollY;
-    };
-    const handleResize = () => {
-      if (sectionRef?.current?.getBoundingClientRect().top > 70) setShowFloatingDateNav(false);
-    };
-    window.addEventListener('scroll', updateFloatingDateNav, { passive: true });
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('scroll', updateFloatingDateNav);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [sectionRef]);
-
-  const returnToCalendar = () => {
-    sectionRef?.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const changeYear = (amount) => {
@@ -200,17 +164,6 @@ export default function DiaryCalendar({
           </div>
         ) : <DateStepper value={selected} onChange={changeDate} />}
       </div>
-      {showFloatingDateNav && (
-        <button
-          type="button"
-          className="diary-calendar-floating-date-nav"
-          onClick={returnToCalendar}
-          aria-label="Navegar para o calendário"
-        >
-          <span>{floatingMonthLabel}</span>
-          <small>{floatingDayLabel}</small>
-        </button>
-      )}
       <div className="diary-calendar-view-toggle" role="group" aria-label="Visualização do calendário">
         {[
           ['list', 'lista'],
@@ -299,7 +252,7 @@ export default function DiaryCalendar({
           <button
             key={day}
             type="button"
-            className={`diary-calendar-day${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${eventTypes.has(day) ? ' has-activity' : ''}`}
+            className={`diary-calendar-day${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${eventTypes.has(day) ? ' has-activity' : ''}${recordCount(day) > 0 ? ` is-level-${Math.min(4, recordCount(day))}` : ''}`}
             aria-pressed={selected === day}
             aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', {
               day: 'numeric',

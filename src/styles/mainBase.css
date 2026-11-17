@@ -116,7 +116,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .rules-module-content .rule-entry-actions{position:static;margin:0;display:flex;flex-direction:row;align-items:center;gap:6px}
 .rules-module-content .rule-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
 .rule-detail-line{display:flex;align-items:center;gap:11px;margin-top:8px;padding:0;color:var(--color-text);font-size:9px;line-height:1.25}
-.rule-detail-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px}
+.rule-detail-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:5px}
 .rule-detail-icon-trigger,.rule-detail-icon-action{background:#fff;color:#121212}
 .rule-detail-copy{display:grid;min-width:0;gap:3px}
 .rule-detail-line small{margin:0;color:#a6a6ab;font-size:8px;line-height:1.1;text-transform:lowercase}

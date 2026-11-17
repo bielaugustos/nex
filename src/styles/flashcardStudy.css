@@ -240,5 +240,66 @@
 .fc-tile{display:grid;gap:2px;width:100%;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
 .fc-items{display:flex;gap:8px}
 .fc-items button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--color-border-strong);background:var(--color-surface);color:var(--color-text);font-weight:800;cursor:pointer}
+.fc-score-toggle{display:flex;align-items:center;gap:10px;width:100%;padding:10px 0;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer;font-family:inherit}
+.fc-score-toggle-pts{font-size:15px;font-weight:800;color:var(--fc-fg,#e5e5e5)}
+.fc-score-toggle-streak{font-size:13px;color:var(--fc-muted,#a1a1a6)}
+.fc-score-toggle-caret{margin-left:auto;font-size:11px;color:var(--fc-muted,#a1a1a6)}
 .fc-chart{display:flex;align-items:flex-end;gap:3px;height:120px;padding:8px;border:2px solid var(--color-border-strong);border-radius:12px}
 .fc-chart span{flex:1;background:var(--color-accent);border-radius:3px 3px 0 0;min-width:2px}
+
+/* flashcards home polish */
+.flashcard-study{width:min(100%,620px);gap:16px;margin:32px auto 0}
+.flashcard-study-heading{align-items:center;gap:18px}
+.flashcard-study-kicker{font-size:11px;letter-spacing:.16em;color:#ff9b61}
+.flashcard-study-heading h2{margin-top:7px;font-size:30px;letter-spacing:-.04em}
+.flashcard-study-heading-actions{gap:14px}
+.flashcard-study-level{font-size:13px;color:#a7a7ad}
+.fc-icon{width:44px;height:44px;border:1px solid #4a4a4f;border-radius:16px;background:#19191c;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.fc-icon:hover{border-color:#ff8a45;background:#232326;transform:translateY(-1px)}
+.flashcard-study-progress{height:8px;border-radius:999px;background:#1b1b20}
+.flashcard-study-progress span{background:linear-gradient(90deg,#ff6d22,#ff934f)}
+.fc-settings{border:1px solid #36363c;border-radius:18px;background:#17171a}
+.fc-study-now{gap:15px;min-height:110px;padding:18px 22px;border:1px solid #ffad7b;border-radius:22px;background:linear-gradient(135deg,#ff762b,#e85a16);box-shadow:0 12px 26px rgba(255,111,34,.16);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.fc-study-now:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 16px 30px rgba(255,111,34,.23);transform:translateY(-2px)}
+.fc-study-now span{gap:4px}
+.fc-study-now strong{font-size:20px;letter-spacing:-.02em}
+.fc-study-now small{font-size:14px;opacity:.72}
+.fc-week{padding:0 8px 14px;border-bottom:1px solid #202024}
+.fc-week span{gap:5px;font-weight:600}
+.fc-week span b{font-size:11px;font-weight:400}
+.fc-score-toggle{padding:14px 0;border-top:0;border-bottom:1px solid #202024}
+.fc-score-toggle-pts{font-size:17px;letter-spacing:-.02em}
+.fc-score-toggle-streak{font-size:14px}
+.flashcard-study-score{padding:18px;border:1px solid #36363c;border-radius:18px;background:linear-gradient(135deg,#242426,#19191c)}
+.flashcard-study-score strong{font-size:42px}
+.flashcard-study-metrics article{border:1px solid #303036;background:#19191c}
+.fc-items button{border:1px solid #36363c;background:#19191c;transition:border-color .18s ease,background .18s ease}
+.fc-items button:hover{border-color:#ff8a45;background:#232326}
+.fc-secondary{border:1px solid #36363c}
+.flashcard-study-deck-header{margin-top:4px}
+.flashcard-study-deck-header>span{font-size:13px;letter-spacing:.16em}
+.fc-segment{border:1px solid #4a4a4f;border-radius:13px}
+.fc-segment button{padding:8px 13px}
+.fc-decks{gap:14px}
+.fc-deck{min-height:164px;padding:27px 18px 17px;border:1px solid #4a4a4f;border-radius:22px;background:#19191c;box-shadow:0 8px 18px rgba(0,0,0,.18);transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.fc-deck:hover{border-color:#6a6a70;background:#202023;box-shadow:0 12px 24px rgba(0,0,0,.24);transform:translateY(-2px)}
+.fc-deck::before{top:-1px;left:18px;height:7px;border-radius:0 0 8px 8px}
+.fc-deck strong{font-size:18px;letter-spacing:-.02em}
+.fc-deck small{font-size:13px}
+.fc-deck-new{min-height:164px;border-style:dashed;background:#17171a;box-shadow:none}
+.fc-deck-new:hover{border-color:#ff8a45;background:#1d1d20;box-shadow:none}
+.fc-bar{height:5px;background:#303035}
+.fc-bar span{background:linear-gradient(90deg,var(--fc-accent,var(--color-accent)),#ff9b61)}
+.flashcard-study-new-card{min-height:52px;border:1px solid #ffad7b;border-radius:18px;background:linear-gradient(135deg,#ff762b,#e85a16);box-shadow:0 10px 24px rgba(255,111,34,.16);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.flashcard-study-new-card:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 14px 28px rgba(255,111,34,.23);transform:translateY(-2px)}
+
+@media (max-width:540px){
+  .flashcard-study{margin-top:24px;padding:0 2px}
+  .flashcard-study-heading h2{font-size:26px}
+  .flashcard-study-level{font-size:11px}
+  .flashcard-study-heading-actions{gap:9px}
+  .fc-icon{width:40px;height:40px;border-radius:14px}
+  .fc-study-now{min-height:96px;padding:16px 18px}
+  .fc-study-now strong{font-size:18px}
+  .fc-deck,.fc-deck-new{min-height:148px}
+}

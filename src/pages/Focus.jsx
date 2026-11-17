@@ -110,6 +110,7 @@ export default function Focus({
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
   const [planItems] = useStored('plan-items', []);
   const [selectedPlanIds, setSelectedPlanIds] = useState([]);
+  const [askCompleteId, setAskCompleteId] = useState(null);
   const [pendingPlanStart, setPendingPlanStart] = useState(null);
   const isBreak = cycle.phase === 'break';
   const completionHandled = useRef(false);
@@ -762,6 +763,8 @@ export default function Focus({
         onOrganizationViewChange={onOrganizationViewChange}
         selectedPlanIds={selectedPlanIds}
         setSelectedPlanIds={setSelectedPlanIds}
+        askCompleteId={askCompleteId}
+        onResolveAsk={() => setAskCompleteId(null)}
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {
@@ -1178,9 +1181,10 @@ export default function Focus({
         />
       </Modal>
       <NewFocusModal
+        key={newFocusPresentation}
         open={modal === 'new-focus'}
         onClose={() => setModal('')}
-        presentation="modal"
+        presentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
         name={newFocusName}
         duration={newFocusDuration}
         color={newFocusColor}
@@ -1197,7 +1201,7 @@ export default function Focus({
           setFocusSettingsSaved(false);
           setModal('');
         }}
-        variant="default"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="focus-settings-modal"
       >

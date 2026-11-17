@@ -145,7 +145,7 @@ export default function TaskEditorDrawer({
               required
             />
           </label>
-          <div className="nexo-task-editor-row">
+          <div className="nexo-task-editor-row nexo-task-date-row">
             <label className="nexo-task-duration">
               Duração
               <DurationStepper
@@ -171,7 +171,7 @@ export default function TaskEditorDrawer({
               ))}
             </fieldset>
           </div>
-          <div className="nexo-task-editor-row">
+          <div className="nexo-task-editor-row nexo-task-schedule-row">
             <label className={`nexo-task-date-field${editorValues.undated ? ' is-undated' : ''}`}>
               <span>Data</span>
               <input

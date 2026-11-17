@@ -13,6 +13,9 @@ export default function DurationStepper({
   const duration = Number.isFinite(parsedValue)
     ? Math.min(max, Math.max(min, Math.round(parsedValue)))
     : min;
+  const digitCount = Math.min(3, Math.max(1, String(value ?? '').replace(/\D/g, '').length));
+  const valueWidth = 76 + digitCount * 10;
+  const inputWidth = Math.max(40, digitCount * 14 + 12);
 
   const updateDuration = (amount) => {
     onChange(Math.min(max, Math.max(min, duration + amount)));
@@ -20,12 +23,13 @@ export default function DurationStepper({
 
   return (
     <div className="duration-stepper">
-      <div className="duration-stepper-value">
+      <div className="duration-stepper-value" style={{ width: `${valueWidth}px` }}>
         <input
           type="number"
           min={min}
           max={max}
           value={value}
+          style={{ width: `${inputWidth}px`, minWidth: `${inputWidth}px`, flexBasis: `${inputWidth}px` }}
           onChange={(event) => onChange(event.target.value)}
           aria-label={ariaLabel}
         />

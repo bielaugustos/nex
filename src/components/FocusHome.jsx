@@ -49,6 +49,8 @@ export default function FocusHome({
   onOrganizationViewChange,
   selectedPlanIds = [],
   setSelectedPlanIds,
+  askCompleteId = null,
+  onResolveAsk,
   children,
 }) {
   const [profile] = useStored('professional-profile', {});
@@ -126,6 +128,8 @@ export default function FocusHome({
           sessions={sessions}
           selectedIds={selectedPlanIds}
           setSelectedIds={setSelectedPlanIds}
+          askCompleteId={askCompleteId}
+          onResolveAsk={onResolveAsk}
           onDateChange={setPlanningDate}
           period={isWeekView ? 'semana' : 'dia'}
           view={currentOrganizationView}
@@ -142,7 +146,15 @@ export default function FocusHome({
           <SessionHistorySummary sessions={sessions} goals={goals} />
         </div>
       )}
-      {!active && <FocusHomeMetrics sessions={sessions} planItems={planItems} />}
+      {!active && (
+        <FocusHomeMetrics
+          sessions={sessions}
+          planItems={planItems}
+          setPlanItems={setPlanItems}
+          selectedPlanIds={selectedPlanIds}
+          setSelectedPlanIds={setSelectedPlanIds}
+        />
+      )}
       {!active && (
         <FocusOrganization
           onOpen={openOrganization}

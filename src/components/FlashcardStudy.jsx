@@ -55,6 +55,7 @@ export default function FlashcardStudy({
   const [detail, setDetail] = React.useState(null);
   const [range, setRange] = React.useState(7);
   const [resetting, setResetting] = React.useState(null);
+  const [showScore, setShowScore] = React.useState(false);
 
   const score = normalizeScore(storedScore);
   const setScore = (next) => setStoredScore(typeof next === 'function' ? next(score) : next);
@@ -442,31 +443,17 @@ export default function FlashcardStudy({
       <div className="flashcard-study-heading">
         <div>
           <span className="flashcard-study-kicker">flashcards</span>
-          <h2>seu placar</h2>
+          <h2>revisão do dia</h2>
         </div>
         <div className="flashcard-study-heading-actions">
           <span className="flashcard-study-level">{`nível ${level} · ${levelTitle(level)}`}</span>
           <button type="button" className="fc-icon" aria-label="Configurações de flashcards" aria-pressed={settings} onClick={() => setSettings((value) => !value)}>
             <GearSix size={16} aria-hidden="true" />
           </button>
-          <button type="button" className="flashcard-study-reset" onClick={() => setResetting('')} disabled={disabled}>
-            <ArrowClockwise size={13} /> zerar
-          </button>
         </div>
       </div>
-      <article className="flashcard-study-score">
-        <div><strong>{score.points}</strong><span>pontos</span></div>
-        <span>{100 - (score.points % 100)} pts para o nível {level + 1}</span>
-        <div className="flashcard-study-progress"><span style={{ width: `${score.points % 100}%` }} /></div>
-      </article>
-      <div className="flashcard-study-metrics">
-        {tiles.map(([label, value, done]) => (
-          <article key={label} className={done ? 'is-done' : ''}>
-            <button type="button" className="fc-tile" aria-label={`${label}: ${value}. Ver detalhes`} onClick={() => setDetail(label)}>
-              <span>{label}</span><strong>{value}</strong>
-            </button>
-          </article>
-        ))}
+      <div className="flashcard-study-progress" aria-hidden="true">
+        <span style={{ width: `${score.points % 100}%` }} />
       </div>
       {settings && (
         <div className="fc-settings">
@@ -491,23 +478,54 @@ export default function FlashcardStudy({
           <span key={day.key} className={day.done ? 'is-done' : ''}>{day.label}<b aria-hidden="true">{day.done ? '●' : day.future ? '·' : '○'}</b></span>
         ))}
       </div>
-      <div className="fc-items" role="group" aria-label="Itens">
-        <button type="button" onClick={() => setDetail('dicas')}>{`💡 ${hintsLeft(score, today)}`}</button>
-        <button type="button" onClick={() => setDetail('escudos')}>{`🛡 ${score.shields}`}</button>
-        <button type="button" onClick={() => setDetail('congelar')}>{`❄ ${freezeAvailable(score, today) ? 1 : 0}`}</button>
-      </div>
-      <button type="button" className="fc-secondary" aria-expanded={showTrophies} onClick={() => setShowTrophies((value) => !value)}>
-        {`🏆 conquistas ${trophies.filter((item) => item.done).length}/${trophies.length}`}
+      <button
+        type="button"
+        className="fc-score-toggle"
+        onClick={() => setShowScore((value) => !value)}
+        aria-expanded={showScore}
+        aria-label={showScore ? 'Ocultar placar detalhado' : 'Ver placar detalhado'}
+      >
+        <span className="fc-score-toggle-pts">{`${score.points} pts`}</span>
+        <span className="fc-score-toggle-streak">{`🔥 ${score.streak} dias`}</span>
+        <span className="fc-score-toggle-caret" aria-hidden="true">{showScore ? '▲' : '▼'}</span>
       </button>
-      {showTrophies && (
-        <ul className="fc-trophies" aria-label="Conquistas">
-          {trophies.map((item) => (
-            <li key={item.id} className={item.done ? 'is-done' : ''}>
-              <strong>{item.label}</strong>
-              <small>{`${item.condition} · +${item.reward}`}</small>
-            </li>
-          ))}
-        </ul>
+      {showScore && (
+        <>
+          <article className="flashcard-study-score">
+            <div><strong>{score.points}</strong><span>pontos</span></div>
+            <span>{100 - (score.points % 100)} pts para o nível {level + 1}</span>
+          </article>
+          <div className="flashcard-study-metrics">
+            {tiles.map(([label, value, done]) => (
+              <article key={label} className={done ? 'is-done' : ''}>
+                <button type="button" className="fc-tile" aria-label={`${label}: ${value}. Ver detalhes`} onClick={() => setDetail(label)}>
+                  <span>{label}</span><strong>{value}</strong>
+                </button>
+              </article>
+            ))}
+          </div>
+          <div className="fc-items" role="group" aria-label="Itens">
+            <button type="button" onClick={() => setDetail('dicas')}>{`💡 ${hintsLeft(score, today)}`}</button>
+            <button type="button" onClick={() => setDetail('escudos')}>{`🛡 ${score.shields}`}</button>
+            <button type="button" onClick={() => setDetail('congelar')}>{`❄ ${freezeAvailable(score, today) ? 1 : 0}`}</button>
+          </div>
+          <button type="button" className="fc-secondary" aria-expanded={showTrophies} onClick={() => setShowTrophies((value) => !value)}>
+            {`🏆 conquistas ${trophies.filter((item) => item.done).length}/${trophies.length}`}
+          </button>
+          {showTrophies && (
+            <ul className="fc-trophies" aria-label="Conquistas">
+              {trophies.map((item) => (
+                <li key={item.id} className={item.done ? 'is-done' : ''}>
+                  <strong>{item.label}</strong>
+                  <small>{`${item.condition} · +${item.reward}`}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          <button type="button" className="fc-secondary flashcard-study-reset" onClick={() => setResetting('')} disabled={disabled}>
+            <ArrowClockwise size={13} aria-hidden="true" /> zerar placar
+          </button>
+        </>
       )}
       {status}
 

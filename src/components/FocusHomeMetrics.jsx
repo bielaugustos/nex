@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Flame } from '@phosphor-icons/react';
+import {
+  DotsSixVertical, Flame, Target, Trash,
+} from '@phosphor-icons/react';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
 import { currentStreak, dailyBars, dailyBarActivity, hoursToday } from '../lib/analytics.js';
@@ -11,22 +13,17 @@ import {
   goalProgress,
   normalizeDailyGoalMinutes,
 } from '../lib/focusHome.js';
-import { localDate } from '../models/plan.js';
+import { localDate, weekDates } from '../models/plan.js';
 
-const RING_PATH_LENGTH = 100;
-const GOAL_PROGRESS_COLORS = [
-  'var(--color-danger)',
-  '#f97316',
-  '#eab308',
-  '#22c55e',
-  '#06b6d4',
-  '#3b82f6',
-  '#8b5cf6',
-  '#ec4899',
-];
 const WEEK_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const GOAL_STEP = 5;
 const GOAL_PRESETS = [5, 10, 15, 25, 30, 45];
+const TASK_GROUPS = [
+  { key: 'priority', label: 'alta', color: '#EF4444', match: (item) => item.priority === 'alta' },
+  { key: 'recurring', label: 'recorrentes', color: '#3b82f6', match: (item) => Boolean(item.repeat) },
+  { key: 'today', label: 'hoje', color: '#ffc52b', match: (item, today) => item.date === today },
+  { key: 'other', label: 'outras', color: '#ff7015', match: () => true },
+];
 
 function splitFocusTime(hours) {
   const formatted = formatFocusHours(hours);
@@ -34,9 +31,26 @@ function splitFocusTime(hours) {
   return { value: match?.[1] || formatted, unit: match?.[2] || '' };
 }
 
-export default function FocusHomeMetrics({ sessions = [], planItems = [] }) {
+function formatLinkedTaskDate(date) {
+  if (!date) return 'sem data';
+  const formatted = new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+  }).replace('.', '');
+  return date === localDate() ? `${formatted} · hoje` : formatted;
+}
+
+export default function FocusHomeMetrics({
+  sessions = [], planItems = [], setPlanItems, selectedPlanIds = [],
+  setSelectedPlanIds,
+}) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
+  const [progressView, setProgressView] = useStored('focus-progress-view', 'tasks');
   const [editing, setEditing] = useState(false);
+  const [linkedTasksOpen, setLinkedTasksOpen] = useState(true);
+  const [draggedLinkedTaskId, setDraggedLinkedTaskId] = useState(null);
+  const [dropTargetLinkedTaskId, setDropTargetLinkedTaskId] = useState(null);
   const goalMinutes = normalizeDailyGoalMinutes(storedGoal);
   const goalHours = goalMinutes / 60;
   const today = React.useMemo(() => hoursToday(sessions), [sessions]);
@@ -48,117 +62,300 @@ export default function FocusHomeMetrics({ sessions = [], planItems = [] }) {
   const todayIndex = new Date().getDay();
   const todayDisplay = splitFocusTime(today);
   const goalDisplay = splitFocusTime(goalHours);
-  const prioritizedTask = React.useMemo(
-    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.priority === 'alta'),
-    [planItems],
+  const taskGroups = React.useMemo(() => {
+    let remaining = (Array.isArray(planItems) ? planItems : [])
+      .filter((item) => !item?.date || item.date === localDate());
+    return TASK_GROUPS.map((group) => {
+      const groupItems = remaining.filter((item) => group.match(item, localDate()));
+      remaining = remaining.filter((item) => !groupItems.includes(item));
+      return {
+        ...group,
+        items: groupItems,
+        minutes: groupItems.reduce((total, item) => total + (Number(item.targetMinutes) || 0), 0),
+      };
+    });
+  }, [planItems]);
+  const linkedIds = React.useMemo(
+    () => new Set(Array.isArray(selectedPlanIds) ? selectedPlanIds : []),
+    [selectedPlanIds],
   );
-  const recurringTask = React.useMemo(
-    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.repeat),
-    [planItems],
-  );
-  const todayTask = React.useMemo(
-    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.date === localDate()),
-    [planItems],
-  );
-  const progressColor = GOAL_PROGRESS_COLORS[
-    Math.min(GOAL_PROGRESS_COLORS.length - 1, Math.floor(progress * GOAL_PROGRESS_COLORS.length))
-  ];
+  const linkedTaskGroup = React.useCallback((item) => (
+    TASK_GROUPS.find((group) => group.match(item, localDate())) || TASK_GROUPS[TASK_GROUPS.length - 1]
+  ), []);
+  const sessionSecondsFor = React.useCallback((id) => sessions
+    .filter((session) => session.planItemId === id)
+    .reduce((total, session) => total + (
+      Number.isFinite(Number(session.actualSeconds))
+        ? Number(session.actualSeconds)
+        : Number(session.minutes || 0) * 60
+    ), 0), [sessions]);
+  const taskBars = React.useMemo(() => {
+    const priority = taskGroups.find((group) => group.key === 'priority');
+    const recurring = taskGroups.find((group) => group.key === 'recurring');
+    const today = taskGroups.find((group) => group.key === 'today');
+    const other = taskGroups.find((group) => group.key === 'other');
+    const summaries = [
+      priority,
+      recurring,
+      today && {
+        ...today,
+        items: [...today.items, ...(other?.items || [])],
+      },
+    ];
+    return summaries.filter((group) => group?.items.length).map((group) => {
+      const completed = group.items.filter((item) => item.completed).length;
+      return {
+        key: group.key,
+        label: group.label,
+        color: group.color,
+        progress: group.items.length ? Math.round((completed / group.items.length) * 100) : 0,
+        durationLabel: `${completed}/${group.items.length}`,
+        chipClass: `focus-home-${group.key}-chip`,
+      };
+    });
+  }, [taskGroups]);
+  const durationBars = React.useMemo(() => (Array.isArray(planItems) ? planItems : [])
+    .filter((item) => linkedIds.has(item.id) && Number(item.targetMinutes) > 0)
+    .map((item) => {
+      const targetMinutes = Number(item.targetMinutes);
+      const actualMinutes = sessionSecondsFor(item.id) / 60;
+      const group = linkedTaskGroup(item);
+      return {
+        key: `${group.key}-${item.id}`,
+        item,
+        label: item.title,
+        color: group.color,
+        progress: Math.min(100, Math.round((actualMinutes / targetMinutes) * 100)),
+        durationLabel: `${Math.round(actualMinutes)} / ${targetMinutes} min`,
+        chipClass: `focus-home-${group.key}-chip`,
+      };
+    }), [linkedIds, linkedTaskGroup, planItems, sessionSecondsFor]);
+  const weekTaskDates = React.useMemo(() => new Set(weekDates(localDate())), []);
+  const weeklyTasks = (Array.isArray(planItems) ? planItems : []).filter((item) => (
+    item?.date && weekTaskDates.has(item.date)
+  ));
+  const completedTasks = weeklyTasks.filter((item) => item.completed).length;
+  const totalTasks = weeklyTasks.length;
+  const totalGoalActualMinutes = Math.max(0, Math.round(today * 60));
+  const visibleBars = progressView === 'duration' ? durationBars : taskBars;
+  const totalProgress = progressView === 'duration'
+    ? (goalMinutes ? Math.min(100, Math.round((totalGoalActualMinutes / goalMinutes) * 100)) : 0)
+    : (totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0);
+  const totalLabel = progressView === 'duration'
+    ? `${totalGoalActualMinutes} / ${goalMinutes} min`
+    : `${completedTasks} / ${totalTasks}`;
+  const activeProgressView = progressView === 'duration' ? 'duration' : 'tasks';
+  const changeProgressView = (value) => setProgressView(value);
   const changeGoal = (delta) => setStoredGoal(normalizeDailyGoalMinutes(goalMinutes + delta));
   const selectPreset = (minutes) => setStoredGoal(normalizeDailyGoalMinutes(minutes));
-
+  const reorderLinkedTasks = (sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId || typeof setPlanItems !== 'function') return;
+    setPlanItems((previous) => {
+      const sourceIndex = previous.findIndex((item) => item.id === sourceId);
+      const targetIndex = previous.findIndex((item) => item.id === targetId);
+      if (sourceIndex < 0 || targetIndex < 0) return previous;
+      const next = [...previous];
+      const [moved] = next.splice(sourceIndex, 1);
+      next.splice(next.findIndex((item) => item.id === targetId), 0, moved);
+      return next;
+    });
+  };
+  const unlinkTask = (id) => {
+    setSelectedPlanIds?.((current) => current.filter((selectedId) => selectedId !== id));
+  };
+  const removeTask = (id) => {
+    if (!globalThis.confirm?.('Excluir esta tarefa?')) return;
+    setPlanItems?.((previous) => previous.filter((item) => item.id !== id));
+    unlinkTask(id);
+  };
   return (
     <section className="focus-home-metrics" aria-label="Métricas de hoje">
       <div className="focus-home-carousel" role="list" tabIndex={0} aria-label="Métricas de foco, role para o lado">
-        <button
-          type="button"
-          className="focus-home-metric focus-home-metric-goal"
-          role="listitem"
-          aria-label={`Meta do dia: ${Math.round(progress * 100)}% de ${formatFocusHours(goalHours)}. Ajustar meta`}
-          onClick={() => setEditing(true)}
-        >
-          <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
-            <defs>
-              <filter id="focus-home-ring-wave" x="-8%" y="-8%" width="116%" height="116%">
-                <feTurbulence
-                  type="fractalNoise"
-                  baseFrequency="0.018 0.06"
-                  numOctaves="1"
-                  seed="3"
-                  result="ring-noise"
-                >
-                  <animate
-                    attributeName="baseFrequency"
-                    values="0.018 0.06;0.022 0.07;0.018 0.06"
-                    dur="6s"
-                    repeatCount="indefinite"
-                  />
-                </feTurbulence>
-                <feDisplacementMap
-                  in="SourceGraphic"
-                  in2="ring-noise"
-                  scale="1.4"
-                  xChannelSelector="R"
-                  yChannelSelector="G"
-                />
-              </filter>
-            </defs>
-            <rect x="6" y="6" width="108" height="108" rx="40" pathLength={RING_PATH_LENGTH} className="focus-home-ring-background" />
-            <rect x="10" y="10" width="100" height="100" rx="36" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
-            <rect
-              x="14"
-              y="14"
-              width="92"
-              height="92"
-              rx="32"
-              className="focus-home-ring-value"
-              style={{ stroke: progressColor }}
-              pathLength={RING_PATH_LENGTH}
-              strokeDasharray={RING_PATH_LENGTH}
-              strokeDashoffset={RING_PATH_LENGTH * (1 - progress)}
-              filter="url(#focus-home-ring-wave)"
-            />
-            <text x="60" y="60" textAnchor="middle" dominantBaseline="central" className="focus-home-ring-label">
-              {Math.round(progress * 100)}%
-            </text>
-          </svg>
-          <span className="focus-home-metric-goal-content">
-            <span className="focus-home-goal-heading">
-              <small>meta de hoje</small>
-              {(prioritizedTask || recurringTask) && (
-                <span className="focus-home-goal-chips">
-                  {prioritizedTask && (
-                    <span className="focus-home-task-chip focus-home-priority-chip" title={prioritizedTask.title}>
-                      {prioritizedTask.title}
+        <div className="focus-home-goal-group" role="listitem">
+          <div
+            className="focus-home-metric focus-home-metric-goal"
+          >
+            <div className="focus-home-metric-goal-content">
+              <span className="focus-home-goal-view-switch" role="group" aria-label="Visualização do progresso">
+                {['tasks', 'duration'].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={activeProgressView === value ? 'is-selected' : ''}
+                    aria-pressed={activeProgressView === value}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      changeProgressView(value);
+                    }}
+                  >
+                    {value === 'tasks' ? 'tarefas' : 'duração'}
+                  </button>
+                ))}
+              </span>
+              <span className="focus-home-goal-bars" role="img" aria-label={`Progresso por ${activeProgressView === 'duration' ? 'duração' : 'tarefas'}`}>
+                {visibleBars.map((bar) => (
+                  <span className="focus-home-goal-bar-row" key={bar.key}>
+                    <span className={`focus-home-task-chip ${bar.chipClass}`} title={bar.label}>
+                      {bar.label}
                     </span>
-                  )}
-                  {recurringTask && (
-                    <span className="focus-home-task-chip focus-home-recurring-chip" title={recurringTask.title}>
-                      {recurringTask.title}
+                    <span className="focus-home-goal-bar">
+                      <i
+                        title={`${bar.label}: ${bar.durationLabel}`}
+                        style={{ width: `${bar.progress}%`, background: bar.color }}
+                      />
                     </span>
-                  )}
-                  {todayTask && (
-                    <span className="focus-home-task-chip focus-home-today-chip" title={todayTask.title}>
-                      {todayTask.title}
-                    </span>
-                  )}
+                    <span className="focus-home-goal-bar-duration">{bar.durationLabel}</span>
+                  </span>
+                ))}
+                <span className="focus-home-goal-bar-row focus-home-goal-total-row">
+                  <span className="focus-home-task-chip focus-home-other-chip">total</span>
+                  <span className="focus-home-goal-bar">
+                    <i
+                      title={`total: ${totalLabel}`}
+                      style={{ width: `${totalProgress}%`, background: '#ff7015' }}
+                    />
+                  </span>
+                  <span className="focus-home-goal-bar-duration">{totalLabel}</span>
                 </span>
+              </span>
+              {activeProgressView === 'duration' && durationBars.length === 0 && (
+                <span className="focus-home-goal-empty">vincule uma tarefa com duração para acompanhar o foco</span>
               )}
-            </span>
-            <strong className="focus-home-goal-progress">
-              <span className="focus-home-goal-current">
-                <b>{todayDisplay.value}</b>
-                <em>{todayDisplay.unit}</em>
+              <span className="focus-home-goal-heading">
+                <button
+                  type="button"
+                  className="focus-home-goal-edit"
+                  aria-label={`Meta do dia: ${Math.round(progress * 100)}% de ${formatFocusHours(goalHours)}. Ajustar meta`}
+                  onClick={() => setEditing(true)}
+                >
+                  <small>meta de hoje</small>
+                </button>
               </span>
-              <span className="focus-home-goal-divider"> / </span>
-              <span className="focus-home-goal-target">
-                {goalDisplay.value}<em>{goalDisplay.unit}</em>
+              <span className="focus-home-goal-summary">
+                <strong className="focus-home-goal-progress">
+                  <span className="focus-home-goal-current">
+                    <b>{todayDisplay.value}</b>
+                    <em>{todayDisplay.unit}</em>
+                  </span>
+                  <span className="focus-home-goal-divider"> / </span>
+                  <span className="focus-home-goal-target">
+                    {goalDisplay.value}<em>{goalDisplay.unit}</em>
+                  </span>
+                </strong>
+                <span className="focus-home-metric-goal-remaining">
+                  {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
+                </span>
               </span>
-            </strong>
-            <span className="focus-home-metric-goal-remaining">
-              {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
-            </span>
-          </span>
-        </button>
+              {activeProgressView === 'duration' && durationBars.length > 0 && (
+                <div className="focus-home-linked-tasks" aria-label="Tarefas vinculadas com duração">
+                  <button
+                    type="button"
+                    className="focus-home-linked-tasks-toggle"
+                    aria-expanded={linkedTasksOpen}
+                    onClick={() => setLinkedTasksOpen((value) => !value)}
+                  >
+                    vinculadas ({durationBars.length})
+                  </button>
+                  {linkedTasksOpen && (
+                    <ul>
+                      {durationBars.map((task) => (
+                        <li
+                          key={task.key}
+                          className={[
+                            draggedLinkedTaskId === task.item.id ? 'is-dragging' : '',
+                            dropTargetLinkedTaskId === task.item.id ? 'is-drop-target' : '',
+                          ].filter(Boolean).join(' ')}
+                          onDragOver={(event) => {
+                            if (!draggedLinkedTaskId || draggedLinkedTaskId === task.item.id) return;
+                            event.preventDefault();
+                            event.dataTransfer.dropEffect = 'move';
+                            setDropTargetLinkedTaskId(task.item.id);
+                          }}
+                          onDragLeave={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget)) setDropTargetLinkedTaskId(null);
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            reorderLinkedTasks(draggedLinkedTaskId, task.item.id);
+                            setDraggedLinkedTaskId(null);
+                            setDropTargetLinkedTaskId(null);
+                          }}
+                        >
+                          <span
+                            className="focus-home-linked-task-handle"
+                            draggable={typeof setPlanItems === 'function'}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Reordenar ${task.label}`}
+                            onDragStart={(event) => {
+                              setDraggedLinkedTaskId(task.item.id);
+                              setDropTargetLinkedTaskId(null);
+                              event.dataTransfer.effectAllowed = 'move';
+                              event.dataTransfer.setData('text/plain', task.item.id);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedLinkedTaskId(null);
+                              setDropTargetLinkedTaskId(null);
+                            }}
+                          >
+                            <DotsSixVertical size={16} weight="bold" aria-hidden="true" />
+                          </span>
+                          <button
+                            type="button"
+                            className={`focus-home-linked-task-check${task.item.completed ? ' is-completed' : ''}`}
+                            role="checkbox"
+                            aria-checked={Boolean(task.item.completed)}
+                            aria-label={`${task.item.completed ? 'Reabrir' : 'Concluir'} ${task.label}`}
+                            disabled={typeof setPlanItems !== 'function'}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setPlanItems?.((previous) => previous.map((item) => (
+                                item.id === task.item.id ? { ...item, completed: !item.completed } : item
+                              )));
+                            }}
+                          >
+                            {task.item.completed && <span aria-hidden="true" />}
+                          </button>
+                          <span className="focus-home-linked-task-content">
+                            <strong className={task.item.completed ? 'is-completed' : ''}>{task.label}</strong>
+                            <small>
+                              {formatLinkedTaskDate(task.item.date)}
+                              {' · '}
+                              <b className={`is-${task.item.priority || 'baixa'}`}>
+                                {task.item.priority || 'baixa'}
+                              </b>
+                            </small>
+                          </span>
+                          <span className="focus-home-linked-task-duration">{task.durationLabel}</span>
+                          <div className="focus-home-linked-task-actions">
+                            <button
+                              type="button"
+                              className={`focus-home-linked-task-action focus-home-linked-task-link${linkedIds.has(task.item.id) ? ' is-selected' : ''}`}
+                              aria-label={`Desvincular ${task.label}`}
+                              title="Desvincular atividade"
+                              onClick={() => unlinkTask(task.item.id)}
+                            >
+                              <Target size={18} weight="fill" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className="focus-home-linked-task-action is-danger"
+                              aria-label={`Excluir ${task.label}`}
+                              title="Excluir"
+                              onClick={() => removeTask(task.item.id)}
+                            >
+                              <Trash size={18} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
         <article className="focus-home-metric focus-home-metric-streak" role="listitem" aria-label={`Sequência de ${streak} dias`}>
           <Flame size={28} weight="fill" aria-hidden="true" />
           <span>
