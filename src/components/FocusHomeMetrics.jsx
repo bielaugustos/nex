@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  DotsSixVertical, Flame, Target, Trash,
+  DotsSixVertical, Flame, Gear, Target, Timer, Trash,
 } from '@phosphor-icons/react';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
@@ -24,12 +24,6 @@ const TASK_GROUPS = [
   { key: 'today', label: 'hoje', color: '#ffc52b', match: (item, today) => item.date === today },
   { key: 'other', label: 'outras', color: '#ff7015', match: () => true },
 ];
-
-function splitFocusTime(hours) {
-  const formatted = formatFocusHours(hours);
-  const match = formatted.match(/^(\d+)(.*)$/);
-  return { value: match?.[1] || formatted, unit: match?.[2] || '' };
-}
 
 function formatLinkedTaskDate(date) {
   if (!date) return 'sem data';
@@ -60,8 +54,6 @@ export default function FocusHomeMetrics({
   const bars = React.useMemo(() => dailyBars(sessions, goalHours * 2), [sessions, goalHours]);
   const activity = React.useMemo(() => dailyBarActivity(sessions), [sessions]);
   const todayIndex = new Date().getDay();
-  const todayDisplay = splitFocusTime(today);
-  const goalDisplay = splitFocusTime(goalHours);
   const taskGroups = React.useMemo(() => {
     let remaining = (Array.isArray(planItems) ? planItems : [])
       .filter((item) => !item?.date || item.date === localDate());
@@ -228,23 +220,9 @@ export default function FocusHomeMetrics({
                   aria-label={`Meta do dia: ${Math.round(progress * 100)}% de ${formatFocusHours(goalHours)}. Ajustar meta`}
                   onClick={() => setEditing(true)}
                 >
-                  <small>meta de hoje</small>
+                  <Gear size={16} aria-hidden="true" />
                 </button>
-              </span>
-              <span className="focus-home-goal-summary">
-                <strong className="focus-home-goal-progress">
-                  <span className="focus-home-goal-current">
-                    <b>{todayDisplay.value}</b>
-                    <em>{todayDisplay.unit}</em>
-                  </span>
-                  <span className="focus-home-goal-divider"> / </span>
-                  <span className="focus-home-goal-target">
-                    {goalDisplay.value}<em>{goalDisplay.unit}</em>
-                  </span>
-                </strong>
-                <span className="focus-home-metric-goal-remaining">
-                  {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
-                </span>
+                <small>meta de hoje</small>
               </span>
               {activeProgressView === 'duration' && durationBars.length > 0 && (
                 <div className="focus-home-linked-tasks" aria-label="Tarefas vinculadas com duração">
@@ -356,11 +334,25 @@ export default function FocusHomeMetrics({
             </div>
           </div>
         </div>
+        <article className="focus-home-metric focus-home-metric-week focus-home-metric-time" role="listitem" aria-label={`Tempo de foco: ${totalGoalActualMinutes} de ${goalMinutes} minutos`}>
+          <Timer size={28} weight="fill" aria-hidden="true" />
+          <small>tempo</small>
+          <strong>
+            <span>{totalGoalActualMinutes}</span>
+            <em> min</em>
+            <i> / </i>
+            <span>{goalMinutes}</span>
+            <em> min</em>
+          </strong>
+        </article>
+        <div className="focus-home-goal-remaining-slot" role="listitem" aria-label={remainingMinutes > 0 ? `Faltam ${remainingMinutes} minutos para concluir a meta` : 'Meta concluída'}>
+          {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
+        </div>
         <article className="focus-home-metric focus-home-metric-streak" role="listitem" aria-label={`Sequência de ${streak} dias`}>
           <Flame size={28} weight="fill" aria-hidden="true" />
           <span>
-            <strong>{streak}</strong>
             <small>{streak === 1 ? 'dia seguido' : 'dias seguidos'}</small>
+            <strong>{streak}</strong>
           </span>
         </article>
         <article className="focus-home-metric focus-home-metric-week" role="listitem" aria-label="Foco da semana">

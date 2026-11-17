@@ -459,7 +459,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .goal-selector .chips.centered{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:12px;padding:6px 0 8px;margin:6px 0 0;overscroll-behavior:contain}
 .active-rules-pagination{margin-top:8px;padding-top:6px}
 .active-rules-pagination .chips.centered{justify-content:flex-start;flex-wrap:wrap;overflow:visible;gap:12px;padding:6px 0 8px;margin:0;overscroll-behavior:contain}
-.active-rules-chips{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none;overscroll-behavior:contain}
+.active-rules-chips{display:flex;align-items:center;gap:9px;overflow-x:auto;padding:6px 6px 10px;scrollbar-width:none;overscroll-behavior:contain}
 .active-rules-chips::-webkit-scrollbar{display:none}
 .active-rules-chips .chip{flex:0 0 auto}
 .active-rules-chips .goal-new{border-style:dashed}

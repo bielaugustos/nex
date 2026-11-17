@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowClockwise, BookOpen, Briefcase, CaretLeft, Code, DotsThreeVertical, Folder, GearSix,
+  ArrowClockwise, BookOpen, Briefcase, CaretLeft, Code, DotsThreeVertical, Folder, Gear,
   GraduationCap, GridFour, ListBullets, Play, Plus, Star, Translate,
 } from '@phosphor-icons/react';
 import FlashcardRow from './FlashcardRow.jsx';
@@ -441,15 +441,15 @@ export default function FlashcardStudy({
   return (
     <section className="flashcard-study fc-page" aria-label="Estudo com flashcards">
       <div className="flashcard-study-heading">
-        <div>
-          <span className="flashcard-study-kicker">flashcards</span>
-          <h2>revisão do dia</h2>
-        </div>
-        <div className="flashcard-study-heading-actions">
-          <span className="flashcard-study-level">{`nível ${level} · ${levelTitle(level)}`}</span>
-          <button type="button" className="fc-icon" aria-label="Configurações de flashcards" aria-pressed={settings} onClick={() => setSettings((value) => !value)}>
-            <GearSix size={16} aria-hidden="true" />
+        <div className="flashcard-study-title-row">
+          <button type="button" className="fc-icon fc-focus-gear" aria-label="Configurações de flashcards" aria-pressed={settings} onClick={() => setSettings((value) => !value)}>
+            <Gear size={16} aria-hidden="true" />
           </button>
+          <span className="flashcard-study-kicker">flashcards</span>
+        </div>
+        <div className="flashcard-study-subheading">
+          <h2>revisão do dia</h2>
+          <span className="flashcard-study-level">{`nível ${level} · ${levelTitle(level)}`}</span>
         </div>
       </div>
       <div className="flashcard-study-progress" aria-hidden="true">
@@ -470,12 +470,16 @@ export default function FlashcardStudy({
         </div>
       )}
       <button type="button" className="fc-study-now" disabled={disabled || stats.due === 0} onClick={() => startStudy(null)}>
-        <Play size={18} aria-hidden="true" />
-        <span><strong>estudar agora ({stats.due})</strong><small>revisão do dia</small></span>
+        <span className="start-icon"><Play size={11} aria-hidden="true" /></span>
+        <span><strong>estudar agora ({stats.due})</strong></span>
       </button>
       <div className="fc-week" role="group" aria-label="Sequência da semana">
         {week.map((day) => (
-          <span key={day.key} className={day.done ? 'is-done' : ''}>{day.label}<b aria-hidden="true">{day.done ? '●' : day.future ? '·' : '○'}</b></span>
+          <span key={day.key} className={`${day.done ? 'is-done ' : ''}${day.key === today ? 'is-today ' : ''}${day.future ? 'is-future' : ''}`}>
+            <small>{day.label}</small>
+            <strong>{Number(day.key.slice(8))}</strong>
+            <b aria-hidden="true">{day.done ? '●' : '·'}</b>
+          </span>
         ))}
       </div>
       <button
@@ -485,9 +489,19 @@ export default function FlashcardStudy({
         aria-expanded={showScore}
         aria-label={showScore ? 'Ocultar placar detalhado' : 'Ver placar detalhado'}
       >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="12"
+          height="12"
+          fill="currentColor"
+          viewBox="0 0 256 256"
+          aria-hidden="true"
+          className={`fc-score-toggle-caret${showScore ? ' is-open' : ''}`}
+        >
+          <path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z" />
+        </svg>
         <span className="fc-score-toggle-pts">{`${score.points} pts`}</span>
         <span className="fc-score-toggle-streak">{`🔥 ${score.streak} dias`}</span>
-        <span className="fc-score-toggle-caret" aria-hidden="true">{showScore ? '▲' : '▼'}</span>
       </button>
       {showScore && (
         <>
@@ -579,7 +593,14 @@ export default function FlashcardStudy({
         <Plus size={18} /> novo cartão
       </button>
       {cardSheet}
-      <Modal open={detail !== null} onClose={() => setDetail(null)} variant="drawer" title={detail || ''}>
+      <Modal
+        open={detail !== null}
+        onClose={() => setDetail(null)}
+        variant="drawer"
+        title={detail || ''}
+        closeIcon="caret"
+        className="flashcard-detail-drawer"
+      >
         {detail && ITEM_HELP[detail] && <p className="fc-hint">{ITEM_HELP[detail]}</p>}
         {detail && !ITEM_HELP[detail] && (
           <div className="fc-sheet">
@@ -598,7 +619,14 @@ export default function FlashcardStudy({
           </div>
         )}
       </Modal>
-      <Modal open={resetting !== null} onClose={() => setResetting(null)} variant="drawer" title="zerar placar">
+      <Modal
+        open={resetting !== null}
+        onClose={() => setResetting(null)}
+        variant="drawer"
+        title="zerar placar"
+        closeIcon="caret"
+        className="flashcard-reset-drawer"
+      >
         <form className="fc-sheet" onSubmit={(event) => { event.preventDefault(); resetScore(); }}>
           <p className="fc-hint">Zera pontos, sequência e o progresso dos cartões. Decks e cartões são mantidos. Dica: exporte um backup em Dados antes. Digite “zerar” para confirmar.</p>
           <input aria-label="Confirmação" value={resetting || ''} onChange={(event) => setResetting(event.target.value)} autoComplete="off" />
