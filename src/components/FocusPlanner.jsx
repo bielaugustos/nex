@@ -692,6 +692,28 @@ export default function FocusPlanner({
 
       </div>
 
+      <div className="nexo-planner-create" aria-label="Criar tarefa">
+        <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
+          <input
+            ref={quickInputRef}
+            type="text"
+            value={quickTitle}
+            onChange={(event) => setQuickTitle(event.target.value)}
+            maxLength="120"
+            placeholder="digite o nome da tarefa"
+            aria-label="Nome da nova tarefa"
+          />
+          <span
+            className="nexo-planner-quick-underline"
+            aria-hidden="true"
+            style={{ width: quickTitle.trim() ? `${Math.max(7, quickTitle.length * 7)}px` : 0 }}
+          />
+        </form>
+        <button type="button" className="cycle-new-button" onClick={openCreate}>
+          nova tarefa
+        </button>
+      </div>
+
       {period === 'semana' && !searching && (
         <div className="nexo-planner-strip" role="group" aria-label="Semana">
           {weekStrip(items, filters.date).map(({ date, count }, index) => (
@@ -721,15 +743,6 @@ export default function FocusPlanner({
           ))}
         </div>
       )}
-
-      <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
-        <span
-          className="nexo-planner-summary-progress"
-          style={{ '--planner-summary-progress': `${dayWidgetProgress}%` }}
-          aria-hidden="true"
-        />
-        <strong>{dayWidgetCompleted} de {dayWidgetTotal} · {Math.floor(timeGoals.recordedSeconds / 60)} min</strong>
-      </div>
 
       {!expanded && (
         <div className="nexo-planner-quick" aria-label="Checklist rápido de atividades">
@@ -782,27 +795,6 @@ export default function FocusPlanner({
         </div>
       )}
 
-      <div className="nexo-planner-create" aria-label="Criar tarefa">
-        <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
-          <input
-            ref={quickInputRef}
-            type="text"
-            value={quickTitle}
-            onChange={(event) => setQuickTitle(event.target.value)}
-            maxLength="120"
-            placeholder="digite o nome da tarefa"
-            aria-label="Nome da nova tarefa"
-          />
-          <span
-            className="nexo-planner-quick-underline"
-            aria-hidden="true"
-            style={{ width: quickTitle.trim() ? `${Math.max(7, quickTitle.length * 7)}px` : 0 }}
-          />
-        </form>
-        <button type="button" className="primary start" onClick={openCreate}>
-          nova tarefa
-        </button>
-      </div>
       {quickTitle.trim() && (
         <div className="nexo-planner-parsed" aria-label="Interpretação da tarefa" aria-live="polite">
           {[
@@ -1317,6 +1309,15 @@ export default function FocusPlanner({
         </div>
         </>
       )}
+
+      <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
+        <span
+          className="nexo-planner-summary-progress"
+          style={{ '--planner-summary-progress': `${dayWidgetProgress}%` }}
+          aria-hidden="true"
+        />
+        <strong>{dayWidgetCompleted} de {dayWidgetTotal} · {Math.floor(timeGoals.recordedSeconds / 60)} min</strong>
+      </div>
 
       <TaskEditorDrawer
         open={editorOpen}

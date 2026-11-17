@@ -121,7 +121,7 @@ export default function BottomNav({
     setTab(name);
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
-  const isFocusToday = tab === 'Foco' && focusOrganizationView === 'today';
+  const isFocusSubpage = tab === 'Foco' && ['today', 'week'].includes(focusOrganizationView);
   const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
 
   return (
@@ -130,14 +130,14 @@ export default function BottomNav({
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className={isFocusToday || isDiaryMonth
-              ? 'cycle-mode-page-next-button top-nav-back'
+            className={isFocusSubpage || isDiaryMonth
+              ? 'cycle-mode-page-next-button top-nav-back top-nav-plus is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusToday ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
-            title={isFocusToday ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
+            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
+            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
             onClick={() => {
-              if (isFocusToday) {
+              if (isFocusSubpage) {
                 onFocusBack?.();
                 return;
               }
@@ -148,7 +148,7 @@ export default function BottomNav({
               if (!addDisabled) onAdd?.(tab);
             }}
           >
-            {(isFocusToday || isDiaryMonth) && (
+            {(isFocusSubpage || isDiaryMonth) && (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             )}
           </button>
