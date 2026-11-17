@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Cards, CaretDown, DotsSixVertical, Gear, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
+  Cards, CaretDown, DotsSixVertical, Gear, Info, PencilSimple, Plus, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
@@ -49,7 +49,7 @@ const editorPayload = (values) => ({
 
 export default function FocusPlanner({
   items, setItems, sessions, selectedIds, setSelectedIds, disabled, navigate, askCompleteId, onResolveAsk,
-  onDateChange, fixedPeriod = '',
+  onDateChange, fixedPeriod = '', fixedFilter = '',
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
@@ -80,6 +80,7 @@ export default function FocusPlanner({
   const [extras, setExtras] = useState(EMPTY_EXTRAS);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [weekHintVisible, setWeekHintVisible] = useState(false);
   const [collapsed, setCollapsed] = useState({ upcoming: true, undated: false });
   const [swipeState, setSwipeState] = useState(null);
   const [draggedId, setDraggedId] = useState(null);
@@ -92,19 +93,29 @@ export default function FocusPlanner({
   const capacity = normalizeCapacity(storedCapacity);
   const safeDecks = Array.isArray(decks) ? decks : [];
   const today = localDate();
-  const period = fixedPeriod || filters.period;
+  const viewFilters = {
+    ...filters,
+    ...(fixedPeriod === 'semana' ? { status: 'todas' } : {}),
+    ...(fixedFilter === 'completed' ? { status: 'concluidas', period: 'todos' } : {}),
+    ...(fixedFilter === 'priority' ? { status: 'pendentes', period: 'todos', priority: ['alta'] } : {}),
+    ...(fixedFilter === 'recurring' ? { status: 'pendentes', period: 'todos' } : {}),
+  };
+  const period = fixedPeriod || viewFilters.period;
   const searching = Boolean(filters.q);
-  const listFilters = period === 'mes' ? { ...filters, period: 'dia' } : filters;
+  const listFilters = period === 'mes' ? { ...viewFilters, period: 'dia' } : viewFilters;
   const sectioned = period === 'dia' && !searching;
-  const visible = applyFilters(items, {
+  const filteredVisible = applyFilters(items, {
     ...listFilters,
     linkedIds: selectedIds,
     includeUndated: !searching && !sectioned,
   });
+  const visible = fixedFilter === 'recurring'
+    ? filteredVisible.filter((item) => item.repeat)
+    : filteredVisible;
   const quickPreview = useMemo(() => parseQuickTask(quickTitle, filters.date), [quickTitle, filters.date]);
   const overdue = items.filter((item) => isOverdue(item, today));
   const allPeriod = sectioned
-    ? applyFilters(items, { ...filters, status: 'todas', period: 'todos', linkedIds: selectedIds })
+    ? applyFilters(items, { ...viewFilters, status: 'todas', period: 'todos', linkedIds: selectedIds })
     : [];
   const allPending = allPeriod.filter((item) => !item.completed);
   const undatedItems = items.filter((item) => (
@@ -114,6 +125,9 @@ export default function FocusPlanner({
     && (filters.status !== 'vinculadas' || selectedIds.includes(item.id))
   ));
   const sections = sectioned ? [
+    {
+      key: 'undated', label: 'sem data', date: '', items: undatedItems,
+    },
     {
       key: 'overdue', label: 'atrasadas', date: null, items: allPending.filter((item) => isOverdue(item, today) && item.date !== filters.date),
     },
@@ -130,9 +144,6 @@ export default function FocusPlanner({
     {
       key: 'upcoming', label: 'próximas', date: null, items: allPending.filter((item) => item.date > filters.date).sort((a, b) => a.date.localeCompare(b.date)),
     },
-    {
-      key: 'undated', label: 'sem data', date: '', items: undatedItems,
-    },
   ] : [];
   const shownCount = sectioned ? sections.reduce((total, section) => total + section.items.length, 0) : visible.length;
   const pendingPeriodItems = visible.filter((item) => !item.completed);
@@ -143,10 +154,23 @@ export default function FocusPlanner({
     ? Math.round((dayWidgetCompleted / dayWidgetTotal) * 100)
     : 0;
   const timeGoals = summarizeTimeGoals(visible, sessions);
+  const weeklySummaryItems = fixedPeriod === 'semana'
+    ? applyFilters(items, { ...viewFilters, status: 'todas', period: 'semana', linkedIds: selectedIds })
+    : [];
+  const summaryTimeGoals = fixedPeriod === 'semana'
+    ? summarizeTimeGoals(weeklySummaryItems, sessions)
+    : timeGoals;
+  const hasDurationSummary = fixedPeriod === 'semana' && summaryTimeGoals.plannedSeconds > 0;
+  const summaryProgress = hasDurationSummary
+    ? Math.min(100, Math.round((summaryTimeGoals.recordedSeconds / summaryTimeGoals.plannedSeconds) * 100))
+    : dayWidgetProgress;
   const pendingTimeGoals = summarizeTimeGoals(pendingPeriodItems, sessions);
   const quickItems = filterAndSortPlan(pendingPeriodItems, {
     status: 'all', priority: 'all', sortBy: 'priority',
   });
+  const isFixedDateView = ['dia', 'semana'].includes(fixedPeriod)
+    || ['priority', 'recurring', 'completed'].includes(fixedFilter);
+  const showSummary = !(fixedFilter === 'priority' && visible.length === 0);
   const priorityLabel = (value) => priorities.find(([key]) => key === value)?.[1] || 'Média';
 
   const add = (event) => {
@@ -172,9 +196,9 @@ export default function FocusPlanner({
       const parsed = parseQuickTask(quickTitle, filters.date);
       const item = createPlanItem({
         title: parsed.title,
-        date: parsed.date,
+        date: '',
         targetMinutes: parsed.targetMinutes,
-        priority: parsed.priority,
+        priority: fixedFilter === 'priority' ? 'alta' : 'baixa',
         tags: parsed.tags,
       });
       setItems((previous) => [...previous, item]);
@@ -249,7 +273,7 @@ export default function FocusPlanner({
   };
 
   const detailsItem = items.find((item) => item.id === detailsId) || null;
-  const formatDate = (value) => (value ? new Date(`${value}T12:00:00`).toLocaleDateString('pt-BR') : 'sem data');
+  const formatDate = (value) => dayLabel(value);
   const formatCreatedAt = (value) => new Date(value || Date.now()).toLocaleDateString('pt-BR');
   const formatDuration = (seconds) => `${Math.floor(seconds / 60)} min`;
   const editorValues = editingId && draft
@@ -312,6 +336,7 @@ export default function FocusPlanner({
   useEffect(() => {
     if (!expandedItemIds.size) return undefined;
     const handleOutsidePointerDown = (event) => {
+      if (document.activeElement?.matches?.("input:not([type='checkbox']), textarea")) return;
       if (
         event.target?.closest?.('.nexo-planner-item')
         || event.target?.closest?.('.overlay, .dialog, .nexo-task-editor-overlay, .nexo-task-editor-drawer')
@@ -353,6 +378,7 @@ export default function FocusPlanner({
     if (!inlineEditingId) return undefined;
 
     const handleOutsidePointerDown = (event) => {
+      if (document.activeElement?.matches?.("input:not([type='checkbox']), textarea")) return;
       if (
         event.target?.closest?.('.nexo-planner-inline-title-form')
         || event.target?.closest?.('.nexo-planner-actions')
@@ -559,16 +585,6 @@ export default function FocusPlanner({
     return (
       <header className={`nexo-planner-day-head${date === today ? ' is-today' : ''}${load.full ? ' is-full' : ''}`}>
         <strong>{dayLabel(date)}{date === today ? ' · hoje' : ''}</strong>
-        <span>{load.count ? `${load.count} · ${load.minutes}m` : 'vazio'}</span>
-        {load.count > 0 && (
-          <span
-            className="nexo-planner-load"
-            role="img"
-            aria-label={`Carga: ${load.minutes} de ${capacity} minutos${load.full ? ', dia cheio' : ''}`}
-          >
-            <i style={{ width: `${Math.min(100, (load.minutes / capacity) * 100)}%` }} />
-          </span>
-        )}
         <button type="button" className="nexo-planner-day-add" aria-label={`Nova tarefa em ${dayLabel(date)}`} onClick={() => createOn(date)}>
           <Plus size={14} aria-hidden="true" />
         </button>
@@ -645,7 +661,7 @@ export default function FocusPlanner({
 
   return (
     <section
-      className={`nexo-planner${expanded ? '' : ' is-collapsed'}`}
+      className={`nexo-planner${expanded ? '' : ' is-collapsed'}${isFixedDateView && showSummary ? ' has-fixed-summary' : ''}`}
       aria-label="Planejamento diário e semanal"
     >
       <FilterBar
@@ -716,32 +732,53 @@ export default function FocusPlanner({
 
       {period === 'semana' && !searching && (
         <div className="nexo-planner-strip" role="group" aria-label="Semana">
-          {weekStrip(items, filters.date).map(({ date, count }, index) => (
-            <button
-              key={date}
-              type="button"
-              className={`${date === filters.date ? 'is-selected ' : ''}${date === today ? 'is-today ' : ''}${(() => {
-                const dayItems = items.filter((item) => item.date === date);
-                return dayItems.length > 0 && dayItems.every((item) => item.completed) ? 'is-complete' : '';
-              })()}`}
-              aria-pressed={date === filters.date}
-              aria-label={`${dayLabel(date)}, ${count} tarefa(s) pendente(s)`}
-              onClick={() => {
-                setFilter('date', date);
-                onDateChange?.(date);
-              }}
-              {...dropProps(date)}
-            >
-              <small>{WEEKDAY_LABELS[index]}</small>
-              <strong>{Number(date.slice(8))}</strong>
-              <i className={count ? '' : 'is-empty'} aria-hidden="true">
-                {Array.from({ length: count ? Math.min(count, 3) : 1 }, (_, dotIndex) => (
-                  <span key={dotIndex} />
-                ))}
-              </i>
-            </button>
-          ))}
+          {weekStrip(items, filters.date).map(({ date, count }, index) => {
+            const dayItems = items.filter((item) => item.date === date);
+            const dayPriorities = dayItems
+              .filter((item) => !item.completed)
+              .map((item) => item.priority)
+              .filter((priority) => ['alta', 'media', 'baixa'].includes(priority))
+              .map((priority) => (priority === 'alta' ? 'alta' : 'baixa'))
+              .sort((left, right) => ['alta', 'media', 'baixa'].indexOf(left) - ['alta', 'media', 'baixa'].indexOf(right))
+              .slice(0, 3);
+            const isComplete = dayItems.length > 0 && dayItems.every((item) => item.completed);
+            return (
+              <button
+                key={date}
+                type="button"
+                className={`${date === filters.date ? 'is-selected ' : ''}${date === today ? 'is-today ' : ''}${isComplete ? 'is-complete' : ''}`}
+                aria-pressed={date === filters.date}
+                aria-label={`${dayLabel(date)}, ${count} tarefa(s) pendente(s)`}
+                onClick={() => {
+                  setWeekHintVisible((visible) => (date === filters.date ? !visible : true));
+                  setFilter('date', date);
+                  onDateChange?.(date);
+                }}
+                {...dropProps(date)}
+              >
+                <small>{WEEKDAY_LABELS[index]}</small>
+                <strong>{Number(date.slice(8))}</strong>
+                <i className={count ? '' : 'is-empty'} aria-hidden="true">
+                  {(dayPriorities.length ? dayPriorities : ['empty']).map((priority, dotIndex) => (
+                    <span key={`${priority}-${dotIndex}`} className={priority === 'empty' ? '' : `is-${priority}`} />
+                  ))}
+                </i>
+              </button>
+            );
+          })}
         </div>
+      )}
+
+      {period === 'semana' && !searching && weekHintVisible && (
+        <aside className="habits-summary-card nexo-planner-week-hint" aria-label="Legenda do calendário semanal">
+          <h2>como ler a semana</h2>
+          <div className="nexo-planner-week-legend">
+            <span><i className="is-empty" />sem tarefas</span>
+            <span><i className="is-alta" />alta pendente</span>
+            <span><i className="is-baixa" />pendente</span>
+            <span><i className="is-complete" />dia concluído</span>
+          </div>
+        </aside>
       )}
 
       {!expanded && (
@@ -800,7 +837,7 @@ export default function FocusPlanner({
           {[
             ['data', dayLabel(quickPreview.date)],
             ...(quickPreview.targetMinutes ? [['tempo', `${quickPreview.targetMinutes} min`]] : []),
-            ['prioridade', priorityLabel(quickPreview.priority).toLowerCase()],
+            ['prioridade', fixedFilter === 'priority' ? 'alta' : 'baixa'],
             ...quickPreview.tags.map((tag) => ['etiqueta', `#${tag}`]),
           ].map(([kind, value]) => <span key={`${kind}${value}`}>{value}</span>)}
         </div>
@@ -1224,6 +1261,8 @@ export default function FocusPlanner({
                             {item.date && (
                               <>
                                 {formatDate(item.date)}
+                                {' · '}
+                                <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
                                 {' • '}
                               </>
                             )}
@@ -1231,30 +1270,13 @@ export default function FocusPlanner({
                               <i aria-hidden="true" />
                               {priorityLabel(item.priority).toLowerCase()}
                             </b>
-                            {item.date && (
-                              <>
-                                {' • '}
-                                <span className={isOverdue(item, today) ? 'is-overdue' : ''}>{relativeDay(item.date, today)}</span>
-                              </>
-                            )}
                           </span>
                           {item.repeat && (
                             <span aria-label={`Repete: ${item.repeat}`}>
-                              <Repeat size={11} aria-hidden="true" />{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
+                              <span aria-hidden="true">↺</span>{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
                             </span>
                           )}
                           {(item.tags || []).map((tag) => <span key={tag}>{`#${tag}`}</span>)}
-                          {item.targetMinutes && (
-                            <span
-                              className={`nexo-planner-duration-progress${progress.percent === 0 ? ' is-not-started' : ''}`}
-                              role="img"
-                              aria-label={`Duração: ${progress.percent}% concluída`}
-                              title={`Duração: ${progress.percent}% concluída`}
-                              style={{ '--duration-progress': `${progress.percent}%` }}
-                            >
-                              <b>{progress.percent}%</b>
-                            </span>
-                          )}
                         </p>
                         <p className="nexo-planner-item-notes">{item.notes || 'sem notas adicionadas.'}</p>
                         <div className="nexo-planner-actions">
@@ -1310,14 +1332,20 @@ export default function FocusPlanner({
         </>
       )}
 
-      <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
-        <span
-          className="nexo-planner-summary-progress"
-          style={{ '--planner-summary-progress': `${dayWidgetProgress}%` }}
-          aria-hidden="true"
-        />
-        <strong>{dayWidgetCompleted} de {dayWidgetTotal} · {Math.floor(timeGoals.recordedSeconds / 60)} min</strong>
-      </div>
+      {showSummary && (
+        <div className={`nexo-planner-summary${isFixedDateView ? ' is-fixed-footer' : ''}${fixedPeriod === 'semana' ? ' is-week-view' : ''}`} aria-label="Resumo do planejamento">
+          <span
+            className="nexo-planner-summary-progress"
+            style={{ '--planner-summary-progress': `${summaryProgress}%` }}
+            aria-hidden="true"
+          />
+          <strong>
+            {hasDurationSummary
+              ? `${Math.floor(summaryTimeGoals.recordedSeconds / 60)} de ${Math.floor(summaryTimeGoals.plannedSeconds / 60)} min`
+              : `${dayWidgetCompleted} de ${dayWidgetTotal} · ${Math.floor(timeGoals.recordedSeconds / 60)} min`}
+          </strong>
+        </div>
+      )}
 
       <TaskEditorDrawer
         open={editorOpen}

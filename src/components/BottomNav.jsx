@@ -121,7 +121,8 @@ export default function BottomNav({
     setTab(name);
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
-  const isFocusSubpage = tab === 'Foco' && ['today', 'week'].includes(focusOrganizationView);
+  const isFocusSubpage = tab === 'Foco'
+    && ['today', 'week', 'priority', 'recurring', 'completed'].includes(focusOrganizationView);
   const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
 
   return (

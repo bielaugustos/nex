@@ -98,19 +98,26 @@ export default function FocusHome({
   };
 
   const openOrganization = (key) => {
-    if (['today', 'week'].includes(key)) {
+    if (['today', 'week', 'priority', 'recurring', 'completed'].includes(key)) {
       setOrganizationView(key);
       return;
     }
     onOpenOrganization?.(key);
   };
 
-  if (!active && ['today', 'week'].includes(currentOrganizationView)) {
+  if (!active && ['today', 'week', 'priority', 'recurring', 'completed'].includes(currentOrganizationView)) {
     const isWeekView = currentOrganizationView === 'week';
+    const viewTitles = {
+      today: 'hoje',
+      week: 'esta semana',
+      priority: 'priorizados',
+      recurring: 'recorrentes',
+      completed: 'concluídos',
+    };
     return (
       <div className="focus-home focus-home-subpage" data-state="idle">
         <div className="focus-home-subpage-head">
-          <h1>{isWeekView ? 'esta semana' : 'hoje'}</h1>
+          <h1>{viewTitles[currentOrganizationView]}</h1>
           <span>{formatPlanningDate(planningDate)}</span>
         </div>
         <FocusTodayTasks
@@ -121,6 +128,7 @@ export default function FocusHome({
           setSelectedIds={setSelectedPlanIds}
           onDateChange={setPlanningDate}
           period={isWeekView ? 'semana' : 'dia'}
+          view={currentOrganizationView}
         />
       </div>
     );
@@ -134,7 +142,7 @@ export default function FocusHome({
           <SessionHistorySummary sessions={sessions} goals={goals} />
         </div>
       )}
-      {!active && <FocusHomeMetrics sessions={sessions} />}
+      {!active && <FocusHomeMetrics sessions={sessions} planItems={planItems} />}
       {!active && (
         <FocusOrganization
           onOpen={openOrganization}

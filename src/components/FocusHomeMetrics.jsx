@@ -11,6 +11,7 @@ import {
   goalProgress,
   normalizeDailyGoalMinutes,
 } from '../lib/focusHome.js';
+import { localDate } from '../models/plan.js';
 
 const RING_PATH_LENGTH = 100;
 const GOAL_PROGRESS_COLORS = [
@@ -33,7 +34,7 @@ function splitFocusTime(hours) {
   return { value: match?.[1] || formatted, unit: match?.[2] || '' };
 }
 
-export default function FocusHomeMetrics({ sessions = [] }) {
+export default function FocusHomeMetrics({ sessions = [], planItems = [] }) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
   const [editing, setEditing] = useState(false);
   const goalMinutes = normalizeDailyGoalMinutes(storedGoal);
@@ -47,6 +48,18 @@ export default function FocusHomeMetrics({ sessions = [] }) {
   const todayIndex = new Date().getDay();
   const todayDisplay = splitFocusTime(today);
   const goalDisplay = splitFocusTime(goalHours);
+  const prioritizedTask = React.useMemo(
+    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.priority === 'alta'),
+    [planItems],
+  );
+  const recurringTask = React.useMemo(
+    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.repeat),
+    [planItems],
+  );
+  const todayTask = React.useMemo(
+    () => (Array.isArray(planItems) ? planItems : []).find((item) => !item?.completed && item.date === localDate()),
+    [planItems],
+  );
   const progressColor = GOAL_PROGRESS_COLORS[
     Math.min(GOAL_PROGRESS_COLORS.length - 1, Math.floor(progress * GOAL_PROGRESS_COLORS.length))
   ];
@@ -89,13 +102,14 @@ export default function FocusHomeMetrics({ sessions = [] }) {
                 />
               </filter>
             </defs>
-            <rect x="10" y="10" width="100" height="100" rx="42" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
+            <rect x="6" y="6" width="108" height="108" rx="40" pathLength={RING_PATH_LENGTH} className="focus-home-ring-background" />
+            <rect x="10" y="10" width="100" height="100" rx="36" pathLength={RING_PATH_LENGTH} className="focus-home-ring-track" />
             <rect
-              x="10"
-              y="10"
-              width="100"
-              height="100"
-              rx="42"
+              x="14"
+              y="14"
+              width="92"
+              height="92"
+              rx="32"
               className="focus-home-ring-value"
               style={{ stroke: progressColor }}
               pathLength={RING_PATH_LENGTH}
@@ -108,7 +122,28 @@ export default function FocusHomeMetrics({ sessions = [] }) {
             </text>
           </svg>
           <span className="focus-home-metric-goal-content">
-            <small>meta de hoje</small>
+            <span className="focus-home-goal-heading">
+              <small>meta de hoje</small>
+              {(prioritizedTask || recurringTask) && (
+                <span className="focus-home-goal-chips">
+                  {prioritizedTask && (
+                    <span className="focus-home-task-chip focus-home-priority-chip" title={prioritizedTask.title}>
+                      {prioritizedTask.title}
+                    </span>
+                  )}
+                  {recurringTask && (
+                    <span className="focus-home-task-chip focus-home-recurring-chip" title={recurringTask.title}>
+                      {recurringTask.title}
+                    </span>
+                  )}
+                  {todayTask && (
+                    <span className="focus-home-task-chip focus-home-today-chip" title={todayTask.title}>
+                      {todayTask.title}
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
             <strong className="focus-home-goal-progress">
               <span className="focus-home-goal-current">
                 <b>{todayDisplay.value}</b>

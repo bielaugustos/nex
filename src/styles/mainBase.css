@@ -117,8 +117,7 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .rules-module-content .rule-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
 .rule-detail-line{display:flex;align-items:center;gap:11px;margin-top:8px;padding:0;color:var(--color-text);font-size:9px;line-height:1.25}
 .rule-detail-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px}
-.rule-detail-icon-trigger{background:#3a321d;color:#ffbe18}
-.rule-detail-icon-action{background:#123d2b;color:#19d978}
+.rule-detail-icon-trigger,.rule-detail-icon-action{background:#fff;color:#121212}
 .rule-detail-copy{display:grid;min-width:0;gap:3px}
 .rule-detail-line small{margin:0;color:#a6a6ab;font-size:8px;line-height:1.1;text-transform:lowercase}
 .rule-detail-line strong{overflow:hidden;color:#f1f1f3;font-size:11px;line-height:1.2;text-overflow:ellipsis}
@@ -707,6 +706,11 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .rule-entry-actions .entry-action-delete{background:#EF4444;color:#fff}
 .rule-entry-actions .entry-action-delete:hover{background:#EF4444;color:#fff!important}
 .rule-entry-actions button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.rules-module-content .rule-entry-actions button{width:30px;min-width:30px;height:30px;border-radius:5px;box-shadow:-2px 2px 0 #121212}
+.rules-module-content .rule-entry-actions button svg{width:18px;height:18px}
+.rules-module-content .rule-entry-actions button:hover{box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+.rules-module-content .rule-entry-actions .entry-action-delete:hover{background:#dc2626}
+.rules-module-content .rule-entry-actions button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 
 .entry p{font-size:10px;font-style:italic;color:var(--color-text-secondary);line-height:1.6;margin:12px 0 0}
 
