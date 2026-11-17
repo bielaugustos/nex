@@ -103,7 +103,7 @@
 .focus-home-goal-current{font-size:24px;color:#fff}
 .focus-home-goal-current b{font-size:24px;font-weight:700;color:#fff}
 .focus-home-goal-current em,.focus-home-goal-target em{font-style:normal;font-size:10px;color:#999}
-.focus-home-goal-divider,.focus-home-goal-target{font-size:12px}
+.focus-home-goal-current em,.focus-home-goal-divider,.focus-home-goal-target{font-size:12px;font-weight:800}
 .focus-home-metric-goal-remaining{font-size:8px;color:#5c5c62}
 .focus-home-metric-streak{grid-template-columns:28px 1fr;justify-items:start;gap:14px;padding:20px 28px;text-align:left}
 .focus-home-metric-streak svg{color:#ff4d55}

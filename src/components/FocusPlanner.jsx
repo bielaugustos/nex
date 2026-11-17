@@ -139,7 +139,10 @@ export default function FocusPlanner({
     },
     {
       key: 'completed', label: 'concluídos', date: null,
-      items: allPeriod.filter((item) => item.completed && (item.date === filters.date || !item.date)),
+      items: allPeriod.filter((item) => (
+        item.completed
+        && (filters.status === 'todas' || item.date === filters.date || !item.date)
+      )),
     },
     {
       key: 'upcoming', label: 'próximas', date: null, items: allPending.filter((item) => item.date > filters.date).sort((a, b) => a.date.localeCompare(b.date)),
