@@ -10,6 +10,14 @@ import { useStored } from '../hooks/useStored';
 import {
   firstName, greetingForHour,
 } from '../lib/focusHome.js';
+import { localDate } from '../models/plan.js';
+
+const formatPlanningDate = (value) => {
+  const date = new Date(`${value}T12:00:00`);
+  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(date).replace('.', '');
+  const month = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
+  return `${weekday}, ${date.getDate()} · ${month} ${date.getFullYear()}`;
+};
 
 export default function FocusHome({
   active = false,
@@ -51,6 +59,7 @@ export default function FocusHome({
   );
   const [organizationEditing, setOrganizationEditing] = React.useState(false);
   const [localOrganizationView, setLocalOrganizationView] = React.useState('');
+  const [planningDate, setPlanningDate] = React.useState(localDate());
   const [tagCollapsed, setTagCollapsed] = React.useState(false);
   const [revealingMode, setRevealingMode] = React.useState('');
   const chipRefs = React.useRef({});
@@ -89,19 +98,20 @@ export default function FocusHome({
   };
 
   const openOrganization = (key) => {
-    if (key === 'today') {
-      setOrganizationView('today');
+    if (['today', 'week'].includes(key)) {
+      setOrganizationView(key);
       return;
     }
     onOpenOrganization?.(key);
   };
 
-  if (!active && currentOrganizationView === 'today') {
+  if (!active && ['today', 'week'].includes(currentOrganizationView)) {
+    const isWeekView = currentOrganizationView === 'week';
     return (
       <div className="focus-home focus-home-subpage" data-state="idle">
         <div className="focus-home-subpage-head">
-          <h1>hoje</h1>
-          <p>suas tarefas planejadas para hoje.</p>
+          <h1>{isWeekView ? 'esta semana' : 'hoje'}</h1>
+          <span>{formatPlanningDate(planningDate)}</span>
         </div>
         <FocusTodayTasks
           planItems={planItems}
@@ -109,6 +119,8 @@ export default function FocusHome({
           sessions={sessions}
           selectedIds={selectedPlanIds}
           setSelectedIds={setSelectedPlanIds}
+          onDateChange={setPlanningDate}
+          period={isWeekView ? 'semana' : 'dia'}
         />
       </div>
     );

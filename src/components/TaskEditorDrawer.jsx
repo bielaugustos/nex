@@ -172,19 +172,18 @@ export default function TaskEditorDrawer({
             </fieldset>
           </div>
           <div className="nexo-task-editor-row">
-            {!editorValues.undated && (
-              <label>
-                Data
-                <input
-                  type="date"
-                  value={editorValues.date || ''}
-                  onChange={(event) => onFieldChange('date', event.target.value)}
-                  required
-                />
-              </label>
-            )}
+            <label className={`nexo-task-date-field${editorValues.undated ? ' is-undated' : ''}`}>
+              <span>Data</span>
+              <input
+                type="date"
+                value={editorValues.date || ''}
+                onChange={(event) => onFieldChange('date', event.target.value)}
+                required={!editorValues.undated}
+              />
+            </label>
             <label className="nexo-task-undated">
               <input
+                className={`nexo-task-circular-check${editorValues.undated ? ' is-completed' : ''}`}
                 type="checkbox"
                 checked={Boolean(editorValues.undated)}
                 onChange={(event) => {
@@ -259,6 +258,7 @@ export default function TaskEditorDrawer({
                 <li key={subtask.id || index}>
                   <label>
                     <input
+                      className={`nexo-task-circular-check${subtask.done ? ' is-completed' : ''}`}
                       type="checkbox"
                       checked={Boolean(subtask.done)}
                       onChange={() => onFieldChange('subtasks', editorValues.subtasks.map((current, position) => (

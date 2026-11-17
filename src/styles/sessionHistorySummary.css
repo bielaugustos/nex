@@ -1,4 +1,4 @@
-.session-history-line{min-width:0;max-width:100%;display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:12px 0 0;color:var(--color-text-secondary);font-size:10px;font-weight:400;line-height:1.35;text-align:left}
+.session-history-line{min-width:0;max-width:100%;display:flex;align-items:center;justify-content:flex-start;gap:5px;margin:0;color:var(--color-text-secondary);font-size:10px;font-weight:400;line-height:1.35;text-align:left}
 .session-history-line span{min-width:0}
 .session-history-label{flex-shrink:0;white-space:nowrap}
 .session-history-mode,.session-history-goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

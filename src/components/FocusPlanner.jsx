@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Cards, CaretDown, Copy, DotsSixVertical, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
+  Cards, CaretDown, DotsSixVertical, Gear, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
@@ -9,7 +9,7 @@ import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
 import {
   applyFilters, createPlanItem, dayLoad, filterAndSortPlan, isOverdue, localDate, monthGrid,
   moveToDate, normalizeCapacity, parseQuickTask, planTimeMetrics, removeSubtask, shiftDate, subtaskProgress,
-  summarizePlan, summarizeTimeGoals, toggleCompleted as toggleDone, toggleSubtask, weekDates, weekStrip,
+  summarizeTimeGoals, toggleCompleted as toggleDone, toggleSubtask, weekDates, weekStrip,
 } from '../models/plan.js';
 import { useTaskFilters } from '../hooks/useTaskFilters.js';
 import { useStored } from '../hooks/useStored.js';
@@ -49,10 +49,12 @@ const editorPayload = (values) => ({
 
 export default function FocusPlanner({
   items, setItems, sessions, selectedIds, setSelectedIds, disabled, navigate, askCompleteId, onResolveAsk,
+  onDateChange, fixedPeriod = '',
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
   const [quickTitle, setQuickTitle] = useState('');
+  const quickInputRef = useRef(null);
   const [notes, setNotes] = useState('');
   const [targetMinutes, setTargetMinutes] = useState(0);
   const [priority, setPriority] = useState('media');
@@ -69,11 +71,15 @@ export default function FocusPlanner({
   const {
     filters, query, setFilter, reset, activeCount,
   } = useTaskFilters();
+  useEffect(() => {
+    if (fixedPeriod && filters.period !== fixedPeriod) setFilter('period', fixedPeriod);
+  }, [fixedPeriod, filters.period, setFilter]);
   const [undo, setUndo] = useState(null);
   const [storedCapacity] = useStored('plan-capacity', 120);
   const [decks] = useStored('flashcard-decks', []);
   const [extras, setExtras] = useState(EMPTY_EXTRAS);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [collapsed, setCollapsed] = useState({ upcoming: true, undated: false });
   const [swipeState, setSwipeState] = useState(null);
   const [draggedId, setDraggedId] = useState(null);
@@ -82,12 +88,11 @@ export default function FocusPlanner({
   const [dropTargetSubtask, setDropTargetSubtask] = useState(null);
   const [bulkSelectedIds, setBulkSelectedIds] = useState([]);
   const [bulkSelectionMode, setBulkSelectionMode] = useState(false);
-  const [bulkMoveDate, setBulkMoveDate] = useState(filters.date);
   const swipe = React.useRef(null);
   const capacity = normalizeCapacity(storedCapacity);
   const safeDecks = Array.isArray(decks) ? decks : [];
   const today = localDate();
-  const period = filters.period;
+  const period = fixedPeriod || filters.period;
   const searching = Boolean(filters.q);
   const listFilters = period === 'mes' ? { ...filters, period: 'dia' } : filters;
   const sectioned = period === 'dia' && !searching;
@@ -134,11 +139,9 @@ export default function FocusPlanner({
   const dayWidgetItems = items.filter((item) => item.date === filters.date);
   const dayWidgetCompleted = dayWidgetItems.filter((item) => item.completed).length;
   const dayWidgetTotal = dayWidgetItems.length;
-  const dayWidgetMinutes = dayWidgetItems.reduce((total, item) => total + Number(item.targetMinutes || 0), 0);
   const dayWidgetProgress = dayWidgetTotal
     ? Math.round((dayWidgetCompleted / dayWidgetTotal) * 100)
     : 0;
-  const summary = summarizePlan(visible, sessions);
   const timeGoals = summarizeTimeGoals(visible, sessions);
   const pendingTimeGoals = summarizeTimeGoals(pendingPeriodItems, sessions);
   const quickItems = filterAndSortPlan(pendingPeriodItems, {
@@ -421,21 +424,6 @@ export default function FocusPlanner({
     setBulkSelectionMode(false);
   };
 
-  const moveSelectedToDate = (date) => {
-    if (!bulkItems.length) return;
-    try {
-      const selected = new Set(bulkSelectedIds);
-      setItems((previous) => previous.map((item) => (
-        selected.has(item.id) ? moveToDate(item, date) : item
-      )));
-      setBulkSelectedIds([]);
-      setBulkSelectionMode(false);
-      setError('');
-    } catch (caughtError) {
-      setError(caughtError.message);
-    }
-  };
-
   const undoRemove = () => {
     if (!undo) return;
     window.clearTimeout(undoTimer.current);
@@ -608,7 +596,7 @@ export default function FocusPlanner({
 
     if (sectioned) {
       return sections.map((section) => {
-        if (!section.items.length && !['day', 'completed', 'undated'].includes(section.key)) return null;
+        if (!section.items.length && !['day', 'completed'].includes(section.key)) return null;
         const open = !collapsed[section.key];
         return (
           <div
@@ -668,16 +656,31 @@ export default function FocusPlanner({
         activeCount={activeCount}
         visibleCount={visible.length}
         onPickMonth={() => setPickerOpen((open) => !open)}
+        onDateChange={onDateChange}
+        controlsOpen={controlsOpen}
+        onControlsOpenChange={setControlsOpen}
       />
       {pickerOpen && (
         <PlannerMonthPicker
           items={items}
           value={filters.date}
-          onSelect={(date) => setFilter('date', date)}
+          onSelect={(date) => {
+            setFilter('date', date);
+            onDateChange?.(date);
+          }}
           onClose={() => setPickerOpen(false)}
         />
       )}
       <div className="nexo-planner-heading">
+        <button
+          type="button"
+          className="nexo-filter-gesture-toggle focus-home-gear"
+          aria-label={controlsOpen ? 'Ocultar controles de planejamento' : 'Mostrar controles de planejamento'}
+          aria-expanded={controlsOpen}
+          onClick={() => setControlsOpen((open) => !open)}
+        >
+          <Gear size={16} aria-hidden="true" />
+        </button>
         <div className="nexo-planner-heading-title">
           <h2>lista de tarefas</h2>
           <span>
@@ -687,31 +690,45 @@ export default function FocusPlanner({
           </span>
         </div>
 
-        {bulkSelectionMode && bulkSelectedIds.length > 0 && (
-          <div className="nexo-planner-bulk-actions" role="toolbar" aria-label="Ações em lote">
-            <strong>{bulkSelectedIds.length} selecionada(s)</strong>
-            <button type="button" onClick={() => { removeMany(bulkItems, `${bulkSelectedIds.length} tarefa(s) excluída(s)`); setBulkSelectionMode(false); }} title="Excluir selecionadas">
-              <Trash size={15} aria-hidden="true" /> excluir
-            </button>
-            <button type="button" onClick={duplicateSelected} title="Duplicar selecionadas">
-              <Copy size={15} aria-hidden="true" /> duplicar
-            </button>
-            <label>
-              <span className="sr-only">Mover para data</span>
-              <input type="date" value={bulkMoveDate} onChange={(event) => setBulkMoveDate(event.target.value)} />
-            </label>
-            <button type="button" onClick={() => moveSelectedToDate(bulkMoveDate)} title={bulkMoveDate ? 'Mover para a data selecionada' : 'Mover para sem data'}>
-              mover
-            </button>
-            <button type="button" onClick={() => { setBulkSelectedIds([]); setBulkSelectionMode(false); }} title="Sair da seleção">fechar</button>
-          </div>
-        )}
       </div>
 
+      {period === 'semana' && !searching && (
+        <div className="nexo-planner-strip" role="group" aria-label="Semana">
+          {weekStrip(items, filters.date).map(({ date, count }, index) => (
+            <button
+              key={date}
+              type="button"
+              className={`${date === filters.date ? 'is-selected ' : ''}${date === today ? 'is-today ' : ''}${(() => {
+                const dayItems = items.filter((item) => item.date === date);
+                return dayItems.length > 0 && dayItems.every((item) => item.completed) ? 'is-complete' : '';
+              })()}`}
+              aria-pressed={date === filters.date}
+              aria-label={`${dayLabel(date)}, ${count} tarefa(s) pendente(s)`}
+              onClick={() => {
+                setFilter('date', date);
+                onDateChange?.(date);
+              }}
+              {...dropProps(date)}
+            >
+              <small>{WEEKDAY_LABELS[index]}</small>
+              <strong>{Number(date.slice(8))}</strong>
+              <i className={count ? '' : 'is-empty'} aria-hidden="true">
+                {Array.from({ length: count ? Math.min(count, 3) : 1 }, (_, dotIndex) => (
+                  <span key={dotIndex} />
+                ))}
+              </i>
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="nexo-planner-summary" aria-label="Resumo do planejamento">
-        <span><strong>{summary.pending}</strong> pendentes</span>
-        <span><strong>{summary.completed}</strong> concluídas</span>
-        <span><strong>{Math.floor(timeGoals.recordedSeconds / 60)}</strong> min realizados</span>
+        <span
+          className="nexo-planner-summary-progress"
+          style={{ '--planner-summary-progress': `${dayWidgetProgress}%` }}
+          aria-hidden="true"
+        />
+        <strong>{dayWidgetCompleted} de {dayWidgetTotal} · {Math.floor(timeGoals.recordedSeconds / 60)} min</strong>
       </div>
 
       {!expanded && (
@@ -768,12 +785,18 @@ export default function FocusPlanner({
       <div className="nexo-planner-create" aria-label="Criar tarefa">
         <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
           <input
+            ref={quickInputRef}
             type="text"
             value={quickTitle}
             onChange={(event) => setQuickTitle(event.target.value)}
             maxLength="120"
             placeholder="digite o nome da tarefa"
             aria-label="Nome da nova tarefa"
+          />
+          <span
+            className="nexo-planner-quick-underline"
+            aria-hidden="true"
+            style={{ width: quickTitle.trim() ? `${Math.max(7, quickTitle.length * 7)}px` : 0 }}
           />
         </form>
         <button type="button" className="primary start" onClick={openCreate}>
@@ -809,23 +832,33 @@ export default function FocusPlanner({
         <p className="nexo-planner-full" role="status">{`dia cheio: ${dayLoad(items, filters.date, capacity).minutes} de ${capacity} min planejados`}</p>
       )}
 
-      {period === 'dia' && !searching && (
-        <div className="nexo-planner-strip" role="group" aria-label="Semana">
-          {weekStrip(items, filters.date).map(({ date, count }, index) => (
-            <button
-              key={date}
-              type="button"
-              className={`${date === filters.date ? 'is-selected ' : ''}${date === today ? 'is-today' : ''}`}
-              aria-pressed={date === filters.date}
-              aria-label={`${dayLabel(date)}, ${count} tarefa(s) pendente(s)`}
-              onClick={() => setFilter('date', date)}
-              {...dropProps(date)}
-            >
-              <small>{WEEKDAY_LABELS[index]}</small>
-              <strong>{Number(date.slice(8))}</strong>
-              <i aria-hidden="true">{count ? '●'.repeat(Math.min(count, 3)) : '·'}</i>
-            </button>
-          ))}
+      {bulkSelectionMode && (
+        <div className="nexo-planner-bulk-actions" role="toolbar" aria-label="Ações em lote">
+          <strong>{bulkSelectedIds.length} selecionada(s)</strong>
+          <button
+            type="button"
+            onClick={() => {
+              const selectableIds = items
+                .filter((item) => !(disabled && selectedIds.includes(item.id)))
+                .map((item) => item.id);
+              setBulkSelectedIds(selectableIds);
+            }}
+            title="Selecionar todas"
+          >
+            selecionar todas
+          </button>
+          <button
+            type="button"
+            disabled={!bulkItems.length}
+            onClick={() => { removeMany(bulkItems, `${bulkSelectedIds.length} tarefa(s) excluída(s)`); setBulkSelectionMode(false); }}
+            title="Excluir selecionadas"
+          >
+            excluir
+          </button>
+          <button type="button" disabled={!bulkItems.length} onClick={duplicateSelected} title="Duplicar selecionadas">
+            duplicar
+          </button>
+          <button type="button" onClick={() => { setBulkSelectedIds([]); setBulkSelectionMode(false); }} title="Sair da seleção">fechar</button>
         </div>
       )}
       <span className="nexo-filter-results-live" aria-live="polite">
@@ -852,7 +885,10 @@ export default function FocusPlanner({
                     aria-selected={day === filters.date}
                     aria-label={`${dayLabel(day)}, ${load.count} tarefa(s) pendente(s)`}
                     className={`${day === filters.date ? 'is-selected ' : ''}${day === today ? 'is-today ' : ''}${outside ? 'is-outside' : ''}`}
-                    onClick={() => setFilter('date', day)}
+                    onClick={() => {
+                      setFilter('date', day);
+                      onDateChange?.(day);
+                    }}
                     {...dropProps(day)}
                   >
                     {Number(day.slice(8))}
@@ -873,28 +909,21 @@ export default function FocusPlanner({
           <button type="button" onClick={undoRemove}>desfazer</button>
         </div>
       )}
-      {period === 'dia' && !searching && filters.date === today && (
-        <div className="nexo-planner-day-widget" aria-label="Resumo de hoje">
-          <div
-            className="nexo-planner-day-widget-ring"
-            style={{ '--planner-day-progress': `${dayWidgetProgress}%` }}
-            aria-hidden="true"
-          >
-            <span>{dayWidgetCompleted}/{dayWidgetTotal}</span>
-          </div>
-          <div className="nexo-planner-day-widget-copy">
-            <strong>tarefas · hoje</strong>
-            <span>{dayWidgetCompleted} de {dayWidgetTotal} concluídas · {dayWidgetMinutes}min estimados</span>
-          </div>
-        </div>
-      )}
-
       {shownCount === 0 && period !== 'semana' && !sectioned ? (
         <div className="nexo-planner-empty">
           {searching ? (
             <>
               <p>nada encontrado</p>
-              <button type="button" onClick={() => { setQuickTitle(filters.q); }}>criar tarefa com esse nome</button>
+              <button
+                className="nexo-planner-empty-create"
+                type="button"
+                onClick={() => {
+                  setQuickTitle(filters.q);
+                  requestAnimationFrame(() => quickInputRef.current?.focus());
+                }}
+              >
+                criar tarefa com esse nome
+              </button>
             </>
           ) : items.length === 0 ? (
             <p>o que você quer fazer hoje? digite acima, por exemplo: “estudar 25m !! #foco”.</p>

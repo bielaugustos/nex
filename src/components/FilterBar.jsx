@@ -1,27 +1,57 @@
 import React from 'react';
-import { GearSix, MagnifyingGlass } from '@phosphor-icons/react';
+import { GearSix, MagnifyingGlass, X } from '@phosphor-icons/react';
 import ChoiceGroup from './ChoiceGroup.jsx';
 import DateStepper from './DateStepper.jsx';
 import FilterSheet from './FilterSheet.jsx';
 
 export default function FilterBar({
-  filters, query, setFilter, reset, activeCount, visibleCount, onPickMonth,
+  filters, query, setFilter, reset, activeCount, visibleCount, onPickMonth, onDateChange,
+  controlsOpen, onControlsOpenChange,
 }) {
   const inputRef = React.useRef(null);
+  const gestureStartRef = React.useRef(null);
   React.useEffect(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        onControlsOpenChange?.(true);
         inputRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [onControlsOpenChange]);
+
+  React.useEffect(() => {
+    const onPointerDown = (event) => {
+      if (event.pointerType !== 'touch') return;
+      gestureStartRef.current = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event) => {
+      const start = gestureStartRef.current;
+      gestureStartRef.current = null;
+      if (!start || event.pointerType !== 'touch') return;
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      const startedAtLowerLeft = start.x <= 96 && start.y >= window.innerHeight - 140;
+      if (startedAtLowerLeft && deltaX >= 60 && deltaY <= -30) {
+        onControlsOpenChange?.(!controlsOpen);
+          setSheetOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [controlsOpen, onControlsOpenChange]);
 
   const [sheetOpen, setSheetOpen] = React.useState(false);
   return (
-    <div className="nexo-filter-bar">
+    <div className={`nexo-filter-bar${controlsOpen ? '' : ' is-controls-hidden'}`}>
+      {controlsOpen && (
+        <>
       <label className="nexo-filter-search">
         <MagnifyingGlass size={18} aria-hidden="true" />
         <input
@@ -32,24 +62,27 @@ export default function FilterBar({
           aria-label="Buscar tarefas"
           onChange={(event) => setFilter('q', event.target.value)}
         />
+        {query && (
+          <button
+            type="button"
+            className="nexo-filter-search-clear"
+            aria-label="Limpar busca"
+            onClick={() => setFilter('q', '')}
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        )}
       </label>
       <div className="nexo-filter-period-row">
         <DateStepper
           value={filters.date}
-          onChange={(value) => setFilter('date', value)}
+          onChange={(value) => {
+            setFilter('date', value);
+            onDateChange?.(value);
+          }}
           step={filters.period === 'semana' ? 'week' : filters.period === 'mes' ? 'month' : 'day'}
           showToday
           onPickMonth={onPickMonth}
-        />
-        <ChoiceGroup
-          label="visão"
-          value={filters.period}
-          onChange={(value) => setFilter('period', value)}
-          options={[
-            { value: 'dia', label: 'lista' },
-            { value: 'semana', label: 'semana' },
-            { value: 'mes', label: 'mês' },
-          ]}
         />
       </div>
       <div className="nexo-filter-shortcuts">
@@ -82,6 +115,8 @@ export default function FilterBar({
         activeCount={activeCount}
         visibleCount={visibleCount}
       />
+        </>
+      )}
     </div>
   );
 }

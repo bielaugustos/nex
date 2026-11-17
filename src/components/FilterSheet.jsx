@@ -69,6 +69,20 @@ export default function FilterSheet({
             ))}
           </fieldset>
 
+          <section className="nexo-filter-sheet-section nexo-filter-sheet-view">
+            <h3>visualização</h3>
+            <ChoiceGroup
+              label="visualização"
+              value={filters.period}
+              onChange={(value) => setFilter('period', value)}
+              options={[
+                { value: 'dia', label: 'lista' },
+                { value: 'semana', label: 'semana' },
+                { value: 'mes', label: 'mês' },
+              ]}
+            />
+          </section>
+
           <section className="nexo-filter-sheet-section nexo-filter-sheet-duration">
             <div className="nexo-filter-sheet-section-heading">
               <h3>duração máxima</h3>

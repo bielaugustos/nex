@@ -6,15 +6,27 @@ const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', '
 
 export default function PlannerMonthPicker({ items, value, onSelect, onClose }) {
   const [year, setYear] = React.useState(Number(value.slice(0, 4)));
+  const [openMonth, setOpenMonth] = React.useState(null);
   const counts = React.useMemo(() => monthCounts(items, year), [items, year]);
   const selectedMonth = Number(value.slice(5, 7)) - 1;
   const selectedYear = Number(value.slice(0, 4));
 
-  const pick = (month) => {
+  const pick = (month, day = Number(value.slice(8, 10))) => {
     const last = new Date(year, month + 1, 0).getDate();
-    const day = Math.min(Number(value.slice(8, 10)), last);
-    onSelect(`${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
-    onClose();
+    const selectedDay = Math.min(day, last);
+    onSelect(`${year}-${String(month + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`);
+  };
+
+  const monthDayCount = openMonth === null ? 0 : new Date(year, openMonth + 1, 0).getDate();
+  const monthDays = Array.from({ length: monthDayCount }, (_, index) => index + 1);
+
+  const openMonthDays = (month) => {
+    setOpenMonth((current) => (current === month ? null : month));
+  };
+
+  const pickDay = (day) => {
+    if (openMonth === null) return;
+    pick(openMonth, day);
   };
 
   return (
@@ -40,13 +52,27 @@ export default function PlannerMonthPicker({ items, value, onSelect, onClose }) 
             type="button"
             className={year === selectedYear && month === selectedMonth ? 'is-selected' : ''}
             aria-label={`${label} de ${year}${counts[month] ? `, ${counts[month]} tarefa(s)` : ''}`}
-            onClick={() => pick(month)}
+            onClick={() => openMonthDays(month)}
           >
             {label}
             {counts[month] > 0 && <i aria-hidden="true" />}
           </button>
         ))}
       </div>
+      {openMonth !== null && (
+        <div className="nexo-planner-picker-days" aria-label={`Dias de ${MONTHS[openMonth]} de ${year}`}>
+          {monthDays.map((day) => (
+            <button
+              key={day}
+              type="button"
+              className={year === selectedYear && openMonth === selectedMonth && day === Number(value.slice(8, 10)) ? 'is-selected' : ''}
+              onClick={() => pickDay(day)}
+            >
+              {day}
+            </button>
+          ))}
+        </div>
+      )}
       <p className="nexo-planner-picker-hint">
         <i aria-hidden="true" /> tem tarefas pendentes
       </p>
