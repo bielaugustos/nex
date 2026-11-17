@@ -24,7 +24,8 @@ const GOAL_PROGRESS_COLORS = [
   '#ec4899',
 ];
 const WEEK_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-const GOAL_STEP = 30;
+const GOAL_STEP = 5;
+const GOAL_PRESETS = [5, 10, 15, 25, 30, 45];
 
 function splitFocusTime(hours) {
   const formatted = formatFocusHours(hours);
@@ -50,6 +51,7 @@ export default function FocusHomeMetrics({ sessions = [] }) {
     Math.min(GOAL_PROGRESS_COLORS.length - 1, Math.floor(progress * GOAL_PROGRESS_COLORS.length))
   ];
   const changeGoal = (delta) => setStoredGoal(normalizeDailyGoalMinutes(goalMinutes + delta));
+  const selectPreset = (minutes) => setStoredGoal(normalizeDailyGoalMinutes(minutes));
 
   return (
     <section className="focus-home-metrics" aria-label="Métricas de hoje">
@@ -146,9 +148,24 @@ export default function FocusHomeMetrics({ sessions = [] }) {
         title="meta diária"
         onClose={() => setEditing(false)}
         className="focus-home-goal-modal"
+        closeAnimation="focus-home-goal"
+        closeAnimationDuration={420}
       >
         <div className="focus-home-goal-editor">
-          <h3>meta diária de foco</h3>
+          <p className="focus-home-goal-subtitle">mínimo recomendado para manter o hábito</p>
+          <div className="focus-home-goal-presets" aria-label="Metas rápidas">
+            {GOAL_PRESETS.map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                className={goalMinutes === minutes ? 'is-selected' : ''}
+                aria-pressed={goalMinutes === minutes}
+                onClick={() => selectPreset(minutes)}
+              >
+                {minutes}
+              </button>
+            ))}
+          </div>
           <div className="focus-home-goal-controls">
             <button
               type="button"
@@ -158,7 +175,7 @@ export default function FocusHomeMetrics({ sessions = [] }) {
             >
               −
             </button>
-            <strong aria-live="polite">{formatFocusHours(goalHours)}</strong>
+            <strong aria-live="polite">passo de 5 min</strong>
             <button
               type="button"
               aria-label="Aumentar meta diária"
@@ -170,7 +187,7 @@ export default function FocusHomeMetrics({ sessions = [] }) {
           </div>
           <button
             type="button"
-            className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+            className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button"
             onClick={() => setEditing(false)}
           >
             pronto

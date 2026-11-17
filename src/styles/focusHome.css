@@ -189,19 +189,44 @@
 .focus-home-gear{width:26px;height:26px;flex-shrink:0;margin:6px 10px 6px 0;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--color-text-secondary);cursor:pointer}
 .focus-home-gear:hover{color:var(--nx-orange)}
 .focus-home-metric-goal{font:inherit;cursor:pointer}
-.focus-home-goal-editor{display:grid;gap:16px;justify-items:center;padding:8px 0}
-.focus-home-goal-editor h3{margin:0;font-size:14px}
-.focus-home-goal-controls{display:flex;align-items:center;gap:20px}
-.focus-home-goal-controls strong{min-width:72px;text-align:center;font-size:22px}
-.focus-home-goal-controls button{width:44px;height:44px;border:2px solid var(--nx-line);border-radius:12px;background:var(--color-surface-alt);color:inherit;font-size:20px;cursor:pointer}
+.focus-home-goal-editor{display:grid;gap:16px;justify-items:center;padding:8px 0 0}
+.focus-home-goal-subtitle{margin:0;color:#a8a8ad;font-size:10px}
+.focus-home-goal-presets{display:grid;grid-template-columns:repeat(6,36px);justify-content:center;gap:6px;width:100%}
+.focus-home-goal-presets button{width:36px;aspect-ratio:1;min-height:0;padding:0;border:2px solid #3f3f43;border-radius:8px;background:transparent;color:#f5f5f5;font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.focus-home-goal-presets button:hover,.focus-home-goal-presets button.is-selected{border-color:var(--nx-orange);background:#1b1b1d}
+.focus-home-goal-controls{display:flex;align-items:center;gap:16px}
+.focus-home-goal-controls strong{display:block;min-width:100px;text-align:center;font-size:10px;font-weight:800;line-height:1.05}
+.focus-home-goal-controls button{width:44px;height:44px;border:2px solid #3f3f43;border-radius:8px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.focus-home-goal-controls button:hover:not(:disabled){border-color:var(--nx-orange)}
 .focus-home-goal-controls button:disabled{opacity:.4;cursor:default}
+.focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start{width:180px;height:34px;min-height:34px;margin:4px auto 0;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;font-size:10px;font-weight:400;text-transform:lowercase}
+.focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start:hover{background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;transform:none}
+.focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start:active{background:#FF701F;color:#121212;box-shadow:0 0 0 #1e1e1e;transform:translate(-2px,2px)}
 .focus-home-goal-editor .nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;color:#121212}
-.focus-home-goal-editor .nexo-welcome-neobrutalist-button::before{content:'';position:absolute;top:5px;left:8%;right:8%;height:28%;border-radius:8px;background:rgba(255,255,255,.18);pointer-events:none}
+.focus-home-goal-editor .nexo-welcome-neobrutalist-button.start::before{content:'';position:absolute;top:3px;left:8%;right:8%;height:28%;border-radius:8px;background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-play:active::before{animation-play-state:paused}
+.focus-home-goal-modal{box-sizing:border-box;width:min(320px,100%);padding:18px;background:#101010;box-shadow:none}
+.overlay:has(.focus-home-goal-modal){background:rgb(0 0 0 / 68%)}
+.focus-home-goal-modal{animation:focus-home-goal-open .22s cubic-bezier(.22,1,.36,1)}
+.focus-home-goal-modal.is-closing{animation:focus-home-goal-close .42s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes focus-home-goal-open{
+  from{opacity:0;transform:translateX(-28px) scale(.96);transform-origin:left center}
+  to{opacity:1;transform:translateX(0) scale(1);transform-origin:left center}
+}
+@keyframes focus-home-goal-close{
+  from{opacity:1;transform:translateX(0) scale(1);transform-origin:left center}
+  to{opacity:0;transform:translateX(-44px) scale(.9);transform-origin:left center}
+}
 .focus-home-goal-modal>.close{width:30px;height:30px;top:16px;right:16px;padding:0;display:grid;place-items:center;border:2px solid #121212;border-radius:4px;background:#1e1e1e;color:#8A8A8E;box-shadow:-2px 2px 0 #121212;line-height:1;overflow:hidden}
 .focus-home-goal-modal>.close::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:11px;border-radius:6px;transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-goal-modal>.close svg{position:relative;z-index:1}
 .focus-home-goal-modal>.close:hover{background:#1e1e1e;color:#8A8A8E;box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+@media (max-width:639px){
+  .focus-home-goal-modal{padding:18px}
+  .focus-home-goal-presets{grid-template-columns:repeat(3,36px);gap:6px}
+  .focus-home-goal-controls{gap:10px}
+  .focus-home-goal-controls strong{min-width:90px}
+}
 @keyframes orbit{
   0%,100%{left:var(--p);top:var(--p);width:var(--span);height:var(--d);border-radius:8px}
   12.5%{left:var(--far);top:var(--p);width:var(--d);height:var(--d);border-radius:50%}

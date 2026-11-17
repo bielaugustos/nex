@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDownRight, Cards, CaretDown, Copy, DotsSixVertical, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
+  Cards, CaretDown, Copy, DotsSixVertical, Info, PencilSimple, Plus, Repeat, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
@@ -23,6 +23,7 @@ const EMPTY_EXTRAS = {
 const UNDO_MS = 5000;
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const REORDER_MIME = 'application/x-nexo-task-reorder';
+const SUBTASK_REORDER_MIME = 'application/x-nexo-subtask-reorder';
 const dayLabel = (date) => (date
   ? new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })
   : 'sem data');
@@ -77,6 +78,8 @@ export default function FocusPlanner({
   const [swipeState, setSwipeState] = useState(null);
   const [draggedId, setDraggedId] = useState(null);
   const [dropTargetId, setDropTargetId] = useState(null);
+  const [draggedSubtask, setDraggedSubtask] = useState(null);
+  const [dropTargetSubtask, setDropTargetSubtask] = useState(null);
   const [bulkSelectedIds, setBulkSelectedIds] = useState([]);
   const [bulkSelectionMode, setBulkSelectionMode] = useState(false);
   const [bulkMoveDate, setBulkMoveDate] = useState(filters.date);
@@ -474,6 +477,20 @@ export default function FocusPlanner({
     setFilter('sort', { key: 'manual', dir: 'asc' });
   };
 
+  const reorderSubtasks = (itemId, sourceId, targetId) => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    setItems((previous) => previous.map((item) => {
+      if (item.id !== itemId || !Array.isArray(item.subtasks)) return item;
+      const sourceIndex = item.subtasks.findIndex((subtask) => subtask.id === sourceId);
+      const targetIndex = item.subtasks.findIndex((subtask) => subtask.id === targetId);
+      if (sourceIndex < 0 || targetIndex < 0) return item;
+      const subtasks = [...item.subtasks];
+      const [moved] = subtasks.splice(sourceIndex, 1);
+      subtasks.splice(subtasks.findIndex((subtask) => subtask.id === targetId), 0, moved);
+      return { ...item, subtasks };
+    }));
+  };
+
   const dropProps = (date) => ({
     onDragOver: (event) => {
       if (event.dataTransfer?.types.includes(REORDER_MIME)) {
@@ -749,7 +766,6 @@ export default function FocusPlanner({
       )}
 
       <div className="nexo-planner-create" aria-label="Criar tarefa">
-        <ArrowDownRight size={22} aria-hidden="true" />
         <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
           <input
             type="text"
@@ -1121,7 +1137,46 @@ export default function FocusPlanner({
                     {item.subtasks?.length > 0 && (
                       <ul className="nexo-planner-subtasks nexo-planner-subtasks-visible" aria-label={`Subtarefas de ${item.title}`}>
                         {item.subtasks.map((subtask) => (
-                          <li key={subtask.id}>
+                          <li
+                            key={subtask.id}
+                            draggable={!isLinkedActive}
+                            data-subtask-dragging={draggedSubtask?.itemId === item.id && draggedSubtask.subtaskId === subtask.id ? 'true' : undefined}
+                            data-subtask-drop-target={dropTargetSubtask?.itemId === item.id && dropTargetSubtask.subtaskId === subtask.id ? 'true' : undefined}
+                            onDragStart={(event) => {
+                              event.stopPropagation();
+                              setDraggedSubtask({ itemId: item.id, subtaskId: subtask.id });
+                              setDropTargetSubtask(null);
+                              event.dataTransfer.setData(SUBTASK_REORDER_MIME, subtask.id);
+                              event.dataTransfer.effectAllowed = 'move';
+                            }}
+                            onDragOver={(event) => {
+                              if (!event.dataTransfer?.types.includes(SUBTASK_REORDER_MIME)) return;
+                              event.preventDefault();
+                              event.stopPropagation();
+                              event.dataTransfer.dropEffect = 'move';
+                              if (draggedSubtask?.itemId === item.id && draggedSubtask.subtaskId !== subtask.id) {
+                                setDropTargetSubtask({ itemId: item.id, subtaskId: subtask.id });
+                              }
+                            }}
+                            onDragLeave={(event) => {
+                              if (!event.currentTarget.contains(event.relatedTarget)) setDropTargetSubtask(null);
+                            }}
+                            onDrop={(event) => {
+                              if (!event.dataTransfer?.types.includes(SUBTASK_REORDER_MIME)) return;
+                              event.preventDefault();
+                              event.stopPropagation();
+                              reorderSubtasks(item.id, event.dataTransfer.getData(SUBTASK_REORDER_MIME), subtask.id);
+                              setDraggedSubtask(null);
+                              setDropTargetSubtask(null);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedSubtask(null);
+                              setDropTargetSubtask(null);
+                            }}
+                          >
+                            <span className="nexo-planner-subtask-grip" aria-hidden="true">
+                              <DotsSixVertical size={14} weight="bold" />
+                            </span>
                             <label>
                               <input
                                 type="checkbox"

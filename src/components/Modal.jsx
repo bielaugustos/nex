@@ -11,14 +11,34 @@ export default function Modal({
   closeIcon = 'x',
   showClose = true,
   className = '',
+  closeAnimation = '',
+  closeAnimationDuration = 220,
 }) {
   const dialogRef = React.useRef(null);
   const restoreFocusRef = React.useRef(null);
+  const closeTimerRef = React.useRef(null);
+  const isClosingRef = React.useRef(false);
   const onCloseRef = React.useRef(onClose);
   onCloseRef.current = onClose;
+  const [isClosing, setIsClosing] = React.useState(false);
+
+  const requestClose = React.useCallback(() => {
+    if (!closeAnimation || !open) {
+      onCloseRef.current?.();
+      return;
+    }
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      onCloseRef.current?.();
+    }, closeAnimationDuration);
+  }, [closeAnimation, closeAnimationDuration, isClosing, open]);
 
   React.useEffect(() => {
     if (!open) return undefined;
+    isClosingRef.current = false;
+    setIsClosing(false);
     restoreFocusRef.current = document.activeElement;
     const dialog = dialogRef.current;
     const frame = window.requestAnimationFrame(() => {
@@ -28,7 +48,7 @@ export default function Modal({
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCloseRef.current?.();
+        requestClose();
         return;
       }
       if (event.key !== 'Tab' || !dialog) return;
@@ -55,14 +75,18 @@ export default function Modal({
       restoreFocusRef.current?.focus?.({ preventScroll: true });
       restoreFocusRef.current = null;
     };
-  }, [open]);
+  }, [open, requestClose]);
+
+  React.useEffect(() => () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+  }, []);
 
   if (!open) return null;
   return (
-    <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={onClose}>
+    <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={requestClose}>
       <div
         ref={dialogRef}
-        className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className}`.trim()}
+        className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className} ${isClosing ? 'is-closing' : ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-label={title || 'Diálogo'}
@@ -76,7 +100,7 @@ export default function Modal({
             type="button"
             aria-label={title ? `Fechar ${title}` : 'Fechar'}
             title={title ? `Fechar ${title}` : 'Fechar'}
-            onClick={onClose}
+            onClick={requestClose}
           >
             {closeIcon === 'arrow-down'
               ? <ArrowDown size={18} weight="bold" aria-hidden="true" />
