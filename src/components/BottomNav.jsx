@@ -89,7 +89,7 @@ export const tabs = [
 
 export default function BottomNav({
   tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
-  diaryCalendarView = 'month', onDiaryCalendarBack,
+  diaryCalendarView = 'month', onDiaryCalendarBack, flashcardDeckOpen = false, onFlashcardDeckBack,
 }) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
@@ -124,6 +124,7 @@ export default function BottomNav({
   const isFocusSubpage = tab === 'Foco'
     && ['today', 'week', 'priority', 'recurring', 'completed'].includes(focusOrganizationView);
   const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
+  const isFlashcardDeck = tab === 'Regras' && flashcardDeckOpen;
 
   return (
     <div className="top-nav-shell">
@@ -131,12 +132,12 @@ export default function BottomNav({
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className={isFocusSubpage || isDiaryMonth
+            className={isFocusSubpage || isDiaryMonth || isFlashcardDeck
               ? 'cycle-mode-page-next-button top-nav-back top-nav-plus is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
-            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : `Adicionar em ${tab}`}
+            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : `Adicionar em ${tab}`}
+            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : `Adicionar em ${tab}`}
             onClick={() => {
               if (isFocusSubpage) {
                 onFocusBack?.();
@@ -146,10 +147,14 @@ export default function BottomNav({
                 onDiaryCalendarBack?.();
                 return;
               }
+              if (isFlashcardDeck) {
+                onFlashcardDeckBack?.();
+                return;
+              }
               if (!addDisabled) onAdd?.(tab);
             }}
           >
-            {(isFocusSubpage || isDiaryMonth) && (
+            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck) && (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             )}
           </button>

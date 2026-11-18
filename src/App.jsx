@@ -27,6 +27,8 @@ export default function App() {
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
   const [diaryCalendarView, setDiaryCalendarView] = useState('month');
+  const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
+  const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -37,6 +39,7 @@ export default function App() {
     setAddRequest(null);
     setTab(nextTab);
     setFocusOrganizationView('');
+    setFlashcardDeckOpen(false);
     if (nextTab === 'Foco' && options.openPlanId != null) {
       setPlanStartRequest((request) => ({
         id: options.openPlanId,
@@ -58,6 +61,10 @@ export default function App() {
   }, []);
   const handleDiaryCalendarBack = useCallback(() => {
     setDiaryCalendarView('year');
+  }, []);
+  const handleFlashcardDeckBack = useCallback(() => {
+    setFlashcardDeckBackRequest((request) => ({ nonce: (request?.nonce || 0) + 1 }));
+    setFlashcardDeckOpen(false);
   }, []);
 
   useEffect(() => {
@@ -142,6 +149,8 @@ export default function App() {
           onFocusBack={() => setFocusOrganizationView('')}
           diaryCalendarView={diaryCalendarView}
           onDiaryCalendarBack={handleDiaryCalendarBack}
+          flashcardDeckOpen={flashcardDeckOpen}
+          onFlashcardDeckBack={handleFlashcardDeckBack}
         />
         <main
           ref={contentRef}
@@ -166,6 +175,9 @@ export default function App() {
               onOrganizationViewChange={setFocusOrganizationView}
               studyRequest={studyRequest}
               onStudyConsumed={consumeStudyRequest}
+              flashcardDeckOpen={flashcardDeckOpen}
+              flashcardDeckBackRequest={flashcardDeckBackRequest}
+              onFlashcardDeckOpenChange={setFlashcardDeckOpen}
               shareDraft={shareDraft}
               onShareConsumed={consumeShareDraft}
               onCalendarViewChange={setDiaryCalendarView}

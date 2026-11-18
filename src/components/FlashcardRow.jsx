@@ -1,5 +1,5 @@
 import React from 'react';
-import { DotsThree } from '@phosphor-icons/react';
+import { DotsThree, Trash } from '@phosphor-icons/react';
 import { isNewCard, normalizeCard } from '../models/flashcard.js';
 
 const SWIPE = 70;
@@ -84,11 +84,21 @@ export default function FlashcardRow({
       )}
       {actions && !selecting && (
         <div className="fc-row-actions">
-          <button type="button" className="fc-link-btn" onClick={() => onMaster(card.id)}>marcar dominado</button>
+          <button type="button" className="fc-link-btn" onClick={() => onMaster(card.id)}>
+            {safe.mastered ? 'desmarcar dominado' : 'marcar dominado'}
+          </button>
           <select aria-label={`Mover ${card.front} para deck`} value={card.deckId} onChange={(event) => onMove(card.id, event.target.value)}>
             {decks.map((deck) => <option key={deck.id} value={deck.id}>{deck.name}</option>)}
           </select>
-          <button type="button" className="fc-link-btn" onClick={() => onDelete(card.id)}>excluir</button>
+          <button
+            type="button"
+            className="fc-link-btn entry-action-delete"
+            onClick={() => onDelete(card.id)}
+            aria-label={`Excluir ${card.front}`}
+            title="Excluir"
+          >
+            <Trash size={18} aria-hidden="true" />
+          </button>
         </div>
       )}
     </li>

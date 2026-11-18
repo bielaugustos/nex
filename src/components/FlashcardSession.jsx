@@ -1,7 +1,7 @@
 import React from 'react';
-import { Lightbulb, SpeakerHigh, X } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Lightbulb } from '@phosphor-icons/react';
 import {
-  LANGUAGES, applyAnswer, buildSessionRecord, checkTyped, claimAchievements, comboMultiplier, dayKey, dueCards,
+  applyAnswer, buildSessionRecord, checkTyped, claimAchievements, comboMultiplier, dayKey, dueCards,
   finishSession, gradeCard, hintsLeft, isNewCard, levelOf, levelTitle, nextComboStep, normalizeCard, normalizeScore,
   pickOptions, spendHint,
 } from '../models/flashcard.js';
@@ -10,19 +10,9 @@ const MODES = [
   ['classico', 'clássico', 'vire o cartão e se autoavalie · ×1'],
   ['multipla', 'múltipla escolha', '4 opções, bom para começar · ×0,8'],
   ['digitar', 'digitar', 'escreva a resposta, o app confere · ×1,5'],
-  ['ouvir', 'ouvir', 'ouça e escreva o que entendeu · ×1,5'],
 ];
 
 const fmt = (value) => String(value).replace('.', ',');
-
-const speak = (text, language) => {
-  if (!globalThis.speechSynthesis || !globalThis.SpeechSynthesisUtterance) return false;
-  const utterance = new globalThis.SpeechSynthesisUtterance(text);
-  utterance.lang = LANGUAGES[language]?.voice || 'en-US';
-  globalThis.speechSynthesis.cancel();
-  globalThis.speechSynthesis.speak(utterance);
-  return true;
-};
 
 function CountUp({ value }) {
   const [shown, setShown] = React.useState(0);
@@ -50,6 +40,8 @@ export default function FlashcardSession({
   const [order, setOrder] = React.useState(queue);
   const [index, setIndex] = React.useState(0);
   const [flipped, setFlipped] = React.useState(false);
+  const [flipDirection, setFlipDirection] = React.useState('forward');
+  const [flipAnimation, setFlipAnimation] = React.useState(false);
   const [typed, setTyped] = React.useState('');
   const [result, setResult] = React.useState(null);
   const [usedHint, setUsedHint] = React.useState(false);
@@ -79,7 +71,6 @@ export default function FlashcardSession({
 
   React.useEffect(() => {
     shownAt.current = Date.now();
-    if (mode === 'ouvir' && current && !result) speak(current.front, current.language);
   }, [currentId, mode, reviewing]);
 
   const answered = run.current.correct + run.current.wrong;
@@ -212,32 +203,45 @@ export default function FlashcardSession({
     const level = levelOf(summary.finalPoints);
     const toNext = 100 - (summary.finalPoints % 100);
     return (
-      <section className="fc-session" aria-label="Resumo da sessão">
+      <section className="fc-session fc-summary-screen" aria-label="Resumo da sessão">
         {summary.leveledUp && <p className="fc-levelup" role="status">{`nível ${level}!`}</p>}
-        <div className="fc-confetti" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <i key={i} style={{ left: `${(i * 7 + 4) % 100}%`, background: ['#ff7015', '#facc15', '#3b82f6', '#22c55e', '#ec4899'][i % 5], animationDelay: `${(i % 5) * 120}ms` }} />
-          ))}
+        <div className="fc-summary-hero">
+          <svg className="fc-summary-doodles" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+            <path d="M42 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M315 52l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="currentColor" />
+            <circle cx="58" cy="155" r="2" fill="currentColor" />
+            <circle cx="72" cy="165" r="2" fill="currentColor" />
+            <circle cx="302" cy="145" r="2" fill="currentColor" />
+            <path d="M286 92l8 8 8-8 8 8 8-8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M26 185c18-14 30-14 46 0s28 14 44 0M244 185c18-14 30-14 46 0s28 14 44 0" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+            <rect x="-28" y="4" width="416" height="242" rx="52" stroke="currentColor" strokeWidth="6" strokeDasharray="9 12" />
+          </svg>
+          <h2>sessão completa</h2>
+          <p className="fc-bigscore" aria-label={`${summary.points} pontos`}><CountUp value={summary.points} /> pts</p>
+          <span className="fc-summary-sublabel">ganhos nesta sessão</span>
         </div>
-        <h2>sessão completa!</h2>
-        <p className="fc-bigscore" aria-label={`${summary.points} pontos`}><CountUp value={summary.points} /> pts</p>
         <dl className="fc-summary">
-          <div><dt>acertos</dt><dd>{`${summary.correct} / ${summary.correct + summary.wrong} · ${summary.accuracy}%`}</dd></div>
-          <div><dt>maior combo</dt><dd>{`×${fmt(comboMultiplier(summary.maxCombo))} (${summary.maxCombo})`}</dd></div>
-          <div><dt>dominados</dt><dd>{`${summary.learned} novas palavras`}</dd></div>
-          <div><dt>tempo</dt><dd>{`${summary.minutes} min`}</dd></div>
+          <div className="fc-summary-metric is-positive"><dt>acertos</dt><dd>{`${summary.correct} / ${summary.correct + summary.wrong} · ${summary.accuracy}%`}</dd></div>
+          <div className="fc-summary-metric"><dt>maior combo</dt><dd>{`×${fmt(comboMultiplier(summary.maxCombo))} (${summary.maxCombo})`}</dd></div>
+          <div className="fc-summary-metric"><dt>dominados</dt><dd>{`${summary.learned} novas palavras`}</dd></div>
+          <div className="fc-summary-metric"><dt>tempo</dt><dd>{`${summary.minutes} min`}</dd></div>
         </dl>
-        <div className="fc-progress" aria-hidden="true"><span style={{ width: `${summary.finalPoints % 100}%` }} /></div>
-        <p className="fc-hint">{`nível ${level} · ${levelTitle(level)} · faltam ${toNext} pts p/ nível ${level + 1}`}</p>
+        <div className="fc-summary-progress">
+          <div className="fc-summary-progress-labels">
+            <span>{`nível ${level} · ${levelTitle(level)}`}</span>
+            <span>{`faltam ${toNext} pts p/ nível ${level + 1}`}</span>
+          </div>
+          <div className="fc-progress" aria-hidden="true"><span style={{ width: `${summary.finalPoints % 100}%` }} /></div>
+        </div>
         {summary.goalReached && <p className="fc-hint">meta diária batida! +50</p>}
         {summary.streakBonus > 0 && <p className="fc-hint">{`bônus de sequência diária +${summary.streakBonus}`}</p>}
         {summary.newly.map((item) => <p key={item.id} className="fc-hint" role="status">{`🏆 ${item.label} +${item.reward}`}</p>)}
         {summary.missed.length > 0 && (
-          <button type="button" className="fc-secondary" onClick={startReview}>{`revisar erros (${summary.missed.length})`}</button>
+          <button type="button" className="fc-study-now fc-review-errors" onClick={startReview}>{`revisar erros (${summary.missed.length})`}</button>
         )}
         <div className="fc-filters">
           {summary.remaining > 0 && <button type="button" className="fc-secondary" onClick={onRestart}>continuar</button>}
-          <button type="button" className="fc-primary" onClick={onExit}>concluir</button>
+          <button type="button" className="fc-study-now" onClick={onExit}>concluir</button>
         </div>
       </section>
     );
@@ -247,7 +251,6 @@ export default function FlashcardSession({
     return (
       <section className="fc-session" aria-label="Escolher modo de estudo">
         <header className="fc-head">
-          <button type="button" className="fc-icon" aria-label="Sair" onClick={onExit}><X size={18} /></button>
           <h2>{deck?.name || 'revisão do dia'}</h2>
         </header>
         {queue.length === 0 ? <p className="fc-hint">Nada para revisar agora. Volte amanhã ou adicione cartões.</p> : (
@@ -276,11 +279,16 @@ export default function FlashcardSession({
   const hintLabel = usedHint
     ? `${String(current.back).charAt(0)}…${current.example ? ` · ${current.example}` : ''}`
     : `dica (${left})`;
+  const toggleFlip = () => setFlipped((value) => {
+    setFlipDirection(value ? 'backward' : 'forward');
+    setFlipAnimation(true);
+    globalThis.setTimeout?.(() => setFlipAnimation(false), 1400);
+    return !value;
+  });
 
   return (
-    <section className="fc-session" aria-label="Sessão de estudo">
+    <section className="fc-session" aria-label="Sessão de estudo" style={{ '--fc-deck-color': deck?.color || '#ff701f' }}>
       <header className="fc-head">
-        <button type="button" className="fc-icon" aria-label="Sair" onClick={exit}><X size={18} /></button>
         <h2>{reviewing ? 'revisar erros' : deck?.name || 'revisão do dia'}</h2>
         <span className="fc-hint">{`${Math.min(index + 1, order.length)}/${order.length}`}</span>
       </header>
@@ -296,33 +304,50 @@ export default function FlashcardSession({
 
       <button
         type="button"
-        className={`fc-card ${showBack ? 'is-flipped' : ''}`}
-        onClick={() => classic && setFlipped((value) => !value)}
+        className={`fc-card ${classic ? 'is-classic' : ''} ${showBack ? 'is-flipped' : ''} ${flipAnimation ? `is-flip-animating is-flipping-${flipDirection}` : ''}`}
+        onClick={() => classic && toggleFlip()}
         aria-label={classic ? (flipped ? 'Mostrar frente' : 'Virar cartão') : 'Cartão'}
       >
-        {mode === 'ouvir' && !showBack ? (
-          <span className="fc-listen">
-            <SpeakerHigh size={36} aria-hidden="true" />
-            <small>toque no botão abaixo para ouvir de novo</small>
+        {classic ? (
+          <span className="fc-card-content">
+            <small className="fc-card-kicker">{showBack ? 'tradução' : 'traduzir'}</small>
+            <strong>{showBack ? current.back : current.front}</strong>
+            <span className="fc-card-prompt">
+              {showBack ? (current.example || 'continue revisando para fixar esta palavra') : 'consegue entender a palavra em outro idioma?'}
+            </span>
           </span>
-        ) : <strong>{showBack ? current.back : current.front}</strong>}
-        {showBack && current.example && <em>{current.example}</em>}
-        {classic && !flipped && <small>toque para virar</small>}
+        ) : (
+          <>
+            <strong>{showBack ? current.back : current.front}</strong>
+            {showBack && current.example && <em>{current.example}</em>}
+          </>
+        )}
       </button>
-
-      {mode === 'ouvir' && (
-        <button type="button" className="fc-secondary" onClick={() => speak(current.front, current.language) || null}>
-          <SpeakerHigh size={16} aria-hidden="true" /> ouvir de novo
-        </button>
-      )}
-
-      {!showBack && !result && (
+      {classic ? (
+        <div className="fc-card-actions">
+          <button type="button" className="fc-flip-button" onClick={toggleFlip}>
+            <ArrowCounterClockwise size={18} aria-hidden="true" /> {flipped ? 'ver frente' : 'virar carta'}
+          </button>
+          {!showBack && !result && (
+            <button type="button" className="fc-secondary" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
+              <Lightbulb size={16} aria-hidden="true" /> {hintLabel}
+            </button>
+          )}
+          {flipped && (
+            <div className="fc-answers" role="group" aria-label="Como foi?">
+              <button type="button" className="is-bad" onClick={() => grade('errei')}>✕ errei</button>
+              <button type="button" className="is-mid" onClick={() => grade('dificil')}>~ difícil</button>
+              <button type="button" className="is-ok" onClick={() => grade('acertei')}>✓ acertei</button>
+            </div>
+          )}
+        </div>
+      ) : !showBack && !result && (
         <button type="button" className="fc-secondary" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
           <Lightbulb size={16} aria-hidden="true" /> {hintLabel}
         </button>
       )}
 
-      {(mode === 'digitar' || mode === 'ouvir') && !result && (
+      {mode === 'digitar' && !result && (
         <form className="fc-type" onSubmit={(event) => { event.preventDefault(); check(typed); }}>
           <input aria-label="Sua resposta" value={typed} onChange={(event) => setTyped(event.target.value)} autoFocus autoComplete="off" />
           <button type="submit" className="fc-primary">conferir</button>
@@ -346,13 +371,6 @@ export default function FlashcardSession({
         </>
       )}
 
-      {classic && flipped && (
-        <div className="fc-answers" role="group" aria-label="Como foi?">
-          <button type="button" className="is-bad" onClick={() => grade('errei')}>✕ errei</button>
-          <button type="button" className="is-mid" onClick={() => grade('dificil')}>~ difícil</button>
-          <button type="button" className="is-ok" onClick={() => grade('acertei')}>✓ acertei</button>
-        </div>
-      )}
     </section>
   );
 }

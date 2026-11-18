@@ -28,6 +28,7 @@ const formatRuleEventRelativeTime = (timestamp) => {
 
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
+  flashcardDeckOpen = false, flashcardDeckBackRequest = null, onFlashcardDeckOpenChange,
 }) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
@@ -240,90 +241,96 @@ export default function Habits({
 
   return (
     <div className="rules-page">
-      <div className="rules-text-loop" aria-hidden="true">
-        <TextLoop
-          text="regras"
-          shape="wave"
-          speed={35}
-          direction="forward"
-          separator="꩜"
-          curviness={26}
-          tilt={0}
-          fontSize={12}
-          fontWeight={800}
-          letterSpacing={0}
-          uppercase={false}
-          ribbon
-          ribbonColor="#22C55E"
-          ribbonWidth={60}
-          edgeFade={0}
-          cross
-          crossAngle={16}
-          draggable={false}
-          scrollBoost={0}
-          outline={false}
-          pauseOnHover={false}
-          crossColor="#bbf7d0"
-        />
-      </div>
-      <h2 className="focus-home-section-title">atalhos</h2>
-      <div className="rules-module-cards" aria-label="Módulos de foco">
-        {[
-        { id: 'rules', label: 'regras', enabled: rulesEnabled },
-        { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
-        { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
-        ].map((module) => (
-        <article
-          key={module.id}
-          className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && module.id === 'flashcards' ? ' is-disabled' : ''}`}
-          role="button"
-          tabIndex={!module.enabled && module.id === 'flashcards' ? -1 : 0}
-          aria-disabled={!module.enabled && module.id === 'flashcards'}
-          aria-pressed={selectedModule === module.id}
-          onClick={() => {
-            if (!module.enabled && module.id === 'flashcards') return;
-            setSelectedModule(module.id);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              if (!module.enabled && module.id === 'flashcards') return;
-              setSelectedModule(module.id);
-            }
-          }}
-        >
-            <span>{module.label}</span>
-            {module.id === 'cycles' && cycle.completedFocus > 0 && (
-              <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
-            )}
-            <label
-              className={module.id === 'cycles' ? 'ios-focus-toggle' : 'planning-toggle'}
-              onClick={(event) => {
-                event.stopPropagation();
+      {!flashcardDeckOpen && (
+        <div className="rules-text-loop" aria-hidden="true">
+          <TextLoop
+            text="regras"
+            shape="wave"
+            speed={35}
+            direction="forward"
+            separator="꩜"
+            curviness={26}
+            tilt={0}
+            fontSize={12}
+            fontWeight={800}
+            letterSpacing={0}
+            uppercase={false}
+            ribbon
+            ribbonColor="#22C55E"
+            ribbonWidth={60}
+            edgeFade={0}
+            cross
+            crossAngle={16}
+            draggable={false}
+            scrollBoost={0}
+            outline={false}
+            pauseOnHover={false}
+            crossColor="#bbf7d0"
+          />
+        </div>
+      )}
+      {!flashcardDeckOpen && (
+        <>
+          <h2 className="focus-home-section-title">atalhos</h2>
+          <div className="rules-module-cards" aria-label="Módulos de foco">
+            {[
+            { id: 'rules', label: 'regras', enabled: rulesEnabled },
+            { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
+            { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
+            ].map((module) => (
+            <article
+              key={module.id}
+              className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && module.id === 'flashcards' ? ' is-disabled' : ''}`}
+              role="button"
+              tabIndex={!module.enabled && module.id === 'flashcards' ? -1 : 0}
+              aria-disabled={!module.enabled && module.id === 'flashcards'}
+              aria-pressed={selectedModule === module.id}
+              onClick={() => {
+                if (!module.enabled && module.id === 'flashcards') return;
                 setSelectedModule(module.id);
               }}
-            >
-              <input
-                type="checkbox"
-                checked={module.enabled}
-                disabled={module.id === 'cycles' && Boolean(
-                  focusTimer.running
-                  || focusTimer.paused
-                  || focusTimer.elapsed > 0
-                  || cycle.phase === 'break',
-                )}
-                onChange={(event) => {
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  if (!module.enabled && module.id === 'flashcards') return;
                   setSelectedModule(module.id);
-                  if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
-                  if (module.id === 'rules') setRulesEnabled(event.target.checked);
-                  if (module.id === 'flashcards') setFlashcardsEnabled(event.target.checked);
-                }}
-              />
-              <span aria-hidden="true"><i /></span>
-            </label>
-          </article>
-        ))}
-      </div>
+                }
+              }}
+            >
+                <span>{module.label}</span>
+                {module.id === 'cycles' && cycle.completedFocus > 0 && (
+                  <b className="focus-feature-badge" aria-hidden="true">{cycle.completedFocus}</b>
+                )}
+                <label
+                  className={module.id === 'cycles' ? 'ios-focus-toggle' : 'planning-toggle'}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setSelectedModule(module.id);
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={module.enabled}
+                    disabled={module.id === 'cycles' && Boolean(
+                      focusTimer.running
+                      || focusTimer.paused
+                      || focusTimer.elapsed > 0
+                      || cycle.phase === 'break',
+                    )}
+                    onChange={(event) => {
+                      setSelectedModule(module.id);
+                      if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
+                      if (module.id === 'rules') setRulesEnabled(event.target.checked);
+                      if (module.id === 'flashcards') setFlashcardsEnabled(event.target.checked);
+                    }}
+                  />
+                  <span aria-hidden="true"><i /></span>
+                </label>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
 
       {!hasEnabledModule && (
         <p className="rules-module-empty">selecione um módulo acima para configurar</p>
@@ -474,6 +481,8 @@ export default function Habits({
           decks={flashcardDecks}
           setDecks={setFlashcardDecks}
           studyRequest={studyRequest}
+          deckBackRequest={flashcardDeckBackRequest}
+          onDeckViewChange={onFlashcardDeckOpenChange}
         />
         <ExplorationGuide
           cards={flashcards}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowClockwise, BookOpen, Briefcase, CaretLeft, Code, DotsThreeVertical, Folder, Gear,
+  ArrowClockwise, ArrowCounterClockwise, BookOpen, Briefcase, Code, Folder, Gear,
   GraduationCap, GridFour, ListBullets, Play, Plus, Star, Translate,
 } from '@phosphor-icons/react';
 import FlashcardRow from './FlashcardRow.jsx';
@@ -12,7 +12,7 @@ import { COLLECTION_COLORS, COLLECTION_ICONS } from '../models/link.js';
 import {
   DAILY_GOALS, DEFAULT_SCORE, dailyReviews, LANGUAGES, achievements, claimAchievements, createCard, createDeck, deckStats, dueCards,
   filterCards, freezeAvailable, hintsLeft, initialScore, levelOf, levelTitle, masterCard, normalizeScore, parseTags,
-  normalizeAnswer, todayReviewCount, weekDays, weeklyAccuracy,
+  normalizeAnswer, normalizeCard, todayReviewCount, weekDays, weeklyAccuracy,
 } from '../models/flashcard.js';
 import { setCompleted } from '../models/plan.js';
 import '../styles/flashcardStudy.css';
@@ -32,6 +32,7 @@ const emptyDraft = (deckId) => ({
 
 export default function FlashcardStudy({
   cards, setCards, decks = [], setDecks, disabled = false, studyRequest = null,
+  deckBackRequest = null, onDeckViewChange,
 }) {
   const [storedScore, setStoredScore] = useStored('flashcard-score', null);
   const [, setSessions] = useStored('flashcard-sessions', []);
@@ -64,6 +65,15 @@ export default function FlashcardStudy({
   const today = new Date().toLocaleDateString('sv-SE');
   const deck = decks.find((item) => item.id === view);
   const selecting = selected !== null;
+
+  React.useEffect(() => {
+    if (deckBackRequest?.nonce) goHome();
+  }, [deckBackRequest?.nonce]);
+
+  React.useEffect(() => {
+    onDeckViewChange?.(Boolean(deck || view === 'study'));
+    return () => onDeckViewChange?.(false);
+  }, [deck, view, onDeckViewChange]);
 
   React.useEffect(() => {
     if (storedScore === null && safeCards.length >= 0) setStoredScore(initialScore(safeCards));
@@ -212,7 +222,13 @@ export default function FlashcardStudy({
     }
   };
 
-  const master = (id) => setCards((previous) => previous.map((card) => (card.id === id ? masterCard(card) : card)));
+  const master = (id) => setCards((previous) => previous.map((card) => {
+    if (card.id !== id) return card;
+    const safe = normalizeCard(card, today);
+    return safe.mastered
+      ? { ...safe, box: Math.min(4, safe.box), mastered: false, dueAt: today }
+      : masterCard(safe);
+  }));
   const moveCard = (id, deckId) => setCards((previous) => previous.map((card) => (card.id === id ? { ...card, deckId } : card)));
   const deleteCard = (id) => {
     if (!globalThis.confirm?.('Excluir este flashcard?')) return;
@@ -249,13 +265,13 @@ export default function FlashcardStudy({
   };
 
   const cardSheet = (
-    <Modal open={Boolean(draft)} onClose={() => setDraft(null)} variant="drawer" className="flashcard-new-card-modal">
+    <Modal open={Boolean(draft)} onClose={() => setDraft(null)} variant="drawer" closeIcon="caret" className="flashcard-new-card-modal">
       {draft && (
         <form className="fc-sheet" onSubmit={submitDraft}>
           <h2>novo cartão</h2>
           <label>
             deck
-            <select value={draft.deckId} onChange={(event) => patchDraft({ deckId: event.target.value })}>
+            <select className="fc-dictionary-select" value={draft.deckId} onChange={(event) => patchDraft({ deckId: event.target.value })}>
               {decks.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
@@ -305,7 +321,7 @@ export default function FlashcardStudy({
             <input type="checkbox" checked={keepOpen} onChange={(event) => setKeepOpen(event.target.checked)} />
             manter aberto para adicionar vários
           </label>
-          <button type="submit" className="fc-primary"><Plus size={18} aria-hidden="true" /> salvar</button>
+          <button type="submit" className="fc-primary">salvar</button>
         </form>
       )}
     </Modal>
@@ -338,16 +354,15 @@ export default function FlashcardStudy({
     return (
       <section className="fc-page" aria-label="Deck" style={{ '--fc-accent': deck.color || COLLECTION_COLORS[0] }}>
         <header className="fc-head">
-          <button type="button" className="fc-icon" aria-label="Voltar" onClick={goHome}><CaretLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className="fc-icon fc-deck-gear" aria-label="Configurações do deck" aria-expanded={menu} onClick={() => setMenu((value) => !value)}>
+            <Gear size={16} aria-hidden="true" />
+          </button>
           {renaming === null ? <h2>{deck.name}</h2> : (
             <form className="fc-inline" onSubmit={renameDeck}>
               <input aria-label="Novo nome do deck" value={renaming} onChange={(event) => setRenaming(event.target.value)} autoFocus />
               <button type="submit">ok</button>
             </form>
           )}
-          <button type="button" className="fc-icon" aria-label="Menu do deck" aria-expanded={menu} onClick={() => setMenu((value) => !value)}>
-            <DotsThreeVertical size={18} aria-hidden="true" />
-          </button>
         </header>
         {menu && (
           <div className="fc-menu" role="group" aria-label="Menu do deck">
@@ -385,7 +400,7 @@ export default function FlashcardStudy({
         <p className="fc-hint">{`${info.total} cartões`}</p>
         <p className="fc-hint">{`aprendidos ${info.learned} · restantes ${info.remaining}`}</p>
         <div className="fc-filters">
-          <button type="button" className="fc-primary" disabled={disabled} onClick={() => startStudy(deck)}>
+          <button type="button" className="fc-study-now" disabled={disabled} onClick={() => startStudy(deck)}>
             <Play size={14} aria-hidden="true" /> estudar {info.due > 0 && `(${info.due})`}
           </button>
           <div className="fc-segment" role="group" aria-label="Filtro">
@@ -459,9 +474,19 @@ export default function FlashcardStudy({
         <div className="fc-settings">
           <label>
             meta diária (cartões)
-            <select value={score.dailyGoal} onChange={(event) => setScore({ ...score, dailyGoal: Number(event.target.value) })}>
-              {[...new Set([...DAILY_GOALS, score.dailyGoal])].sort((a, b) => a - b).map((goal) => <option key={goal} value={goal}>{goal}</option>)}
-            </select>
+            <span className="fc-daily-goal-options" role="group" aria-label="Meta diária de cartões">
+              {[...new Set([...DAILY_GOALS, score.dailyGoal])].sort((a, b) => a - b).map((goal) => (
+                <button
+                  key={goal}
+                  type="button"
+                  className={score.dailyGoal === goal ? 'is-selected' : ''}
+                  aria-pressed={score.dailyGoal === goal}
+                  onClick={() => setScore({ ...score, dailyGoal: goal })}
+                >
+                  {goal}
+                </button>
+              ))}
+            </span>
           </label>
           <label>
             novos por dia
@@ -569,22 +594,28 @@ export default function FlashcardStudy({
             </li>
           );
         })}
-        <li>
+        <li className={newDeck !== null ? 'is-creating-deck' : ''}>
           {newDeck === null ? (
             <button type="button" className="fc-deck fc-deck-new" disabled={disabled} onClick={() => setNewDeck({ name: '', sourceLang: 'inglês', destLang: 'português' })}>
               <Plus size={18} aria-hidden="true" /> novo deck
             </button>
           ) : (
             <form className="fc-deck fc-deck-new" onSubmit={addDeck}>
-              <input aria-label="Nome do novo deck" placeholder="nome do deck" value={newDeck.name} onChange={(event) => setNewDeck({ ...newDeck, name: event.target.value })} autoFocus />
+              <div className="focus-home-field">
+                <input className="focus-home-input" aria-label="Nome do novo deck" placeholder="nome do deck" value={newDeck.name} onChange={(event) => setNewDeck({ ...newDeck, name: event.target.value })} autoFocus />
+              </div>
               <select aria-label="Idioma de origem" value={newDeck.sourceLang} onChange={(event) => setNewDeck({ ...newDeck, sourceLang: event.target.value })}>
                 {Object.keys(LANGUAGES).map((name) => <option key={name}>{name}</option>)}
               </select>
               <select aria-label="Idioma de destino" value={newDeck.destLang} onChange={(event) => setNewDeck({ ...newDeck, destLang: event.target.value })}>
                 {Object.keys(LANGUAGES).map((name) => <option key={name}>{name}</option>)}
               </select>
-              <button type="submit">criar</button>
-              <button type="button" onClick={() => setNewDeck(null)}>cancelar</button>
+              <div className="fc-deck-form-actions">
+                <button type="button" className="secondary focus-settings-save" onClick={() => setNewDeck(null)}>
+                  cancelar <ArrowCounterClockwise size={16} aria-hidden="true" />
+                </button>
+                <button type="submit" className="primary start focus-settings-save">criar</button>
+              </div>
             </form>
           )}
         </li>
