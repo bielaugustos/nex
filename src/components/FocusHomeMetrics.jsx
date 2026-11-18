@@ -339,10 +339,12 @@ export default function FocusHomeMetrics({
           <small>tempo</small>
           <strong>
             <span>{totalGoalActualMinutes}</span>
-            <em> min</em>
-            <i> / </i>
+            <em>min</em>
+            <i> | </i>
+
             <span>{goalMinutes}</span>
-            <em> min</em>
+
+            <em>min</em>
           </strong>
         </article>
         <div className="focus-home-goal-remaining-slot" role="listitem" aria-label={remainingMinutes > 0 ? `Faltam ${remainingMinutes} minutos para concluir a meta` : 'Meta concluída'}>

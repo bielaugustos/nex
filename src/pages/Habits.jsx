@@ -17,14 +17,6 @@ import { useNexo } from '../store/NexoContext';
 import { normalizeNamedRoutine } from '../lib/focusCycle.js';
 
 const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
-const formatRuleEventRelativeTime = (timestamp) => {
-  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - Number(timestamp)) / 60000));
-  if (elapsedMinutes < 1) return 'agora';
-  if (elapsedMinutes < 60) return `há ${elapsedMinutes}min`;
-  const elapsedHours = Math.floor(elapsedMinutes / 60);
-  if (elapsedHours < 24) return `há ${elapsedHours}h`;
-  return `há ${Math.floor(elapsedHours / 24)}d`;
-};
 
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
@@ -49,9 +41,9 @@ export default function Habits({
   const [afterFocuses, setAfterFocuses] = useState('1');
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [selectedTemplateName, setSelectedTemplateName] = useState('');
-  const [rulesEnabled, setRulesEnabled] = useState(false);
-  const [flashcardsEnabled, setFlashcardsEnabled] = useState(Boolean(studyRequest));
-  const [selectedModule, setSelectedModule] = useStored('rules-last-module', 'cycles');
+  const [rulesEnabled, setRulesEnabled] = useState(true);
+  const [flashcardsEnabled, setFlashcardsEnabled] = useStored('rules-flashcards-enabled', false);
+  const [selectedModule, setSelectedModule] = useStored('rules-last-module', 'rules');
   const [aiPrompt, setAiPrompt] = useState('');
   const [newCycle, setNewCycle] = useState(null);
   const [editingCycle, setEditingCycle] = useState(null);
@@ -64,8 +56,19 @@ export default function Habits({
   }, [addRequest]);
   useEffect(() => {
     if (studyRequest) {
+      setFlashcardsEnabled(true);
       setSelectedModule('flashcards');
       onStudyConsumed?.();
+    } else if (cycle.enabled) {
+      setRulesEnabled(false);
+      setFlashcardsEnabled(false);
+      setSelectedModule('cycles');
+    } else if (flashcardsEnabled) {
+      setRulesEnabled(false);
+      setSelectedModule('flashcards');
+    } else {
+      setRulesEnabled(true);
+      setSelectedModule('rules');
     }
   }, []);
   useEffect(() => {
@@ -307,8 +310,25 @@ export default function Habits({
       )}
       {!flashcardDeckOpen && (
         <>
-          <h2 className="focus-home-section-title">atalhos</h2>
-          <div className="rules-module-cards" aria-label="Módulos de foco">
+          <div className={`rules-module-cards${!hasEnabledModule ? ' is-all-disabled' : ''}`} aria-label="Módulos de foco">
+            {rulesEnabled && rules.length === 0 && (
+              <span className="active-rules-empty-hint">
+                <strong>avisos e notificações</strong>
+                <span>crie sua primeira regra para transformar intenções em ações automáticas diárias.</span>
+              </span>
+            )}
+            {cycle.enabled && customRoutines.length === 0 && (
+              <span className="active-rules-empty-hint active-cycles-empty-hint">
+                <strong>ciclos de foco</strong>
+                <span>ative para organizar seus focos e intervalos em uma rotina.</span>
+              </span>
+            )}
+            {flashcardsEnabled && flashcards.length === 0 && (
+              <span className="active-rules-empty-hint active-flashcards-empty-hint">
+                <strong>flashcards</strong>
+                <span>crie seu primeiro cartão para começar a revisar e memorizar.</span>
+              </span>
+            )}
             {[
             { id: 'rules', label: 'regras', enabled: rulesEnabled },
             { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
@@ -316,7 +336,7 @@ export default function Habits({
             ].map((module) => (
             <article
               key={module.id}
-              className={`rules-module-card${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && module.id === 'flashcards' ? ' is-disabled' : ''}`}
+              className={`rules-module-card module-${module.id}${selectedModule === module.id ? ' is-selected' : ''}${!module.enabled && module.id === 'flashcards' ? ' is-disabled' : ''}`}
               role="button"
               tabIndex={!module.enabled && module.id === 'flashcards' ? -1 : 0}
               aria-disabled={!module.enabled && module.id === 'flashcards'}
@@ -354,10 +374,29 @@ export default function Habits({
                       || cycle.phase === 'break',
                     )}
                     onChange={(event) => {
+                      const enabled = event.target.checked;
                       setSelectedModule(module.id);
-                      if (module.id === 'cycles') handleCycleShortcutChange(event.target.checked);
-                      if (module.id === 'rules') setRulesEnabled(event.target.checked);
-                      if (module.id === 'flashcards') setFlashcardsEnabled(event.target.checked);
+                      if (module.id === 'cycles') {
+                        handleCycleShortcutChange(enabled);
+                        if (enabled) {
+                          setRulesEnabled(false);
+                          setFlashcardsEnabled(false);
+                        }
+                      }
+                      if (module.id === 'rules') {
+                        setRulesEnabled(enabled);
+                        if (enabled) {
+                          setFlashcardsEnabled(false);
+                          handleCycleShortcutChange(false);
+                        }
+                      }
+                      if (module.id === 'flashcards') {
+                        setFlashcardsEnabled(enabled);
+                        if (enabled) {
+                          setRulesEnabled(false);
+                          handleCycleShortcutChange(false);
+                        }
+                      }
                     }}
                   />
                   <span aria-hidden="true"><i /></span>
@@ -368,11 +407,7 @@ export default function Habits({
         </>
       )}
 
-      {!hasEnabledModule && (
-        <p className="rules-module-empty">selecione um módulo acima para configurar</p>
-      )}
-
-      {hasEnabledModule && selectedModule === 'cycles' && (
+      {cycle.enabled && selectedModule === 'cycles' && (
         <FocusCycleContent
           cycle={cycle}
           customRoutines={customRoutines}
@@ -440,23 +475,13 @@ export default function Habits({
         )}
       </Modal>
 
-      {hasEnabledModule && selectedModule === 'rules' && (
+      {rulesEnabled && selectedModule === 'rules' && (
         <div className="rules-module-content">
         <ActiveRulesSelector
           rules={rules}
           onToggle={toggleRule}
           onNewRule={handleNewRule}
         />
-
-        {rules.length === 0 && (
-          <section className="habits-summary-card">
-            <div className="habits-summary-top">
-              <span className="habits-summary-count">0</span>
-            </div>
-            <h2>avisos e notificações</h2>
-            <p>Crie sua primeira regra para transformar intenções em ações automáticas diárias.</p>
-          </section>
-        )}
 
         <form className="rules-ai-create" onSubmit={handleAiPromptSubmit}>
           <label htmlFor="rules-ai-prompt">criar com ia</label>
@@ -467,7 +492,7 @@ export default function Habits({
               onChange={(event) => setAiPrompt(event.target.value)}
               placeholder="ex: me avise para respirar ao iniciar o foco"
             />
-            <button type="submit" className="text-action cycle-new-button" aria-label="Enviar instrução para criar regra">enviar</button>
+            <button type="submit" className="cycle-new-button rules-ai-submit" aria-label="Enviar instrução para criar regra">enviar</button>
           </div>
         </form>
 
@@ -502,27 +527,21 @@ export default function Habits({
           {ruleEvents.length === 0 ? (
             <p className="hint">Nenhum lembrete disparado ainda.</p>
           ) : ruleEvents.slice(0, 1).map((event) => (
-            <article className="recent-rule-item" key={event.id}>
-              <span className="recent-rule-dot" aria-hidden="true" />
-              <div className="recent-rule-copy">
-                <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
-                <small>
-                  {(event.eventType === 'focus_start'
-                    ? 'início do foco'
-                    : event.eventType === 'focus_elapsed'
-                      ? 'tempo de foco atingido'
-                      : event.eventType === 'cycle_focus_count'
-                        ? 'quantidade de focos atingida'
-                        : event.eventType === 'break_end'
-                          ? 'descanso concluído'
-                          : 'conclusão do foco').toLocaleLowerCase('pt-BR')}
+            <article className="rule-prompt rule-event-prompt focus-home-reminder-prompt" key={event.id}>
+              <div className="rule-prompt-content">
+                <span className="rule-prompt-kicker">
+                  aviso 1 de 1
                   {' · '}
-                  {(event.status === 'confirmed' ? 'confirmado' : event.status === 'dismissed' ? 'dispensado' : 'exibido')}
-                </small>
+                  {event.category || 'Fundação'}
+                </span>
+                <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
+                <p>{event.message || 'A regra foi disparada.'}</p>
               </div>
-              <time dateTime={new Date(Number(event.createdAt)).toISOString()}>
-                {formatRuleEventRelativeTime(event.createdAt)}
-              </time>
+              <div className="rule-prompt-actions is-dismiss-only">
+                <span className="recent-rule-status">
+                  {event.status === 'confirmed' ? 'confirmado' : event.status === 'dismissed' ? 'dispensado' : 'exibido'}
+                </span>
+              </div>
             </article>
           ))}
         </div>

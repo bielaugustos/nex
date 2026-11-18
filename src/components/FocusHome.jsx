@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, BellSlash, Gear, Play, Stop, Trash } from '@phosphor-icons/react';
+import { Bell, BellSlash, Check, Gear, Play, Stop } from '@phosphor-icons/react';
 import FocusHomeMetrics from './FocusHomeMetrics.jsx';
 import FocusHomeActivities from './FocusHomeActivities.jsx';
 import FocusTodayTasks from './FocusTodayTasks.jsx';
@@ -165,30 +165,28 @@ export default function FocusHome({
               <p className="focus-home-reminders-empty">Nenhum lembrete disparado ainda.</p>
             ) : (
               <div className="focus-home-reminders-list">
-                {reminderItems.map((event) => (
-                  <article className="focus-home-reminder-item" key={event.id}>
-                    <span className="recent-rule-dot" aria-hidden="true" />
-                    <div className="focus-home-reminder-copy">
+                {reminderItems.map((event, index) => (
+                  <article className="rule-prompt rule-event-prompt focus-home-reminder-prompt" key={event.id}>
+                    <div className="rule-prompt-content">
+                      <span className="rule-prompt-kicker">
+                        aviso {index + 1} de {reminderItems.length}
+                        {' · '}
+                        {event.category || 'Fundação'}
+                      </span>
                       <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
                       <p>{event.message || 'A regra foi disparada.'}</p>
-                      <small>
-                        {eventTypeLabel(event.eventType)}
-                        {' · '}
-                        {eventStatusLabel(event.status)}
-                      </small>
                     </div>
-                    <time dateTime={new Date(Number(event.createdAt || Date.now())).toISOString()}>
-                      {new Date(Number(event.createdAt || Date.now())).toLocaleDateString('pt-BR')}
-                    </time>
-                    <button
-                      type="button"
-                      className="focus-home-reminder-remove"
-                      aria-label={`Limpar lembrete ${event.ruleName || 'da regra'}`}
-                      title="Limpar lembrete"
-                      onClick={() => onRemoveRuleEvent?.(event.id)}
-                    >
-                      <Trash size={15} aria-hidden="true" />
-                    </button>
+                    <div className="rule-prompt-actions is-dismiss-only">
+                      <button
+                        type="button"
+                        className="primary start-play-button focus-play-button reminder-done-button"
+                        aria-label={`Limpar lembrete ${event.ruleName || 'da regra'}`}
+                        title="Limpar lembrete"
+                        onClick={() => onRemoveRuleEvent?.(event.id)}
+                      >
+                        <Check size={18} weight="bold" aria-hidden="true" />
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -387,7 +385,7 @@ export default function FocusHome({
       {!active && sessions.length === 0 && (
         <section className="focus-home-empty" aria-label="Primeiro foco">
           <strong>seu primeiro foco começa aqui</strong>
-          <p>escolha um modo, escreva o que vai fazer e toque em play. seu progresso aparece aqui depois.</p>
+          <p>escolha um modo, escreva o que vai fazer e toque em play.<br />seu progresso aparece aqui depois.</p>
         </section>
       )}
     </div>
