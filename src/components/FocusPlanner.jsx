@@ -93,6 +93,7 @@ export default function FocusPlanner({
   const capacity = normalizeCapacity(storedCapacity);
   const safeDecks = Array.isArray(decks) ? decks : [];
   const today = localDate();
+  const quickTaskDate = fixedFilter === 'recurring' ? today : filters.date;
   const viewFilters = {
     ...filters,
     ...(fixedPeriod === 'semana' ? { status: 'todas' } : {}),
@@ -112,7 +113,7 @@ export default function FocusPlanner({
   const visible = fixedFilter === 'recurring'
     ? filteredVisible.filter((item) => item.repeat)
     : filteredVisible;
-  const quickPreview = useMemo(() => parseQuickTask(quickTitle, filters.date), [quickTitle, filters.date]);
+  const quickPreview = useMemo(() => parseQuickTask(quickTitle, quickTaskDate), [quickTitle, quickTaskDate]);
   const overdue = items.filter((item) => isOverdue(item, today));
   const allPeriod = sectioned
     ? applyFilters(items, { ...viewFilters, status: 'todas', period: 'todos', linkedIds: selectedIds })
@@ -196,13 +197,14 @@ export default function FocusPlanner({
   const addQuickTask = (event) => {
     event.preventDefault();
     try {
-      const parsed = parseQuickTask(quickTitle, filters.date);
+      const parsed = parseQuickTask(quickTitle, quickTaskDate);
       const item = createPlanItem({
         title: parsed.title,
-        date: '',
+        date: quickTaskDate,
         targetMinutes: parsed.targetMinutes,
         priority: fixedFilter === 'priority' ? 'alta' : 'baixa',
         tags: parsed.tags,
+        repeat: fixedFilter === 'recurring' ? 'diaria' : null,
       });
       setItems((previous) => [...previous, item]);
       setQuickTitle('');
@@ -841,8 +843,16 @@ export default function FocusPlanner({
             ['data', dayLabel(quickPreview.date)],
             ...(quickPreview.targetMinutes ? [['tempo', `${quickPreview.targetMinutes} min`]] : []),
             ['prioridade', fixedFilter === 'priority' ? 'alta' : 'baixa'],
+            ...(fixedFilter === 'recurring' ? [['repetição', '↺ todo dia']] : []),
             ...quickPreview.tags.map((tag) => ['etiqueta', `#${tag}`]),
-          ].map(([kind, value]) => <span key={`${kind}${value}`}>{value}</span>)}
+          ].map(([kind, value]) => (
+            <span
+              key={`${kind}${value}`}
+              className={kind === 'repetição' ? 'nexo-planner-repeat-tag' : undefined}
+            >
+              {value}
+            </span>
+          ))}
         </div>
       )}
       {askCompleteId && items.some((item) => item.id === askCompleteId && !item.completed) && (
@@ -1275,8 +1285,8 @@ export default function FocusPlanner({
                             </b>
                           </span>
                           {item.repeat && (
-                            <span aria-label={`Repete: ${item.repeat}`}>
-                              <span aria-hidden="true">↺</span>{` ${{ diaria: 'dia', semanal: 'semana', mensal: 'mês' }[item.repeat]}`}
+                            <span className="nexo-planner-repeat-tag" aria-label={`Repete: ${item.repeat}`}>
+                              <span aria-hidden="true">↺</span>{` ${{ diaria: 'todo dia', semanal: 'toda semana', mensal: 'todo mês' }[item.repeat]}`}
                             </span>
                           )}
                           {(item.tags || []).map((tag) => <span key={tag}>{`#${tag}`}</span>)}

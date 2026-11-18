@@ -122,7 +122,7 @@ export default function BottomNav({
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
   };
   const isFocusSubpage = tab === 'Foco'
-    && ['today', 'week', 'priority', 'recurring', 'completed'].includes(focusOrganizationView);
+    && ['today', 'week', 'priority', 'recurring', 'completed', 'reminders'].includes(focusOrganizationView);
   const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
   const isFlashcardDeck = tab === 'Regras' && flashcardDeckOpen;
 

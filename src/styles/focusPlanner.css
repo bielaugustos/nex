@@ -3702,6 +3702,9 @@
 .nexo-planner-priority.is-alta{color:#ff7015}
 .nexo-planner-priority.is-media{color:#facc15}
 .nexo-planner-priority.is-baixa{color:#9ca3af}
+.nexo-planner-repeat-tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px!important;border:0!important;border-radius:1px;background:#3b82f6;color:#121212!important;font-family:Arial,sans-serif;font-size:9px!important;font-weight:600!important;line-height:1}
+.nexo-planner-repeat-tag>span{padding:0!important;color:inherit!important;font-family:Arial,sans-serif;font-size:inherit;font-weight:inherit;line-height:1}
+.nexo-planner-parsed .nexo-planner-repeat-tag{display:inline-flex;gap:0;padding:2px 8px!important;border:2px solid var(--color-border-strong)!important;border-radius:8px;background:transparent;color:var(--color-text-secondary)!important;font-family:inherit;font-size:11px!important;font-weight:700!important;line-height:normal}
 .nexo-planner-item-tags span{border:0;padding:0;font-weight:600;color:var(--color-text-secondary)}
 .nexo-planner-item-tags span.nexo-planner-priority.is-alta{color:#ff7015}
 .nexo-planner-item-tags span.nexo-planner-priority.is-media{color:#facc15}

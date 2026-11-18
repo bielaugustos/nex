@@ -5,6 +5,24 @@
 .focus-home-subpage-head h1{margin:0;font-size:24px;font-weight:800;color:var(--color-text-primary,#f5f5f5)}
 .focus-home-subpage-head span{margin:0;color:var(--color-text-secondary);font-size:11px}
 .focus-home-subpage .nexo-planner{margin-top:12px}
+.focus-home-reminders{margin-top:16px}
+.focus-home-reminders-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;color:var(--color-text-secondary);font-size:10px}
+.focus-home-reminders-toolbar button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid #121212;border-radius:5px;background:#EF4444;color:#fff;font:inherit;font-size:10px;font-weight:700;line-height:1;box-shadow:-2px 2px 0 #121212;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.focus-home-reminders-toolbar button:hover{background:#dc2626;box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+.focus-home-reminders-toolbar button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.focus-home-reminders-toolbar button:disabled{background:var(--color-bg-secondary);color:var(--color-text-secondary);box-shadow:none;cursor:default;transform:none;opacity:.7}
+.focus-home-reminders-list{display:grid;gap:10px}
+.focus-home-reminder-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:start;gap:12px;padding:14px 0;border-bottom:1px solid #28282b}
+.focus-home-reminder-item .recent-rule-dot{margin-top:5px}
+.focus-home-reminder-copy{display:grid;min-width:0;gap:5px}
+.focus-home-reminder-copy strong{overflow:hidden;color:var(--color-text);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.focus-home-reminder-copy p{margin:0;color:var(--color-text-secondary);font-size:11px;line-height:1.45}
+.focus-home-reminder-copy small{color:var(--color-text-tertiary);font-size:9px}
+.focus-home-reminder-item time{color:var(--color-text-secondary);font-size:10px;white-space:nowrap}
+.focus-home-reminder-remove{display:grid;place-items:center;width:30px;height:30px;margin-top:-4px;padding:0;border:1px solid #121212;border-radius:5px;background:#EF4444;color:#fff;box-shadow:-2px 2px 0 #121212;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.focus-home-reminder-remove:hover{background:#dc2626;color:#fff;box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+.focus-home-reminder-remove:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.focus-home-reminders-empty{margin:16px 0;padding:16px 0;color:var(--color-text-secondary);font-size:12px}
 .focus-home-subpage-back{width:max-content;display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;color:var(--color-text-secondary);font-size:11px;cursor:pointer}
 .focus-home-subpage-back:hover{color:var(--nx-orange)}
 .focus-home-subpage-back:focus-visible{outline:2px solid var(--nx-orange);outline-offset:3px}

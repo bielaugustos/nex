@@ -456,6 +456,12 @@ export function NexoProvider({ children }) {
         : item
     )));
   };
+  const removeRuleEvent = (id) => {
+    setRuleEvents((previous) => previous.filter((item) => item.id !== id));
+  };
+  const clearRuleEvents = () => {
+    setRuleEvents([]);
+  };
 
   const toggleSaved = (id) =>
     setSaved((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
@@ -527,6 +533,8 @@ export function NexoProvider({ children }) {
     pendingRule,
     dispatchRuleEvent,
     acknowledgeRule,
+    removeRuleEvent,
+    clearRuleEvents,
     sound,
     setSoundSelected,
     setSoundVolume,

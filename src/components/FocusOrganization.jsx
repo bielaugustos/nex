@@ -51,21 +51,20 @@ const cards = [
 ];
 
 export default function FocusOrganization({
-  onOpen, editing = false, hiddenCards = [], onToggleCard, onToggleEditing,
+  onOpen, editing = false, hiddenCards = [], onToggleCard, onToggleEditing, ruleEvents = [],
 }) {
   const [planItems] = useStored('plan-items', []);
-  const [rules] = useStored('rules', []);
   const today = localDate();
   const weekEnd = shiftDate(today, 6);
   const items = Array.isArray(planItems) ? planItems : [];
-  const safeRules = Array.isArray(rules) ? rules : [];
+  const safeRuleEvents = Array.isArray(ruleEvents) ? ruleEvents : [];
   const hiddenCardSet = new Set(Array.isArray(hiddenCards) ? hiddenCards : []);
   const pending = items.filter((item) => !item?.completed);
   const counts = {
     today: pending.filter((item) => item.date === today).length,
     week: pending.filter((item) => item.date >= today && item.date <= weekEnd).length,
     priority: pending.filter((item) => item.priority === 'alta').length,
-    reminders: safeRules.filter((rule) => rule?.enabled !== false && rule?.action === 'reminder').length,
+    reminders: safeRuleEvents.length,
     recurring: pending.filter((item) => item.repeat).length,
     completed: items.filter((item) => item?.completed).length,
   };

@@ -100,6 +100,9 @@ export default function Focus({
     pendingRules,
     dispatchRuleEvent,
     acknowledgeRule,
+    ruleEvents,
+    removeRuleEvent,
+    clearRuleEvents,
   } = useNexo();
   const [lastFocusSelection, setLastFocusSelection] = useStored('focus-last-selection', {
     mode: 'Foco profundo',
@@ -761,6 +764,9 @@ export default function Focus({
         onOpenOrganization={navigate ? () => navigate('Regras') : undefined}
         organizationView={organizationView}
         onOrganizationViewChange={onOrganizationViewChange}
+        ruleEvents={ruleEvents}
+        onRemoveRuleEvent={removeRuleEvent}
+        onClearRuleEvents={clearRuleEvents}
         selectedPlanIds={selectedPlanIds}
         setSelectedPlanIds={setSelectedPlanIds}
         askCompleteId={askCompleteId}

@@ -111,9 +111,8 @@ export default function Habits({
       };
       editRule(editingRuleId, changes);
       setNotice({
-        variant: 'info',
-        title: 'Regra atualizada',
-        message: 'Regra atualizada',
+        variant: 'reminder',
+        title: 'regra atualizada',
       });
     } else {
       addRule(

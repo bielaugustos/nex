@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gear, Play, Stop } from '@phosphor-icons/react';
+import { Bell, BellSlash, Gear, Play, Stop, Trash } from '@phosphor-icons/react';
 import FocusHomeMetrics from './FocusHomeMetrics.jsx';
 import FocusHomeActivities from './FocusHomeActivities.jsx';
 import FocusTodayTasks from './FocusTodayTasks.jsx';
@@ -47,6 +47,9 @@ export default function FocusHome({
   onOpenOrganization,
   organizationView,
   onOrganizationViewChange,
+  ruleEvents = [],
+  onRemoveRuleEvent,
+  onClearRuleEvents,
   selectedPlanIds = [],
   setSelectedPlanIds,
   askCompleteId = null,
@@ -100,40 +103,111 @@ export default function FocusHome({
   };
 
   const openOrganization = (key) => {
-    if (['today', 'week', 'priority', 'recurring', 'completed'].includes(key)) {
+    if (['today', 'week', 'priority', 'recurring', 'completed', 'reminders'].includes(key)) {
       setOrganizationView(key);
       return;
     }
     onOpenOrganization?.(key);
   };
 
-  if (!active && ['today', 'week', 'priority', 'recurring', 'completed'].includes(currentOrganizationView)) {
+  if (!active && ['today', 'week', 'priority', 'recurring', 'completed', 'reminders'].includes(currentOrganizationView)) {
     const isWeekView = currentOrganizationView === 'week';
+    const isRemindersView = currentOrganizationView === 'reminders';
     const viewTitles = {
       today: 'hoje',
       week: 'esta semana',
       priority: 'priorizados',
       recurring: 'recorrentes',
       completed: 'concluídos',
+      reminders: 'lembretes',
     };
+    const reminderItems = [...(Array.isArray(ruleEvents) ? ruleEvents : [])]
+      .filter((event) => event && typeof event === 'object')
+      .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+    const eventTypeLabel = (eventType) => ({
+      focus_start: 'início do foco',
+      focus_elapsed: 'tempo de foco atingido',
+      cycle_focus_count: 'quantidade de focos atingida',
+      break_end: 'descanso concluído',
+      focus_end: 'conclusão do foco',
+    }[eventType] || 'aviso disparado');
+    const eventStatusLabel = (status) => ({
+      confirmed: 'confirmado',
+      dismissed: 'dispensado',
+      shown: 'exibido',
+    }[status] || 'registrado');
     return (
       <div className="focus-home focus-home-subpage" data-state="idle">
         <div className="focus-home-subpage-head">
           <h1>{viewTitles[currentOrganizationView]}</h1>
           <span>{formatPlanningDate(planningDate)}</span>
         </div>
-        <FocusTodayTasks
-          planItems={planItems}
-          setPlanItems={setPlanItems}
-          sessions={sessions}
-          selectedIds={selectedPlanIds}
-          setSelectedIds={setSelectedPlanIds}
-          askCompleteId={askCompleteId}
-          onResolveAsk={onResolveAsk}
-          onDateChange={setPlanningDate}
-          period={isWeekView ? 'semana' : 'dia'}
-          view={currentOrganizationView}
-        />
+        {isRemindersView ? (
+          <section className="focus-home-reminders" aria-label="Notificações das regras">
+            <div className="focus-home-reminders-toolbar">
+              <span>{reminderItems.length} {reminderItems.length === 1 ? 'notificação' : 'notificações'}</span>
+              <button
+                type="button"
+                className="focus-home-reminders-clear"
+                aria-label={reminderItems.length > 0 ? 'Limpar todos os lembretes' : 'Nenhum lembrete para limpar'}
+                title={reminderItems.length > 0 ? 'Limpar todos os lembretes' : 'Nenhum lembrete para limpar'}
+                onClick={onClearRuleEvents}
+                disabled={reminderItems.length === 0}
+              >
+                {reminderItems.length > 0 ? (
+                  <Bell size={13} weight="fill" aria-hidden="true" />
+                ) : (
+                  <BellSlash size={13} weight="fill" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {reminderItems.length === 0 ? (
+              <p className="focus-home-reminders-empty">Nenhum lembrete disparado ainda.</p>
+            ) : (
+              <div className="focus-home-reminders-list">
+                {reminderItems.map((event) => (
+                  <article className="focus-home-reminder-item" key={event.id}>
+                    <span className="recent-rule-dot" aria-hidden="true" />
+                    <div className="focus-home-reminder-copy">
+                      <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
+                      <p>{event.message || 'A regra foi disparada.'}</p>
+                      <small>
+                        {eventTypeLabel(event.eventType)}
+                        {' · '}
+                        {eventStatusLabel(event.status)}
+                      </small>
+                    </div>
+                    <time dateTime={new Date(Number(event.createdAt || Date.now())).toISOString()}>
+                      {new Date(Number(event.createdAt || Date.now())).toLocaleDateString('pt-BR')}
+                    </time>
+                    <button
+                      type="button"
+                      className="focus-home-reminder-remove"
+                      aria-label={`Limpar lembrete ${event.ruleName || 'da regra'}`}
+                      title="Limpar lembrete"
+                      onClick={() => onRemoveRuleEvent?.(event.id)}
+                    >
+                      <Trash size={15} aria-hidden="true" />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : (
+          <FocusTodayTasks
+            planItems={planItems}
+            setPlanItems={setPlanItems}
+            sessions={sessions}
+            selectedIds={selectedPlanIds}
+            setSelectedIds={setSelectedPlanIds}
+            askCompleteId={askCompleteId}
+            onResolveAsk={onResolveAsk}
+            onDateChange={setPlanningDate}
+            period={isWeekView ? 'semana' : 'dia'}
+            view={currentOrganizationView}
+          />
+        )}
       </div>
     );
   }
@@ -161,6 +235,7 @@ export default function FocusHome({
           editing={organizationEditing}
           hiddenCards={organizationCards}
           onToggleEditing={() => setOrganizationEditing((current) => !current)}
+          ruleEvents={ruleEvents}
           onToggleCard={(key) => setStoredHiddenOrganizationCards((current) => {
             const selected = new Set(Array.isArray(current) ? current : []);
             if (selected.has(key)) selected.delete(key);
