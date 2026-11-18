@@ -9,6 +9,7 @@ import useMessageBubbleActions from '../hooks/useMessageBubbleActions.js';
 import '../styles/diaryNotes.css';
 import { createDiaryEntry, updateDiaryEntry } from '../lib/diaryEntries.js';
 import { createPlanItem, localDate } from '../models/plan.js';
+import TextLoop from './TextLoop.jsx';
 
 const DRAFT_PREFIX = 'nexo:diary-draft:v1:';
 const draftKey = (id) => `${DRAFT_PREFIX}${id || 'new'}`;
@@ -433,6 +434,31 @@ export default function DiaryNotes({
           <button type="button" onClick={() => setActiveMessageFilter('todos')}>limpar</button>
         </div>
       )}
+      <div className="diary-text-loop" aria-hidden="true">
+        <TextLoop
+          text="notas"
+          shape="wave"
+          speed={90}
+          direction="forward"
+          separator="ᝰ"
+          curviness={26}
+          tilt={0}
+          fontSize={12}
+          fontWeight={800}
+          letterSpacing={2}
+          uppercase={false}
+          ribbon
+          ribbonColor="#ffd23f"
+          ribbonWidth={60}
+          edgeFade={0}
+          cross
+          crossAngle={12}
+          draggable={false}
+          scrollBoost={0}
+          outline={false}
+          pauseOnHover
+        />
+      </div>
       {hasActiveMessage && (
         <div className={`diary-notes-selection-bar${isHistoryMaximized ? ' is-maximized' : ''}`}>
           <button type="button" onClick={selectAllMessages} disabled={!visibleHistoryEntries.length}>

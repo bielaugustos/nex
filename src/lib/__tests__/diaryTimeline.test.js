@@ -21,10 +21,22 @@ describe('linha do tempo do Diário', () => {
 
   it('combina anotações e sessões sem modificar as fontes', () => {
     const stamp = new Date(2026, 9, 17, 12).getTime();
-    const sessions = [{ id: 's', timestamp: stamp, title: 'Estudo' }];
+    const sessions = [{
+      id: 's',
+      timestamp: stamp,
+      title: 'Estudo',
+      focusName: 'Foco profundo',
+      category: 'Estudo',
+      note: 'Boa concentração',
+    }];
     const notes = [{ id: 'n', createdAt: stamp + 1000, title: 'Reflexão', body: 'Texto' }];
-    expect(timelineForDay(sessions, notes, '2026-10-17').map((item) => item.type))
-      .toEqual(['note', 'session']);
+    const timeline = timelineForDay(sessions, notes, '2026-10-17');
+    expect(timeline.map((item) => item.type)).toEqual(['note', 'session']);
+    expect(timeline[1]).toMatchObject({
+      focusName: 'Foco profundo',
+      category: 'Estudo',
+      note: 'Boa concentração',
+    });
     expect(daysWithActivity(sessions, notes).size).toBe(1);
     expect(sessions).toHaveLength(1);
   });

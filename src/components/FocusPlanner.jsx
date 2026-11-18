@@ -22,6 +22,7 @@ const EMPTY_EXTRAS = {
 };
 const UNDO_MS = 5000;
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+const WEEK_STRIP_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const REORDER_MIME = 'application/x-nexo-task-reorder';
 const SUBTASK_REORDER_MIME = 'application/x-nexo-subtask-reorder';
 const dayLabel = (date) => (date
@@ -761,13 +762,17 @@ export default function FocusPlanner({
                 }}
                 {...dropProps(date)}
               >
-                <small>{WEEKDAY_LABELS[index]}</small>
-                <strong>{Number(date.slice(8))}</strong>
-                <i className={count ? '' : 'is-empty'} aria-hidden="true">
-                  {(dayPriorities.length ? dayPriorities : ['empty']).map((priority, dotIndex) => (
-                    <span key={`${priority}-${dotIndex}`} className={priority === 'empty' ? '' : `is-${priority}`} />
-                  ))}
-                </i>
+                <small className={index === 0 || index === 6 ? 'is-weekend' : ''}>
+                  {WEEK_STRIP_LABELS[index]}
+                </small>
+                <span className="nexo-planner-strip-day-content">
+                  <strong className={index === 0 || index === 6 ? 'is-weekend' : ''}>{Number(date.slice(8))}</strong>
+                  <i className={count ? '' : 'is-empty'} aria-hidden="true">
+                    {(dayPriorities.length ? dayPriorities : ['empty']).map((priority, dotIndex) => (
+                      <span key={`${priority}-${dotIndex}`} className={priority === 'empty' ? '' : `is-${priority}`} />
+                    ))}
+                  </i>
+                </span>
               </button>
             );
           })}

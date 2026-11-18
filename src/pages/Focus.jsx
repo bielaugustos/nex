@@ -546,11 +546,14 @@ export default function Focus({
     if (onboardingActive && welcomeSelection && rating == null) return;
     const actualSeconds = Math.max(0, Math.min(focusTimer.totalDuration, focusTimer.elapsed));
     const selection = focusTimer.selection;
+    const onboardingActivityName = welcome?.name || selection?.focusName || welcomeName;
     const selectedMode = selection?.focusName || activeMode;
     const selectedGoal = selection?.category || activeGoal || 'Fundação';
     const session = createSession({
       timestamp: Date.now(),
-      title: sessionTitle || (selectedGoal ? `Sessão de ${selectedGoal}` : 'Nova sessão'),
+      title: (onboardingActive && welcomeSelection
+        ? onboardingActivityName
+        : sessionTitle) || (selectedGoal ? `Sessão de ${selectedGoal}` : 'Nova sessão'),
       category: selectedGoal,
       focusName: selectedMode,
       focusId: selection?.focusId ?? null,
@@ -670,9 +673,7 @@ export default function Focus({
                   />
                 </div>
                 <strong>
-                  {(focusTimer.selection?.focusName || welcomeName) === 'Conhecer o NEXO'
-                    ? 'Conhecer o app'
-                    : (focusTimer.selection?.focusName || welcomeName)}
+                  {welcome?.name || focusTimer.selection?.focusName || welcomeName}
                 </strong>
                 <div className="nexo-welcome-controls">
                   {focusTimer.finished ? (
@@ -1169,10 +1170,10 @@ export default function Focus({
             : activeGoal}
           goalColor={sessionGoalColor}
           mode={onboardingActive && welcomeSelection
-            ? (activeMode || 'Foco profundo').toLocaleLowerCase('pt-BR')
+            ? (welcome?.name || focusTimer.selection?.focusName || welcomeName || 'nova atividade').toLocaleLowerCase('pt-BR')
             : (activeMode || 'Foco profundo')}
           title={onboardingActive && welcomeSelection
-            ? sessionTitle.toLocaleLowerCase('pt-BR')
+            ? (sessionTitle || welcome?.name || focusTimer.selection?.focusName || welcomeName).toLocaleLowerCase('pt-BR')
             : sessionTitle}
           onTitleChange={(value) => setSessionTitle(
             onboardingActive && welcomeSelection ? value.toLocaleLowerCase('pt-BR') : value,
@@ -1184,6 +1185,8 @@ export default function Focus({
           onSave={complete}
           onDiscard={discard}
           requireRating={onboardingActive && welcomeSelection}
+          showModeLabel={!(onboardingActive && welcomeSelection)}
+          showTitle={!(onboardingActive && welcomeSelection)}
         />
       </Modal>
       <NewFocusModal

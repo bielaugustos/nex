@@ -51,8 +51,10 @@ export function timelineForAll(sessions, entries, goalColors = {}) {
       timestamp: end,
       title: session.title || 'Sessão de foco',
       focusName: session.focusName || session.category || 'Foco',
+      category: session.category || '',
       color: goalColors[session.category] || '#FA7321',
       rating: session.rating,
+      note: session.note || '',
       startTime: clock(end - Math.max(60, seconds) * 1000),
       detail: `${minutes} min`,
     };

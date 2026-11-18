@@ -159,7 +159,9 @@ export function postponeDate(kind, today = localDate()) {
 }
 
 export function weekStrip(items, dateString) {
-  return weekDates(dateString).map((date) => ({ date, count: dayLoad(items, date).count }));
+  const dates = weekDates(dateString);
+  return [...dates.slice(-1), ...dates.slice(0, -1)]
+    .map((date) => ({ date, count: dayLoad(items, date).count }));
 }
 
 export function monthCounts(items, year) {

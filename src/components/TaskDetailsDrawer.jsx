@@ -152,19 +152,21 @@ export default function TaskDetailsDrawer({
           <div className="nexo-task-details-progress">
             <span style={{ width: `${detailsProgress.percent}%` }} />
           </div>
-          <div className="nexo-task-details-actions">
-            <button type="button" className="secondary start" onClick={() => onEdit(item)}>
-              Editar
-              <span className="start-icon">
-                <PencilSimple size={15} />
+          {onEdit && (
+            <div className="nexo-task-details-actions">
+              <button type="button" className="secondary start" onClick={() => onEdit(item)}>
+                Editar
+                <span className="start-icon">
+                  <PencilSimple size={15} />
+                </span>
+              </button>
+              <span className="nexo-task-details-editor-preview">
+                prévia de um editor markdown.
+                <br />
+                em desenvolvimento...
               </span>
-            </button>
-            <span className="nexo-task-details-editor-preview">
-              prévia de um editor markdown.
-              <br />
-              em desenvolvimento...
-            </span>
-          </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

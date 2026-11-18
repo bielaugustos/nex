@@ -3,7 +3,7 @@ import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
 import {
-  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, ListDashes, Trash,
+  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, ListDashes, Trash,
 } from '@phosphor-icons/react';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
@@ -22,9 +22,9 @@ import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
+import { timelineForAll } from '../lib/diaryTimeline.js';
 import InsightCard from '../components/InsightCard.jsx';
 import { addLink, trashLinks } from '../models/link.js';
-import TextLoop from '../components/TextLoop.jsx';
 
 const defaultCategoryColors = {
   Fundação: '#f97316',
@@ -35,7 +35,7 @@ const defaultCategoryColors = {
 
 export default function Diary({
   navigate, onNotice, openSessionRequest = null, addRequest = null,
-  onCalendarViewChange,
+  calendarView = 'month', onCalendarViewChange,
 }) {
   const cloudUserId = useCloudReviewIdentity();
   const {
@@ -48,6 +48,7 @@ export default function Diary({
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [view, setView] = React.useState('registros');
   const [notesMode, setNotesMode] = React.useState('notas');
+  const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(true);
   const [linkTitle, setLinkTitle] = React.useState('');
   const [linkUrl, setLinkUrl] = React.useState('');
   const [editingSession, setEditingSession] = React.useState(null);
@@ -190,41 +191,50 @@ export default function Diary({
     [sessions],
   );
   const visibleDiaryLinks = links.filter((item) => item && item.url && !item.deletedAt && !item.collectionId);
+  const diaryMonthSummary = React.useMemo(() => {
+    const now = new Date();
+    const monthRecords = timelineForAll(sessions, diaryEntries, defaultCategoryColors)
+      .filter((item) => {
+        const date = new Date(item.timestamp);
+        return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+      });
+    const sessionCount = monthRecords.filter((item) => item.type === 'session').length;
+    const noteCount = monthRecords.filter((item) => item.type === 'note').length;
+    return {
+      label: new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(now),
+      sessionCount,
+      noteCount,
+    };
+  }, [sessions, diaryEntries]);
 
   return (
     <>
       <header className="diary-workspace-header">
         <div>
-          <span className="diary-workspace-eyebrow">meu diário</span>
           <h2>seu espaço, no seu ritmo.</h2>
-          <p>registre momentos, acompanhe sua evolução e planeje o próximo passo.</p>
+          <p className="diary-workspace-month-summary">
+            {diaryMonthSummary.label}
+            <br />
+            {diaryMonthSummary.sessionCount} {diaryMonthSummary.sessionCount === 1 ? 'sessão' : 'sessões'}
+            {' · '}
+            {diaryMonthSummary.noteCount} {diaryMonthSummary.noteCount === 1 ? 'nota' : 'notas'}
+          </p>
         </div>
       </header>
-      <div className="diary-text-loop" aria-hidden="true">
-        <TextLoop
-          text="notas"
-          shape="wave"
-          speed={90}
-          direction="forward"
-          separator="ᝰ"
-          curviness={26}
-          tilt={0}
-          fontSize={12}
-          fontWeight={800}
-          letterSpacing={2}
-          uppercase={false}
-          ribbon
-          ribbonColor="#ffd23f"
-          ribbonWidth={60}
-          edgeFade={0}
-          cross
-          crossAngle={12}
-          draggable={false}
-          scrollBoost={0}
-          outline={false}
-          pauseOnHover
-        />
-      </div>
+      {view === 'registros' && (
+        <div className="diary-calendar-external-heading">
+          <button
+            type="button"
+            className="diary-calendar-navigation-toggle"
+            aria-label={calendarNavigationHidden ? 'Mostrar controles do calendário' : 'Ocultar controles do calendário'}
+            aria-pressed={calendarNavigationHidden}
+            onClick={() => setCalendarNavigationHidden((current) => !current)}
+          >
+            <Gear size={14} weight="bold" aria-hidden="true" />
+          </button>
+          <h3>calendário</h3>
+        </div>
+      )}
       <nav className="diary-workspace-tabs" aria-label="Visualizações do Diário">
         {[
           ['registros', 'registros'],
@@ -248,7 +258,6 @@ export default function Diary({
           <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
             <div className="diary-notes-links-heading">
               <div>
-                <span className="diary-notes-links-eyebrow">SEU ESPAÇO</span>
                 <h3>Notas e referências</h3>
               </div>
               <div className="diary-notes-links-toggle" role="group" aria-label="Alternar entre notas e links">
@@ -355,7 +364,10 @@ export default function Diary({
             goalColors={categoryColors}
             sectionRef={diaryCalendarRef}
             addEventRequest={calendarAddRequest}
+            navigationHidden={calendarNavigationHidden}
+            calendarView={calendarView}
             onCalendarViewChange={onCalendarViewChange}
+            navigate={navigate}
             onEditSession={openEdit}
             onSelectNote={(entry) => {
               if (entry) setFocusMessageId(entry.id);

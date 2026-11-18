@@ -16,6 +16,8 @@ export default function FinishSessionDialog({
   onSave,
   onDiscard,
   requireRating = false,
+  showModeLabel = true,
+  showTitle = true,
 }) {
   const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
   const [showNotes, setShowNotes] = React.useState(Boolean(notes));
@@ -31,17 +33,19 @@ export default function FinishSessionDialog({
         <span aria-hidden="true">·</span>
         <strong style={{ '--session-goal-color': goalColor }}>{normalizedGoal}</strong>
         <span aria-hidden="true">·</span>
-        <span>modo {normalizedMode}</span>
+        <span>{showModeLabel ? `modo ${normalizedMode}` : normalizedMode}</span>
       </p>
-      <label>
-        título
-        <input
-          className="nexo-welcome-neobrutalist-input"
-          value={normalizedTitle}
-          onChange={(e) => onTitleChange(e.target.value.toLocaleLowerCase('pt-BR'))}
-          placeholder="conhecer o aplicativo"
-        />
-      </label>
+      {showTitle && (
+        <label>
+          título
+          <input
+            className="nexo-welcome-neobrutalist-input"
+            value={normalizedTitle}
+            onChange={(e) => onTitleChange(e.target.value.toLocaleLowerCase('pt-BR'))}
+            placeholder="conhecer o aplicativo"
+          />
+        </label>
+      )}
       <button
         type="button"
         className="finish-session-notes-toggle"

@@ -5,6 +5,7 @@ const NexoNotifications = React.lazy(() => import('./components/NexoNotification
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
+import { useStored } from './hooks/useStored.js';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
 const Habits = React.lazy(() => import('./pages/Habits.jsx'));
 const Diary = React.lazy(() => import('./pages/Diary.jsx'));
@@ -26,7 +27,7 @@ export default function App() {
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
-  const [diaryCalendarView, setDiaryCalendarView] = useState('month');
+  const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'list');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
   const [planStartRequest, setPlanStartRequest] = useState(null);
@@ -38,7 +39,7 @@ export default function App() {
   const navigate = useCallback((nextTab, options = {}) => {
     setAddRequest(null);
     setTab(nextTab);
-    setFocusOrganizationView('');
+    setFocusOrganizationView(options.focusOrganizationView || '');
     setFlashcardDeckOpen(false);
     if (nextTab === 'Foco' && options.openPlanId != null) {
       setPlanStartRequest((request) => ({
@@ -180,6 +181,7 @@ export default function App() {
               onFlashcardDeckOpenChange={setFlashcardDeckOpen}
               shareDraft={shareDraft}
               onShareConsumed={consumeShareDraft}
+              calendarView={diaryCalendarView}
               onCalendarViewChange={setDiaryCalendarView}
             />
           </React.Suspense>
