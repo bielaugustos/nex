@@ -67,7 +67,7 @@ function GlassJobsIcon() {
   );
 }
 
-function GlassLinksIcon() {
+export function GlassLinksIcon() {
   return (
     <span className="top-nav-glass-icon top-nav-glass-links-icon" aria-hidden="true">
       <svg viewBox="0 0 100 100" focusable="false">

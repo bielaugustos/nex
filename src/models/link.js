@@ -19,7 +19,7 @@ export function normalizeUrl(input) {
   } catch {
     throw new Error('Informe um link válido');
   }
-  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) {
+  if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) {
     throw new Error('Informe um link válido');
   }
   [...url.searchParams.keys()]

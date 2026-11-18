@@ -205,7 +205,7 @@ export default function DiaryNotes({
       const helpEntry = {
         ...createDiaryEntry({
           title: 'instruções',
-          body: 'Digite um atalho no campo de mensagem e pressione Enter para executar.',
+          body: 'Digite um atalho no campo de nota e pressione Enter para executar.',
         }),
         messageType: 'help',
       };
@@ -256,7 +256,7 @@ export default function DiaryNotes({
       }
     }
     const newEntry = {
-      ...createDiaryEntry({ title: task ? 'tarefa' : 'mensagem', body: task?.title || body }),
+      ...createDiaryEntry({ title: task ? 'tarefa' : 'nota', body: task?.title || body }),
       replyToId: replyingTo?.id || null,
       ...(task ? {
         taskId: task.id,
@@ -667,8 +667,8 @@ export default function DiaryNotes({
               messageTextareaRef.current = node;
               messageInputRef.current = node;
             }}
-            aria-label="Mensagem para o histórico"
-            placeholder={editingMessageId ? 'editar mensagem...' : replyingTo ? 'responder mensagem...' : 'digite uma mensagem...'}
+            aria-label="Nota para o histórico"
+            placeholder={editingMessageId ? 'editar nota...' : replyingTo ? 'responder nota...' : 'digite uma nota...'}
             value={messageDraft}
             rows={1}
             onChange={(event) => setMessageDraft(event.target.value)}
@@ -715,7 +715,7 @@ export default function DiaryNotes({
           </button>
         )}
         {activeTool === 'message' ? (
-          <button type="submit" className="diary-notes-search-icon diary-notes-message-submit" aria-label="Enviar mensagem">
+          <button type="submit" className="diary-notes-search-icon diary-notes-message-submit" aria-label="Enviar nota">
             <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
           </button>
         ) : (
@@ -758,7 +758,7 @@ export default function DiaryNotes({
           aria-pressed={activeTool === 'message'}
           onClick={() => setActiveTool('message')}
         >
-          <span>mensagem</span>
+          <span>nota</span>
           <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
         </button>
         <button

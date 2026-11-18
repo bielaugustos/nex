@@ -3,8 +3,9 @@ import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
 import {
-  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, ListDashes, Trash,
+  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, Trash,
 } from '@phosphor-icons/react';
+import { GlassLinksIcon } from '../components/BottomNav.jsx';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
 import ReportExport from '../components/ReportExport.jsx';
@@ -48,7 +49,9 @@ export default function Diary({
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [view, setView] = React.useState('registros');
   const [notesMode, setNotesMode] = React.useState('notas');
+  const [linksPanelMinimized, setLinksPanelMinimized] = React.useState(false);
   const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(true);
+  const [workspaceChromeHidden, setWorkspaceChromeHidden] = React.useState(false);
   const [linkTitle, setLinkTitle] = React.useState('');
   const [linkUrl, setLinkUrl] = React.useState('');
   const [editingSession, setEditingSession] = React.useState(null);
@@ -206,12 +209,62 @@ export default function Diary({
       noteCount,
     };
   }, [sessions, diaryEntries]);
+  const notesLinksCard = (
+    <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
+      <div className="diary-notes-links-heading">
+        <div><h3>notas e referências</h3></div>
+        <div className="diary-notes-links-actions">
+          <button type="button" className="diary-links-review-button" onClick={() => navigate?.('Links')} aria-label="Revisar e organizar links" title="Revisar e organizar links"><GlassLinksIcon /></button>
+          <div className="diary-notes-links-toggle" role="group" aria-label="Alternar entre notas e links">
+            <button type="button" className={notesMode === 'notas' ? 'is-active' : ''} aria-pressed={notesMode === 'notas'} onClick={() => { setNotesMode('notas'); setLinksPanelMinimized(false); }}>Calendário</button>
+            <button type="button" className={`diary-links-mode-button${notesMode === 'links' ? ' is-active' : ''}`} aria-pressed={notesMode === 'links'} aria-expanded={notesMode === 'links' ? !linksPanelMinimized : undefined} onClick={() => { if (notesMode === 'links') setLinksPanelMinimized((current) => !current); else { setNotesMode('links'); setLinksPanelMinimized(false); } }}>Links</button>
+          </div>
+        </div>
+      </div>
+      {notesMode === 'links' && !linksPanelMinimized && (
+        <div className="diary-links-panel">
+          <div className="diary-links-intro-row">
+            <p className="diary-workspace-intro">guarde referências úteis junto das suas anotações.</p>
+          </div>
+          <form className="diary-links-form" onSubmit={saveDiaryLink}>
+            <input aria-label="nome do link" placeholder="nome da referência" value={linkTitle} onChange={(event) => setLinkTitle(event.target.value)} required />
+            <input aria-label="Endereço do link" type="url" placeholder="https://..." value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} required />
+            <button type="submit" disabled={visibleDiaryLinks.length >= 3}>adicionar link</button>
+          </form>
+          <div className="diary-links-list">
+            {visibleDiaryLinks.slice(0, 3).map((item) => (
+              <div className="diary-link-item" key={item.id}>
+                <div className="diary-link-copy"><span>{item.title || item.domain || item.url}</span><small>{item.url}</small></div>
+                <button type="button" className="diary-link-action" aria-label={`Copiar ${item.title || item.url}`} title="Copiar link" onClick={() => copyDiaryLink(item.url)}><Copy size={14} aria-hidden="true" /></button>
+                <button type="button" className="diary-link-action" aria-label={`Abrir ${item.title || item.url}`} title="Abrir link" onClick={() => openDiaryLink(item.url)}><ArrowSquareOut size={14} aria-hidden="true" /></button>
+                <button type="button" className="diary-notes-message-delete" aria-label={`Excluir ${item.title || item.url}`} onClick={() => removeDiaryLink(item.id)}><Trash size={15} aria-hidden="true" /></button>
+              </div>
+            ))}
+            {!links.some((item) => item && item.url && !item.deletedAt) && <p className="diary-links-empty">nenhum link salvo ainda.</p>}
+          </div>
+        </div>
+      )}
+    </section>
+  );
 
   return (
     <>
       <header className="diary-workspace-header">
-        <div>
-          <h2>seu espaço, no seu ritmo.</h2>
+        <div className={`diary-workspace-header-row${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
+          {view === 'registros' && workspaceChromeHidden
+            ? notesLinksCard
+            : <h2>seu espaço, no seu ritmo.</h2>}
+          <button
+            type="button"
+            className={`diary-workspace-collapse-toggle${workspaceChromeHidden ? ' is-collapsed' : ''}`}
+            aria-label={workspaceChromeHidden ? 'Mostrar cabeçalho do Diário' : 'Ocultar cabeçalho do Diário'}
+            aria-expanded={!workspaceChromeHidden}
+            onClick={() => setWorkspaceChromeHidden((current) => !current)}
+          >
+            <CaretDown size={14} weight="bold" aria-hidden="true" />
+          </button>
+        </div>
+        <div className={`diary-workspace-header-copy${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
           <p className="diary-workspace-month-summary">
             {diaryMonthSummary.label}
             <br />
@@ -222,7 +275,7 @@ export default function Diary({
         </div>
       </header>
       {view === 'registros' && (
-        <div className="diary-calendar-external-heading">
+        <div className={`diary-calendar-external-heading${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
           <button
             type="button"
             className="diary-calendar-navigation-toggle"
@@ -235,7 +288,7 @@ export default function Diary({
           <h3>calendário</h3>
         </div>
       )}
-      <nav className="diary-workspace-tabs" aria-label="Visualizações do Diário">
+      <nav className={`diary-workspace-tabs${workspaceChromeHidden ? ' is-collapsed' : ''}`} aria-label="Visualizações do Diário">
         {[
           ['registros', 'registros'],
           ['analises', 'análise'],
@@ -255,104 +308,6 @@ export default function Diary({
 
       {view === 'registros' && (
         <div className="diary-workspace-content" id="diary-registros">
-          <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
-            <div className="diary-notes-links-heading">
-              <div>
-                <h3>Notas e referências</h3>
-              </div>
-              <div className="diary-notes-links-toggle" role="group" aria-label="Alternar entre notas e links">
-                <button
-                  type="button"
-                  className={notesMode === 'notas' ? 'is-active' : ''}
-                  aria-pressed={notesMode === 'notas'}
-                  onClick={() => setNotesMode('notas')}
-                >
-                  Notas
-                </button>
-                <button
-                  type="button"
-                  className={notesMode === 'links' ? 'is-active' : ''}
-                  aria-pressed={notesMode === 'links'}
-                  onClick={() => setNotesMode('links')}
-                >
-                  Links
-                </button>
-              </div>
-            </div>
-            {notesMode === 'links' && (
-              <div className="diary-links-panel">
-                <div className="diary-links-intro-row">
-                  <p className="diary-workspace-intro">Guarde referências úteis junto das suas anotações.</p>
-                  <button
-                    type="button"
-                    className="diary-links-review-button"
-                    onClick={() => navigate?.('Links')}
-                    aria-label="Revisar e organizar links"
-                    title="Revisar e organizar links"
-                  >
-                    <ListDashes size={16} aria-hidden="true" />
-                  </button>
-                </div>
-                <form className="diary-links-form" onSubmit={saveDiaryLink}>
-                  <input
-                    aria-label="nome do link"
-                    placeholder="nome da referência"
-                    value={linkTitle}
-                    onChange={(event) => setLinkTitle(event.target.value)}
-                    required
-                  />
-                  <input
-                    aria-label="Endereço do link"
-                    type="url"
-                    placeholder="https://..."
-                    value={linkUrl}
-                    onChange={(event) => setLinkUrl(event.target.value)}
-                    required
-                  />
-                  <button type="submit" disabled={visibleDiaryLinks.length >= 3}>adicionar link</button>
-                </form>
-                <div className="diary-links-list">
-                  {visibleDiaryLinks.slice(0, 3).map((item) => (
-                    <div className="diary-link-item" key={item.id}>
-                      <div className="diary-link-copy">
-                        <span>{item.title || item.domain || item.url}</span>
-                        <small>{item.url}</small>
-                      </div>
-                      <button
-                        type="button"
-                        className="diary-link-action"
-                        aria-label={`Copiar ${item.title || item.url}`}
-                        title="Copiar link"
-                        onClick={() => copyDiaryLink(item.url)}
-                      >
-                        <Copy size={14} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="diary-link-action"
-                        aria-label={`Abrir ${item.title || item.url}`}
-                        title="Abrir link"
-                        onClick={() => openDiaryLink(item.url)}
-                      >
-                        <ArrowSquareOut size={14} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        className="diary-notes-message-delete"
-                        aria-label={`Excluir ${item.title || item.url}`}
-                        onClick={() => removeDiaryLink(item.id)}
-                      >
-                        <Trash size={15} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))}
-                  {!links.some((item) => item && item.url && !item.deletedAt) && (
-                    <p className="diary-links-empty">Nenhum link salvo ainda.</p>
-                  )}
-                </div>
-              </div>
-            )}
-          </section>
           <CareerPlanCard
             setEntries={setDiaryEntries}
             setPlanItems={setPlanItems}
@@ -361,6 +316,7 @@ export default function Diary({
           <DiaryCalendar
             sessions={sessions}
             entries={diaryEntries}
+            setEntries={setDiaryEntries}
             goalColors={categoryColors}
             sectionRef={diaryCalendarRef}
             addEventRequest={calendarAddRequest}

@@ -9,6 +9,7 @@ import {
 describe('links', () => {
   it('normaliza e rejeita URLs inválidas', () => {
     expect(normalizeUrl('example.com/a')).toBe('https://example.com/a');
+    expect(normalizeUrl('http://localhost:3000/referencia')).toBe('http://localhost:3000/referencia');
     expect(() => normalizeUrl('javascript:alert(1)')).toThrow('link válido');
     expect(() => normalizeUrl('dois palavras.com')).toThrow('link válido');
   });
