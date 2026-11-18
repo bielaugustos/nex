@@ -359,7 +359,17 @@ export function dueCards(cards, { deckId = null, today = dayKey(), newPerDay = 5
   const reviewing = scoped.filter((card) => !isNewCard(card) && card.dueAt <= today);
   const introduced = scoped.filter((card) => card.firstSeenAt === today).length;
   const fresh = scoped.filter(isNewCard).slice(0, Math.max(0, newPerDay - introduced));
-  return [...reviewing, ...fresh];
+  return [...reviewing, ...fresh].slice(0, Math.max(0, newPerDay));
+}
+
+export function newCardsPerDayForDeck(cards, deckId, score) {
+  const configured = Number(score?.newPerDay);
+  const dailyGoal = Number(score?.dailyGoal);
+  const newPerDay = Number.isFinite(configured) ? Math.max(0, configured) : DEFAULT_SCORE.newPerDay;
+  if (!deckId) return newPerDay;
+  const studied = cards.some((card) => card.deckId === deckId && !isNewCard(card));
+  if (studied) return newPerDay;
+  return Number.isFinite(dailyGoal) ? Math.max(0, dailyGoal) : DEFAULT_SCORE.dailyGoal;
 }
 
 export function deckStats(cards, deckId, today = dayKey(), newPerDay = 5) {
@@ -391,6 +401,8 @@ export function pickOptions(card, deckCards, random = Math.random) {
 export function checkTyped(answer, card) {
   const given = normalizeAnswer(answer);
   if (!given) return false;
+  const expected = normalizeAnswer(card.back);
+  if (expected === given) return true;
   return String(card.back).split(/[,;/]/).some((option) => normalizeAnswer(option) === given);
 }
 

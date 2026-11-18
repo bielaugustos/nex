@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkle } from '@phosphor-icons/react';
+import { ArrowRight, PencilSimple, Sparkle, Trash } from '@phosphor-icons/react';
 import FocusPagination from './FocusPagination.jsx';
 import WaveDivider from './WaveDivider.jsx';
 import { ROUTINE_PRESETS, plannedBreakMinutes } from '../lib/focusCycle.js';
@@ -14,6 +14,9 @@ export default function FocusCycleContent({
   onConfigure,
   onSetDuration,
   onNewRoutine,
+  onEditRoutine,
+  onDeleteRoutine,
+  routineActionsDisabled = false,
   disabled = false,
 }) {
   const [page, setPage] = React.useState(0);
@@ -107,7 +110,7 @@ export default function FocusCycleContent({
           <div className="cycle-routine-list">
             {routines.map((item) => (
               <article
-                className={`cycle-routine-card${cycle.preset === item.preset ? ' is-selected' : ''}`}
+                className={`cycle-routine-card${cycle.preset === item.preset ? ' is-selected' : ''}${item.preset.startsWith('custom:') && (onEditRoutine || onDeleteRoutine) ? ' has-actions' : ''}`}
                 key={item.id}
               >
                 <div className="cycle-routine-card-heading">
@@ -121,6 +124,33 @@ export default function FocusCycleContent({
                   <br />
                   · {item.focusCount} atividades
                 </p>
+                {item.preset.startsWith('custom:') && (onEditRoutine || onDeleteRoutine) && (
+                  <div className="cycle-routine-card-actions rule-entry-actions">
+                    {onEditRoutine && (
+                      <button
+                        type="button"
+                        aria-label={`Editar rotina ${item.name || item.label}`}
+                        title="Editar rotina"
+                        disabled={routineActionsDisabled}
+                        onClick={() => onEditRoutine(item)}
+                      >
+                        <PencilSimple size={15} aria-hidden="true" />
+                      </button>
+                    )}
+                    {onDeleteRoutine && (
+                      <button
+                        type="button"
+                        className="entry-action-delete"
+                        aria-label={`Remover rotina ${item.name || item.label}`}
+                        title="Remover rotina"
+                        disabled={routineActionsDisabled}
+                        onClick={() => onDeleteRoutine(item)}
+                      >
+                        <Trash size={15} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
               </article>
             ))}
           </div>

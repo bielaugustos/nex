@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  dailyReviews, ACHIEVEMENTS, applyAnswer, claimAchievements, updateDailyStreak, hintsLeft, spendHint, checkTyped, createCard, createDeck, dueCards, finishSession, gradeCard, initialScore, levelOf, normalizeCard,
+  dailyReviews, ACHIEVEMENTS, applyAnswer, claimAchievements, updateDailyStreak, hintsLeft, spendHint, checkTyped, createCard, createDeck, dueCards, finishSession, gradeCard, initialScore, levelOf, newCardsPerDayForDeck, normalizeCard,
 } from '../flashcard.js';
 
 const NOW = new Date('2025-03-10T12:00:00');
@@ -36,6 +36,15 @@ describe('flashcard model', () => {
   it('limits new cards per day in the due queue', () => {
     const cards = Array.from({ length: 8 }, (_, i) => createCard({ deckId: 'd', front: `f${i}`, back: 'b' }));
     expect(dueCards(cards, { today: '2025-03-10', newPerDay: 5 })).toHaveLength(5);
+    const reviewed = cards.map((card) => ({ ...card, firstSeenAt: '2025-03-09', dueAt: '2025-03-10' }));
+    expect(dueCards(reviewed, { today: '2025-03-10', newPerDay: 2 })).toHaveLength(2);
+  });
+
+  it('uses the daily goal for a deck first study, then the new-card setting', () => {
+    const cards = Array.from({ length: 8 }, (_, i) => createCard({ deckId: 'd', front: `f${i}`, back: 'b' }));
+    const score = { dailyGoal: 6, newPerDay: 2 };
+    expect(newCardsPerDayForDeck(cards, 'd', score)).toBe(6);
+    expect(newCardsPerDayForDeck([{ ...cards[0], firstSeenAt: '2025-03-10' }, ...cards.slice(1)], 'd', score)).toBe(2);
   });
 
   it('gives session bonus and the daily goal bonus once per day', () => {
@@ -50,6 +59,7 @@ describe('flashcard model', () => {
 
   it('checks typed answers ignoring accents and case', () => {
     expect(checkTyped('EFEMERO', base())).toBeTruthy();
+    expect(checkTyped('balanço / equilíbrio', { ...base(), back: 'balanço / equilíbrio' })).toBeTruthy();
     expect(createDeck({ name: ' inglês ' }).name).toBe('inglês');
   });
 

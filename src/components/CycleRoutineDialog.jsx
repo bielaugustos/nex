@@ -79,9 +79,14 @@ export default function CycleRoutineDialog({
               <span className="cycle-stepper-label">progresso atual</span>
               <div className="cycle-stepper-progress">
                 <strong>
-                  {previewCompleted} {previewCompleted === 1 ? 'ciclo concluído' : 'ciclos concluídos'}
+                  {previewCompleted} de {focusCount} ciclos
                 </strong>
                 <small>• sequência {previewCompleted}/{focusCount}</small>
+                {routine.shortBreakMinutes > 0 && (
+                  <span className="cycle-next-break-pill">
+                    descanso em {routine.shortBreakMinutes}min
+                  </span>
+                )}
               </div>
               <div className="cycle-stepper-dots" aria-hidden="true">
                 {Array.from({ length: focusCount }).map((_, index) => (

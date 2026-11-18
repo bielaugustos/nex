@@ -133,7 +133,7 @@ export default function BottomNav({
         <div className="top-nav-actions">
           <button
             className={isFocusSubpage || isDiaryMonth || isFlashcardDeck
-              ? 'cycle-mode-page-next-button top-nav-back top-nav-plus is-back'
+              ? 'cycle-mode-page-next-button top-nav-back is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
             aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : `Adicionar em ${tab}`}

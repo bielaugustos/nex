@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowCounterClockwise, Lightbulb } from '@phosphor-icons/react';
 import {
   applyAnswer, buildSessionRecord, checkTyped, claimAchievements, comboMultiplier, dayKey, dueCards,
-  finishSession, gradeCard, hintsLeft, isNewCard, levelOf, levelTitle, nextComboStep, normalizeCard, normalizeScore,
+  finishSession, gradeCard, hintsLeft, isNewCard, levelOf, levelTitle, newCardsPerDayForDeck, nextComboStep, normalizeCard, normalizeScore,
   pickOptions, spendHint,
 } from '../models/flashcard.js';
 
@@ -13,6 +13,10 @@ const MODES = [
 ];
 
 const fmt = (value) => String(value).replace('.', ',');
+const limitWords = (value, max = 10) => {
+  const words = String(value).trim().split(/\s+/).filter(Boolean);
+  return words.length > max ? `${words.slice(0, max).join(' ')}…` : words.join(' ');
+};
 
 function CountUp({ value }) {
   const [shown, setShown] = React.useState(0);
@@ -36,7 +40,8 @@ export default function FlashcardSession({
   deck, cards, decks = [], setCards, score, setScore, setSessions, onExit, onRestart, onReviewed,
 }) {
   const [mode, setMode] = React.useState(null);
-  const [queue] = React.useState(() => dueCards(cards, { deckId: deck?.id ?? null, newPerDay: score.newPerDay }).map((card) => card.id));
+  const sessionNewPerDay = newCardsPerDayForDeck(cards, deck?.id ?? null, score);
+  const [queue, setQueue] = React.useState(() => dueCards(cards, { deckId: deck?.id ?? null, newPerDay: sessionNewPerDay }).map((card) => card.id));
   const [order, setOrder] = React.useState(queue);
   const [index, setIndex] = React.useState(0);
   const [flipped, setFlipped] = React.useState(false);
@@ -97,7 +102,10 @@ export default function FlashcardSession({
     const leveledUp = levelOf(claimed.score.points) > data.startLevel;
     if (leveledUp) globalThis.navigator?.vibrate?.(200);
     const learned = cardsRef.current.filter((card) => normalizeCard(card).box >= 4 && card.firstSeenAt && !data.learnedBefore.has(card.id)).length;
-    const remaining = dueCards(cardsRef.current, { deckId: deck?.id ?? null, newPerDay: claimed.score.newPerDay }).length;
+    const remaining = dueCards(cardsRef.current, {
+      deckId: deck?.id ?? null,
+      newPerDay: newCardsPerDayForDeck(cardsRef.current, deck?.id ?? null, claimed.score),
+    }).length;
     const next = {
       points: total,
       correct: data.correct,
@@ -214,7 +222,6 @@ export default function FlashcardSession({
             <circle cx="302" cy="145" r="2" fill="currentColor" />
             <path d="M286 92l8 8 8-8 8 8 8-8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
             <path d="M26 185c18-14 30-14 46 0s28 14 44 0M244 185c18-14 30-14 46 0s28 14 44 0" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
-            <rect x="-28" y="4" width="416" height="242" rx="52" stroke="currentColor" strokeWidth="6" strokeDasharray="9 12" />
           </svg>
           <h2>sessão completa</h2>
           <p className="fc-bigscore" aria-label={`${summary.points} pontos`}><CountUp value={summary.points} /> pts</p>
@@ -253,7 +260,24 @@ export default function FlashcardSession({
         <header className="fc-head">
           <h2>{deck?.name || 'revisão do dia'}</h2>
         </header>
-        {queue.length === 0 ? <p className="fc-hint">Nada para revisar agora. Volte amanhã ou adicione cartões.</p> : (
+        {queue.length === 0 ? (
+          <>
+            <p className="fc-hint">Nada para revisar agora. Volte amanhã ou adicione cartões.</p>
+            {deckCards.length > 0 && (
+              <button
+                type="button"
+                className="fc-study-now"
+                onClick={() => {
+                  const ids = deckCards.map((card) => card.id);
+                  setQueue(ids);
+                  setOrder(ids);
+                }}
+              >
+                revisar deck mesmo assim
+              </button>
+            )}
+          </>
+        ) : (
           <>
             <p className="fc-hint">{`${queue.length} cartões para estudar`}</p>
             <div className="fc-modes">
@@ -282,12 +306,12 @@ export default function FlashcardSession({
   const toggleFlip = () => setFlipped((value) => {
     setFlipDirection(value ? 'backward' : 'forward');
     setFlipAnimation(true);
-    globalThis.setTimeout?.(() => setFlipAnimation(false), 1400);
+    globalThis.setTimeout?.(() => setFlipAnimation(false), 650);
     return !value;
   });
 
   return (
-    <section className="fc-session" aria-label="Sessão de estudo" style={{ '--fc-deck-color': deck?.color || '#ff701f' }}>
+    <section className={`fc-session${mode === 'multipla' ? ' is-multiple' : ''}${mode === 'digitar' ? ' is-typing' : ''}`} aria-label="Sessão de estudo" style={{ '--fc-deck-color': deck?.color || '#ff701f' }}>
       <header className="fc-head">
         <h2>{reviewing ? 'revisar erros' : deck?.name || 'revisão do dia'}</h2>
         <span className="fc-hint">{`${Math.min(index + 1, order.length)}/${order.length}`}</span>
@@ -301,10 +325,11 @@ export default function FlashcardSession({
         </div>
       )}
       {!reviewing && step && <p className="fc-hint">{`faltam ${step - combo} p/ ×${fmt(comboMultiplier(step))}`}</p>}
+      {result?.correct && <p className="fc-result fc-result-top is-ok" role="status">resposta correta!</p>}
 
       <button
         type="button"
-        className={`fc-card ${classic ? 'is-classic' : ''} ${showBack ? 'is-flipped' : ''} ${flipAnimation ? `is-flip-animating is-flipping-${flipDirection}` : ''}`}
+        className={`fc-card ${classic ? 'is-classic' : ''}${mode === 'multipla' ? ' is-multiple' : ''}${mode === 'digitar' ? ' is-typing' : ''} ${showBack ? 'is-flipped' : ''} ${flipAnimation ? `is-flip-animating is-flipping-${flipDirection}` : ''}`}
         onClick={() => classic && toggleFlip()}
         aria-label={classic ? (flipped ? 'Mostrar frente' : 'Virar cartão') : 'Cartão'}
       >
@@ -329,7 +354,7 @@ export default function FlashcardSession({
             <ArrowCounterClockwise size={18} aria-hidden="true" /> {flipped ? 'ver frente' : 'virar carta'}
           </button>
           {!showBack && !result && (
-            <button type="button" className="fc-secondary" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
+            <button type="button" className="fc-secondary fc-hint-button" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
               <Lightbulb size={16} aria-hidden="true" /> {hintLabel}
             </button>
           )}
@@ -342,7 +367,7 @@ export default function FlashcardSession({
           )}
         </div>
       ) : !showBack && !result && (
-        <button type="button" className="fc-secondary" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
+        <button type="button" className="fc-secondary fc-hint-button" disabled={!usedHint && left === 0} onClick={useHint} aria-pressed={usedHint}>
           <Lightbulb size={16} aria-hidden="true" /> {hintLabel}
         </button>
       )}
@@ -350,24 +375,22 @@ export default function FlashcardSession({
       {mode === 'digitar' && !result && (
         <form className="fc-type" onSubmit={(event) => { event.preventDefault(); check(typed); }}>
           <input aria-label="Sua resposta" value={typed} onChange={(event) => setTyped(event.target.value)} autoFocus autoComplete="off" />
-          <button type="submit" className="fc-primary">conferir</button>
+          <button type="submit" className="fc-primary fc-type-submit">conferir</button>
         </form>
       )}
 
       {mode === 'multipla' && !result && (
         <div className="fc-options" role="group" aria-label="Opções">
           {options.map((option) => (
-            <button key={option} type="button" onClick={() => check(option)}>{option}</button>
+            <button key={option} type="button" aria-label={option} onClick={() => check(option)}><span>{limitWords(option)}</span></button>
           ))}
         </div>
       )}
 
       {result && (
         <>
-          <p className={`fc-result ${result.correct ? 'is-ok' : 'is-bad'}`} role="status">
-            {result.correct ? 'resposta correta!' : `correto: ${current.back}`}
-          </p>
-          <button type="button" className="fc-primary" onClick={() => grade(result.correct ? 'acertei' : 'errei')}>próximo</button>
+          {!result.correct && <p className="fc-result is-bad" role="status">{`correto: ${current.back}`}</p>}
+          <button type="button" className="fc-primary fc-next-button" onClick={() => grade(result.correct ? 'acertei' : 'errei')}>próximo</button>
         </>
       )}
 

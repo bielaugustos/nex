@@ -33,7 +33,7 @@ export default function Habits({
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
     sessions, cycle, cycleHistory, customRoutines, configureCycle, setFocusTimerDuration, focusTimer,
-    saveCustomRoutine,
+    saveCustomRoutine, deleteCustomRoutine,
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
@@ -54,6 +54,7 @@ export default function Habits({
   const [selectedModule, setSelectedModule] = useStored('rules-last-module', 'cycles');
   const [aiPrompt, setAiPrompt] = useState('');
   const [newCycle, setNewCycle] = useState(null);
+  const [editingCycle, setEditingCycle] = useState(null);
   const [cycleError, setCycleError] = useState('');
   const handledAddRequest = React.useRef(0);
   useEffect(() => {
@@ -74,7 +75,18 @@ export default function Habits({
   useEffect(() => {
     const defaultDeckId = 'default';
     if (flashcardDecks.length === 0) {
-      setFlashcardDecks([{ id: defaultDeckId, name: 'meu primeiro deck' }]);
+      setFlashcardDecks([{
+        id: defaultDeckId,
+        name: 'meu primeiro deck',
+        sourceLang: 'inglês',
+        destLang: 'português',
+      }]);
+    } else if (flashcardDecks.some((deck) => !deck.sourceLang || !deck.destLang)) {
+      setFlashcardDecks((previous) => previous.map((deck) => ({
+        ...deck,
+        sourceLang: deck.sourceLang || 'inglês',
+        destLang: deck.destLang || 'português',
+      })));
     }
     if (flashcards.some((card) => !card.deckId)) {
       setFlashcards((previous) => previous.map((card) => (
@@ -229,6 +241,31 @@ export default function Habits({
       setCycleError(error.message);
     }
   };
+  const saveEditedCycle = () => {
+    try {
+      const routine = normalizeNamedRoutine(editingCycle);
+      const saved = saveCustomRoutine({ ...routine, id: editingCycle.id });
+      if (cycle.preset === `custom:${saved.id}`) {
+        configureCycle({ routine: saved, completedFocus: 0, pendingBreak: false });
+        setFocusTimerDuration(saved.focusMinutes * 60);
+      }
+      setCycleError('');
+      setEditingCycle(null);
+      onNotice?.({ variant: 'reminder', title: 'ciclo atualizado' });
+    } catch (error) {
+      setCycleError(error.message);
+    }
+  };
+  const removeCycle = (item) => {
+    if (!item.preset.startsWith('custom:')) return;
+    if (!window.confirm('Excluir este ciclo?')) return;
+    try {
+      deleteCustomRoutine(item.id);
+      setCycleError('');
+    } catch (error) {
+      setCycleError(error.message);
+    }
+  };
   const hasEnabledModule = cycle.enabled || rulesEnabled || flashcardsEnabled;
 
   if (rulesIntro?.status !== 'finished') {
@@ -353,6 +390,22 @@ export default function Habits({
               focusCount: 4,
             });
           }}
+          onEditRoutine={(item) => {
+            setCycleError('');
+            setEditingCycle({
+              ...item,
+              name: item.name || item.label,
+              id: item.id,
+            });
+          }}
+          onDeleteRoutine={removeCycle}
+          routineActionsDisabled={Boolean(
+            focusTimer.running
+            || focusTimer.paused
+            || focusTimer.elapsed > 0
+            || cycle.completedFocus > 0
+            || cycle.phase === 'break',
+          )}
           disabled={Boolean(
             focusTimer.running
             || focusTimer.paused
@@ -363,22 +416,27 @@ export default function Habits({
       )}
 
       <Modal
-        open={Boolean(newCycle)}
-        title="Novo ciclo"
+        open={Boolean(newCycle || editingCycle)}
+        title={editingCycle ? 'Editar ciclo' : 'Novo ciclo'}
         onClose={() => {
           setCycleError('');
           setNewCycle(null);
+          setEditingCycle(null);
         }}
         variant="drawer"
         closeIcon="caret"
         className="cycle-routine-modal"
       >
-        {newCycle && (
+        {(newCycle || editingCycle) && (
           <CycleRoutineDialog
-            routine={newCycle}
+            routine={newCycle || editingCycle}
             error={cycleError}
-            onChange={(changes) => setNewCycle((current) => ({ ...current, ...changes }))}
-            onSave={saveNewCycle}
+            isEditing={Boolean(editingCycle)}
+            onChange={(changes) => {
+              if (editingCycle) setEditingCycle((current) => ({ ...current, ...changes }));
+              else setNewCycle((current) => ({ ...current, ...changes }));
+            }}
+            onSave={editingCycle ? saveEditedCycle : saveNewCycle}
           />
         )}
       </Modal>
@@ -474,7 +532,7 @@ export default function Habits({
         </div>
       )}
       {flashcardsEnabled && selectedModule === 'flashcards' && (
-        <div className="rules-module-content">
+        <div id="flashcards-module" className="rules-module-content">
         <FlashcardStudy
           cards={flashcards}
           setCards={setFlashcards}

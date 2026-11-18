@@ -1,25 +1,33 @@
 import React from 'react';
 import {
-  ArrowClockwise, ArrowCounterClockwise, BookOpen, Briefcase, Code, Folder, Gear,
-  GraduationCap, GridFour, ListBullets, Play, Plus, Star, Translate,
+  ArrowClockwise, ArrowCounterClockwise, Barbell, BookOpen, Brain, Briefcase, Code, Coffee, Compass, Folder, Gear,
+  GraduationCap, GridFour, Lightbulb, ListBullets, PencilSimple, Play, Plus, SketchLogo, Star, Target, Trash, Translate,
 } from '@phosphor-icons/react';
 import FlashcardRow from './FlashcardRow.jsx';
 import FlashcardSession from './FlashcardSession.jsx';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
 import { translateText } from '../lib/translate.js';
-import { COLLECTION_COLORS, COLLECTION_ICONS } from '../models/link.js';
+import { COLLECTION_COLORS } from '../models/link.js';
 import {
   DAILY_GOALS, DEFAULT_SCORE, dailyReviews, LANGUAGES, achievements, claimAchievements, createCard, createDeck, deckStats, dueCards,
   filterCards, freezeAvailable, hintsLeft, initialScore, levelOf, levelTitle, masterCard, normalizeScore, parseTags,
-  normalizeAnswer, normalizeCard, todayReviewCount, weekDays, weeklyAccuracy,
+  newCardsPerDayForDeck, normalizeAnswer, normalizeCard, todayReviewCount, weekDays, weeklyAccuracy,
 } from '../models/flashcard.js';
 import { setCompleted } from '../models/plan.js';
+import { focusColors } from './focusColors';
+import { focusIconOptions } from './focusIcons';
 import '../styles/flashcardStudy.css';
 
 const ICONS = {
   folder: Folder, briefcase: Briefcase, graduation: GraduationCap, book: BookOpen, code: Code, star: Star,
+  target: Target, brain: Brain, coffee: Coffee, compass: Compass, barbell: Barbell, bulb: Lightbulb, sketch: SketchLogo,
 };
+const RING_R = 68;
+const RING_C = 2 * Math.PI * RING_R;
+const RING_ARC = RING_C * 0.75;
+const RING_GAP = RING_C - RING_ARC;
+const RING_ROTATE = 'rotate(135 85 85)';
 const FILTERS = [['todos', 'todos'], ['vencidos', 'vencidos'], ['dificeis', 'difíceis']];
 const ITEM_HELP = {
   dicas: 'Você tem 3 dicas por dia, renovadas à meia-noite. Ao usar, o app mostra a 1ª letra e o exemplo, e a resposta vale 5 pontos.',
@@ -27,7 +35,7 @@ const ITEM_HELP = {
   congelar: 'Protege sua sequência diária se você perder 1 dia. É concedido automaticamente 1 vez por semana.',
 };
 const emptyDraft = (deckId) => ({
-  deckId, front: '', back: '', example: '', tags: '', linkId: '', batch: false, batchText: '', translateLater: false,
+  deckId, front: '', back: '', example: '', tags: '', batch: false, batchText: '', translateLater: false,
 });
 
 export default function FlashcardStudy({
@@ -37,7 +45,6 @@ export default function FlashcardStudy({
   const [storedScore, setStoredScore] = useStored('flashcard-score', null);
   const [, setSessions] = useStored('flashcard-sessions', []);
   const [, setPlanItems] = useStored('plan-items', []);
-  const [links] = useStored('links', []);
   const [layout, setLayout] = React.useState('grade');
   const [view, setView] = React.useState('home');
   const [studyDeck, setStudyDeck] = React.useState(null);
@@ -52,26 +59,24 @@ export default function FlashcardStudy({
   const [message, setMessage] = React.useState('');
   const [translating, setTranslating] = React.useState(false);
   const [nonce, setNonce] = React.useState(0);
-  const [showTrophies, setShowTrophies] = React.useState(false);
   const [detail, setDetail] = React.useState(null);
   const [range, setRange] = React.useState(7);
   const [resetting, setResetting] = React.useState(null);
-  const [showScore, setShowScore] = React.useState(false);
+  const [scrollToFlashcards, setScrollToFlashcards] = React.useState(false);
 
   const score = normalizeScore(storedScore);
   const setScore = (next) => setStoredScore(typeof next === 'function' ? next(score) : next);
   const safeCards = Array.isArray(cards) ? cards : [];
-  const safeLinks = Array.isArray(links) ? links.filter((item) => item && !item.deletedAt) : [];
   const today = new Date().toLocaleDateString('sv-SE');
   const deck = decks.find((item) => item.id === view);
   const selecting = selected !== null;
 
   React.useEffect(() => {
-    if (deckBackRequest?.nonce) goHome();
+    if (deckBackRequest?.nonce) exitToFlashcards();
   }, [deckBackRequest?.nonce]);
 
   React.useEffect(() => {
-    onDeckViewChange?.(Boolean(deck || view === 'study'));
+    onDeckViewChange?.(Boolean(deck || view === 'study' || view === 'placar'));
     return () => onDeckViewChange?.(false);
   }, [deck, view, onDeckViewChange]);
 
@@ -89,8 +94,27 @@ export default function FlashcardStudy({
   }, [safeCards.length, decks, storedScore === null]);
 
   React.useEffect(() => {
-    if (view !== 'home' && view !== 'study' && !decks.some((item) => item.id === view)) setView('home');
+    if (view !== 'home' && view !== 'study' && view !== 'placar' && !decks.some((item) => item.id === view)) setView('home');
   }, [view, decks]);
+
+  React.useEffect(() => {
+    if (view !== 'home' || !scrollToFlashcards) return;
+    let frame;
+    let nextFrame;
+    frame = globalThis.requestAnimationFrame?.(() => {
+      nextFrame = globalThis.requestAnimationFrame?.(() => {
+        const target = document.getElementById('flashcards-module');
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + (globalThis.scrollY || 0) - 16;
+        globalThis.scrollTo?.({ top, behavior: 'smooth' });
+        setScrollToFlashcards(false);
+      });
+    });
+    return () => {
+      if (frame) globalThis.cancelAnimationFrame?.(frame);
+      if (nextFrame) globalThis.cancelAnimationFrame?.(nextFrame);
+    };
+  }, [view, scrollToFlashcards]);
 
   const stats = React.useMemo(() => ({
     reviewedToday: todayReviewCount(safeCards, today),
@@ -101,11 +125,42 @@ export default function FlashcardStudy({
   const week = weekDays(safeCards, today);
   const level = levelOf(score.points);
   const say = (text) => setMessage(text);
-  const deckLangs = (id) => decks.find((item) => item.id === id) || { sourceLang: 'inglês', destLang: 'português' };
+  const levelProgress = Math.min(1, (score.points - ((level - 1) * 100)) / 100);
+  const ringFill = RING_ARC * levelProgress;
+  const ringEmpty = RING_C - ringFill;
+  const weekStrip = React.useMemo(() => {
+    const days = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const todayDate = new Date();
+    const dow = todayDate.getDay();
+    return Array.from({ length: 7 }, (_, i) => {
+      const diff = i - dow;
+      const date = new Date(todayDate);
+      date.setDate(todayDate.getDate() + diff);
+      const key = date.toLocaleDateString('sv-SE');
+      const studied = week.some((item) => item.key === key && item.done);
+      return { label: days[i], key, done: studied, isToday: key === today, isFuture: diff > 0 };
+    });
+  }, [week, today]);
+  const achievementTier = (item) => {
+    if (item.done) return 'done';
+    if (trophies.filter((trophy) => !trophy.done).indexOf(item) === 0) return 'next';
+    return 'locked';
+  };
+  const deckLangs = (id) => {
+    const target = decks.find((item) => item.id === id);
+    return {
+      sourceLang: target?.sourceLang || 'inglês',
+      destLang: target?.destLang || 'português',
+    };
+  };
 
   const startStudy = (target) => {
     setStudyDeck(target);
     setView('study');
+  };
+  const openDeck = (id) => {
+    setView(id);
+    globalThis.requestAnimationFrame?.(() => globalThis.scrollTo?.({ top: 0, behavior: 'smooth' }));
   };
 
   React.useEffect(() => {
@@ -209,7 +264,6 @@ export default function FlashcardStudy({
           back: draft.back,
           example: draft.example,
           tags: parseTags(draft.tags),
-          linkId: draft.linkId,
           translateLater: draft.translateLater,
         })];
       }
@@ -257,11 +311,16 @@ export default function FlashcardStudy({
     setSessions([]);
   };
   const goHome = () => {
+    setStudyDeck(null);
     setView('home');
     setMenu(false);
     setRenaming(null);
     setSelected(null);
     setFilter('todos');
+  };
+  const exitToFlashcards = () => {
+    setScrollToFlashcards(true);
+    goHome();
   };
 
   const cardSheet = (
@@ -308,13 +367,6 @@ export default function FlashcardStudy({
                 etiquetas
                 <input value={draft.tags} placeholder="#adjetivo" onChange={(event) => patchDraft({ tags: event.target.value })} />
               </label>
-              <label>
-                vincular link salvo
-                <select value={draft.linkId} onChange={(event) => patchDraft({ linkId: event.target.value })}>
-                  <option value="">nenhum</option>
-                  {safeLinks.map((link) => <option key={link.id} value={link.id}>{link.title}</option>)}
-                </select>
-              </label>
             </>
           )}
           <label className="fc-check">
@@ -341,16 +393,139 @@ export default function FlashcardStudy({
         setScore={setScore}
         setSessions={setSessions}
         onReviewed={completeDeckTasks}
-        onExit={goHome}
+        onExit={exitToFlashcards}
         onRestart={() => setNonce((value) => value + 1)}
       />
+    );
+  }
+
+  if (view === 'placar') {
+    return (
+      <section className="fc-page fc-placar" aria-label="Placar">
+        <div className="fc-placar-nav">
+          <span className="fc-placar-nav-title">placar</span>
+          <span className="fc-placar-nav-pts">{score.points} pts</span>
+          <span className="fc-placar-nav-streak">· 🔥 {score.streak}</span>
+        </div>
+
+        <div className="fc-ring-wrap">
+          <svg className="fc-ring-svg" viewBox="0 0 170 170" fill="none" aria-hidden="true">
+            <circle cx="85" cy="85" r={RING_R} stroke="var(--fc-ring-track, #1a1a1a)" strokeWidth="9" fill="none" strokeDasharray={`${RING_ARC} ${RING_GAP}`} transform={RING_ROTATE} />
+            <circle cx="85" cy="85" r={RING_R} stroke="var(--fc-accent, #ff7015)" strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray={`${ringFill} ${ringEmpty}`} transform={RING_ROTATE} />
+            <circle cx="85" cy="17" r="3" fill="var(--fc-ring-tick, #2a2a2a)" transform={RING_ROTATE} />
+            <circle cx="85" cy="17" r="3" fill="var(--fc-ring-tick, #2a2a2a)" transform="rotate(-135 85 85)" />
+          </svg>
+          <div className="fc-ring-inner" aria-label={`${score.points} pontos`}>
+            <span className="fc-ring-num">{score.points}</span>
+            <span className="fc-ring-unit">pontos</span>
+          </div>
+        </div>
+        <p className="fc-ring-level">
+          {`nível ${level} · ${levelTitle(level)} · faltam ${(level * 100) - score.points} pts`}
+        </p>
+
+        <div className="fc-streak-card">
+          <div className="fc-streak-top">
+            <span className="fc-streak-fire" aria-hidden="true">🔥</span>
+            <div>
+              <div className="fc-streak-num">{`${score.streak} ${score.streak === 1 ? 'dia' : 'dias'}`}</div>
+              <div className="fc-streak-sub">continue estudando amanhã</div>
+            </div>
+          </div>
+          <div className="fc-week-strip" role="group" aria-label="Dias da semana">
+            {weekStrip.map((item) => (
+              <div key={item.key} className={`fc-wd${item.isToday ? ' is-today' : ''}`}>
+                <span className="fc-wd-lbl" aria-hidden="true">{item.label}</span>
+                <strong className="fc-wd-day" aria-hidden="true">{Number(item.key.slice(8))}</strong>
+                <div
+                  className={['fc-wd-dot', item.done ? 'is-done' : '', item.isFuture ? 'is-future' : ''].filter(Boolean).join(' ')}
+                  aria-label={item.done ? 'estudou' : item.isFuture ? 'futuro' : 'não estudou'}
+                >
+                  {item.done && <span aria-hidden="true">✓</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="fc-stats-row" role="group" aria-label="Estatísticas">
+          <div className="fc-stat">
+            <span className="fc-stat-lbl">precisão</span>
+            <strong className={`fc-stat-val${stats.accuracy >= 80 ? ' is-ok' : ''}`}>{stats.accuracy == null ? '—' : `${stats.accuracy}%`}</strong>
+          </div>
+          <div className="fc-stat">
+            <span className="fc-stat-lbl">combo</span>
+            <strong className="fc-stat-val">{`×${score.best}`}</strong>
+          </div>
+          <div className="fc-stat">
+            <span className="fc-stat-lbl">hoje</span>
+            <strong className="fc-stat-val">{`${stats.reviewedToday}/${score.dailyGoal}`}</strong>
+          </div>
+        </div>
+
+        <div className="fc-inv" role="group" aria-label="Itens">
+          {[
+            { emoji: '💡', count: hintsLeft(score, today), name: 'dicas', detailName: 'dicas' },
+            { emoji: '🛡️', count: score.shields, name: 'escudos', detailName: 'escudos' },
+            { emoji: '❄️', count: freezeAvailable(score, today) ? 1 : 0, name: 'freeze', detailName: 'congelar' },
+          ].map(({ emoji, count, name, detailName }) => (
+            <button key={name} type="button" className={`fc-inv-card${count === 0 ? ' is-empty' : ''}`} onClick={() => setDetail(detailName)}>
+              <span className="fc-inv-icon" aria-hidden="true">{emoji}</span>
+              <strong className="fc-inv-count">{count}</strong>
+              <span className="fc-inv-name">{name}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="fc-cq-header">
+          <span className="fc-cq-label">conquistas</span>
+          <span className="fc-cq-count">{`${trophies.filter((item) => item.done).length} / ${trophies.length}`}</span>
+        </div>
+        <ul className="fc-cq-list" aria-label="Lista de conquistas">
+          {trophies.map((item) => {
+            const tier = achievementTier(item);
+            return (
+              <li key={item.id} className={`fc-cq-item is-${tier}`}>
+                <div className="fc-cq-ico" aria-hidden="true">{tier === 'done' ? '✓' : tier === 'next' ? '→' : '○'}</div>
+                <div className="fc-cq-body">
+                  <span className="fc-cq-name">{item.label}</span>
+                  <span className="fc-cq-desc">{item.condition}</span>
+                  {tier === 'next' && (
+                    <div className="fc-cq-bar" aria-hidden="true">
+                      <div className="fc-cq-bar-fill" style={{ width: `${Math.min(100, (score.streak / 3) * 100)}%` }} />
+                    </div>
+                  )}
+                </div>
+                <span className="fc-cq-pts">{`+${item.reward}`}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="fc-placar-footer">
+          <button type="button" className="fc-placar-reset" onClick={() => setResetting('')} disabled={disabled}>
+            <ArrowClockwise size={12} aria-hidden="true" /> zerar placar
+          </button>
+        </div>
+
+        <Modal open={detail !== null} onClose={() => setDetail(null)} variant="drawer" title={detail || ''} closeIcon="caret" className="flashcard-detail-drawer">
+          {detail && ITEM_HELP[detail] && <p className="fc-hint">{ITEM_HELP[detail]}</p>}
+        </Modal>
+        <Modal open={resetting !== null} onClose={() => setResetting(null)} variant="drawer" title="zerar placar" closeIcon="caret" className="flashcard-reset-drawer">
+          <form className="fc-sheet" onSubmit={(event) => { event.preventDefault(); resetScore(); }}>
+            <p className="fc-hint">Zera pontos, sequência e progresso dos cartões. Digite "zerar" para confirmar.</p>
+            <input aria-label="Confirmação" value={resetting || ''} onChange={(event) => setResetting(event.target.value)} autoComplete="off" />
+            <button type="submit" className="fc-primary" disabled={normalizeAnswer(resetting) !== 'zerar'}>zerar</button>
+          </form>
+        </Modal>
+      </section>
     );
   }
 
   if (deck) {
     const own = safeCards.filter((card) => card.deckId === deck.id);
     const shown = filterCards(own, filter, today);
-    const info = deckStats(safeCards, deck.id, today, score.newPerDay);
+    const info = deckStats(safeCards, deck.id, today, newCardsPerDayForDeck(safeCards, deck.id, score));
     return (
       <section className="fc-page" aria-label="Deck" style={{ '--fc-accent': deck.color || COLLECTION_COLORS[0] }}>
         <header className="fc-head">
@@ -360,23 +535,41 @@ export default function FlashcardStudy({
           {renaming === null ? <h2>{deck.name}</h2> : (
             <form className="fc-inline" onSubmit={renameDeck}>
               <input aria-label="Novo nome do deck" value={renaming} onChange={(event) => setRenaming(event.target.value)} autoFocus />
-              <button type="submit">ok</button>
+              <button type="submit" className="fc-primary">salvar</button>
             </form>
           )}
         </header>
         {menu && (
           <div className="fc-menu" role="group" aria-label="Menu do deck">
-            <button type="button" onClick={() => { setRenaming(deck.name); setMenu(false); }}>renomear</button>
-            <div className="fc-swatches" role="group" aria-label="Cor">
-              {COLLECTION_COLORS.map((color) => (
-                <button key={color} type="button" aria-label={`Cor ${color}`} aria-pressed={deck.color === color} style={{ background: color }} onClick={() => patchDeck({ color })} />
+            <div className="fc-menu-actions">
+              <button
+                type="button"
+                className="fc-link-btn entry-action-edit"
+                onClick={() => { setRenaming(deck.name); setMenu(false); }}
+                aria-label={`Renomear deck ${deck.name}`}
+                title="Renomear deck"
+              >
+                <PencilSimple size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="fc-link-btn entry-action-delete"
+                onClick={removeDeck}
+                aria-label={`Excluir deck ${deck.name}`}
+                title="Excluir deck"
+              >
+                <Trash size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="fc-swatches fc-color-swatches" role="group" aria-label="Cor">
+              {focusColors.map(({ name, value: color }) => (
+                <button key={color} type="button" aria-label={`Cor ${name}`} aria-pressed={deck.color === color} style={{ background: color }} onClick={() => patchDeck({ color })} />
               ))}
             </div>
-            <div className="fc-swatches" role="group" aria-label="Ícone">
-              {COLLECTION_ICONS.map((icon) => {
-                const Icon = ICONS[icon];
+            <div className="fc-swatches fc-icon-swatches" role="group" aria-label="Ícone">
+              {focusIconOptions.map(({ name, label, Icon }) => {
                 return (
-                  <button key={icon} type="button" aria-label={`Ícone ${icon}`} aria-pressed={deck.icon === icon} onClick={() => patchDeck({ icon })}>
+                  <button key={name} type="button" aria-label={`Ícone ${label}`} aria-pressed={deck.icon === name} onClick={() => patchDeck({ icon: name })}>
                     <Icon size={16} aria-hidden="true" />
                   </button>
                 );
@@ -394,7 +587,6 @@ export default function FlashcardStudy({
                 {Object.keys(LANGUAGES).map((name) => <option key={name}>{name}</option>)}
               </select>
             </label>
-            <button type="button" onClick={removeDeck}>excluir deck</button>
           </div>
         )}
         <p className="fc-hint">{`${info.total} cartões`}</p>
@@ -445,13 +637,6 @@ export default function FlashcardStudy({
       </section>
     );
   }
-
-  const tiles = [
-    ['sequência', `🔥 ${score.streak}`],
-    ['melhor combo', score.best],
-    ['precisão', stats.accuracy == null ? '—' : `${stats.accuracy}%`],
-    ['hoje', `${stats.reviewedToday}/${score.dailyGoal}`, stats.reviewedToday >= score.dailyGoal],
-  ];
 
   return (
     <section className="flashcard-study fc-page" aria-label="Estudo com flashcards">
@@ -510,9 +695,8 @@ export default function FlashcardStudy({
       <button
         type="button"
         className="fc-score-toggle"
-        onClick={() => setShowScore((value) => !value)}
-        aria-expanded={showScore}
-        aria-label={showScore ? 'Ocultar placar detalhado' : 'Ver placar detalhado'}
+        onClick={() => setView('placar')}
+        aria-label="Abrir placar detalhado"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -521,51 +705,13 @@ export default function FlashcardStudy({
           fill="currentColor"
           viewBox="0 0 256 256"
           aria-hidden="true"
-          className={`fc-score-toggle-caret${showScore ? ' is-open' : ''}`}
+          className="fc-score-toggle-caret"
         >
-          <path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z" />
+          <path d="M96 48l80 80-80 80" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="24" />
         </svg>
         <span className="fc-score-toggle-pts">{`${score.points} pts`}</span>
         <span className="fc-score-toggle-streak">{`🔥 ${score.streak} dias`}</span>
       </button>
-      {showScore && (
-        <>
-          <article className="flashcard-study-score">
-            <div><strong>{score.points}</strong><span>pontos</span></div>
-            <span>{100 - (score.points % 100)} pts para o nível {level + 1}</span>
-          </article>
-          <div className="flashcard-study-metrics">
-            {tiles.map(([label, value, done]) => (
-              <article key={label} className={done ? 'is-done' : ''}>
-                <button type="button" className="fc-tile" aria-label={`${label}: ${value}. Ver detalhes`} onClick={() => setDetail(label)}>
-                  <span>{label}</span><strong>{value}</strong>
-                </button>
-              </article>
-            ))}
-          </div>
-          <div className="fc-items" role="group" aria-label="Itens">
-            <button type="button" onClick={() => setDetail('dicas')}>{`💡 ${hintsLeft(score, today)}`}</button>
-            <button type="button" onClick={() => setDetail('escudos')}>{`🛡 ${score.shields}`}</button>
-            <button type="button" onClick={() => setDetail('congelar')}>{`❄ ${freezeAvailable(score, today) ? 1 : 0}`}</button>
-          </div>
-          <button type="button" className="fc-secondary" aria-expanded={showTrophies} onClick={() => setShowTrophies((value) => !value)}>
-            {`🏆 conquistas ${trophies.filter((item) => item.done).length}/${trophies.length}`}
-          </button>
-          {showTrophies && (
-            <ul className="fc-trophies" aria-label="Conquistas">
-              {trophies.map((item) => (
-                <li key={item.id} className={item.done ? 'is-done' : ''}>
-                  <strong>{item.label}</strong>
-                  <small>{`${item.condition} · +${item.reward}`}</small>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button type="button" className="fc-secondary flashcard-study-reset" onClick={() => setResetting('')} disabled={disabled}>
-            <ArrowClockwise size={13} aria-hidden="true" /> zerar placar
-          </button>
-        </>
-      )}
       {status}
 
       <div className="flashcard-study-deck-header">
@@ -580,11 +726,11 @@ export default function FlashcardStudy({
       ) : null}
       <ul className={`fc-decks ${layout === 'lista' ? 'is-list' : ''}`}>
         {decks.map((item) => {
-          const info = deckStats(safeCards, item.id, today, score.newPerDay);
+          const info = deckStats(safeCards, item.id, today, newCardsPerDayForDeck(safeCards, item.id, score));
           const Icon = ICONS[item.icon] || Folder;
           return (
             <li key={item.id}>
-              <button type="button" className="fc-deck" style={{ '--fc-accent': item.color || COLLECTION_COLORS[0] }} onClick={() => setView(item.id)}>
+              <button type="button" className="fc-deck" style={{ '--fc-accent': item.color || COLLECTION_COLORS[0] }} onClick={() => openDeck(item.id)}>
                 <Icon size={22} aria-hidden="true" />
                 <strong>{item.name}</strong>
                 <small>{info.total} cartões</small>
