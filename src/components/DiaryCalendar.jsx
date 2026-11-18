@@ -10,6 +10,7 @@ import { FileText, Play, Star } from '@phosphor-icons/react';
 import '../styles/diaryCalendar.css';
 
 const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const weekdayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 export default function DiaryCalendar({
   sessions,
@@ -146,6 +147,8 @@ export default function DiaryCalendar({
     const date = new Date(item.timestamp);
     return date.getFullYear() === year && date.getMonth() === index;
   });
+  const weekRecordDays = new Set(weekDates);
+  const weekRecords = roadmapEvents.filter((item) => weekRecordDays.has(localDayKey(item.timestamp)));
   const monthSessionCount = monthRecords.filter((item) => item.type === 'session').length;
   const monthNoteCount = monthRecords.filter((item) => item.type === 'note').length;
 
@@ -196,7 +199,7 @@ export default function DiaryCalendar({
                 {monthLabel(new Date(year, monthIndex, 1, 12))}
               </button>
               <div className="diary-calendar-mini-grid">
-                {weekdays.map((label, weekdayIndex) => (
+                {weekdayNames.map((label, weekdayIndex) => (
                   <span key={`${monthIndex}-${label}-${weekdayIndex}`}>{label}</span>
                 ))}
                 {Array.from({ length: monthOffset }, (_, emptyIndex) => (
@@ -206,7 +209,7 @@ export default function DiaryCalendar({
                   <button
                     key={day}
                     type="button"
-                    className={`diary-calendar-mini-day${selected === day ? ' is-selected' : ''}${todayKey === day ? ' is-today' : ''}${eventTypes.has(day) ? ' has-activity' : ''}`}
+                    className={`diary-calendar-mini-day${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${todayKey === day ? ' is-today' : ''}${eventTypes.has(day) ? ' has-activity' : ''}`}
                     aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}
                     aria-pressed={selected === day}
                     onClick={() => {
@@ -235,15 +238,23 @@ export default function DiaryCalendar({
           </div>
         </div>
       )}
-      {(calendarView === 'week' || calendarView === 'month') && <div className="diary-calendar-grid" role="group" aria-label={`Dias da ${calendarView === 'week' ? 'semana' : 'mês'}`}>
+      {(calendarView === 'week' || calendarView === 'month') && <div className={`diary-calendar-grid${calendarView === 'week' ? ' is-week-view' : ''}`} role="group" aria-label={`Dias da ${calendarView === 'week' ? 'semana' : 'mês'}`}>
         {calendarView === 'month' && (
           <div className="diary-calendar-month-heading">
             <h4>{new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(month)}</h4>
             <p>{monthSessionCount || monthNoteCount ? `${monthSessionCount} ${monthSessionCount === 1 ? 'sessão' : 'sessões'} · ${monthNoteCount} ${monthNoteCount === 1 ? 'nota' : 'notas'}` : 'sem registros neste mês'}</p>
           </div>
         )}
-        {calendarView === 'month' && weekdays.map((label, indexOfWeekday) => (
+        {calendarView === 'month' && weekdayNames.map((label, indexOfWeekday) => (
           <span className={`diary-calendar-weekday${indexOfWeekday === 0 || indexOfWeekday === 6 ? ' is-weekend' : ''}`} key={`${label}-${indexOfWeekday}`}>{label}</span>
+        ))}
+        {calendarView === 'week' && visibleDates.map((day) => (
+          <span
+            className={`diary-calendar-week-header${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}`}
+            key={`week-header-${day}`}
+          >
+            {new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(new Date(`${day}T12:00:00`)).replace('.', '').slice(0, 3)}
+          </span>
         ))}
         {Array.from({ length: visibleOffset }, (_, emptyIndex) => (
           <span key={`empty-${emptyIndex}`} aria-hidden="true" />
@@ -252,7 +263,7 @@ export default function DiaryCalendar({
           <button
             key={day}
             type="button"
-            className={`diary-calendar-day${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${eventTypes.has(day) ? ' has-activity' : ''}${recordCount(day) > 0 ? ` is-level-${Math.min(4, recordCount(day))}` : ''}`}
+            className={`diary-calendar-day${calendarView === 'week' ? ' is-week-day' : ''}${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${todayKey === day ? ' is-today' : ''}${eventTypes.has(day) ? ' has-activity' : ''}${eventTypes.get(day)?.has('session') ? ' has-session' : ''}${eventTypes.get(day)?.has('note') ? ' has-note' : ''}${recordCount(day) > 0 ? ` is-level-${Math.min(4, recordCount(day))}` : ''}`}
             aria-pressed={selected === day}
             aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', {
               day: 'numeric',
@@ -262,7 +273,31 @@ export default function DiaryCalendar({
               setSelected(day);
             }}
           >
-            {Number(day.slice(-2))}
+            {calendarView === 'week' ? (
+              <>
+                <strong className="diary-calendar-week-day-number">{Number(day.slice(-2))}</strong>
+                <span className="diary-calendar-week-day-dots" aria-hidden="true">
+                  {eventTypes.get(day)?.size ? (
+                    <>
+                      {eventTypes.get(day)?.has('session') && <span className="diary-calendar-week-day-dot is-session" />}
+                      {eventTypes.get(day)?.has('note') && <span className="diary-calendar-week-day-dot is-note" />}
+                    </>
+                  ) : <span className="diary-calendar-week-day-dot" />}
+                </span>
+              </>
+            ) : (
+              <>
+                <strong className="diary-calendar-week-day-number">{Number(day.slice(-2))}</strong>
+                <span className="diary-calendar-week-day-dots" aria-hidden="true">
+                  {eventTypes.get(day)?.size ? (
+                    <>
+                      {eventTypes.get(day)?.has('session') && <span className="diary-calendar-week-day-dot is-session" />}
+                      {eventTypes.get(day)?.has('note') && <span className="diary-calendar-week-day-dot is-note" />}
+                    </>
+                  ) : <span className="diary-calendar-week-day-dot" />}
+                </span>
+              </>
+            )}
           </button>
         ))}
       </div>}
@@ -270,6 +305,16 @@ export default function DiaryCalendar({
         <div className="diary-calendar-month-history">
           <h4>histórico do mês</h4>
           <ol>{monthRecords.map(renderEventCard)}</ol>
+        </div>
+      )}
+      {calendarView === 'week' && (
+        <div className="diary-calendar-month-history">
+          <h4>histórico da semana</h4>
+          {weekRecords.length > 0 ? (
+            <ol>{weekRecords.map(renderEventCard)}</ol>
+          ) : (
+            <p className="diary-calendar-empty">Nenhum registro nesta semana.</p>
+          )}
         </div>
       )}
       {calendarView === 'list' && (
