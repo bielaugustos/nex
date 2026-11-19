@@ -25,7 +25,7 @@ import { cycleHistorySummary } from '../lib/cycleHistory.js';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
 import { timelineForAll } from '../lib/diaryTimeline.js';
 import InsightCard from '../components/InsightCard.jsx';
-import { addLink, trashLinks } from '../models/link.js';
+import { addLink, normalizeUrl, trashLinks } from '../models/link.js';
 
 const defaultCategoryColors = {
   Fundação: '#f97316',
@@ -54,6 +54,8 @@ export default function Diary({
   const [workspaceChromeHidden, setWorkspaceChromeHidden] = React.useState(false);
   const [linkTitle, setLinkTitle] = React.useState('');
   const [linkUrl, setLinkUrl] = React.useState('');
+  const [recentDiaryLinkId, setRecentDiaryLinkId] = React.useState(null);
+  const [recentDiaryLink, setRecentDiaryLink] = React.useState(null);
   const [editingSession, setEditingSession] = React.useState(null);
   const [editingDiaryEntry, setEditingDiaryEntry] = React.useState(null);
   const [focusMessageId, setFocusMessageId] = React.useState(null);
@@ -109,8 +111,18 @@ export default function Diary({
     try {
       const title = linkTitle.trim();
       const url = linkUrl.trim();
-      if (!title || !url || visibleDiaryLinks.length >= 3) return;
-      setLinks((current) => addLink(Array.isArray(current) ? current : [], { title, url }));
+      if (!title || !url) return;
+      const normalizedUrl = normalizeUrl(url);
+      const currentLinks = Array.isArray(links)
+        ? links.filter((item) => item && typeof item.url === 'string')
+        : [];
+      if (currentLinks.some((item) => item?.url === normalizedUrl && !item.deletedAt)) {
+        throw new Error('Este link já foi salvo');
+      }
+      const [newLink] = addLink([], { title, url: normalizedUrl });
+      setRecentDiaryLinkId(newLink.id);
+      setRecentDiaryLink(newLink);
+      setLinks([newLink, ...currentLinks.filter((item) => item?.url !== newLink.url)]);
       setLinkTitle('');
       setLinkUrl('');
       onNotice?.({ variant: 'reminder', title: 'link salvo' });
@@ -120,6 +132,7 @@ export default function Diary({
   };
 
   const removeDiaryLink = (id) => {
+    if (recentDiaryLink?.id === id) setRecentDiaryLink(null);
     setLinks((current) => trashLinks(Array.isArray(current) ? current : [], [id]));
   };
 
@@ -193,7 +206,19 @@ export default function Diary({
     () => deriveProductivityInsights(sessions),
     [sessions],
   );
-  const visibleDiaryLinks = links.filter((item) => item && item.url && !item.deletedAt && !item.collectionId);
+  const visibleDiaryLinks = [...links]
+    .filter((item) => item && item.url && !item.deletedAt)
+    .sort((a, b) => {
+      if (a.id === recentDiaryLinkId) return -1;
+      if (b.id === recentDiaryLinkId) return 1;
+      const createdAt = (item) => (
+        typeof item.createdAt === 'number' ? item.createdAt : Date.parse(item.createdAt || '') || 0
+      );
+      return createdAt(b) - createdAt(a);
+    });
+  const diaryLinksForCard = recentDiaryLink
+    ? [recentDiaryLink, ...visibleDiaryLinks.filter((item) => item.id !== recentDiaryLink.id)]
+    : visibleDiaryLinks;
   const diaryMonthSummary = React.useMemo(() => {
     const now = new Date();
     const monthRecords = timelineForAll(sessions, diaryEntries, defaultCategoryColors)
@@ -229,10 +254,10 @@ export default function Diary({
           <form className="diary-links-form" onSubmit={saveDiaryLink}>
             <input aria-label="nome do link" placeholder="nome da referência" value={linkTitle} onChange={(event) => setLinkTitle(event.target.value)} required />
             <input aria-label="Endereço do link" type="url" placeholder="https://..." value={linkUrl} onChange={(event) => setLinkUrl(event.target.value)} required />
-            <button type="submit" disabled={visibleDiaryLinks.length >= 3}>adicionar link</button>
+            <button type="submit">adicionar link</button>
           </form>
           <div className="diary-links-list">
-            {visibleDiaryLinks.slice(0, 3).map((item) => (
+            {diaryLinksForCard.slice(0, 2).map((item) => (
               <div className="diary-link-item" key={item.id}>
                 <div className="diary-link-copy"><span>{item.title || item.domain || item.url}</span><small>{item.url}</small></div>
                 <button type="button" className="diary-link-action" aria-label={`Copiar ${item.title || item.url}`} title="Copiar link" onClick={() => copyDiaryLink(item.url)}><Copy size={14} aria-hidden="true" /></button>

@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  ArrowCounterClockwise, BookOpen, Briefcase, Bell, CaretLeft, CaretRight, ClipboardText, Code,
-  DotsThreeVertical, Folder, FolderPlus, GearSix, GraduationCap, GridFour, ListBullets,
-  MagnifyingGlass, Plus, Star, Trash,
+  ArrowCounterClockwise, ArrowRight, BookOpen, Briefcase, CaretLeft, CaretRight, ClipboardText, Code,
+  DotsThreeVertical, Folder, FolderPlus, Gear, GraduationCap, GridFour, ListBullets,
+  MagnifyingGlass, Plus, Star, Trash, X,
 } from '@phosphor-icons/react';
 import '../styles/links.css';
 import LinkRow from '../components/LinkRow.jsx';
@@ -347,7 +347,7 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
               ) : (
                 <form onSubmit={createFolder} className="links-inline-form">
                   <input aria-label="Nome da coleção" value={newName} onChange={(e) => setNewName(e.target.value)} autoFocus />
-                  <button type="submit">criar</button>
+                  <button type="submit" className="links-folder-create-button">criar</button>
                 </form>
               )}
             </div>
@@ -434,7 +434,10 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
           </button>
         </div>
         {searching && (
-          <input className="links-search" type="search" aria-label="Buscar nesta coleção" placeholder="título, site, etiqueta" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+          <div className="links-search-wrap">
+            <input className="links-search" type="search" aria-label="Buscar nesta coleção" placeholder="título, site, etiqueta" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+            {query && <button type="button" className="links-search-clear" aria-label="Limpar busca" onClick={() => setQuery('')}><X size={14} weight="bold" aria-hidden="true" /></button>}
+          </div>
         )}
         {selectionBar}
         {listFor(shown, filter === 'todos' ? 'Nenhum link nesta coleção.' : 'Nada neste filtro.')}
@@ -446,9 +449,11 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
         ))}
         {subName !== null && (
           <form className="links-inline-form" onSubmit={(event) => createFolder(event, view)}>
-            <input aria-label="Nome da subpasta" placeholder="nome da subpasta" value={subName} onChange={(e) => setSubName(e.target.value)} autoFocus />
-            <button type="submit">criar</button>
-            <button type="button" onClick={() => setSubName(null)}>cancelar</button>
+            <input className="links-search links-folder-input" aria-label="Nome da subpasta" placeholder="nome da subpasta" value={subName} onChange={(e) => setSubName(e.target.value)} autoFocus />
+            <button type="button" className="links-folder-cancel-button" onClick={() => setSubName(null)}>
+              cancelar
+            </button>
+            <button type="submit" className="links-folder-create-button">criar</button>
           </form>
         )}
         <button type="button" className="links-fab" aria-label="Salvar link nesta coleção" onClick={() => openSheet()}>
@@ -473,34 +478,34 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
   return (
     <section className="links-page" aria-label="Links">
       <header className="links-toolbar">
-        <button type="button" className="links-icon-btn" aria-label="Configurações de links" onClick={() => goto('settings')}>
-          <GearSix size={20} aria-hidden="true" />
-        </button>
         <span className="links-spacer" />
-        <button type="button" className="links-icon-btn" aria-label="Nova coleção" onClick={() => setNewName('')}>
-          <FolderPlus size={20} aria-hidden="true" />
+        <button type="button" className="links-icon-btn links-action-btn" aria-label="Nova coleção" onClick={() => setNewName('')}>
+          <FolderPlus size={18} aria-hidden="true" />
         </button>
         <button
           type="button"
-          className="links-icon-btn"
+          className="links-icon-btn links-action-btn"
           aria-label="Buscar links"
           aria-pressed={searching}
           onClick={() => { setSearching((value) => !value); setQuery(''); }}
         >
-          <MagnifyingGlass size={20} aria-hidden="true" />
+          <MagnifyingGlass size={18} aria-hidden="true" />
         </button>
       </header>
 
       {searching && (
-        <input
-          className="links-search"
-          type="search"
-          aria-label="Buscar links"
-          placeholder="título, site, etiqueta ou nota"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          autoFocus
-        />
+        <div className="links-search-wrap">
+          <input
+            className="links-search"
+            type="search"
+            aria-label="Buscar links"
+            placeholder="título, site, etiqueta ou nota"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            autoFocus
+          />
+          {query && <button type="button" className="links-search-clear" aria-label="Limpar busca" onClick={() => setQuery('')}><X size={14} weight="bold" aria-hidden="true" /></button>}
+        </div>
       )}
 
       {found ? (
@@ -529,7 +534,9 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
                 <ClipboardText size={18} aria-hidden="true" />
               </button>
             </div>
-            <button type="button" aria-label="Salvar com detalhes" onClick={() => openSheet()}><Plus size={20} aria-hidden="true" /></button>
+            <button type="button" className="primary nexo-welcome-neobrutalist-button links-add-button" aria-label="Adicionar novo link" onClick={() => openSheet()}>
+              <Plus size={16} aria-hidden="true" /> novo
+            </button>
           </form>
 
           {clip && (
@@ -542,17 +549,21 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
           )}
 
           {inbox.total > 0 && (
-            <button type="button" className="links-inbox" onClick={() => goto('inbox')}>
-              <Bell size={20} aria-hidden="true" />
+            <article className="links-inbox">
               <span>
                 <strong>{inbox.total} {inbox.total === 1 ? 'link' : 'links'} na caixa</strong>
                 <small>organizar agora</small>
               </span>
-              <CaretRight size={16} aria-hidden="true" />
-            </button>
+              <button type="button" className="links-inbox-action" aria-label="Organizar links na caixa" onClick={() => goto('inbox')}>
+                <ArrowRight size={18} weight="bold" aria-hidden="true" />
+              </button>
+            </article>
           )}
 
           <div className="links-section-head">
+            <button type="button" className="links-icon-btn links-settings-btn" aria-label="Configurações de links" onClick={() => goto('settings')}>
+              <Gear size={14} weight="bold" aria-hidden="true" />
+            </button>
             <h2>minhas coleções</h2>
             <div className="links-toggle" role="group" aria-label="Layout">
               <button type="button" aria-pressed={layout === 'grade'} aria-label="Grade" onClick={() => setLayout('grade')}>
@@ -586,22 +597,25 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
                 </li>
               );
             })}
-            <li>
+            <li className={newName !== null ? 'is-creating-collection' : undefined}>
               {newName === null ? (
-                <button type="button" className="links-card links-card-new" onClick={() => setNewName('')}>
+                <button type="button" className="links-card links-card-new links-card-new-trigger" onClick={() => setNewName('')}>
                   <Plus size={18} aria-hidden="true" /> nova coleção
                 </button>
               ) : (
                 <form className="links-card links-card-new" onSubmit={createFolder}>
                   <input
+                    className="links-search links-folder-input"
                     aria-label="Nome da coleção"
                     placeholder="nome"
                     value={newName}
                     onChange={(event) => setNewName(event.target.value)}
                     autoFocus
                   />
-                  <button type="submit">criar</button>
-                  <button type="button" onClick={() => setNewName(null)}>cancelar</button>
+                  <button type="button" className="links-folder-cancel-button" onClick={() => setNewName(null)}>
+                    cancelar
+                  </button>
+                  <button type="submit" className="links-folder-create-button">criar</button>
                 </form>
               )}
             </li>
