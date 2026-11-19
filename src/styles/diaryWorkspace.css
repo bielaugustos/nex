@@ -47,8 +47,8 @@
 .diary-notes-links-toggle button.diary-links-mode-button.is-active,
 .diary-notes-links-toggle button.diary-links-mode-button.is-active:hover{background:#8B5CF2;color:#fff}
 .diary-notes-links-toggle button:active{transform:translateY(1px);box-shadow:none}
-.diary-links-panel{margin-top:14px}
-.diary-links-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:12px}
+.diary-links-panel{width:calc(100vw - 56px);max-width:none;margin:14px auto 0}
+.diary-links-form{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}
 .diary-links-form input{min-width:0;box-sizing:border-box;padding:10px 12px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);font-size:12px!important;font-weight:400}
 .diary-links-form input:focus,.diary-links-form input:focus-visible{outline:0;box-shadow:-4px 4px 0 var(--color-bg)}
 .diary-links-form input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
@@ -62,7 +62,7 @@
 .diary-links-review-button:hover{background:transparent;color:#121212;box-shadow:none;transform:translateY(-1px)}
 .diary-links-review-button:hover .top-nav-glass-links-icon{box-shadow:inset 0 1px 2px rgba(255,255,255,.88),inset -1px -2px 4px rgba(36,30,45,.18),0 0 0 2px var(--color-surface),0 0 0 3px #a16bff,0 4px 8px -3px rgba(131,99,232,.5)}
 .diary-links-review-button:active{box-shadow:none;transform:translateY(1px)}
-.diary-links-intro-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.diary-links-intro-row{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
 .diary-links-intro-row .diary-workspace-intro{min-width:0;margin:0 0 8px}
 .diary-links-list{display:grid;gap:6px}
 .diary-link-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--color-bg)}
