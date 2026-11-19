@@ -1,5 +1,5 @@
 import React from 'react';
-import { CaretLeft } from '@phosphor-icons/react';
+import { ArrowCounterClockwise } from '@phosphor-icons/react';
 import { SORTS, linksToCsv, relativeTime } from '../models/link.js';
 
 const SORT_LABELS = { recentes: 'recentes', nome: 'nome', abertos: 'mais abertos' };
@@ -19,29 +19,28 @@ export default function LinksSettings({
   return (
     <section className="links-page" aria-label="Configurações de links">
       <header className="links-head">
-        <button type="button" className="links-icon-btn" aria-label="Voltar" onClick={onBack}>
-          <CaretLeft size={18} aria-hidden="true" />
-        </button>
         <h2>configurações de links</h2>
       </header>
 
       <div className="links-sheet">
         <label>
           ordenar por
-          <select value={settings.sort} onChange={(event) => onSettings({ sort: event.target.value })}>
-            {SORTS.map((value) => <option key={value} value={value}>{SORT_LABELS[value]}</option>)}
-          </select>
+          <span className="links-settings-select-control">
+            <select value={settings.sort} onChange={(event) => onSettings({ sort: event.target.value })}>
+              {SORTS.map((value) => <option key={value} value={value}>{SORT_LABELS[value]}</option>)}
+            </select>
+          </span>
         </label>
         <label className="links-radio">
-          <input type="checkbox" checked={settings.clipboard} onChange={(event) => onSettings({ clipboard: event.target.checked })} />
+          <input className={`links-task-checkbox${settings.clipboard ? ' is-completed' : ''}`} type="checkbox" checked={settings.clipboard} onChange={(event) => onSettings({ clipboard: event.target.checked })} />
           detectar link copiado ao focar o campo
         </label>
         <label className="links-radio">
-          <input type="checkbox" checked={settings.focusLock} onChange={(event) => onSettings({ focusLock: event.target.checked })} />
+          <input className={`links-task-checkbox${settings.focusLock ? ' is-completed' : ''}`} type="checkbox" checked={settings.focusLock} onChange={(event) => onSettings({ focusLock: event.target.checked })} />
           durante o foco, só abrir links da coleção da atividade
         </label>
         <label className="links-radio">
-          <input type="checkbox" checked={settings.showArchived} onChange={(event) => onSettings({ showArchived: event.target.checked })} />
+          <input className={`links-task-checkbox${settings.showArchived ? ' is-completed' : ''}`} type="checkbox" checked={settings.showArchived} onChange={(event) => onSettings({ showArchived: event.target.checked })} />
           mostrar coleções arquivadas
         </label>
       </div>
@@ -61,7 +60,7 @@ export default function LinksSettings({
 
       <div className="links-section-head">
         <h2>{`lixeira (${trash.length}) · 30 dias`}</h2>
-        {trash.length > 0 && <button type="button" className="links-text-btn" onClick={onEmptyTrash}>esvaziar</button>}
+        {trash.length > 0 && <button type="button" className="links-text-btn links-empty-trash-button" onClick={onEmptyTrash}>esvaziar</button>}
       </div>
       {trash.length === 0 ? <p className="links-empty">Lixeira vazia.</p> : (
         <ul className="links-list">
@@ -71,7 +70,9 @@ export default function LinksSettings({
                 <strong>{link.title}</strong>
                 <span>{`${link.domain} · excluído ${relativeTime(link.deletedAt)}`}</span>
               </div>
-              <button type="button" className="links-text-btn" onClick={() => onRestore(link.id)}>restaurar</button>
+              <button type="button" className="links-text-btn links-action-btn links-restore-button" aria-label="Restaurar link" title="Restaurar link" onClick={() => onRestore(link.id)}>
+                <ArrowCounterClockwise size={16} aria-hidden="true" />
+              </button>
             </li>
           ))}
         </ul>

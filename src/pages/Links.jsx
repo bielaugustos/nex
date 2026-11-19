@@ -1,9 +1,12 @@
 import React from 'react';
 import {
-  ArrowCounterClockwise, ArrowRight, BookOpen, Briefcase, CaretLeft, CaretRight, ClipboardText, Code,
+  Archive, ArrowCounterClockwise, ArrowRight, BookOpen, Briefcase, CaretRight, ClipboardText, Code,
   DotsThreeVertical, Folder, FolderPlus, Gear, GraduationCap, GridFour, ListBullets,
-  MagnifyingGlass, Plus, Star, Trash, X,
+  MagnifyingGlass, PencilSimple, Plus, Star, Trash, X, Barbell, Brain, Coffee, Compass,
+  Lightbulb, SketchLogo, Target,
 } from '@phosphor-icons/react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { StarIcon as RatingStarIcon } from '@hugeicons/core-free-icons';
 import '../styles/links.css';
 import LinkRow from '../components/LinkRow.jsx';
 import LinkSaveSheet from '../components/LinkSaveSheet.jsx';
@@ -17,13 +20,18 @@ import {
   restoreLinks, searchLinks, sortLinks, toggleFavorite, trashLinks, triageQueue, updateCollection,
 } from '../models/link.js';
 
-const FILTERS = [['todos', 'todos'], ['nao-lidos', 'não lidos'], ['favoritos', '★']];
+const FILTERS = [['todos', 'todos'], ['nao-lidos', 'não lidos'], ['favoritos', 'favoritos']];
 const ICONS = {
   folder: Folder, briefcase: Briefcase, graduation: GraduationCap, book: BookOpen, code: Code, star: Star,
+  target: Target, brain: Brain, coffee: Coffee, compass: Compass, barbell: Barbell, bulb: Lightbulb, sketch: SketchLogo,
 };
 const GOALS = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 
-export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
+export default function Links({
+  onNotice, shareDraft = '', onShareConsumed, linksSettingsBackRequest = 0, onLinksSettingsChange,
+  linksInboxBackRequest = 0, onLinksInboxChange,
+  linksCollectionBackRequest = 0, onLinksCollectionChange,
+}) {
   const { focusTimer } = useNexo();
   const [links, setLinks] = useStored('links', []);
   const [collections, setCollections] = useStored('link-collections', []);
@@ -44,6 +52,7 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
   const [deferred, setDeferred] = React.useState([]);
   const [selected, setSelected] = React.useState(null);
   const [bulkTags, setBulkTags] = React.useState('');
+  const newCollectionFormRef = React.useRef(null);
   const notify = (message) => onNotice?.(message);
 
   const settings = { ...DEFAULT_SETTINGS, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
@@ -66,6 +75,41 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
   }, []);
 
   React.useEffect(() => {
+    onLinksSettingsChange?.(view === 'settings');
+  }, [view, onLinksSettingsChange]);
+
+  React.useEffect(() => {
+    if (linksSettingsBackRequest > 0 && view === 'settings') setView('home');
+  }, [linksSettingsBackRequest]);
+
+  React.useEffect(() => {
+    onLinksInboxChange?.(view === 'inbox');
+  }, [view, onLinksInboxChange]);
+
+  React.useEffect(() => {
+    if (linksInboxBackRequest > 0 && view === 'inbox') setView('home');
+  }, [linksInboxBackRequest]);
+
+  React.useEffect(() => {
+    onLinksCollectionChange?.(view !== 'home' && view !== 'inbox' && view !== 'settings');
+  }, [view, onLinksCollectionChange]);
+
+  React.useEffect(() => {
+    if (linksCollectionBackRequest > 0 && currentCollection) {
+      setView(currentCollection.parentId || 'home');
+    }
+  }, [linksCollectionBackRequest]);
+
+  React.useEffect(() => {
+    if (view !== 'inbox' || newName === null) return undefined;
+    const handlePointerDown = (event) => {
+      if (!newCollectionFormRef.current?.contains(event.target)) setNewName(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [newName, view]);
+
+  React.useEffect(() => {
     if (!shareDraft) return;
     const url = extractUrl(shareDraft) || shareDraft;
     setView('home');
@@ -86,7 +130,7 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
   const saveLink = (data) => {
     try {
       setLinks(addLink(allLinks, data));
-      notify('Link salvo');
+      notify({ variant: 'reminder', title: 'link salvo' });
       return true;
     } catch (error) {
       if (error.existing) {
@@ -182,12 +226,14 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
     });
   };
 
-  const patchCollection = (changes) => setCollections(updateCollection(allCollections, view, changes));
+  const patchCollection = (changes) => setCollections((previous) => (
+    updateCollection(Array.isArray(previous) ? previous : [], view, changes)
+  ));
   const open = (id) => setLinks((current) => markSeen(current, id));
   const move = (id, collectionId) => setLinks((current) => moveLink(current, id, collectionId));
   const trashOne = (id) => {
     setLinks((current) => trashLinks(current, [id]));
-    notify('Movido para a lixeira (30 dias)');
+    notify({ variant: 'reminder', title: 'movido para a lixeira (30 dias)' });
   };
   const favorite = (id) => setLinks((current) => toggleFavorite(current, id));
 
@@ -207,7 +253,7 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
     setCollections(result.collections);
     setLinks(result.links);
     goto(currentCollection?.parentId || 'home');
-    notify('Coleção removida; links voltaram para a caixa');
+    notify({ variant: 'reminder', title: 'coleção removida; links voltaram para a caixa' });
   };
 
   const goto = (next) => {
@@ -320,13 +366,10 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
     return (
       <section className="links-page" aria-label="Links">
         <header className="links-head">
-          <button type="button" className="links-icon-btn" aria-label="Voltar" onClick={() => goto('home')}>
-            <CaretLeft size={18} aria-hidden="true" />
-          </button>
           <h2>caixa</h2>
           <span className="links-hint">{`${queue.length} restantes`}</span>
         </header>
-        {!current ? <p className="links-empty">Caixa vazia. Tudo organizado.</p> : (
+        {!current ? <p className="links-empty">caixa vazia, tudo organizado.</p> : (
           <>
             <article className="links-triage-card" aria-live="polite">
               <strong>{current.title}</strong>
@@ -343,17 +386,17 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
                 </button>
               ))}
               {newName === null ? (
-                <button type="button" onClick={() => setNewName('')}>+ coleção</button>
+                <button type="button" className="links-chip-new" onClick={() => setNewName('')}>+ coleção</button>
               ) : (
-                <form onSubmit={createFolder} className="links-inline-form">
-                  <input aria-label="Nome da coleção" value={newName} onChange={(e) => setNewName(e.target.value)} autoFocus />
+                <form ref={newCollectionFormRef} onSubmit={createFolder} className="links-inline-form links-chip-new-form">
+                  <input className="links-search links-folder-input" aria-label="Nome da coleção" value={newName} onChange={(e) => setNewName(e.target.value)} />
                   <button type="submit" className="links-folder-create-button">criar</button>
                 </form>
               )}
             </div>
             <div className="links-triage-actions">
-              <button type="button" onClick={() => trashOne(current.id)}>
-                <Trash size={16} aria-hidden="true" /> descartar
+              <button type="button" aria-label="Descartar link" title="Descartar link" onClick={() => trashOne(current.id)}>
+                <Trash size={16} aria-hidden="true" />
               </button>
               <button type="button" onClick={() => setDeferred((list) => [...list.filter((id) => id !== current.id), current.id])}>
                 <ArrowCounterClockwise size={16} aria-hidden="true" /> depois
@@ -373,34 +416,79 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
     return (
       <section className="links-page" aria-label="Links" style={{ '--links-accent': accent }}>
         <header className="links-head">
-          <button type="button" className="links-icon-btn" aria-label="Voltar" onClick={() => goto(currentCollection.parentId || 'home')}>
-            <CaretLeft size={18} aria-hidden="true" />
-          </button>
           {renaming === null ? <h2>{currentCollection.name}</h2> : (
             <form className="links-inline-form" onSubmit={rename}>
-              <input aria-label="Novo nome" value={renaming} onChange={(e) => setRenaming(e.target.value)} autoFocus />
-              <button type="submit">ok</button>
+              <input className="links-rename-input" aria-label="Novo nome" value={renaming} onChange={(e) => setRenaming(e.target.value)} autoFocus />
+              <button type="submit" className="links-folder-create-button">salvar</button>
             </form>
           )}
-          <button type="button" className="links-icon-btn" aria-label="Menu da coleção" aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>
+          <button
+            type="button"
+            className="links-icon-btn links-action-btn"
+            aria-label="Menu da coleção"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((value) => !value)}
+          >
             <DotsThreeVertical size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="links-icon-btn links-action-btn"
+            aria-label="Buscar nesta coleção"
+            aria-pressed={searching}
+            onClick={() => { setSearching((value) => !value); setQuery(''); }}
+          >
+            <MagnifyingGlass size={18} aria-hidden="true" />
           </button>
         </header>
         {menuOpen && (
           <div className="links-menu" role="group" aria-label="Menu da coleção">
-            <button type="button" onClick={() => { setRenaming(currentCollection.name); setMenuOpen(false); }}>renomear</button>
-            {!currentCollection.parentId && (
-              <button type="button" onClick={() => { setSubName(''); setMenuOpen(false); }}>nova subpasta</button>
-            )}
-            <button type="button" onClick={() => { patchCollection({ archived: !currentCollection.archived }); setMenuOpen(false); }}>
-              {currentCollection.archived ? 'desarquivar' : 'arquivar'}
-            </button>
-            <div className="links-swatches" role="group" aria-label="Cor">
+            <div className="links-menu-actions">
+              {!currentCollection.parentId && (
+                <button
+                  type="button"
+                  className="links-menu-secondary"
+                  onClick={() => { setSubName(''); setMenuOpen(false); }}
+                  aria-label="Nova subpasta"
+                  title="Nova subpasta"
+                >
+                  <FolderPlus size={18} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                className="links-menu-secondary"
+                onClick={() => { patchCollection({ archived: !currentCollection.archived }); setMenuOpen(false); }}
+                aria-label={currentCollection.archived ? 'Desarquivar coleção' : 'Arquivar coleção'}
+                title={currentCollection.archived ? 'Desarquivar coleção' : 'Arquivar coleção'}
+              >
+                <Archive size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="links-menu-edit"
+                onClick={() => { setRenaming(currentCollection.name); setMenuOpen(false); }}
+                aria-label={`Editar coleção ${currentCollection.name}`}
+                title="Editar coleção"
+              >
+                <PencilSimple size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="links-menu-delete"
+                onClick={() => deleteCollection(view)}
+                aria-label={`Excluir coleção ${currentCollection.name}`}
+                title="Excluir coleção"
+              >
+                <Trash size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="links-menu-swatches links-menu-colors" role="group" aria-label="Cor">
               {COLLECTION_COLORS.map((color) => (
                 <button key={color} type="button" aria-label={`Cor ${color}`} aria-pressed={currentCollection.color === color} style={{ background: color }} onClick={() => patchCollection({ color })} />
               ))}
             </div>
-            <div className="links-swatches" role="group" aria-label="Ícone">
+            <div className="links-menu-swatches links-menu-icons" role="group" aria-label="Ícone">
               {COLLECTION_ICONS.map((icon) => {
                 const Icon = ICONS[icon];
                 return (
@@ -410,14 +498,13 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
                 );
               })}
             </div>
-            <label className="links-menu-field">
+            <label className="links-menu-field links-menu-select-field">
               atividade de foco
               <select value={currentCollection.goal || ''} onChange={(event) => patchCollection({ goal: event.target.value })}>
                 <option value="">nenhuma</option>
                 {goalNames.map((name) => <option key={name} value={name}>{name}</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => deleteCollection(view)}>excluir</button>
           </div>
         )}
         <p className="links-hint">
@@ -426,12 +513,13 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
         <div className="links-filters">
           <div className="links-toggle" role="group" aria-label="Filtro">
             {FILTERS.map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+              <button key={value} type="button" aria-label={label} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+                {value === 'favoritos' ? (
+                  <HugeiconsIcon icon={RatingStarIcon} size={16} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
+                ) : label}
+              </button>
             ))}
           </div>
-          <button type="button" className="links-icon-btn" aria-label="Buscar nesta coleção" aria-pressed={searching} onClick={() => { setSearching((value) => !value); setQuery(''); }}>
-            <MagnifyingGlass size={18} aria-hidden="true" />
-          </button>
         </div>
         {searching && (
           <div className="links-search-wrap">
@@ -440,11 +528,22 @@ export default function Links({ onNotice, shareDraft = '', onShareConsumed }) {
           </div>
         )}
         {selectionBar}
-        {listFor(shown, filter === 'todos' ? 'Nenhum link nesta coleção.' : 'Nada neste filtro.')}
+        {listFor(shown, filter === 'todos' ? 'nenhum link nesta coleção.' : 'nada neste filtro.')}
         {children.map((item) => (
-          <button key={item.id} type="button" className="links-subfolder" onClick={() => goto(item.id)}>
-            <Folder size={16} aria-hidden="true" />
-            {` subpasta: ${item.name} (${collectionStats(visible, item.id).total})`}
+          <button
+            key={item.id}
+            type="button"
+            className="links-subfolder"
+            style={{ '--links-subfolder-color': item.color || COLLECTION_COLORS[0] }}
+            onClick={() => goto(item.id)}
+          >
+            {(() => {
+              const Icon = ICONS[item.icon] || Folder;
+              return <Icon className="links-subfolder-icon" size={16} aria-hidden="true" />;
+            })()}
+            <span>subpasta: </span>
+            <span className="links-subfolder-name">{item.name}</span>
+            <span>{` (${collectionStats(visible, item.id).total})`}</span>
           </button>
         ))}
         {subName !== null && (

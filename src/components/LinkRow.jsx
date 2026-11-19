@@ -1,5 +1,7 @@
 import React from 'react';
-import { DotsThree, Star, Trash } from '@phosphor-icons/react';
+import { CaretDown, DotsThree, Trash } from '@phosphor-icons/react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { StarIcon as RatingStarIcon } from '@hugeicons/core-free-icons';
 import { collectionLabel, relativeTime } from '../models/link.js';
 
 const SWIPE_DISTANCE = 70;
@@ -102,11 +104,11 @@ export default function LinkRow({
             aria-label={`Favoritar ${link.title}`}
             onClick={() => onFavorite(link.id)}
           >
-            <Star size={16} weight={link.favorite ? 'fill' : 'regular'} aria-hidden="true" />
+            <HugeiconsIcon icon={RatingStarIcon} size={16} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />
           </button>
           <button
             type="button"
-            className="links-icon-btn"
+            className="links-icon-btn links-action-btn"
             aria-expanded={actions}
             aria-label={`Mais ações para ${link.title}`}
             onClick={() => setActions((value) => !value)}
@@ -117,17 +119,20 @@ export default function LinkRow({
       )}
       {actions && !selecting && (
         <div className="links-row-actions">
-          <select
-            aria-label={`Mover ${link.title} para coleção`}
-            value={link.collectionId || ''}
-            onChange={(event) => onMove(link.id, event.target.value)}
-          >
-            <option value="">Sem pasta</option>
-            {collections.map((item) => (
-              <option key={item.id} value={item.id}>{collectionLabel(collections, item)}</option>
-            ))}
-          </select>
-          <button type="button" className="links-icon-btn" aria-label={`Mover ${link.title} para a lixeira`} onClick={() => onTrash(link.id)}>
+          <span className="nexo-task-select-control links-row-select-control">
+            <select
+              aria-label={`Mover ${link.title} para coleção`}
+              value={link.collectionId || ''}
+              onChange={(event) => onMove(link.id, event.target.value)}
+            >
+              <option value="">Sem pasta</option>
+              {collections.map((item) => (
+                <option key={item.id} value={item.id}>{collectionLabel(collections, item)}</option>
+              ))}
+            </select>
+            <CaretDown className="nexo-task-select-icon" size={15} weight="bold" aria-hidden="true" />
+          </span>
+          <button type="button" className="links-icon-btn links-action-btn links-trash-btn" aria-label={`Mover ${link.title} para a lixeira`} onClick={() => onTrash(link.id)}>
             <Trash size={16} aria-hidden="true" />
           </button>
         </div>

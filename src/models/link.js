@@ -1,8 +1,8 @@
 const newId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
 
 export const REMINDERS = ['hoje', 'amanha', 'proximo-foco'];
-export const COLLECTION_COLORS = ['#ff7015', '#facc15', '#3b82f6', '#22c55e', '#ec4899', '#9ca3af'];
-export const COLLECTION_ICONS = ['folder', 'briefcase', 'graduation', 'book', 'code', 'star'];
+export const COLLECTION_COLORS = ['#f97316', '#ef4444', '#8b5cf6', '#ec4899', '#eab308', '#06b6d4', '#22c55e', '#3b82f6', '#6366f1'];
+export const COLLECTION_ICONS = ['target', 'book', 'brain', 'coffee', 'code', 'compass', 'barbell', 'bulb', 'sketch'];
 export const SORTS = ['recentes', 'nome', 'abertos'];
 export const DEFAULT_SETTINGS = {
   sort: 'recentes', clipboard: true, focusLock: false, showArchived: false,
@@ -151,7 +151,7 @@ export function purgeTrash(links, now = Date.now()) {
 }
 
 export function createCollection({
-  name, icon = 'folder', color = COLLECTION_COLORS[0], parentId = null, goal = '', id,
+  name, icon = 'target', color = COLLECTION_COLORS[0], parentId = null, goal = '', id,
 } = {}) {
   const clean = String(name ?? '').trim();
   if (!clean) throw new Error('Informe um nome para a coleção');
@@ -159,7 +159,7 @@ export function createCollection({
   return {
     id: id ?? newId(),
     name: clean,
-    icon: COLLECTION_ICONS.includes(icon) ? icon : 'folder',
+    icon: COLLECTION_ICONS.includes(icon) ? icon : 'target',
     color: COLLECTION_COLORS.includes(color) ? color : COLLECTION_COLORS[0],
     parentId: parentId || null,
     goal: String(goal || ''),

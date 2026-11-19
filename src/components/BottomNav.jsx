@@ -90,6 +90,8 @@ export const tabs = [
 export default function BottomNav({
   tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
   diaryCalendarView = 'month', onDiaryCalendarBack, flashcardDeckOpen = false, onFlashcardDeckBack,
+  linksSettingsOpen = false, onLinksSettingsBack, linksInboxOpen = false, onLinksInboxBack,
+  linksCollectionOpen = false, onLinksCollectionBack,
 }) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
@@ -125,6 +127,9 @@ export default function BottomNav({
     && ['today', 'week', 'priority', 'recurring', 'completed', 'reminders'].includes(focusOrganizationView);
   const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
   const isFlashcardDeck = tab === 'Regras' && flashcardDeckOpen;
+  const isLinksSettings = tab === 'Links' && linksSettingsOpen;
+  const isLinksInbox = tab === 'Links' && linksInboxOpen;
+  const isLinksCollection = tab === 'Links' && linksCollectionOpen;
 
   return (
     <div className="top-nav-shell">
@@ -132,12 +137,12 @@ export default function BottomNav({
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className={isFocusSubpage || isDiaryMonth || isFlashcardDeck
+            className={isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection
               ? 'cycle-mode-page-next-button top-nav-back is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : `Adicionar em ${tab}`}
-            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : `Adicionar em ${tab}`}
+            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : `Adicionar em ${tab}`}
+            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : `Adicionar em ${tab}`}
             onClick={() => {
               if (isFocusSubpage) {
                 onFocusBack?.();
@@ -151,10 +156,22 @@ export default function BottomNav({
                 onFlashcardDeckBack?.();
                 return;
               }
+              if (isLinksSettings) {
+                onLinksSettingsBack?.();
+                return;
+              }
+              if (isLinksInbox) {
+                onLinksInboxBack?.();
+                return;
+              }
+              if (isLinksCollection) {
+                onLinksCollectionBack?.();
+                return;
+              }
               if (!addDisabled) onAdd?.(tab);
             }}
           >
-            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck) && (
+            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) && (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             )}
           </button>

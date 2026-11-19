@@ -668,12 +668,12 @@ h3{font-size:12px;letter-spacing:.35px;color:var(--color-text-secondary);margin:
 .diary-data-management h3{margin:0 0 34px;color:#8A8A8E;font-size:12px;font-weight:700}
 .diary-data-management p.diary-data-description{margin-top:0;margin-bottom:32px;color:#b4b4b4;font-size:12px;line-height:1.7;max-width:62ch}
 .diary-data-management .session-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center;margin-top:0}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;width:160px;min-height:38px;height:38px;justify-self:center;margin:0;padding:7px 14px;border:3px solid #8A8A8E;border-radius:6px;background:transparent;color:#8A8A8E;box-shadow:-4px 4px 0 #28282b;font-size:12px;font-weight:400}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;width:auto;min-height:30px;height:30px;justify-self:stretch;margin:0;padding:6px 10px;border:1px solid #121212;border-radius:5px;background:#2a2a2a;color:var(--color-text);box-shadow:-2px 2px 0 #121212;font-size:10px;font-weight:400;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button::before{content:'';position:absolute;z-index:0;top:7px;left:8%;right:8%;height:28%;border-radius:12px;background:rgba(255,255,255,.16);pointer-events:none}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button>*{position:relative;z-index:1}
 .diary-data-management .diary-data-button .nexo-welcome-neobrutalist-icon-small{width:auto;height:auto;border-radius:0;background:transparent;color:currentColor}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:#b6b2b8;background:#1e1e1e;color:#b6b2b8;box-shadow:-2px 2px 0 #28282b;transform:translate(-2px,2px)}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 #28282b;transform:translate(-4px,4px)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:#121212;background:#333;color:var(--color-text);box-shadow:-1px 1px 0 var(--color-bg);transform:translate(-1px,1px)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
 .diary-data-management .diary-data-delete{grid-column:1 / -1;justify-self:stretch;width:100%!important;max-width:none;white-space:nowrap;background:#f0444b!important;border-color:#ff8b8f!important;color:#121212!important}
 .diary-data-management .session-actions .diary-data-delete:hover{background:#f0444b!important;border-color:#ffb0b3!important;color:#121212!important}
 

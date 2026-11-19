@@ -30,6 +30,12 @@ export default function App() {
   const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'list');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
+  const [linksSettingsOpen, setLinksSettingsOpen] = useState(false);
+  const [linksSettingsBackRequest, setLinksSettingsBackRequest] = useState(0);
+  const [linksInboxOpen, setLinksInboxOpen] = useState(false);
+  const [linksInboxBackRequest, setLinksInboxBackRequest] = useState(0);
+  const [linksCollectionOpen, setLinksCollectionOpen] = useState(false);
+  const [linksCollectionBackRequest, setLinksCollectionBackRequest] = useState(0);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -41,6 +47,11 @@ export default function App() {
     setTab(nextTab);
     setFocusOrganizationView(options.focusOrganizationView || '');
     setFlashcardDeckOpen(false);
+    if (nextTab !== 'Links') {
+      setLinksSettingsOpen(false);
+      setLinksInboxOpen(false);
+      setLinksCollectionOpen(false);
+    }
     if (nextTab === 'Foco' && options.openPlanId != null) {
       setPlanStartRequest((request) => ({
         id: options.openPlanId,
@@ -152,6 +163,12 @@ export default function App() {
           onDiaryCalendarBack={handleDiaryCalendarBack}
           flashcardDeckOpen={flashcardDeckOpen}
           onFlashcardDeckBack={handleFlashcardDeckBack}
+          linksSettingsOpen={linksSettingsOpen}
+          onLinksSettingsBack={() => setLinksSettingsBackRequest((value) => value + 1)}
+          linksInboxOpen={linksInboxOpen}
+          onLinksInboxBack={() => setLinksInboxBackRequest((value) => value + 1)}
+          linksCollectionOpen={linksCollectionOpen}
+          onLinksCollectionBack={() => setLinksCollectionBackRequest((value) => value + 1)}
         />
         <main
           ref={contentRef}
@@ -179,6 +196,12 @@ export default function App() {
               flashcardDeckOpen={flashcardDeckOpen}
               flashcardDeckBackRequest={flashcardDeckBackRequest}
               onFlashcardDeckOpenChange={setFlashcardDeckOpen}
+              linksSettingsBackRequest={linksSettingsBackRequest}
+              onLinksSettingsChange={setLinksSettingsOpen}
+              linksInboxBackRequest={linksInboxBackRequest}
+              onLinksInboxChange={setLinksInboxOpen}
+              linksCollectionBackRequest={linksCollectionBackRequest}
+              onLinksCollectionChange={setLinksCollectionOpen}
               shareDraft={shareDraft}
               onShareConsumed={consumeShareDraft}
               calendarView={diaryCalendarView}
