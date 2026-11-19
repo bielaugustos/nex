@@ -172,22 +172,22 @@
 .focus-home-linked-task-edit{display:grid;gap:12px}
 .focus-home-linked-task-edit label{display:grid;gap:5px;color:#a8a8ad;font-size:13px;font-weight:700}
 .focus-home-linked-task-edit input{min-height:40px;padding:7px 10px;border:2px solid var(--color-border-strong);border-radius:10px;background:var(--color-bg);color:var(--color-text);font:inherit}
-.focus-home-metric-streak{grid-template-columns:28px 1fr;justify-items:start;gap:14px;padding:20px 28px;text-align:left}
+.focus-home-metric-streak{grid-template-columns:28px 1fr;justify-items:start;gap:8px;padding:20px 28px 20px 16px;text-align:left}
 .focus-home-metric-streak svg{color:#ff4d55}
-.focus-home-metric-streak span{display:grid;gap:3px}
+.focus-home-metric-streak span{display:grid;gap:3px;margin-left:12px}
 .focus-home-metric-streak strong{font-size:24px}
 .focus-home-metric-streak small{font-size:9px}
 .focus-home-metric-week{align-content:center;justify-items:start;padding:20px 28px;text-align:left}
 .focus-home-metric-week>small{font-size:10px}
-.focus-home-metric-time{grid-column:1 / -1;display:flex;align-items:center;gap:16px;width:100%;min-height:80px;padding:12px 28px 12px 12px;border:0;border-radius:12px;background:var(--color-surface);box-shadow:none;text-align:left}
-.focus-home-metric-time>svg{width:56px;height:56px;flex:0 0 56px;padding:14px;border-radius:0;background:transparent;color:#d84040}
+.focus-home-metric-time{grid-column:1 / -1;display:flex;align-items:center;gap:20px;width:100%;min-height:80px;padding:12px 16px 12px 8px;border:0;border-radius:12px;background:var(--color-surface);box-shadow:none;text-align:left}
+.focus-home-metric-time>svg{width:28px;height:28px;flex:0 0 28px;padding:0;border-radius:0;background:transparent;color:#d84040}
 .focus-home-metric-time-stat{display:flex;flex-direction:column;gap:4px;min-width:0}
 .focus-home-metric-time-stat small{color:#999;font-size:9px;line-height:1.1;white-space:nowrap}
 .focus-home-metric-time-stat strong{color:#e6e6ee;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;white-space:nowrap}
 .focus-home-metric-time-divider{width:1px;height:38px;background:rgba(255,255,255,.07);flex-shrink:0}
 
 @media(max-width:520px){
-  .focus-home-metric-time{gap:12px;padding-right:18px}
+  .focus-home-metric-time{gap:32px;padding-right:16px}
 }
 .focus-home-goal-remaining-slot{min-width:0;min-height:60px;display:flex;align-items:center;padding:20px 28px 20px 44px;color:#5c5c62;font-size:8px;line-height:1.2}
 .focus-home-week-dots{display:flex;gap:9px;align-items:center;margin-top:4px}
@@ -341,10 +341,12 @@
 @media (max-width:639px){
   .focus-home-carousel{gap:8px;padding-inline:0}
   .focus-home-metric{gap:8px;padding:14px;border-radius:12px}
+  .focus-home-metric-time{gap:20px}
   .focus-home-goal-group{gap:8px}
   .focus-home-metric-goal{min-height:112px;padding:14px 18px 10px}
   .focus-home-metric-goal-content strong{font-size:19px}
-  .focus-home-metric-streak,.focus-home-metric-week{padding:16px}
+  .focus-home-metric-streak{padding:16px}
+  .focus-home-metric-week{padding:16px}
   .focus-home-goal-remaining-slot{padding:16px 16px 16px 44px}
   .focus-home-week-dots{gap:5px}
   .focus-home-week-dots i{width:10px;height:10px;border-radius:2px}
