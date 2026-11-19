@@ -1,7 +1,7 @@
 .nexo-plus-offer{margin:18px 0;padding:22px;border:0;border-radius:23px;background:var(--color-surface,#1e1e1e);color:var(--color-text,#f4f4f4);text-transform:lowercase}
 .nexo-plus-offer__top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .nexo-plus-offer__eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.09em;color:var(--color-accent,#f97316)}
-.nexo-plus-offer__status{border:1px solid var(--color-border,#414141);border-radius:999px;padding:6px 10px;font-size:10px;color:var(--color-text-secondary,#a1a1aa)}
+.nexo-plus-offer__status{border:1px solid var(--color-border,#414141);border-radius:10px;padding:6px 10px;font-size:10px;color:var(--color-text-secondary,#a1a1aa)}
 .nexo-plus-offer h3{margin:18px 0 8px;font-size:clamp(19px,3vw,24px);line-height:1.25}
 .nexo-plus-offer>p{margin:0;max-width:57ch;font-size:10px;line-height:1.6;color:var(--color-text-secondary,#a1a1aa)}
 .nexo-plus-offer__toggle{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:18px;min-height:38px;padding:7px 14px;overflow:hidden;border:2px solid #FFA76E;border-radius:10px;background:#FA7321;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;font-family:var(--font-family);font-size:12px;font-weight:400;line-height:1;text-transform:lowercase;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}

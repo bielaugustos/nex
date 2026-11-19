@@ -286,7 +286,11 @@ export default function Focus({
       completionHandled.current = true;
       if (isBreak) {
         endBreak('completed');
-        onNotice('Descanso concluído. Inicie o próximo foco quando quiser.');
+        onNotice({
+          variant: 'reminder',
+          title: 'descanso concluído',
+          message: 'inicie o próximo foco quando quiser.',
+        });
         return;
       }
       setModal('finish');
@@ -694,6 +698,7 @@ export default function Focus({
         </div>
       )}
       {!onboardingActive && <>
+      {!isBreak && <FocusLinks activeGoal={activeGoal} navigate={navigate} />}
       {modal !== 'finish' && !isBreak && (
         <PendingRulePrompt
           pendingRules={pendingRules}
@@ -896,8 +901,6 @@ export default function Focus({
       </section>
       )}
       </FocusHome>
-
-      {!isBreak && <FocusLinks activeGoal={activeGoal} navigate={navigate} />}
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button

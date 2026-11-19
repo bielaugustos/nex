@@ -8,13 +8,12 @@ import {
 import { GlassLinksIcon } from '../components/BottomNav.jsx';
 import WeeklyStats from '../components/WeeklyStats';
 import ProductivityReport from '../components/ProductivityReport.jsx';
-import ReportExport from '../components/ReportExport.jsx';
 import '../styles/diaryWorkspace.css';
 import DiaryNotes from '../components/DiaryNotes.jsx';
 import CareerPlanCard from '../components/CareerPlanCard.jsx';
 import DiaryCalendar from '../components/DiaryCalendar.jsx';
 import AttentionConsistency from '../components/AttentionConsistency.jsx';
-import PeriodReviews from '../components/PeriodReviews.jsx';
+import Feedback360 from '../components/Feedback360.jsx';
 import NexoPlusOffer from '../components/NexoPlusOffer.jsx';
 import Modal from '../components/Modal';
 import EditSessionDialog from '../components/EditSessionDialog';
@@ -404,7 +403,7 @@ export default function Diary({
           <ProductivityReport sessions={sessions} categoryColors={categoryColors} />
           <AttentionConsistency sessions={sessions} />
           <details className="diary-workspace-details session-summary-details">
-            <summary><mark></mark>ais indicadores de registros</summary>
+            <summary><mark></mark>mais indicadores de registros</summary>
             <section className="diary-summary" aria-label="Resumo das sessões">
               <div className="diary-summary-item">
                 <span>registro</span>
@@ -425,23 +424,23 @@ export default function Diary({
             <summary>histórico de ciclos e descansos</summary>
             <section className="cycle-history-summary" aria-label="Histórico de ciclos e descansos">
               <div className="cycle-history-heading">
-                <h3>HISTÓRICO DE CICLOS</h3>
+                <p className="cycle-history-title">histórico de ciclos</p>
                 <span>{cycleHistory.length}</span>
               </div>
               <div className="cycle-history-totals">
-                <p><strong>{cycleSummary.focusCount}</strong> focos registrados</p>
-                <p><strong>{cycleSummary.completedBreaks}</strong> descansos concluídos</p>
-                <p><strong>{cycleSummary.interruptedBreaks}</strong> descansos interrompidos</p>
-                <p><strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong> de descanso</p>
+                <p><span>focos registrados</span><strong>{cycleSummary.focusCount}</strong></p>
+                <p><span>descansos concluídos</span><strong>{cycleSummary.completedBreaks}</strong></p>
+                <p><span>descansos interrompidos</span><strong>{cycleSummary.interruptedBreaks}</strong></p>
+                <p><span>de descanso</span><strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong></p>
               </div>
               {cycleHistory.length === 0 ? (
-                <p className="cycle-history-empty">Nenhum ciclo registrado ainda.</p>
+                <p className="cycle-history-empty">nenhum ciclo registrado ainda.</p>
               ) : (
                 <ol className="cycle-history-list">
                   {visibleCycleHistory.map((event) => (
                     <li key={event.id}>
-                      <strong>{event.routineName}</strong>
-                      <span>{event.status === 'completed' ? 'Concluído' : 'Interrompido'}</span>
+                      <strong>{event.routineName?.toLowerCase()}</strong>
+                      <span>{(event.status === 'completed' ? 'Concluído' : 'Interrompido').toLowerCase()}</span>
                       <time dateTime={new Date(event.timestamp).toISOString()}>
                         {new Date(event.timestamp).toLocaleDateString('pt-BR', {
                           day: '2-digit',
@@ -471,12 +470,7 @@ export default function Diary({
 
       {view === 'revisoes' && (
         <div className="diary-workspace-content" id="diary-revisoes">
-          <p className="diary-workspace-intro">Reflita sobre o período e exporte seus resultados quando precisar.</p>
-          <PeriodReviews sessions={sessions} />
-          <details className="diary-workspace-details report-export-details">
-            <summary>Exportar relatório (CSV ou PDF)</summary>
-            <ReportExport sessions={sessions} />
-          </details>
+          <Feedback360 sessions={sessions} />
         </div>
       )}
 

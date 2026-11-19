@@ -199,7 +199,7 @@ export default function TaskEditorDrawer({
               <span>sem data</span>
             </label>
           </div>
-          <div className="nexo-task-editor-row">
+          <div className="nexo-task-editor-row nexo-task-time-row">
             <label>
               Horário
               <input

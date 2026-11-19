@@ -13,7 +13,7 @@ export default function NexoPlusOffer() {
           <Sparkle size={15} aria-hidden="true" />
           PRÓXIMOS RECURSOS
         </span>
-        <span className="nexo-plus-offer__status">Em preparação</span>
+        <span className="nexo-plus-offer__status">em preparação</span>
       </div>
       <h3 id="nexo-plus-title">Seu progresso pode ir mais longe.</h3>
       <p>

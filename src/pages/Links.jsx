@@ -137,7 +137,9 @@ export default function Links({
         setSheet((current) => (current ? { ...current, duplicate: error.existing } : current));
         notify(`Já salvo em ${nameOf(error.existing.collectionId)}`);
       } else {
-        notify(error.message);
+        notify(error.message === 'Informe um link válido'
+          ? { variant: 'reminder', title: error.message }
+          : error.message);
       }
       return false;
     }
@@ -641,9 +643,8 @@ export default function Links({
           {clip && (
             <p className="links-clip" role="status">
               {`salvar link copiado? ${clip.length > 36 ? `${clip.slice(0, 36)}…` : clip} `}
-              <button type="button" className="links-text-btn" onClick={() => quickSave(clip)}>salvar</button>
-              {' · '}
-              <button type="button" className="links-text-btn" onClick={() => setClip('')}>dispensar</button>
+              <button type="button" className="links-text-btn links-clip-action" onClick={() => quickSave(clip)}>salvar</button>
+              <button type="button" className="links-text-btn links-clip-action" onClick={() => setClip('')}>dispensar</button>
             </p>
           )}
 

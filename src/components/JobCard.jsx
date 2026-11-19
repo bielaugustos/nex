@@ -19,7 +19,7 @@ export default function JobCard({ job, onApply, onDetails }) {
           className="details"
           onClick={onDetails}
         >
-          Ver detalhes
+          ver detalhes
         </button>
       </div>
     </div>

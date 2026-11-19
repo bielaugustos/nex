@@ -8,13 +8,14 @@ export default function LinkSaveSheet({
   sheet, collections, nameOf, onChange, onSubmit, onMoveDuplicate, onClose,
 }) {
   return (
-    <Modal open={Boolean(sheet)} title="salvar link" variant="drawer" onClose={onClose}>
+    <Modal open={Boolean(sheet)} title="salvar link" variant="drawer" closeIcon="caret" className="links-save-drawer" onClose={onClose}>
       {sheet && (
         <form className="links-sheet" onSubmit={onSubmit}>
           <h2>salvar link</h2>
           <label>
             link
             <input
+              className="links-save-url-input"
               type="text"
               inputMode="url"
               placeholder="https://site.com/artigo"
@@ -25,7 +26,7 @@ export default function LinkSaveSheet({
           </label>
           <label>
             coleção
-            <select value={sheet.collectionId} onChange={(event) => onChange({ collectionId: event.target.value })}>
+            <select className="links-save-collection-select" value={sheet.collectionId} onChange={(event) => onChange({ collectionId: event.target.value })}>
               <option value="">sem pasta</option>
               {collections.map((item) => (
                 <option key={item.id} value={item.id}>{collectionLabel(collections, item)}</option>
@@ -44,12 +45,19 @@ export default function LinkSaveSheet({
             <legend>lembrar</legend>
             {REMINDERS.map((value) => (
               <label key={value} className="links-radio">
-                <input type="radio" name="link-remind" checked={sheet.remindAt === value} onChange={() => onChange({ remindAt: value })} />
+                <input
+                  className={`nexo-task-circular-check${sheet.remindAt === value ? ' is-completed' : ''}`}
+                  type="radio"
+                  name="link-remind"
+                  checked={sheet.remindAt === value}
+                  onChange={() => onChange({ remindAt: value })}
+                  onClick={() => onChange({ remindAt: sheet.remindAt === value ? null : value })}
+                />
                 {REMINDER_LABELS[value]}
               </label>
             ))}
             {sheet.remindAt && (
-              <button type="button" className="links-text-btn" onClick={() => onChange({ remindAt: null })}>sem lembrete</button>
+              <button type="button" className="links-text-btn links-no-reminder-button" onClick={() => onChange({ remindAt: null })}>sem lembrete</button>
             )}
           </fieldset>
           {sheet.duplicate && (

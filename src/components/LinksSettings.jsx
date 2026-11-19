@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowCounterClockwise } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Trash } from '@phosphor-icons/react';
 import { SORTS, linksToCsv, relativeTime } from '../models/link.js';
 
 const SORT_LABELS = { recentes: 'recentes', nome: 'nome', abertos: 'mais abertos' };
@@ -49,9 +49,11 @@ export default function LinksSettings({
       <div className="links-triage-actions">
         <button
           type="button"
+          aria-label="Exportar JSON"
+          title="Exportar JSON"
           onClick={() => download('nexo-links.json', JSON.stringify({ links: links.filter((l) => !l.deletedAt), collections }, null, 2), 'application/json')}
         >
-          exportar JSON
+          <Trash size={16} aria-hidden="true" />
         </button>
         <button type="button" onClick={() => download('nexo-links.csv', linksToCsv(links, collections), 'text/csv')}>
           exportar CSV
@@ -60,7 +62,7 @@ export default function LinksSettings({
 
       <div className="links-section-head">
         <h2>{`lixeira (${trash.length}) · 30 dias`}</h2>
-        {trash.length > 0 && <button type="button" className="links-text-btn links-empty-trash-button" onClick={onEmptyTrash}>esvaziar</button>}
+        {trash.length > 0 && <button type="button" className="links-text-btn links-no-reminder-button links-empty-trash-button" onClick={onEmptyTrash}>esvaziar</button>}
       </div>
       {trash.length === 0 ? <p className="links-empty">Lixeira vazia.</p> : (
         <ul className="links-list">

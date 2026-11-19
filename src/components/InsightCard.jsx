@@ -6,7 +6,7 @@ export default function InsightCard({ result, onAction }) {
     return <p className="insight-card-state">Registre sessões de foco para receber observações baseadas nos seus dados.</p>;
   }
   if (result.status === 'insufficientSample') {
-    return <p className="insight-card-state">Ainda não há registros suficientes para sugerir padrões. Continue usando o foco normalmente.</p>;
+    return <p className="insight-card-state">ainda não há registros suficientes para sugerir padrões, continue usando o foco normalmente.</p>;
   }
   if (!result.insights.length) {
     return <p className="insight-card-state">Nenhum padrão relevante foi identificado neste período.</p>;

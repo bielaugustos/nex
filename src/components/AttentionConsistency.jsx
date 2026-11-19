@@ -50,7 +50,7 @@ export default function AttentionConsistency({ sessions }) {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        {expanded ? 'Ocultar detalhes' : 'Ver detalhes de consistência'}
+        {expanded ? 'Ocultar detalhes' : 'ver detalhes de consistência'}
       </button>
       {expanded && (
         <div className="attention-consistency-details">

@@ -3775,6 +3775,7 @@
 .nexo-task-circular-check.is-completed::before{position:absolute;top:2px;left:50%;width:12px;height:7px;border-radius:6px;background:rgb(255 255 255 / 18%);content:'';transform:translateX(-50%)}
 .nexo-task-circular-check.is-completed::after{position:absolute;top:50%;left:50%;width:6px;height:6px;border-radius:50%;background:#121212;content:'';transform:translate(-50%,-50%)}
 .nexo-task-editor select{min-height:40px;padding:0 10px;border:0;border-radius:10px;background:#2c2c2e;color:var(--color-text)}
+@media (max-width:480px){.nexo-task-editor-row.nexo-task-schedule-row,.nexo-task-editor-row.nexo-task-time-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.nexo-task-schedule-row .nexo-task-undated{align-self:end;justify-self:center;margin-bottom:12px}}
 .nexo-task-select-control{position:relative;display:block;width:100%;margin-top:7px}
 .nexo-task-select-control select{width:100%;margin-top:0;padding-right:34px;color:#8a8a8e;font-size:12px!important;font-weight:400;-webkit-text-size-adjust:none;appearance:none;-webkit-appearance:none}
 .nexo-task-select-control select option{font-size:12px!important;font-weight:400}
