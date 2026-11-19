@@ -82,7 +82,7 @@ export default function FocusOrganization({
           aria-pressed={editing}
           aria-controls="focus-home-organization-grid"
         >
-          <Gear size={16} aria-hidden="true" />
+          <Gear size={16} weight="fill" aria-hidden="true" />
         </button>
         <h2 id="focus-home-organization-title" className="focus-home-organization-title">organizar</h2>
       </div>

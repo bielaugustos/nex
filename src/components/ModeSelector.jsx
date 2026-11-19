@@ -64,7 +64,7 @@ export default function ModeSelector({
           )}
         </div>
         <button type="button" onClick={onManageModes} aria-label="Ajustar modos de foco" title="Ajustar modos de foco">
-          <Gear size={16} />
+          <Gear size={16} weight="fill" />
         </button>
       </div>
       <div className="mode-grid-pagination">

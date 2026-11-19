@@ -36,7 +36,7 @@ export default function GoalSelector({ goals, goal, onSelect, onNewGoal, onManag
           )}
         </div>
         <button type="button" onClick={onManageGoals} aria-label="Ajustar objetivos" title="Ajustar objetivos">
-          <Gear size={16} />
+          <Gear size={16} weight="fill" />
         </button>
       </div>
       <div className="goal-pagination">

@@ -29,3 +29,6 @@
     at App (http://127.0.0.1:5173/src/App.jsx?t=1795049910687:48:25)
     at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
     at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795037546215:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[27533950ms] [LOG] [vite] server connection lost. Polling for restart... @ http://127.0.0.1:5173/@vite/client:964
+[27536664ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[27537042ms] [WARNING] <meta name="apple-mobile-web-app-capable" content="yes"> is deprecated. Please include <meta name="mobile-web-app-capable" content="yes"> @ http://127.0.0.1:5173/?:1

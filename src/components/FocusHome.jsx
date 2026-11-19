@@ -252,7 +252,7 @@ export default function FocusHome({
               aria-label="Ajustar modos de foco"
               title="Ajustar modos de foco"
             >
-              <Gear size={16} aria-hidden="true" />
+              <Gear size={16} weight="fill" aria-hidden="true" />
             </button>
             <p className="focus-home-label">foco rápido</p>
           </div>

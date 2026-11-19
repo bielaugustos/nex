@@ -307,7 +307,7 @@ export default function Diary({
             aria-pressed={calendarNavigationHidden}
             onClick={() => setCalendarNavigationHidden((current) => !current)}
           >
-            <Gear size={14} weight="bold" aria-hidden="true" />
+            <Gear size={14} weight="fill" aria-hidden="true" />
           </button>
           <h3>calendário</h3>
         </div>

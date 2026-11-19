@@ -530,7 +530,7 @@ export default function FlashcardStudy({
       <section className="fc-page" aria-label="Deck" style={{ '--fc-accent': deck.color || COLLECTION_COLORS[0] }}>
         <header className="fc-head">
           <button type="button" className="fc-icon fc-deck-gear" aria-label="Configurações do deck" aria-expanded={menu} onClick={() => setMenu((value) => !value)}>
-            <Gear size={16} aria-hidden="true" />
+            <Gear size={16} weight="fill" aria-hidden="true" />
           </button>
           {renaming === null ? <h2>{deck.name}</h2> : (
             <form className="fc-inline" onSubmit={renameDeck}>
@@ -643,7 +643,7 @@ export default function FlashcardStudy({
       <div className="flashcard-study-heading">
         <div className="flashcard-study-title-row">
           <button type="button" className="fc-icon fc-focus-gear" aria-label="Configurações de flashcards" aria-pressed={settings} onClick={() => setSettings((value) => !value)}>
-            <Gear size={16} aria-hidden="true" />
+            <Gear size={16} weight="fill" aria-hidden="true" />
           </button>
           <span className="flashcard-study-kicker">flashcards</span>
         </div>

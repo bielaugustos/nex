@@ -40,7 +40,7 @@ export default function FocusHomeActivities({
             aria-label="Ajustar objetivos"
             title="Ajustar objetivos"
           >
-            <Gear size={16} aria-hidden="true" />
+            <Gear size={16} weight="fill" aria-hidden="true" />
           </button>
         )}
         <h2 className="focus-home-section-title">minhas atividades</h2>

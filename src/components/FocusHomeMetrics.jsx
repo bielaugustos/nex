@@ -220,7 +220,7 @@ export default function FocusHomeMetrics({
                   aria-label={`Meta do dia: ${Math.round(progress * 100)}% de ${formatFocusHours(goalHours)}. Ajustar meta`}
                   onClick={() => setEditing(true)}
                 >
-                  <Gear size={16} aria-hidden="true" />
+                  <Gear size={16} weight="fill" aria-hidden="true" />
                 </button>
                 <small>meta de hoje</small>
               </span>
@@ -336,16 +336,15 @@ export default function FocusHomeMetrics({
         </div>
         <article className="focus-home-metric focus-home-metric-week focus-home-metric-time" role="listitem" aria-label={`Tempo de foco: ${totalGoalActualMinutes} de ${goalMinutes} minutos`}>
           <Timer size={28} weight="fill" aria-hidden="true" />
-          <small>tempo</small>
-          <strong>
-            <span>{totalGoalActualMinutes}</span>
-            <em>min</em>
-            <i> | </i>
-
-            <span>{goalMinutes}</span>
-
-            <em>min</em>
-          </strong>
+          <div className="focus-home-metric-time-stat">
+            <small>meta</small>
+            <strong>{formatFocusHours(goalHours)}</strong>
+          </div>
+          <div className="focus-home-metric-time-divider" aria-hidden="true" />
+          <div className="focus-home-metric-time-stat">
+            <small>foco dedicado</small>
+            <strong>{totalGoalActualMinutes} min</strong>
+          </div>
         </article>
         <div className="focus-home-goal-remaining-slot" role="listitem" aria-label={remainingMinutes > 0 ? `Faltam ${remainingMinutes} minutos para concluir a meta` : 'Meta concluída'}>
           {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}

@@ -701,7 +701,7 @@ export default function FocusPlanner({
           aria-expanded={controlsOpen}
           onClick={() => setControlsOpen((open) => !open)}
         >
-          <Gear size={16} aria-hidden="true" />
+          <Gear size={16} weight="fill" aria-hidden="true" />
         </button>
         <div className="nexo-planner-heading-title">
           <h2>lista de tarefas</h2>

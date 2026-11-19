@@ -662,7 +662,7 @@ export default function Links({
 
           <div className="links-section-head">
             <button type="button" className="links-icon-btn links-settings-btn" aria-label="Configurações de links" onClick={() => goto('settings')}>
-              <Gear size={14} weight="bold" aria-hidden="true" />
+              <Gear size={14} weight="fill" aria-hidden="true" />
             </button>
             <h2>minhas coleções</h2>
             <div className="links-toggle" role="group" aria-label="Layout">
