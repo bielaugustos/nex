@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BellRinging, CheckCircle, Play, Timer } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
+import RadialFocusTimer from './RadialFocusTimer';
 import '../styles/rulesOnboarding31_3.css';
 
 const STORAGE_KEY = 'rules-onboarding-v1';
@@ -100,8 +101,15 @@ export default function RulesOnboarding({ onFinish }) {
         <>
           <h2>Seu bolo está no forno</h2>
           <p>O relógio está contando o tempo. Você pode sair desta aba e voltar para ver o resultado.</p>
-          <div className="rules-onboarding-timer" role="timer" aria-label="Tempo restante">
-            {String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+          <div className="nexo-welcome-timer">
+            <RadialFocusTimer
+              seconds={seconds}
+              totalDuration={DEMO_MS / 1000}
+              elapsed={DEMO_MS / 1000 - seconds}
+              endAt={status === 'running' && !isReady ? endsAt : null}
+              running={status === 'running' && !isReady}
+              completed={isReady}
+            />
           </div>
           <p className="rules-onboarding-caption">{notificationMessage || 'A notificação nativa depende das permissões e do navegador.'}</p>
           <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-end" onClick={finish}>encerrar demonstração</button>

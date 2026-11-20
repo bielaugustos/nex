@@ -63,7 +63,10 @@
 .nexo-welcome-timer{width:100%;max-width:360px;align-self:center}.nexo-welcome-timer .timer-wrap{margin:16px 0 12px}.nexo-welcome-timer .radial-focus-timer{width:220px;min-width:220px}.nexo-welcome-timer .radial-focus-timer-content strong{font-size:38px}
 .nexo-welcome-controls{display:flex;flex-wrap:wrap;gap:10px}.nexo-welcome-controls button{text-transform:lowercase}
 .nexo-welcome-controls button{flex:1;min-width:155px}
+.nexo-welcome-controls .nexo-welcome-start-button{flex:0 0 auto;min-width:0;width:fit-content}
 .nexo-welcome-controls .secondary{font-size:11px}
+.nexo-welcome-controls .nexo-welcome-finish-button{flex:0 0 auto;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--color-text-secondary);box-shadow:none;font-size:10px;font-weight:400;line-height:1;transform:none}
+.nexo-welcome-controls .nexo-welcome-finish-button:hover{background:transparent;color:var(--color-text-secondary);box-shadow:none;transform:none}
 .nexo-welcome small{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
 .nexo-welcome-select,
 .nexo-welcome-select:focus-within,

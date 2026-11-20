@@ -522,36 +522,25 @@ export default function Focus({
     const mins = Number(welcomeMinutes);
     if (!trimmed || !Number.isInteger(mins) || mins < 1 || mins > 60) return;
     if (focusTimer.finished || cycle.phase === 'break') return;
-    resetFocusTimer(mins * 60);
-    setWelcome({ status: 'starting', name: trimmed, minutes: mins });
-  };
-
-  useEffect(() => {
-    if (welcome?.status !== 'starting') return;
-    if (focusTimer.totalDuration !== welcome.minutes * 60) return;
-    if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
-    const name = welcome.name;
     startFocusTimer({
       onboarding: true,
-      focusName: name,
+      focusName: trimmed,
       focusColor: '#f97316',
       category: goal || 'Fundação',
       goalColor: sessionGoalColor,
       sessionId: globalThis.crypto?.randomUUID?.() || `welcome-${Date.now()}`,
-    });
-    setSessionTitle(name.toLocaleLowerCase('pt-BR'));
+    }, mins * 60);
+    setSessionTitle(trimmed.toLocaleLowerCase('pt-BR'));
     setWelcome({ status: 'running' });
     dispatchRuleEvent({
       id: `start:welcome:${Date.now()}`,
       type: 'focus_start',
       category: goal || 'Fundação',
-      focusName: name,
+      focusName: trimmed,
       focusColor: '#f97316',
       goalColor: sessionGoalColor,
     });
-  }, [welcome?.status, welcome?.name, welcome?.minutes, focusTimer.totalDuration,
-    focusTimer.running, focusTimer.paused, focusTimer.finished, focusTimer.elapsed,
-    startFocusTimer, dispatchRuleEvent, goal, sessionGoalColor, setWelcome]);
+  };
 
   const skipWelcome = () => {
     if (welcome?.status === 'running') return;
@@ -699,7 +688,7 @@ export default function Focus({
                       <button className="primary start nexo-welcome-start-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
                         {focusTimer.running ? 'pausar sessão' : 'retomar sessão'}
                       </button>
-                      <button className="secondary" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
+                      <button className="secondary nexo-welcome-finish-button" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
                     </>
                   )}
                 </div>

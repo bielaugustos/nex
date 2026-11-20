@@ -230,8 +230,20 @@ export function NexoProvider({ children }) {
     return () => clearInterval(interval);
   }, [focusTimer.running, focusTimer.endAt]);
 
-  const startFocusTimer = (selection) => setFocusTimer((timer) => {
-    const next = startTimer(timer);
+  const startFocusTimer = (selection, durationSeconds = null) => setFocusTimer((timer) => {
+    if (durationSeconds != null && (timer.running || timer.paused || timer.finished)) return timer;
+    const preparedTimer = durationSeconds == null
+      ? timer
+      : {
+        ...timer,
+        seconds: normalizeDuration(durationSeconds),
+        elapsed: 0,
+        paused: false,
+        endAt: null,
+        totalDuration: normalizeDuration(durationSeconds),
+        finished: false,
+      };
+    const next = startTimer(preparedTimer);
     if (next === timer || timer.elapsed > 0 || timer.paused) return next;
     return { ...next, selection: selection || null, sessionId: selection?.sessionId || (globalThis.crypto?.randomUUID?.() || `${Date.now()}`) };
   });
