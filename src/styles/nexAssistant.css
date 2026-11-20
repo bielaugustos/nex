@@ -170,7 +170,7 @@
 }
 
 .nxa-root .nxa-tasks-tab__form input::placeholder {
-  color: var(--planner-muted);
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
