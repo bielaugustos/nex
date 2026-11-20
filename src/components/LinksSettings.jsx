@@ -64,7 +64,7 @@ export default function LinksSettings({
         <h2>{`lixeira (${trash.length}) · 30 dias`}</h2>
         {trash.length > 0 && <button type="button" className="links-text-btn links-no-reminder-button links-empty-trash-button" onClick={onEmptyTrash}>esvaziar</button>}
       </div>
-      {trash.length === 0 ? <p className="links-empty">Lixeira vazia.</p> : (
+      {trash.length === 0 ? <p className="links-empty">lixeira vazia.</p> : (
         <ul className="links-list">
           {trash.map((link) => (
             <li key={link.id} className="links-row">

@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowRight, PencilSimple, Sparkle, Trash } from '@phosphor-icons/react';
 import FocusPagination from './FocusPagination.jsx';
-import WaveDivider from './WaveDivider.jsx';
 import { ROUTINE_PRESETS, plannedBreakMinutes } from '../lib/focusCycle.js';
 
 const cyclePresetKeys = ['classic', 'extended', 'regular'];
@@ -101,7 +100,6 @@ export default function FocusCycleContent({
             />
           </div>
         </div>
-        <WaveDivider color="#1e1e1e" waves={18} amplitude={9} strokeWidth={2} />
         <section className="cycle-routine-library" aria-label="Biblioteca de rotinas">
           <div className="cycle-routine-library-heading">
             <strong>biblioteca de ciclos</strong>

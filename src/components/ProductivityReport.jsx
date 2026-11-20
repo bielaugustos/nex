@@ -47,7 +47,7 @@ export default function ProductivityReport({ sessions, categoryColors = {} }) {
         <div><span>Dias com foco</span><strong>{report.activeDays}/{days}</strong></div>
       </div>
       {report.count === 0 ? (
-        <p className="productivity-empty">Registre sessões de foco para visualizar seus relatórios.</p>
+        <p className="productivity-empty">registre sessões de foco para visualizar seus relatórios.</p>
       ) : (
         <>
           <div className="productivity-chart-heading">

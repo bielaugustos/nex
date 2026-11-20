@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Target, X } from '@phosphor-icons/react';
+import { ArrowRight, CaretDown, Check, Target } from '@phosphor-icons/react';
 
 const triggerLabels = {
   focus_start: 'Ao iniciar o foco',
@@ -105,8 +105,13 @@ export default function RuleFormDialog({
             <span className="rule-form-toast-context-icon">
               <Target size={20} aria-hidden="true" />
             </span>
-            <button type="button" className="rule-form-toast-icon-button rule-form-toast-close-button">
-              <X size={15} aria-hidden="true" />
+            <button
+              type="button"
+              className="rule-form-toast-icon-button rule-form-toast-close-button"
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <CaretDown size={15} aria-hidden="true" />
             </button>
           </div>
           <div className="rule-form-toast-primary-actions">

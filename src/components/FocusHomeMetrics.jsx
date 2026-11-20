@@ -37,7 +37,7 @@ function formatLinkedTaskDate(date) {
 
 export default function FocusHomeMetrics({
   sessions = [], planItems = [], setPlanItems, selectedPlanIds = [],
-  setSelectedPlanIds,
+  setSelectedPlanIds, presentation = 'modal',
 }) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
   const [progressView, setProgressView] = useStored('focus-progress-view', 'tasks');
@@ -372,9 +372,9 @@ export default function FocusHomeMetrics({
         open={editing}
         title="meta diária"
         onClose={() => setEditing(false)}
+        variant={presentation === 'drawer' ? 'drawer' : 'default'}
         className="focus-home-goal-modal"
-        closeAnimation="focus-home-goal"
-        closeAnimationDuration={420}
+        closeIcon="caret"
       >
         <div className="focus-home-goal-editor">
           <p className="focus-home-goal-subtitle">mínimo recomendado para manter o hábito</p>

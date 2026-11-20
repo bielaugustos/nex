@@ -47,8 +47,8 @@ export default function CycleStepper({
         {context && (
           <div className="cycle-stepper-context" aria-label="Contexto do ciclo">
             {[
-              ['focus', context.focus, '#ff7015'],
-              ['category', context.category, '#22c55e'],
+              ['focus', context.focus, context.focusColor || '#ff7015'],
+              ['category', context.category, context.categoryColor || '#22c55e'],
               ['routine', context.routine, '#3b82f6'],
             ].map(([kind, text, color]) => text && (
               <span

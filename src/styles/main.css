@@ -1,3 +1,5 @@
+@import './components.css';
+@import './fixes-patch.css';
 @import './mainBase.css';
 @import './focusSettingsDrawer.css';
 @import './mainRest.css';

@@ -15,7 +15,7 @@ export default function AttentionConsistency({ sessions }) {
           <p>Frequência de foco e avaliações voluntárias</p>
         </div>
         <div className="attention-consistency-period">
-          <span className="sr-only">Período</span>
+          <span className="attention-consistency-period-label">Período</span>
           <div className="attention-consistency-period-chips" role="group" aria-label="Período">
             {[7, 30, 90].map((value) => (
               <button
@@ -50,7 +50,7 @@ export default function AttentionConsistency({ sessions }) {
         aria-expanded={expanded}
         onClick={() => setExpanded((value) => !value)}
       >
-        {expanded ? 'Ocultar detalhes' : 'ver detalhes de consistência'}
+        {expanded ? 'ocultar detalhes' : 'ver detalhes de consistência'}
       </button>
       {expanded && (
         <div className="attention-consistency-details">

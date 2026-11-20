@@ -21,8 +21,6 @@ export default function NewFocusModal({
   useEffect(() => {
     if (!open) return undefined;
     previouslyFocusedRef.current = document.activeElement;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
 
     requestAnimationFrame(() => {
       dialogRef.current?.querySelector('input')?.focus();
@@ -50,7 +48,6 @@ export default function NewFocusModal({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = originalOverflow;
       document.removeEventListener('keydown', handleKeyDown);
       previouslyFocusedRef.current?.focus?.();
     };
@@ -91,7 +88,7 @@ export default function NewFocusModal({
         {created ? (
           <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
             <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>Foco criado</strong>
+            <strong>foco criado</strong>
           </div>
         ) : (
           <>

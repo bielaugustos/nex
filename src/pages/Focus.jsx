@@ -144,6 +144,8 @@ export default function Focus({
   const [rating, setRating] = useState(null);
   const [customModes, setCustomModes] = useStored('focus-modes', []);
   const [customGoals, setCustomGoals] = useStored('focus-goals', []);
+  const goalsMigrationRef = useRef(false);
+  const [goalsMigrationReady, setGoalsMigrationReady] = useState(false);
   const [newFocusName, setNewFocusName] = useState('');
   const [newFocusDuration, setNewFocusDuration] = useState(25);
   const [newFocusColor, setNewFocusColor] = useState('#8b5cf6');
@@ -173,7 +175,15 @@ export default function Focus({
   }, [planStartRequest, planItems, focusTimer.running, focusTimer.paused, isBreak, setFocusTimerDuration]);
 
   const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
-  const allGoals = [...defaultGoals, ...customGoals];
+  useEffect(() => {
+    if (goalsMigrationRef.current) return;
+    goalsMigrationRef.current = true;
+    setGoalsMigrationReady(true);
+    if (!customGoals.some((item) => item?.name === 'Fundação')) {
+      setCustomGoals((items) => [...defaultGoals, ...items]);
+    }
+  }, [customGoals, setCustomGoals]);
+  const allGoals = goalsMigrationReady ? customGoals : (customGoals.length ? customGoals : defaultGoals);
   const durations = { ...modeDurations, ...Object.fromEntries(customModes.map((item) => [item.name, item.duration])) };
   const colors = {
     ...modeColors,
@@ -777,6 +787,7 @@ export default function Focus({
         setSelectedPlanIds={setSelectedPlanIds}
         askCompleteId={askCompleteId}
         onResolveAsk={() => setAskCompleteId(null)}
+        presentation={newFocusPresentation}
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {
@@ -829,6 +840,8 @@ export default function Focus({
             context={{
               focus: cycle.cycleStartFocusName || activeMode,
               category: cycle.cycleStartCategory || activeGoal,
+              focusColor: focusActionColor,
+              categoryColor: sessionGoalColor,
               routine: routine.name || routine.label || 'pomodoro',
             }}
             completedBreaks={cycleHistory.filter((event) => (
@@ -1001,7 +1014,6 @@ export default function Focus({
                 />
               </div>
             </div>
-            <WaveDivider color="#1e1e1e" waves={18} amplitude={9} strokeWidth={2} />
             <section className="cycle-routine-library" aria-label="Biblioteca de rotinas">
               <div className="cycle-routine-library-heading">
                 <strong>biblioteca de ciclos</strong>
@@ -1079,6 +1091,8 @@ export default function Focus({
               context={{
                 focus: cycle.cycleStartFocusName || activeMode,
                 category: cycle.cycleStartCategory || activeGoal,
+                focusColor: focusActionColor,
+                categoryColor: sessionGoalColor,
                 routine: routine.name || routine.label || 'pomodoro',
               }}
               completedBreaks={cycleHistory.filter((event) => (
@@ -1240,7 +1254,7 @@ export default function Focus({
       <Modal
         open={modal === 'new-goal'}
         onClose={() => { setGoalCreated(false); setModal(''); }}
-        variant={goalCreated ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="arrow-down"
         className="goal-create-modal"
       >
@@ -1265,16 +1279,16 @@ export default function Focus({
           setGoalSettingsSaved(false);
           setModal('');
         }}
-        variant={goalSettingsSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="arrow-down"
         className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
-          goals={customGoals}
+          goals={allGoals}
           onSaved={() => setGoalSettingsSaved(true)}
           onSave={(updatedGoals) => {
             setCustomGoals(updatedGoals);
-            if (goal && !defaultGoals.some((item) => item.name === goal) && !updatedGoals.some((item) => item.name === goal)) {
+            if (goal && !updatedGoals.some((item) => item.name === goal)) {
               setGoal(null);
             }
           }}
@@ -1288,7 +1302,7 @@ export default function Focus({
           setIsEditingRoutine(false);
           setEditingRoutine(null);
         }}
-        variant={routineSaved ? 'default' : newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="cycle-routine-modal"
       >

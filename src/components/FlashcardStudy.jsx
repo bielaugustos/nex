@@ -40,7 +40,7 @@ const emptyDraft = (deckId) => ({
 
 export default function FlashcardStudy({
   cards, setCards, decks = [], setDecks, disabled = false, studyRequest = null,
-  deckBackRequest = null, onDeckViewChange,
+  deckBackRequest = null, onDeckViewChange, newFocusPresentation = 'modal',
 }) {
   const [storedScore, setStoredScore] = useStored('flashcard-score', null);
   const [, setSessions] = useStored('flashcard-sessions', []);
@@ -324,7 +324,13 @@ export default function FlashcardStudy({
   };
 
   const cardSheet = (
-    <Modal open={Boolean(draft)} onClose={() => setDraft(null)} variant="drawer" closeIcon="caret" className="flashcard-new-card-modal">
+    <Modal
+      open={Boolean(draft)}
+      onClose={() => setDraft(null)}
+      variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+      closeIcon="caret"
+      className="flashcard-new-card-modal"
+    >
       {draft && (
         <form className="fc-sheet" onSubmit={submitDraft}>
           <h2>novo cartão</h2>

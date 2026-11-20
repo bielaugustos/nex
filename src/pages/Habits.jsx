@@ -12,6 +12,7 @@ import FocusCycleContent from '../components/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../components/ExplorationGuide.jsx';
 import TextLoop from '../components/TextLoop.jsx';
+import { PaperPlaneTilt } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
 import { normalizeNamedRoutine } from '../lib/focusCycle.js';
@@ -28,6 +29,7 @@ export default function Habits({
     saveCustomRoutine, deleteCustomRoutine,
   } = useNexo();
   const [customGoals] = useStored('focus-goals', []);
+  const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [flashcards, setFlashcards] = useStored('flashcards', []);
   const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
@@ -457,7 +459,7 @@ export default function Habits({
           setNewCycle(null);
           setEditingCycle(null);
         }}
-        variant="drawer"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="cycle-routine-modal"
       >
@@ -492,7 +494,9 @@ export default function Habits({
               onChange={(event) => setAiPrompt(event.target.value)}
               placeholder="ex: me avise para respirar ao iniciar o foco"
             />
-            <button type="submit" className="cycle-new-button rules-ai-submit" aria-label="Enviar instrução para criar regra">enviar</button>
+            <button type="submit" className="cycle-new-button rules-ai-submit" aria-label="Enviar instrução para criar regra">
+              <PaperPlaneTilt size={16} weight="fill" aria-hidden="true" />
+            </button>
           </div>
         </form>
 
@@ -559,6 +563,7 @@ export default function Habits({
           studyRequest={studyRequest}
           deckBackRequest={flashcardDeckBackRequest}
           onDeckViewChange={onFlashcardDeckOpenChange}
+          newFocusPresentation={newFocusPresentation}
         />
         <ExplorationGuide
           cards={flashcards}
@@ -577,7 +582,7 @@ export default function Habits({
       <Modal
         open={modal === 'rule'}
         onClose={handleClose}
-        variant="drawer"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="rule-form-drawer"
       >

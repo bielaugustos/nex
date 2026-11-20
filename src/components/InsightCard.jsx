@@ -3,7 +3,7 @@ import '../styles/insightCard.css';
 
 export default function InsightCard({ result, onAction }) {
   if (!result || result.status === 'empty') {
-    return <p className="insight-card-state">Registre sessões de foco para receber observações baseadas nos seus dados.</p>;
+    return <p className="insight-card-state">registre sessões de foco para receber observações baseadas nos seus dados.</p>;
   }
   if (result.status === 'insufficientSample') {
     return <p className="insight-card-state">ainda não há registros suficientes para sugerir padrões, continue usando o foco normalmente.</p>;

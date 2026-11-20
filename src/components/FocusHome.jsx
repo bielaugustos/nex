@@ -55,6 +55,7 @@ export default function FocusHome({
   askCompleteId = null,
   onResolveAsk,
   children,
+  presentation = 'modal',
 }) {
   const [profile] = useStored('professional-profile', {});
   const [planItems, setPlanItems] = useStored('plan-items', []);
@@ -225,6 +226,7 @@ export default function FocusHome({
           setPlanItems={setPlanItems}
           selectedPlanIds={selectedPlanIds}
           setSelectedPlanIds={setSelectedPlanIds}
+          presentation={presentation}
         />
       )}
       {!active && (
