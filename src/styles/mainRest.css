@@ -483,7 +483,7 @@ h3{font-size:var(--r-m);letter-spacing:.35px;color:var(--color-text-secondary);m
 .chip.goal-standard:not(.selected):active{transform:translate(-2px,2px);box-shadow:0 0 0 var(--surface-1)}
 .chip.goal-standard::before{content:'';position:absolute;z-index:0;top:3px;left:15%;right:15%;height:35%;border-radius:var(--r-xs);background:rgba(255,255,255,.18);opacity:0;transform:scale(.68) rotate(-3deg);transform-origin:center top;transition:opacity .2s ease,transform .55s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
 .chip.goal-standard.selected::before{opacity:1;transform:scale(1.05) rotate(-3deg)}
-.chip.goal-standard>span{position:relative;z-index:1}
+.chip.goal-standard>span{position:relative;z-index:1;text-transform:lowercase}
 .chip.goal-standard,.chip.goal-standard.selected{box-sizing:border-box;width:auto;height:30px;justify-content:center;padding:4px var(--r-m);border-radius:var(--r-s)}
 
 .chip:disabled{opacity:.45;cursor:not-allowed}
@@ -892,6 +892,8 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .focus-personalization-summary{display:flex;align-items:center;gap:var(--r-xs);color:var(--color-text-secondary)}
 .focus-personalization-summary i{width:20px;height:20px;border-radius:50%;background:var(--focus-color)}
 .new-focus-overlay-drawer{align-items:flex-start;padding:0}
+.new-focus-dialog-modal:not(.is-created){animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
+.goal-create-modal:not(.dialog-drawer):not(:has(.focus-settings-success)){animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
 .new-focus-dialog-drawer{width:100vw;max-width:none;max-height:calc(100dvh - 16px);border-radius:0 0 26px 26px;background:var(--surface-1);animation:new-focus-drawer-in .28s cubic-bezier(.22,1,.36,1)}
 .new-focus-dialog-drawer .new-focus-content{max-height:calc(100dvh - 16px);padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .new-focus-dialog-drawer .focus-create-intro h2,.new-focus-dialog-drawer .focus-create-intro p,.new-focus-dialog-drawer label{color:var(--color-text-secondary)}
@@ -963,6 +965,8 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 @media (prefers-reduced-motion:reduce){
   .new-focus-success,
   .new-focus-dialog.is-created,
+  .new-focus-dialog-modal:not(.is-created),
+  .goal-create-modal:not(.dialog-drawer):not(:has(.focus-settings-success)),
   .focus-settings-modal:has(.focus-settings-success),
   .cycle-routine-modal:has(.focus-settings-success),
   .goal-create-modal:has(.focus-settings-success){animation:none!important}

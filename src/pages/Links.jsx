@@ -75,6 +75,27 @@ export default function Links({
   }, []);
 
   React.useEffect(() => {
+    setCollections((current) => {
+      const list = Array.isArray(current) ? current : [];
+      const hasSystem = list.some((item) => (
+        !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema'
+      ));
+      if (hasSystem) {
+        const needsIconUpdate = list.some((item) => (
+          !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema' && item.icon !== 'code'
+        ));
+        if (!needsIconUpdate) return current;
+        return list.map((item) => (
+          !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema' && item.icon !== 'code'
+            ? { ...item, icon: 'code' }
+            : item
+        ));
+      }
+      return addCollection(list, { name: 'sistema', icon: 'code' });
+    });
+  }, [collections]);
+
+  React.useEffect(() => {
     onLinksSettingsChange?.(view === 'settings');
   }, [view, onLinksSettingsChange]);
 

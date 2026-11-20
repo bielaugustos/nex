@@ -54,10 +54,10 @@ export function firstName(profile) {
 }
 
 export function greetingForHour(hour) {
-  if (hour < 5) return 'boa madrugada';
-  if (hour < 12) return 'bom dia';
-  if (hour < 18) return 'boa tarde';
-  return 'boa noite';
+  if (hour < 5) return 'boa madruga';
+  if (hour < 12) return 'oi';
+  if (hour < 18) return 'entardecer';
+  return 'anoitecer';
 }
 
 export function formatFocusHours(hours) {

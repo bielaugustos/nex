@@ -40,7 +40,7 @@ export default function GoalSettingsDialog({ goals, onSave, onClose, onSaved }) 
                       nome
                       <input
                         className="nexo-welcome-neobrutalist-input"
-                        value={item.name}
+                        value={item.name === 'Fundação' ? 'fundação' : item.name}
                         aria-label="Nome do objetivo"
                         onChange={(event) => update(index, 'name', event.target.value)}
                       />

@@ -10,6 +10,17 @@ export const useStored = (key, fallback) => {
   const lastPersisted = React.useRef(initial.current.value);
 
   React.useEffect(() => {
+    const handleStoredChange = (event) => {
+      const detail = event.detail;
+      if (!detail || detail.key !== key || detail.scope !== currentStorageScope()) return;
+      lastPersisted.current = detail.value;
+      setValue(detail.value);
+    };
+    window.addEventListener('nexo:stored-change', handleStoredChange);
+    return () => window.removeEventListener('nexo:stored-change', handleStoredChange);
+  }, [key]);
+
+  React.useEffect(() => {
     if (initial.current.blocked) return;
     const saved = writeStoredValue(scopedStorage(), key, value);
     if (!saved) return;
@@ -26,6 +37,9 @@ export const useStored = (key, fallback) => {
     } catch (error) {
       console.warn('[NEXO sync] Não foi possível registrar a alteração na fila:', error);
     }
+    window.dispatchEvent(new CustomEvent('nexo:stored-change', {
+      detail: { key, scope: currentStorageScope(), value },
+    }));
   }, [key, value]);
   return [value, setValue];
 };

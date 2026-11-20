@@ -3,10 +3,10 @@ import { countUnreviewedSessions, firstName, formatFocusHours, goalProgress, gre
 
 describe('focusHome', () => {
   it('escolhe a saudação pela hora', () => {
-    expect(greetingForHour(3)).toBe('boa madrugada');
-    expect(greetingForHour(9)).toBe('bom dia');
-    expect(greetingForHour(15)).toBe('boa tarde');
-    expect(greetingForHour(21)).toBe('boa noite');
+    expect(greetingForHour(3)).toBe('boa madruga');
+    expect(greetingForHour(9)).toBe('oi');
+    expect(greetingForHour(15)).toBe('entardecer');
+    expect(greetingForHour(21)).toBe('anoitecer');
   });
 
   it('conta sessões recentes sem nota e sem avaliação', () => {

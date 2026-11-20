@@ -3,12 +3,12 @@ import {
   ArrowLeft, ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
-function GlassFocusIcon() {
+export function GlassFocusIcon({ idPrefix = 'top-nav' }) {
   return (
     <span className="top-nav-glass-icon top-nav-glass-focus-icon" aria-hidden="true">
       <svg viewBox="0 0 100 100" focusable="false">
         <defs>
-          <radialGradient id="top-nav-glass-focus-bg" cx="30%" cy="14%" r="85%">
+          <radialGradient           id={`${idPrefix}-glass-focus-bg`} cx="30%" cy="14%" r="85%">
             <stop offset="0" stopColor="#ffceb1" />
             <stop offset=".5" stopColor="#ff845f" />
             <stop offset="1" stopColor="#ed4e44" />
@@ -22,12 +22,12 @@ function GlassFocusIcon() {
   );
 }
 
-function GlassRulesIcon() {
+export function GlassRulesIcon({ idPrefix = 'top-nav' }) {
   return (
     <span className="top-nav-glass-icon top-nav-glass-rules-icon" aria-hidden="true">
       <svg viewBox="0 0 100 100" focusable="false">
         <defs>
-          <radialGradient id="top-nav-glass-rules-bg" cx="30%" cy="14%" r="85%">
+          <radialGradient           id={`${idPrefix}-glass-rules-bg`} cx="30%" cy="14%" r="85%">
             <stop offset="0" stopColor="#c7ff75" />
             <stop offset=".5" stopColor="#8fff00" />
             <stop offset="1" stopColor="#4fc900" />
@@ -41,7 +41,7 @@ function GlassRulesIcon() {
   );
 }
 
-function GlassNotesIcon() {
+export function GlassNotesIcon() {
   return (
     <span className="top-nav-glass-icon top-nav-glass-notes-icon" aria-hidden="true">
       <svg viewBox="0 0 100 100" focusable="false">
@@ -91,7 +91,7 @@ export default function BottomNav({
   tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
   diaryCalendarView = 'month', onDiaryCalendarBack, flashcardDeckOpen = false, onFlashcardDeckBack,
   linksSettingsOpen = false, onLinksSettingsBack, linksInboxOpen = false, onLinksInboxBack,
-  linksCollectionOpen = false, onLinksCollectionBack,
+  linksCollectionOpen = false, onLinksCollectionBack, onAssistantOpen,
 }) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
@@ -141,8 +141,8 @@ export default function BottomNav({
               ? 'cycle-mode-page-next-button top-nav-back is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : `Adicionar em ${tab}`}
-            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : `Adicionar em ${tab}`}
+            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
+            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
             onClick={() => {
               if (isFocusSubpage) {
                 onFocusBack?.();
@@ -168,11 +168,13 @@ export default function BottomNav({
                 onLinksCollectionBack?.();
                 return;
               }
-              if (!addDisabled) onAdd?.(tab);
+              onAssistantOpen?.();
             }}
           >
-            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) && (
+            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) ? (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+            ) : (
+              <img className="nex-assistant-nav-logo" src="/logo.svg" alt="" aria-hidden="true" />
             )}
           </button>
         </div>

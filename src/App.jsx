@@ -4,6 +4,8 @@ import BottomNav from './components/BottomNav.jsx';
 const NexoNotifications = React.lazy(() => import('./components/NexoNotifications.jsx'));
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
+import Modal from './components/Modal.jsx';
+import NexAssistant from './components/NexAssistant.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 import { useStored } from './hooks/useStored.js';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
@@ -27,6 +29,7 @@ export default function App() {
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
+  const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'list');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
@@ -36,6 +39,7 @@ export default function App() {
   const [linksInboxBackRequest, setLinksInboxBackRequest] = useState(0);
   const [linksCollectionOpen, setLinksCollectionOpen] = useState(false);
   const [linksCollectionBackRequest, setLinksCollectionBackRequest] = useState(0);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const contentRef = useRef(null);
@@ -157,6 +161,7 @@ export default function App() {
           tab={tab}
           setTab={navigate}
           onAdd={addFromNavigation}
+          onAssistantOpen={() => setAssistantOpen(true)}
           focusOrganizationView={focusOrganizationView}
           onFocusBack={() => setFocusOrganizationView('')}
           diaryCalendarView={diaryCalendarView}
@@ -209,6 +214,16 @@ export default function App() {
             />
           </React.Suspense>
         </main>
+        <Modal
+          open={assistantOpen}
+          title="Ajuda do Nexo"
+          onClose={() => setAssistantOpen(false)}
+          variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+          closeIcon="caret"
+          className="nex-assistant-modal"
+        >
+          <NexAssistant />
+        </Modal>
         <Toast
           notice={notice}
           duration={tab === 'Vagas' ? 5000 : 4000}

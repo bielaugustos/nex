@@ -8,7 +8,7 @@
 .focus-settings-modal.dialog-drawer .focus-presentation-settings legend,
 .focus-settings-modal.dialog-drawer .focus-presentation-settings p{color:var(--color-text-secondary)}
 .focus-settings-modal.dialog-drawer .focus-settings-item{background:var(--surface-dark)}
-.focus-settings-modal.dialog-drawer .focus-settings-fields .nexo-welcome-neobrutalist-input{border:0;background:#2B2B2B;box-shadow:none;color:var(--color-text-secondary)}
+.focus-settings-modal.dialog-drawer .focus-settings-fields .nexo-welcome-neobrutalist-input{height:34px;min-height:34px;box-sizing:border-box;border:0;background:#2B2B2B;box-shadow:none;color:var(--color-text-secondary)}
 .focus-settings-modal.dialog-drawer .focus-settings-fields .nexo-welcome-neobrutalist-input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 .focus-settings-modal.dialog-drawer .duration-stepper-value:focus-within{outline:0;box-shadow:none}
 .focus-settings-modal.dialog-drawer .duration-stepper-value input{border:0!important;outline:none!important;box-shadow:none!important}

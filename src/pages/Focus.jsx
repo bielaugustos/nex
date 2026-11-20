@@ -28,6 +28,7 @@ import { useNexo } from '../store/NexoContext.jsx';
 const defaultGoals = [
   { name: 'Fundação', color: '#f97316' },
 ];
+const normalizeGoalName = (name) => String(name || '').trim().toLocaleLowerCase('pt-BR');
 const modes = ['Foco profundo', 'Leve', 'Estudo', 'Novo'];
 const modeColors = {
   'Foco profundo': '#f97316',
@@ -474,10 +475,11 @@ export default function Focus({
   const createGoal = () => {
     const trimmedName = newGoalName.trim();
     if (!trimmedName) return;
-    const newGoal = { id: Date.now(), name: trimmedName, color: newGoalColor };
+    const normalizedName = normalizeGoalName(trimmedName);
+    const newGoal = { id: Date.now(), name: normalizedName, color: newGoalColor };
     setCustomGoals((items) => [...items, newGoal]);
-    setGoal(trimmedName);
-    setLastFocusSelection((current) => ({ ...current, goal: trimmedName }));
+    setGoal(normalizedName);
+    setLastFocusSelection((current) => ({ ...current, goal: normalizedName }));
     setNewGoalName('');
     setNewGoalColor('#06b6d4');
     setGoalCreated(true);
@@ -1255,7 +1257,7 @@ export default function Focus({
         open={modal === 'new-goal'}
         onClose={() => { setGoalCreated(false); setModal(''); }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="arrow-down"
+        closeIcon="caret"
         className="goal-create-modal"
       >
         {goalCreated ? (
@@ -1280,15 +1282,25 @@ export default function Focus({
           setModal('');
         }}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
-        closeIcon="arrow-down"
+        closeIcon="caret"
         className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
           goals={allGoals}
           onSaved={() => setGoalSettingsSaved(true)}
           onSave={(updatedGoals) => {
-            setCustomGoals(updatedGoals);
-            if (goal && !updatedGoals.some((item) => item.name === goal)) {
+            const normalizedGoals = updatedGoals
+              .map((item) => (
+                item.name === 'Fundação'
+                  ? { ...item, name: 'Fundação' }
+                  : { ...item, name: normalizeGoalName(item.name) }
+              ))
+              .filter((item) => item.name);
+            const savedGoals = normalizedGoals.some((item) => item.name === 'Fundação')
+              ? normalizedGoals
+              : [defaultGoals[0], ...normalizedGoals];
+            setCustomGoals(savedGoals);
+            if (goal && !savedGoals.some((item) => item.name === goal)) {
               setGoal(null);
             }
           }}
