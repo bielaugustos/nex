@@ -290,10 +290,17 @@
 .focus-home-goal-editor .nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;color:var(--bg-deep)}
 .focus-home-goal-editor .nexo-welcome-neobrutalist-button.start::before{content:'';position:absolute;top:3px;left:8%;right:8%;height:28%;border-radius:var(--r-xs);background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-play:active::before{animation-play-state:paused}
-.focus-home-goal-modal{box-sizing:border-box;width:min(320px,100%);padding:18px;background:#101010;box-shadow:none}
+.focus-home-goal-modal{box-sizing:border-box;width:min(320px,100%);padding:18px;background:var(--surface-1);box-shadow:none}
 .overlay:has(.focus-home-goal-modal){background:rgb(0 0 0 / 68%)}
 .focus-home-goal-modal{animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
 .focus-home-goal-modal.is-closing{animation:focus-home-goal-close .42s cubic-bezier(.22,1,.36,1) forwards}
+.focus-home-goal-modal.dialog-drawer{width:100vw;max-width:none;max-height:100dvh;box-sizing:border-box;border-radius:0 0 26px 26px;padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--surface-1);animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
+.focus-home-goal-modal.dialog-drawer .focus-home-goal-editor{width:100%;padding-top:0}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding){width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));padding:0;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:10px;border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding):hover{box-shadow:-1px 1px 0 var(--bg-deep);transform:translate(-1px,1px)}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding):active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px)}
 @keyframes focus-home-goal-open{
   0%{opacity:0;transform:scale(.88);transform-origin:center}
   55%{opacity:1;transform:scale(1.04);transform-origin:center}

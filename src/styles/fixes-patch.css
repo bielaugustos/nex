@@ -168,44 +168,6 @@ a[href*="pular"]:focus,
   max-height: 100dvh;
 }
 
-.focus-home-goal-modal.dialog-drawer {
-  width: 100vw;
-  max-width: none;
-  max-height: 100dvh;
-  box-sizing: border-box;
-  border-radius: 0 0 26px 26px;
-  padding: max(64px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background: var(--surface-1);
-  animation: drawer-down .28s cubic-bezier(.22, 1, .36, 1);
-}
-
-.focus-home-goal-modal.dialog-drawer .focus-home-goal-editor {
-  width: 100%;
-}
-
-.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding) {
-  width: 30px;
-  height: 30px;
-  top: 16px;
-  right: 16px;
-  padding: 0;
-  border: 2px solid var(--bg-deep);
-  border-radius: var(--r-xs);
-  background: var(--surface-1);
-  color: var(--color-text-secondary);
-  box-shadow: -2px 2px 0 var(--bg-deep);
-}
-
-.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding):hover {
-  box-shadow: -1px 1px 0 var(--bg-deep);
-  transform: translate(-1px, 1px);
-}
-
-.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding):active {
-  box-shadow: 0 0 0 var(--bg-deep);
-  transform: translate(-2px, 2px);
-}
-
 .goal-create-modal .nexo-welcome-neobrutalist-input,
 .goal-settings-modal .focus-settings-fields .nexo-welcome-neobrutalist-input {
   border: 0;
