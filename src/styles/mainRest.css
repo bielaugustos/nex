@@ -5,7 +5,7 @@ input:not([type='checkbox']):not([type='radio']),textarea,select{background:var(
 
 .shell{max-width:430px;margin:auto;min-height:100dvh;background:var(--color-bg);position:relative}
 
-.content{padding:30px 24px calc(24px + env(safe-area-inset-bottom));min-height:100dvh;scroll-padding-top:env(safe-area-inset-top)}
+.content{padding:30px 24px calc(24px + env(safe-area-inset-bottom));min-height:100dvh;scroll-padding-top:env(safe-area-inset-top)}.content:focus{outline:none}
 .content.content-notes{padding-top:0}
 
 .nexo-page-loading{min-height:100dvh;display:grid;place-items:center;color:#fff}

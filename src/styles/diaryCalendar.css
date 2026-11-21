@@ -17,6 +17,7 @@
 .diary-calendar-header .nexo-date-stepper-day{color:var(--color-text-secondary);font-size:10px}
 .diary-calendar-header .nexo-date-stepper input{position:absolute;inset:0;width:100%;height:36px;cursor:pointer;opacity:0;z-index:1}
 .diary-calendar-header .nexo-date-stepper button{position:relative;z-index:2;display:grid;place-items:center;min-width:34px;min-height:36px;padding:0;border:0;background:transparent;color:var(--color-text-secondary)}
+.diary-calendar-header .nexo-date-stepper .diary-calendar-navigation-toggle{width:26px;min-width:26px;height:26px;min-height:26px}
 .diary-calendar-header .nexo-date-stepper button:hover{color:var(--color-text);background:var(--color-surface-alt)}
 .diary-calendar-header .nexo-date-stepper:focus-within{outline:2px solid var(--color-accent);outline-offset:2px}
 .diary-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
