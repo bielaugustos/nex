@@ -24,7 +24,7 @@ export function yearMonths(year) {
   return Array.from({ length: 12 }, (_, month) => ({
     month,
     days: monthDays(year, month),
-    offset: new Date(year, month, 1).getDay(),
+    offset: (new Date(year, month, 1).getDay() + 6) % 7,
   }));
 }
 

@@ -62,6 +62,7 @@ export default function DiaryCalendar({
   const [inlineCreateText, setInlineCreateText] = React.useState('');
   const [inlineCreateStartTime, setInlineCreateStartTime] = React.useState('');
   const [inlineCreateEndTime, setInlineCreateEndTime] = React.useState('');
+  const inlineNoteInputRef = React.useRef(null);
   const year = month.getFullYear();
   const index = month.getMonth();
   const todayKey = localDayKey(Date.now());
@@ -185,6 +186,13 @@ export default function DiaryCalendar({
     const now = new Date();
     createBlock(now.getHours() * 60 + now.getMinutes());
   }, [addEventRequest, createBlock]);
+  React.useEffect(() => {
+    if (!inlineCreateOpen) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      inlineNoteInputRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [inlineCreateOpen]);
   const changeDate = (value) => {
     if (!value) return;
     setSelected(value);
@@ -383,6 +391,7 @@ export default function DiaryCalendar({
             </button>
           </div>
           <input
+            ref={inlineNoteInputRef}
             className="diary-calendar-inline-record-value"
             aria-label="Conteúdo do novo registro"
             placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
@@ -579,6 +588,7 @@ export default function DiaryCalendar({
                             </button>
                           </div>
                           <input
+                            ref={inlineNoteInputRef}
                             className="diary-calendar-inline-record-value"
                             aria-label="Conteúdo do novo registro"
                             placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}

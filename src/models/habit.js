@@ -114,7 +114,7 @@ export function cycleRuleEntries(rules, history) {
   const entries = [];
 
   [...history].reverse().forEach((event) => {
-    if (!event || event.status !== 'completed') return;
+    if (!event || event.status !== 'completed' || event.type === 'break') return;
 
     const routineKey = event.routineId || 'default';
     let type;
@@ -124,8 +124,6 @@ export function cycleRuleEntries(rules, history) {
       completedFocusCount += 1;
       counters.set(routineKey, completedFocusCount);
       type = 'cycle_focus_count';
-    } else if (event.type === 'break') {
-      type = 'break_end';
     } else {
       return;
     }

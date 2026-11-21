@@ -68,6 +68,7 @@ export default function FocusHome({
   const [planningDate, setPlanningDate] = React.useState(localDate());
   const [tagCollapsed, setTagCollapsed] = React.useState(false);
   const [revealingMode, setRevealingMode] = React.useState('');
+  const organizationSubpageRef = React.useRef(null);
   const chipRefs = React.useRef({});
   // dados salvos corrompidos (null, itens não-objeto) não podem derrubar a Home
   const sessions = React.useMemo(() => (Array.isArray(sessionsProp)
@@ -93,6 +94,14 @@ export default function FocusHome({
     const timer = window.setTimeout(() => setRevealingMode(''), 280);
     return () => window.clearTimeout(timer);
   }, [revealingMode]);
+
+  React.useEffect(() => {
+    if (!currentOrganizationView) return;
+    const frame = window.requestAnimationFrame(() => {
+      organizationSubpageRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentOrganizationView]);
 
   const selectMode = (item) => {
     if (item === mode) {
@@ -138,7 +147,7 @@ export default function FocusHome({
       shown: 'exibido',
     }[status] || 'registrado');
     return (
-      <div className="focus-home focus-home-subpage" data-state="idle">
+      <div ref={organizationSubpageRef} className="focus-home focus-home-subpage" data-state="idle">
         <div className="focus-home-subpage-head">
           <h1>{viewTitles[currentOrganizationView]}</h1>
           <span>{formatPlanningDate(planningDate)}</span>

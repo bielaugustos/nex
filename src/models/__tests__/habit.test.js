@@ -271,7 +271,7 @@ describe('getActiveRules', () => {
         ])).toHaveLength(1);
       });
 
-      it('dispara o gatilho de descanso somente para descansos concluídos', () => {
+      it('não cria eventos de regra a partir de descansos', () => {
         const rule = createRule({
           id: 'rule-1',
           name: 'Descanso concluído',
@@ -282,7 +282,7 @@ describe('getActiveRules', () => {
         expect(cycleRuleEntries([rule], [
           { id: 'break-interrupted', type: 'break', status: 'interrupted', timestamp: 200 },
           { id: 'break-completed', type: 'break', status: 'completed', timestamp: 100 },
-        ]).map((entry) => entry.id)).toEqual(['break-completed:rule-1']);
+        ])).toEqual([]);
       });
     });
   });

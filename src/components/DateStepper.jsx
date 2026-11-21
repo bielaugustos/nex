@@ -36,14 +36,18 @@ export default function DateStepper({
   const today = localDate();
 
   return (
-    <div className={`nexo-date-stepper${showToday && value !== today ? ' has-today' : ''}${navigationHidden ? ' is-navigation-hidden' : ''}`} aria-label="Selecionar data">
+    <div className={`nexo-date-stepper${showToday && value !== today ? ' has-today' : ''}${navigationHidden ? ' is-navigation-hidden' : ''}${leadingAction ? ' has-leading-action' : ''}`} aria-label="Selecionar data">
+      {leadingAction && (
+        <div className="nexo-date-stepper-leading-action">
+          {leadingAction}
+        </div>
+      )}
       {!navigationHidden && (
         <button type="button" aria-label={labels[step].prev} onClick={() => moveMonth(-1)}>
           <CaretLeft size={17} weight="bold" />
         </button>
       )}
       <div className="nexo-date-stepper-center">
-        {leadingAction}
         <span className="nexo-date-stepper-month">{monthLabel}</span>
         <span className="nexo-date-stepper-day">{dayLabel}</span>
         <input

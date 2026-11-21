@@ -23,6 +23,16 @@ const pages = {
   Links,
 };
 
+export function PageLoading() {
+  return (
+    <div className="nexo-page-loading" role="status" aria-live="polite" aria-label="Carregando tela">
+      <svg className="nexo-page-loading-spinner" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+      </svg>
+    </div>
+  );
+}
+
 export default function App() {
   const [tab, setTab] = useState('Foco');
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
@@ -30,7 +40,7 @@ export default function App() {
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
   const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
-  const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'list');
+  const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'month');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
   const [linksSettingsOpen, setLinksSettingsOpen] = useState(false);
@@ -50,6 +60,7 @@ export default function App() {
     setAddRequest(null);
     setTab(nextTab);
     setFocusOrganizationView(options.focusOrganizationView || '');
+    if (nextTab === 'Notas') setDiaryCalendarView('month');
     setFlashcardDeckOpen(false);
     if (nextTab !== 'Links') {
       setLinksSettingsOpen(false);
@@ -74,9 +85,6 @@ export default function App() {
       target,
       nonce: (request?.nonce || 0) + 1,
     }));
-  }, []);
-  const handleDiaryCalendarBack = useCallback(() => {
-    setDiaryCalendarView('year');
   }, []);
   const handleFlashcardDeckBack = useCallback(() => {
     setFlashcardDeckBackRequest((request) => ({ nonce: (request?.nonce || 0) + 1 }));
@@ -138,12 +146,7 @@ export default function App() {
 
   if (isModerationRoute) {
     return (
-      <React.Suspense fallback={(
-        <div className="nexo-page-loading" role="status" aria-live="polite">
-          Carregando tela…
-        </div>
-      )}
-      >
+      <React.Suspense fallback={<PageLoading />}>
         <JobModeration />
       </React.Suspense>
     );
@@ -164,8 +167,6 @@ export default function App() {
           onAssistantOpen={() => setAssistantOpen(true)}
           focusOrganizationView={focusOrganizationView}
           onFocusBack={() => setFocusOrganizationView('')}
-          diaryCalendarView={diaryCalendarView}
-          onDiaryCalendarBack={handleDiaryCalendarBack}
           flashcardDeckOpen={flashcardDeckOpen}
           onFlashcardDeckBack={handleFlashcardDeckBack}
           linksSettingsOpen={linksSettingsOpen}
@@ -178,16 +179,11 @@ export default function App() {
         <main
           ref={contentRef}
           id="nexo-content"
-          className="content"
+          className={`content${tab === 'Notas' ? ' content-notes' : ''}`}
           tabIndex={-1}
           aria-label={`Conteúdo: ${tab}`}
         >
-          <React.Suspense fallback={(
-            <div className="nexo-page-loading" role="status" aria-live="polite">
-              Carregando tela…
-            </div>
-          )}
-          >
+          <React.Suspense fallback={<PageLoading />}>
             <Page
               onNotice={setNotice}
               navigate={navigate}

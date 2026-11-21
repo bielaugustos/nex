@@ -430,7 +430,11 @@ export function NexoProvider({ children }) {
   // IDs por sessão/regra impedem reenvio em ticks posteriores e após recarga.
   React.useEffect(() => {
     const sessionId = focusTimer.sessionId;
-    if (!sessionId || (!focusTimer.running && !focusTimer.paused && !focusTimer.finished)) return;
+    if (
+      cycle.phase === 'break'
+      || !sessionId
+      || (!focusTimer.running && !focusTimer.paused && !focusTimer.finished)
+    ) return;
     const selection = focusTimer.selection;
     const elapsedSeconds = Number(focusTimer.elapsed) || 0;
     const matches = matchingRules(rules, {
@@ -459,7 +463,7 @@ export function NexoProvider({ children }) {
       if (entries.every(entry => previous.some(item => item.id === entry.id))) return previous;
       return appendRuleEvents(previous, entries);
     });
-  }, [focusTimer.elapsed, focusTimer.running, focusTimer.paused, focusTimer.finished, focusTimer.sessionId, focusTimer.selection?.category, rules]);
+  }, [cycle.phase, focusTimer.elapsed, focusTimer.running, focusTimer.paused, focusTimer.finished, focusTimer.sessionId, focusTimer.selection?.category, rules]);
 
   const acknowledgeRule = (id, confirmed = false) => {
     setRuleEvents((previous) => previous.map((item) => (
