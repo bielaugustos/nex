@@ -1,7 +1,0 @@
-[    2978ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://codesandbox.io/new/fonts/TWKEverett-Medium-web.woff2:0
-[    3380ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://codesandbox.io/new/fonts/TWKEverett-Medium-web.woff:0
-[    3420ms] [ERROR] [PostHog.js] PostHog was initialized without a token. This likely indicates a misconfiguration. Please check the first argument passed to posthog.init() @ https://codesandbox.io/_next/static/chunks/7157-f1dd02184197292d.js:0
-[    4680ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://codesandbox.io/favicon.ico:0
-[    4681ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://codesandbox.io/api/v1/users/current:0
-[    5335ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://codesandbox.io/api/v1/sandboxes/templates/official:0
-[    5343ms] Unexpected token '<', "<!DOCTYPE "... is not valid JSON
