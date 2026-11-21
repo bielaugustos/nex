@@ -1,18 +1,20 @@
 import React from 'react';
-import { CaretDown, Check, Info, PencilSimple, Trash } from '@phosphor-icons/react';
+import { CaretDown, Check, Gear, Info, PencilSimple, Trash } from '@phosphor-icons/react';
 import {
-  eventTypesByDay, formatClock, localDayKey, monthDays, timelineForAll, timelineForDay, yearMonths,
+  eventTypesByDay, formatClock, localDayKey, monthDays, timelineBlocksForDay, timelineForAll, timelineForDay, yearMonths,
 } from '../lib/diaryTimeline.js';
 import { createPlanItem, toggleCompleted } from '../models/plan.js';
 import { createDiaryEntry } from '../lib/diaryEntries.js';
 import { useStored } from '../hooks/useStored.js';
 import DateStepper from './DateStepper.jsx';
 import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
-import { FileText, Play, Star } from '@phosphor-icons/react';
+import DiaryTimelineGrid from './DiaryTimelineGrid.jsx';
+import {
+  CalendarBlank, CheckSquare, ChatTeardrop, FileText, Play, Star,
+} from '@phosphor-icons/react';
 import '../styles/diaryCalendar.css';
 
-const weekdays = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const weekdayNames = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const weekdayNames = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 const priorityLabel = (priority) => ({ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[priority] || 'Média');
 const formatTaskDate = (date) => date
   ? new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -38,9 +40,11 @@ export default function DiaryCalendar({
   sectionRef,
   addEventRequest = 0,
   onCalendarViewChange,
+  onToggleNavigation,
   navigate,
   navigationHidden = false,
   calendarView: controlledCalendarView,
+  historyQuery = '',
 }) {
   const [selected, setSelected] = React.useState(() => localDayKey(Date.now()));
   const [internalCalendarView, setInternalCalendarView] = React.useState('month');
@@ -56,11 +60,13 @@ export default function DiaryCalendar({
   const [inlineCreateOpen, setInlineCreateOpen] = React.useState(false);
   const [inlineCreateType, setInlineCreateType] = React.useState('nota');
   const [inlineCreateText, setInlineCreateText] = React.useState('');
+  const [inlineCreateStartTime, setInlineCreateStartTime] = React.useState('');
+  const [inlineCreateEndTime, setInlineCreateEndTime] = React.useState('');
   const year = month.getFullYear();
   const index = month.getMonth();
   const todayKey = localDayKey(Date.now());
   const dates = monthDays(year, index);
-  const offset = new Date(year, index, 1).getDay();
+  const offset = (new Date(year, index, 1).getDay() + 6) % 7;
   const roadmapEvents = timelineForAll(sessions, entries, goalColors);
   const taskEvents = React.useMemo(() => (Array.isArray(planItems) ? planItems : [])
     .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item?.date))
@@ -77,6 +83,12 @@ export default function DiaryCalendar({
   const calendarEvents = React.useMemo(
     () => [...roadmapEvents, ...taskEvents].sort((a, b) => b.timestamp - a.timestamp),
     [roadmapEvents, taskEvents],
+  );
+  const timelineBlocks = React.useMemo(
+    () => timelineBlocksForDay({
+      sessions, entries, planItems, day: selected,
+    }),
+    [sessions, entries, planItems, selected],
   );
   const taskCompletionByDay = React.useMemo(() => {
     const result = new Map();
@@ -97,10 +109,14 @@ export default function DiaryCalendar({
       if (!result.has(item.date)) result.set(item.date, new Set());
       result.get(item.date).add('task');
     });
+    calendarEvents.forEach((item) => {
+      const day = localDayKey(item.timestamp);
+      if (!result.has(day)) result.set(day, new Set());
+      result.get(day).add(item.type);
+    });
     return result;
-  }, [sessions, entries, taskEvents]);
-  const recordCount = (day) => timelineForDay(sessions, entries, day).length
-    + taskEvents.filter((item) => item.date === day).length;
+  }, [sessions, entries, taskEvents, calendarEvents]);
+  const recordCount = (day) => calendarEvents.filter((item) => localDayKey(item.timestamp) === day).length;
   const updatePlan = React.useCallback((id, patch) => {
     setPlanItems((previous) => (Array.isArray(previous) ? previous : []).map((item) => {
       if (item.id !== id) return item;
@@ -124,10 +140,21 @@ export default function DiaryCalendar({
     if (!text || !selected) return;
     const createdAt = new Date(`${selected}T12:00:00`).getTime();
     if (inlineCreateType === 'tarefa') {
+      const startMinutes = inlineCreateStartTime
+        ? Number(inlineCreateStartTime.slice(0, 2)) * 60 + Number(inlineCreateStartTime.slice(3))
+        : null;
+      const endMinutes = inlineCreateEndTime
+        ? Number(inlineCreateEndTime.slice(0, 2)) * 60 + Number(inlineCreateEndTime.slice(3))
+        : null;
+      const targetMinutes = startMinutes !== null && endMinutes !== null && endMinutes > startMinutes
+        ? endMinutes - startMinutes
+        : 25;
       const item = createPlanItem({
         title: text,
         date: selected,
-        targetMinutes: 25,
+        startTime: inlineCreateStartTime || undefined,
+        endTime: inlineCreateEndTime || undefined,
+        targetMinutes,
         priority: 'media',
       });
       setPlanItems((previous) => [...(Array.isArray(previous) ? previous : []), item]);
@@ -141,6 +168,14 @@ export default function DiaryCalendar({
       setEntries?.((previous) => [entry, ...(Array.isArray(previous) ? previous : [])]);
     }
     setInlineCreateText('');
+    setInlineCreateStartTime('');
+    setInlineCreateEndTime('');
+    setInlineCreateOpen(false);
+  };
+  const discardInlineCreate = () => {
+    setInlineCreateText('');
+    setInlineCreateStartTime('');
+    setInlineCreateEndTime('');
     setInlineCreateOpen(false);
   };
   const handledAddEventRequest = React.useRef(0);
@@ -158,7 +193,7 @@ export default function DiaryCalendar({
   };
   const selectedDate = new Date(`${selected || todayKey}T12:00:00`);
   const weekStart = new Date(selectedDate);
-  weekStart.setDate(selectedDate.getDate() - selectedDate.getDay());
+  weekStart.setDate(selectedDate.getDate() - ((selectedDate.getDay() + 6) % 7));
   const weekDates = Array.from({ length: 7 }, (_, dayIndex) => {
     const date = new Date(weekStart);
     date.setDate(weekStart.getDate() + dayIndex);
@@ -166,6 +201,26 @@ export default function DiaryCalendar({
   });
   const visibleDates = calendarView === 'week' ? weekDates : dates;
   const visibleOffset = calendarView === 'month' ? offset : 0;
+  const monthGridLeadingDates = calendarView === 'month'
+    ? Array.from({ length: visibleOffset }, (_, emptyIndex) => {
+      const date = new Date(year, index, 1 - visibleOffset + emptyIndex);
+      return localDayKey(date.getTime());
+    })
+    : [];
+  const monthGridTrailingCount = calendarView === 'month'
+    ? (7 - ((visibleOffset + dates.length) % 7)) % 7
+    : 0;
+  const monthGridTrailingDates = Array.from({ length: monthGridTrailingCount }, (_, emptyIndex) => {
+    const date = new Date(year, index, dates.length + emptyIndex + 1);
+    return localDayKey(date.getTime());
+  });
+  const selectedMonthDayIndex = calendarView === 'month' ? visibleDates.indexOf(selected) : -1;
+  const selectedMonthRowEndIndex = selectedMonthDayIndex >= 0
+    ? Math.min(
+      visibleDates.length - 1,
+      Math.ceil((selectedMonthDayIndex + visibleOffset + 1) / 7) * 7 - visibleOffset - 1,
+    )
+    : -1;
   const yearCalendar = calendarView === 'year' ? yearMonths(year) : [];
   const monthLabel = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format;
   const changeCalendarView = (view) => {
@@ -280,13 +335,24 @@ export default function DiaryCalendar({
     ? selectedDayEvents
     : selectedDayEvents.filter((item) => (
       historyFilter === 'sessoes' ? item.type === 'session'
-        : historyFilter === 'mensagens' ? item.type === 'note'
+        : historyFilter === 'notas' ? item.type === 'note'
           : item.type === 'task'
     ));
+  const normalizedHistoryQuery = historyQuery.trim().toLocaleLowerCase('pt-BR');
+  const searchedSelectedDayEvents = normalizedHistoryQuery
+    ? visibleSelectedDayEvents.filter((item) => [
+      item.type,
+      item.title,
+      item.detail,
+      item.focusName,
+      item.category,
+      item.note,
+    ].some((value) => String(value || '').toLocaleLowerCase('pt-BR').includes(normalizedHistoryQuery)))
+    : visibleSelectedDayEvents;
   const historyFilters = [
     ['todos', 'todos'],
     ['sessoes', 'sessões'],
-    ['mensagens', 'mensagens'],
+    ['notas', 'notas'],
     ['tarefas', 'tarefas'],
   ];
   const taskDetailsItem = (Array.isArray(planItems) ? planItems : [])
@@ -300,49 +366,122 @@ export default function DiaryCalendar({
           <span>{new Date(`${selected}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</span>
         </div>
         <div className="diary-calendar-inline-create-fields">
-          <span className={`nexo-task-select-control diary-calendar-inline-select is-${inlineCreateType}`}>
-            <select
-              aria-label="Tipo do novo registro"
-              value={inlineCreateType}
-              onChange={(event) => setInlineCreateType(event.target.value)}
+          <div className="diary-calendar-inline-tools diary-calendar-history-filters" aria-label="Tipo do novo registro">
+            <button
+              type="button"
+              className={inlineCreateType === 'nota' ? 'is-active' : ''}
+              onClick={() => setInlineCreateType('nota')}
             >
-              <option value="nota">nota</option>
-              <option value="tarefa">tarefa</option>
-            </select>
-            <CaretDown className="nexo-task-select-icon" size={15} weight="bold" aria-hidden="true" />
-          </span>
+              nota <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={`is-task${inlineCreateType === 'tarefa' ? ' is-active' : ''}`}
+              onClick={() => setInlineCreateType('tarefa')}
+            >
+              tarefa <CheckSquare size={12} weight="fill" aria-hidden="true" />
+            </button>
+          </div>
           <input
+            className="diary-calendar-inline-record-value"
             aria-label="Conteúdo do novo registro"
-            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'escreva o registro...'}
+            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
             value={inlineCreateText}
             onChange={(event) => setInlineCreateText(event.target.value)}
           />
-          <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
+          <div className="diary-calendar-inline-time-fields">
+            <label>
+              início
+              <input
+                type="time"
+                aria-label="Tempo de início"
+                value={inlineCreateStartTime}
+                onChange={(event) => setInlineCreateStartTime(event.target.value)}
+              />
+            </label>
+            <label>
+              conclusão
+              <input
+                type="time"
+                aria-label="Tempo de conclusão"
+                value={inlineCreateEndTime}
+                onChange={(event) => setInlineCreateEndTime(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="diary-calendar-inline-create-actions">
+            <button type="button" className="is-secondary" onClick={discardInlineCreate}>descartar</button>
+            <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
+          </div>
         </div>
       </form>
+    );
+  };
+  const renderCalendarEventPreview = (day) => {
+    const events = calendarEvents
+      .filter((item) => localDayKey(item.timestamp) === day)
+      .sort((a, b) => a.timestamp - b.timestamp);
+    if (!events.length) return null;
+    return (
+      <span className="diary-calendar-day-events" aria-hidden="true">
+        {events.slice(0, 2).map((item) => (
+          <span key={item.id} className={`diary-calendar-day-event is-${item.type}`}>
+            {item.title || (item.type === 'session' ? 'foco' : item.type === 'task' ? 'tarefa' : 'nota')}
+          </span>
+        ))}
+        {events.length > 2 && <span className="diary-calendar-day-event-more">+{events.length - 2}</span>}
+      </span>
     );
   };
 
   return (
     <section ref={sectionRef} className="diary-calendar" aria-label="Calendário">
       <div className="diary-calendar-header">
-        {!navigationHidden && (calendarView === 'year' ? (
-          <div className="diary-calendar-year-stepper" aria-label="Selecionar ano">
-            <button type="button" aria-label="Ano anterior" onClick={() => changeYear(-1)}>‹</button>
-            <strong>{year}</strong>
-            <button type="button" className="diary-calendar-year-today" onClick={goToToday}>hoje</button>
-            <button type="button" aria-label="Próximo ano" onClick={() => changeYear(1)}>›</button>
-          </div>
+        {calendarView === 'year' ? (
+          !navigationHidden && (
+            <div className="diary-calendar-year-stepper" aria-label="Selecionar ano">
+              <button type="button" aria-label="Ano anterior" onClick={() => changeYear(-1)}>‹</button>
+              <strong>{year}</strong>
+              <button type="button" aria-label="Próximo ano" onClick={() => changeYear(1)}>›</button>
+              <button
+                type="button"
+                className="diary-calendar-year-today"
+                aria-label="Ir para hoje"
+                title="Ir para hoje"
+                onClick={goToToday}
+              >
+                <CalendarBlank size={15} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+          )
         ) : (
-          <DateStepper value={selected || todayKey} onChange={changeDate} />
-        ))}
+          <DateStepper
+            value={selected || todayKey}
+            step={calendarView === 'day' ? 'day' : calendarView === 'week' ? 'week' : 'month'}
+            showToday
+            navigationHidden={navigationHidden}
+            leadingAction={(
+              <button
+                type="button"
+                className="diary-calendar-navigation-toggle"
+                aria-label={navigationHidden ? 'Mostrar controles do calendário' : 'Ocultar controles do calendário'}
+                aria-pressed={navigationHidden}
+                onClick={onToggleNavigation}
+              >
+                <Gear size={14} weight="fill" aria-hidden="true" />
+              </button>
+            )}
+            onChange={changeDate}
+          />
+        )}
       </div>
       {!navigationHidden && (
         <div className="diary-calendar-view-toggle" role="group" aria-label="Visualização do calendário">
           {[
+            ['month', 'mês'],
+            ['day', 'dia'],
             ['list', 'lista'],
             ['week', 'semana'],
-            ['month', 'mês'],
             ['year', 'ano'],
             ['roadmap', 'registros'],
           ].map(([value, label]) => (
@@ -379,7 +518,7 @@ export default function DiaryCalendar({
               <div className="diary-calendar-mini-grid">
                 {weekdayNames.map((label, weekdayIndex) => (
                   <span
-                    className={weekdayIndex === 0 || weekdayIndex === 6 ? 'is-weekend' : ''}
+                    className={weekdayIndex === 5 || weekdayIndex === 6 ? 'is-weekend' : ''}
                     key={`${monthIndex}-${label}-${weekdayIndex}`}
                   >
                     {label}
@@ -395,7 +534,10 @@ export default function DiaryCalendar({
                         aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}
                         aria-pressed={selected === day}
                         onClick={() => {
-                          if (selected === day) setInlineCreateOpen((current) => !current);
+                          if (calendarView === 'week') {
+                            setSelected(day);
+                            setInlineCreateOpen((current) => (selected === day ? !current : true));
+                          } else if (selected === day) setInlineCreateOpen((current) => !current);
                           else {
                             setSelected(day);
                             setInlineCreateOpen(false);
@@ -410,6 +552,7 @@ export default function DiaryCalendar({
                             <i className={`is-task${taskCompletionByDay.get(day)?.allCompleted ? ' is-complete' : ''}`} />
                           )}
                         </span>
+                        {renderCalendarEventPreview(day)}
                       </button>
                     ) : <span key={`year-empty-${monthIndex}-${rowIndex}-${dayIndex}`} aria-hidden="true" />))}
                     {inlineCreateOpen && selected && row.includes(selected) && (
@@ -419,24 +562,53 @@ export default function DiaryCalendar({
                           <span>{new Date(`${selected}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</span>
                         </div>
                         <div className="diary-calendar-inline-create-fields">
-                          <span className={`nexo-task-select-control diary-calendar-inline-select is-${inlineCreateType}`}>
-                            <select
-                              aria-label="Tipo do novo registro"
-                              value={inlineCreateType}
-                              onChange={(event) => setInlineCreateType(event.target.value)}
+                          <div className="diary-calendar-inline-tools diary-calendar-history-filters" aria-label="Tipo do novo registro">
+                            <button
+                              type="button"
+                              className={inlineCreateType === 'nota' ? 'is-active' : ''}
+                              onClick={() => setInlineCreateType('nota')}
                             >
-                              <option value="nota">nota</option>
-                              <option value="tarefa">tarefa</option>
-                            </select>
-                            <CaretDown className="nexo-task-select-icon" size={15} weight="bold" aria-hidden="true" />
-                          </span>
+                              nota <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className={`is-task${inlineCreateType === 'tarefa' ? ' is-active' : ''}`}
+                              onClick={() => setInlineCreateType('tarefa')}
+                            >
+                              tarefa <CheckSquare size={12} weight="fill" aria-hidden="true" />
+                            </button>
+                          </div>
                           <input
+                            className="diary-calendar-inline-record-value"
                             aria-label="Conteúdo do novo registro"
-                            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'escreva o registro...'}
+                            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
                             value={inlineCreateText}
                             onChange={(event) => setInlineCreateText(event.target.value)}
                           />
-                          <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
+                          <div className="diary-calendar-inline-time-fields">
+                            <label>
+                              início
+                              <input
+                                type="time"
+                                aria-label="Tempo de início"
+                                value={inlineCreateStartTime}
+                                onChange={(event) => setInlineCreateStartTime(event.target.value)}
+                              />
+                            </label>
+                            <label>
+                              conclusão
+                              <input
+                                type="time"
+                                aria-label="Tempo de conclusão"
+                                value={inlineCreateEndTime}
+                                onChange={(event) => setInlineCreateEndTime(event.target.value)}
+                              />
+                            </label>
+                          </div>
+                          <div className="diary-calendar-inline-create-actions">
+                            <button type="button" className="is-secondary" onClick={discardInlineCreate}>descartar</button>
+                            <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
+                          </div>
                         </div>
                       </form>
                     )}
@@ -460,51 +632,128 @@ export default function DiaryCalendar({
       )}
       {(calendarView === 'week' || calendarView === 'month') && <div className={`diary-calendar-grid${calendarView === 'week' ? ' is-week-view' : ''}`} role="group" aria-label={`Dias da ${calendarView === 'week' ? 'semana' : 'mês'}`}>
         {calendarView === 'month' && weekdayNames.map((label, indexOfWeekday) => (
-          <span className={`diary-calendar-weekday${indexOfWeekday === 0 || indexOfWeekday === 6 ? ' is-weekend' : ''}`} key={`${label}-${indexOfWeekday}`}>{label}</span>
+          <span className={`diary-calendar-weekday${indexOfWeekday === 5 || indexOfWeekday === 6 ? ' is-weekend' : ''}`} key={`${label}-${indexOfWeekday}`}>{label}</span>
         ))}
         {calendarView === 'week' && visibleDates.map((day) => (
           <span
             className={`diary-calendar-week-header${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}`}
             key={`week-header-${day}`}
           >
-            {weekdayNames[new Date(`${day}T12:00:00`).getDay()]}
+            {weekdayNames[(new Date(`${day}T12:00:00`).getDay() + 6) % 7]}
           </span>
         ))}
-        {Array.from({ length: visibleOffset }, (_, emptyIndex) => (
-          <span key={`empty-${emptyIndex}`} aria-hidden="true" />
-        ))}
-        {visibleDates.map((day) => (
-          <button
-            key={day}
-            type="button"
-            className={`diary-calendar-day${calendarView === 'week' ? ' is-week-day' : ''}${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${todayKey === day ? ' is-today' : ''}${eventTypes.has(day) ? ' has-activity' : ''}${eventTypes.get(day)?.has('session') ? ' has-session' : ''}${eventTypes.get(day)?.has('note') ? ' has-note' : ''}${recordCount(day) > 0 ? ` is-level-${Math.min(4, recordCount(day))}` : ''}`}
-            aria-pressed={selected === day}
-            aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', {
-              day: 'numeric',
-              month: 'long',
-            })}
-            onClick={() => {
-              if (selected === day) setInlineCreateOpen((current) => !current);
-              else {
-                setSelected(day);
-                setInlineCreateOpen(false);
-              }
-            }}
-          >
+        {monthGridLeadingDates.map((day) => (
+          <span className="diary-calendar-day is-adjacent-month" key={`leading-${day}`} aria-hidden="true">
             <span className="diary-calendar-week-day-content">
               <strong className="diary-calendar-week-day-number">{Number(day.slice(-2))}</strong>
-              <span className="diary-calendar-week-day-dots" aria-hidden="true">
-                {eventTypes.get(day)?.has('session') && <span className="diary-calendar-week-day-dot is-session" />}
-                {eventTypes.get(day)?.has('note') && <span className="diary-calendar-week-day-dot is-note" />}
-                {eventTypes.get(day)?.has('task') && (
-                  <span className={`diary-calendar-week-day-dot is-task${taskCompletionByDay.get(day)?.allCompleted ? ' is-complete' : ''}`} />
-                )}
-              </span>
             </span>
-          </button>
+          </span>
+        ))}
+        {visibleDates.map((day, dayIndex) => (
+          <React.Fragment key={day}>
+            <button
+              type="button"
+              className={`diary-calendar-day${calendarView === 'week' ? ' is-week-day' : ''}${[0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? ' is-weekend' : ''}${selected === day ? ' is-selected' : ''}${todayKey === day ? ' is-today' : ''}${eventTypes.has(day) ? ' has-activity' : ''}${eventTypes.get(day)?.has('session') ? ' has-session' : ''}${eventTypes.get(day)?.has('note') ? ' has-note' : ''}${recordCount(day) > 0 ? ` is-level-${Math.min(4, recordCount(day))}` : ''}`}
+              aria-pressed={selected === day}
+              aria-label={new Date(`${day}T12:00:00`).toLocaleDateString('pt-BR', {
+                day: 'numeric',
+                month: 'long',
+              })}
+              onClick={() => {
+                if (selected === day) setInlineCreateOpen((current) => !current);
+                else {
+                  setSelected(day);
+                  setInlineCreateOpen(false);
+                }
+              }}
+            >
+              <span className="diary-calendar-week-day-content">
+                <strong className="diary-calendar-week-day-number">{Number(day.slice(-2))}</strong>
+                <span className="diary-calendar-week-day-dots" aria-hidden="true">
+                  {eventTypes.get(day)?.has('session') && <span className="diary-calendar-week-day-dot is-session" />}
+                  {eventTypes.get(day)?.has('note') && <span className="diary-calendar-week-day-dot is-note" />}
+                  {eventTypes.get(day)?.has('task') && (
+                    <span className={`diary-calendar-week-day-dot is-task${taskCompletionByDay.get(day)?.allCompleted ? ' is-complete' : ''}`} />
+                  )}
+                </span>
+                {(calendarView === 'month' || calendarView === 'week') && renderCalendarEventPreview(day)}
+              </span>
+            </button>
+            {calendarView === 'month'
+              && inlineCreateOpen
+              && dayIndex === selectedMonthRowEndIndex
+              && renderInlineCreate()}
+            {calendarView === 'week'
+              && inlineCreateOpen
+              && dayIndex === visibleDates.length - 1
+              && renderInlineCreate()}
+          </React.Fragment>
+        ))}
+        {monthGridTrailingDates.map((day) => (
+          <span className="diary-calendar-day is-adjacent-month" key={`trailing-${day}`} aria-hidden="true">
+            <span className="diary-calendar-week-day-content">
+              <strong className="diary-calendar-week-day-number">{Number(day.slice(-2))}</strong>
+            </span>
+          </span>
         ))}
       </div>}
-      {calendarView === 'month' && renderInlineCreate()}
+      {calendarView === 'day' && selected && (
+        <div className="diary-calendar-day-view">
+          <div className="diary-calendar-day-view-heading">
+            <div>
+              <span>agenda do dia</span>
+              <strong>{new Date(`${selected}T12:00:00`).toLocaleDateString('pt-BR', {
+                weekday: 'long', day: 'numeric', month: 'long',
+              })}</strong>
+            </div>
+            <button
+              type="button"
+              className="diary-calendar-add-day"
+              onClick={() => setInlineCreateOpen((current) => !current)}
+            >
+              <span aria-hidden="true">+</span> novo evento
+            </button>
+          </div>
+          {inlineCreateOpen && renderInlineCreate()}
+          <div className="diary-calendar-day-desktop">
+            <DiaryTimelineGrid
+              blocks={timelineBlocks}
+              day={selected}
+              isToday={selected === todayKey}
+              nowMs={Date.now()}
+              onCreate={createBlock}
+              onUpdatePlan={updatePlan}
+              onRemovePlan={(id) => setPlanItems((current) => current.filter((item) => item.id !== id))}
+              onSelectNote={(id) => onSelectNote?.(entries.find((entry) => entry.id === id))}
+            />
+          </div>
+          <ol className="diary-calendar-mobile-agenda">
+            {timelineBlocks.map((block) => (
+              <li key={block.id} className={`diary-calendar-mobile-event is-${block.type}`}>
+                <time>{formatClock(block.ini)}</time>
+                <button
+                  type="button"
+                  className="diary-calendar-mobile-event-card"
+                  onClick={() => block.type === 'note' && onSelectNote?.(entries.find((entry) => entry.id === block.entryId))}
+                  disabled={block.type !== 'note'}
+                >
+                  <span className="diary-calendar-mobile-event-kind">
+                    {block.type === 'focus' ? 'foco' : block.type === 'planned' ? 'planejado' : 'nota'}
+                  </span>
+                  <strong>{block.title || 'sem título'}</strong>
+                  <span>{block.activity || block.note || (block.minutes ? `${block.minutes} min` : 'registro do dia')}</span>
+                </button>
+              </li>
+            ))}
+            {!timelineBlocks.length && (
+              <li className="diary-calendar-mobile-empty">
+                <span>nenhum evento planejado para este dia.</span>
+                <button type="button" onClick={() => createBlock(9 * 60)}>criar primeiro evento</button>
+              </li>
+            )}
+          </ol>
+        </div>
+      )}
       {(calendarView === 'month' || calendarView === 'week') && selected && (
         <div className="diary-calendar-month-history">
           <button
@@ -537,10 +786,19 @@ export default function DiaryCalendar({
                   </button>
                 ))}
               </div>
-              {visibleSelectedDayEvents.length > 0 ? (
-                <ol>{visibleSelectedDayEvents.map(renderEventCard)}</ol>
-              ) : (
-                <p className="diary-calendar-empty">Nenhum registro neste filtro.</p>
+              <p className="diary-calendar-empty diary-calendar-empty-selected-date">
+                <strong>
+                  {new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(selectedDate)}
+                  {`, ${selectedDate.getDate()}`}
+                </strong>
+              </p>
+              {searchedSelectedDayEvents.length > 0 && (
+                <ol>{searchedSelectedDayEvents.map(renderEventCard)}</ol>
+              )}
+              {!searchedSelectedDayEvents.length && (
+                <p className="diary-calendar-empty diary-calendar-empty-selected-date-message">
+                  nenhum registro neste mês.
+                </p>
               )}
             </div>
           )}

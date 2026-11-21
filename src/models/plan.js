@@ -88,7 +88,11 @@ export function createPlanItem(input) {
   if (input.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.startTime)) {
     throw new Error('Horário inválido');
   }
+  if (input.endTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.endTime)) {
+    throw new Error('Horário inválido');
+  }
   const startTime = !undated && input.startTime ? input.startTime : null;
+  const endTime = !undated && input.endTime ? input.endTime : null;
   const tags = normalizeTags(input.tags);
   const subtasks = normalizeSubtasks(input.subtasks);
   const repeat = !undated && input.repeat ? input.repeat : null;
@@ -109,6 +113,7 @@ export function createPlanItem(input) {
     ...(repeat ? { repeat } : {}),
     ...(deckId ? { deckId } : {}),
     ...(startTime ? { startTime } : {}),
+    ...(endTime ? { endTime } : {}),
   };
 }
 

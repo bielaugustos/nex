@@ -1,9 +1,10 @@
 import React from 'react';
-import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { CalendarBlank, CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { localDate, shiftDate } from '../models/plan.js';
 
 export default function DateStepper({
   value, onChange, step = 'month', showToday = false, onPickMonth,
+  leadingAction = null, navigationHidden = false,
 }) {
   const inputRef = React.useRef(null);
   const date = new Date(`${value}T12:00:00`);
@@ -35,11 +36,14 @@ export default function DateStepper({
   const today = localDate();
 
   return (
-    <div className={`nexo-date-stepper${showToday && value !== today ? ' has-today' : ''}`} aria-label="Selecionar data">
-      <button type="button" aria-label={labels[step].prev} onClick={() => moveMonth(-1)}>
-        <CaretLeft size={17} weight="bold" />
-      </button>
+    <div className={`nexo-date-stepper${showToday && value !== today ? ' has-today' : ''}${navigationHidden ? ' is-navigation-hidden' : ''}`} aria-label="Selecionar data">
+      {!navigationHidden && (
+        <button type="button" aria-label={labels[step].prev} onClick={() => moveMonth(-1)}>
+          <CaretLeft size={17} weight="bold" />
+        </button>
+      )}
       <div className="nexo-date-stepper-center">
+        {leadingAction}
         <span className="nexo-date-stepper-month">{monthLabel}</span>
         <span className="nexo-date-stepper-day">{dayLabel}</span>
         <input
@@ -55,11 +59,21 @@ export default function DateStepper({
           </button>
         )}
       </div>
-      <button type="button" aria-label={labels[step].next} onClick={() => moveMonth(1)}>
-        <CaretRight size={17} weight="bold" />
-      </button>
-      {showToday && value !== today && (
-        <button type="button" className="nexo-date-stepper-today" onClick={() => onChange(today)}>hoje</button>
+      {!navigationHidden && (
+        <button type="button" aria-label={labels[step].next} onClick={() => moveMonth(1)}>
+          <CaretRight size={17} weight="bold" />
+        </button>
+      )}
+      {!navigationHidden && showToday && value !== today && (
+        <button
+          type="button"
+          className="nexo-date-stepper-today"
+          aria-label="Ir para hoje"
+          title="Ir para hoje"
+          onClick={() => onChange(today)}
+        >
+          <CalendarBlank size={15} weight="bold" aria-hidden="true" />
+        </button>
       )}
     </div>
   );
