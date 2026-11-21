@@ -1,0 +1,25 @@
+[    8862ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[   15598ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/components/FocusPlanner.jsx:1
+[   15608ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Focus.jsx
+[   15655ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Focus.jsx
+[   15643ms] [ERROR] The above error occurred in one of your React components:
+
+    at Lazy
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[   15655ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Focus.jsx
+[   15682ms] [LOG] [vite] server connection lost. Polling for restart... @ http://127.0.0.1:5173/@vite/client:964
+[   15698ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error during WebSocket handshake: net::ERR_CONNECTION_RESET @ http://127.0.0.1:5173/@vite/client:1035
+[   17354ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[   32289ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5068081ms] [LOG] [vite] server connection lost. Polling for restart... @ http://127.0.0.1:5173/@vite/client:964
+[ 5068090ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5071657ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609

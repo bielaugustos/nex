@@ -6,7 +6,11 @@
 .diary-calendar-navigation-toggle:hover{color:var(--color-accent)}
 .diary-calendar-header .nexo-date-stepper{display:grid;width:100%;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;height:36px;min-width:0;overflow:hidden;border:0;border-radius:8px;background:var(--color-surface-card)}
 .diary-calendar-header .nexo-date-stepper.has-today{grid-template-columns:34px minmax(0,1fr) 34px 34px}
+.diary-calendar-header .nexo-date-stepper.has-leading-action{grid-template-columns:26px 34px minmax(0,1fr) 34px}
+.diary-calendar-header .nexo-date-stepper.has-leading-action.has-today{grid-template-columns:26px 34px minmax(0,1fr) 34px 34px}
 .diary-calendar-header .nexo-date-stepper.is-navigation-hidden{grid-template-columns:minmax(0,1fr)}
+.diary-calendar-header .nexo-date-stepper.has-leading-action.is-navigation-hidden{grid-template-columns:26px minmax(0,1fr)}
+.diary-calendar-header .nexo-date-stepper-leading-action{display:grid;place-items:center;width:26px;height:36px}
 .diary-calendar-header .nexo-date-stepper-center{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:36px;overflow:hidden;color:var(--color-text)}
 .diary-calendar-header .nexo-date-stepper-month,.diary-calendar-header .nexo-date-stepper-day{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .diary-calendar-header .nexo-date-stepper-month{font-size:11px;text-transform:lowercase}
@@ -261,6 +265,8 @@
   .diary-calendar-add-day{min-height:38px}
   .diary-calendar-day-desktop{display:none}
   .diary-calendar-mobile-agenda{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .diary-calendar-month-history ol{width:100vw;max-width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-inline:12px}
+  .diary-calendar-month-history .diary-calendar-history-item{min-width:0;max-width:100%}
 }
 @media (max-width:380px){.diary-calendar-year-grid{gap:7px}.diary-calendar-year-month{padding:7px}.diary-calendar-mini-grid{gap:1px}}
 
@@ -318,6 +324,7 @@
 .diary-calendar-inline-create-fields input{min-width:0;min-height:40px;margin-top:0;padding:12px;border:0;border-radius:12px;background:#2c2c2e;color:#8a8a8e;font-size:12px;box-shadow:none}
 .diary-calendar-inline-create-fields input::placeholder{color:#8a8a8e;font-size:12px}
 .diary-calendar-inline-create-fields input:focus{outline:0;box-shadow:none;transform:none}
+.diary-calendar-inline-record-value:focus,.diary-calendar-inline-record-value:focus-visible{outline:0!important;box-shadow:none!important}
 .diary-calendar-inline-create-fields button{min-height:32px;padding:0 11px;border:1px solid #121212;border-radius:5px;background:#ff701f;color:#121212;font-size:10px;font-weight:700;box-shadow:-2px 2px 0 #121212;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .diary-calendar-inline-create-fields button:hover{background:#ff8a45;transform:translate(-1px,1px);box-shadow:-1px 1px 0 #121212}
 .diary-calendar-inline-create-fields button:active{transform:translate(-2px,2px);box-shadow:0 0 0 #121212}
@@ -333,7 +340,8 @@
 
 .diary-calendar-inline-create{
   gap:14px;
-  margin:16px 12px 0;
+  width:100%;
+  margin:16px 0 0;
   padding:16px;
   border:0;
   border-radius:10px;
@@ -348,7 +356,7 @@
   display:grid;
   grid-column:1/-1;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
+  gap:14px;
 }
 .diary-calendar-inline-time-fields label{
   display:grid;

@@ -1,0 +1,456 @@
+ANALISE COMPARATIVA — TAB NOTAS E REFERENCIA VISUAL DE CALENDARIO
+==================================================================
+
+Data: 2026-11-20
+Referencia: imagem anexada com tres telas de calendario mobile
+Escopo: comparar a tab Notas atual com a linguagem visual e a estrutura funcional
+da referencia. Este documento nao altera a implementacao.
+
+
+1. LEITURA DA REFERENCIA
+------------------------
+
+A imagem apresenta tres estados de um produto de calendario:
+
+1. Calendario mensal
+   - Cabecalho com mes e ano.
+   - Navegacao para mes anterior/proximo.
+   - Grade mensal compacta.
+   - Eventos aparecem dentro das celulas dos dias como faixas coloridas com
+     titulo curto.
+   - O dia atual ou selecionado recebe destaque visual.
+   - A parte inferior mostra uma agenda resumida do dia ou uma continuacao
+     dos eventos.
+
+2. Calendario mensal com dia selecionado
+   - Mantem a grade mensal no topo.
+   - Um dia e destacado com circulo/coloracao.
+   - Abaixo da grade aparece a agenda do dia selecionado.
+   - Os compromissos sao agrupados por horario e exibem titulo, horario e
+     informacoes complementares.
+   - Ha diferenciacao por cores e pequenos icones para tipos de evento.
+
+3. Agenda diaria
+   - O foco passa para uma lista cronologica de eventos.
+   - A data selecionada permanece evidente no cabecalho.
+   - Os eventos aparecem em ordem de horario, com separacao clara entre
+     periodos do dia.
+   - Cada evento possui horario, titulo, cor de categoria e metadados.
+   - Existe uma acao de adicionar evento, representada por botao flutuante ou
+     acao de destaque.
+
+Linguagem visual observada:
+   - Fundo predominantemente branco ou muito claro.
+   - Alto contraste entre texto, grade e eventos.
+   - Vermelho/coral para acoes principais, navegacao e destaque de calendario.
+   - Eventos com cores de categoria aplicadas em etiquetas ou blocos.
+   - Bordas discretas, divisores finos e pouco uso de cartoes pesados.
+   - Tipografia compacta e orientada a leitura rapida.
+   - Densidade alta de informacao, mas com hierarquia baseada em horario,
+     cor e espacamento.
+
+
+2. ESTRUTURA ATUAL DA TAB NOTAS
+--------------------------------
+
+Arquivos principais:
+   - src/pages/Diary.jsx
+   - src/components/DiaryCalendar.jsx
+   - src/components/DiaryNotes.jsx
+   - src/components/DiaryTimelineGrid.jsx
+   - src/styles/diaryWorkspace.css
+   - src/styles/diaryCalendar.css
+   - src/styles/diaryNotes.css
+
+Estrutura atual da pagina:
+   - Cabecalho da tab Notas.
+   - Resumo do mes atual.
+   - Abas internas: registros, analise e feedback.
+   - Na aba registros:
+       1. Calendario.
+       2. Card opcional de plano de carreira.
+       3. Historico de notas, sessoes e tarefas.
+   - A preferencia de visualizacao do calendario e persistida.
+
+Modos de calendario existentes:
+   - lista
+   - semana
+   - mes
+   - ano
+   - registros
+
+O modo inicial persistido e "lista". A navegacao e os controles do calendario
+podem iniciar ocultos e ser revelados por uma acao de configuracao.
+
+
+3. COMPARACAO DE FUNCIONALIDADES
+---------------------------------
+
+3.1 Navegacao de calendario
+
+Referencia:
+   - Navegacao de mes e data fica aparente no cabecalho.
+   - O usuario entende imediatamente qual mes/dia esta visualizando.
+   - A troca entre visao mensal e diaria parece fazer parte do fluxo principal.
+
+Notas atual:
+   - Possui navegacao de mes, semana e ano.
+   - No modo mes, existe fluxo para voltar ao ano.
+   - Parte dos controles pode ficar escondida inicialmente.
+   - O resumo da pagina continua relacionado ao mes atual, mesmo quando outro
+     mes e consultado.
+
+Mudanca necessaria:
+   - Tornar mes, ano, data selecionada e navegacao visiveis sem exigir abertura
+     de controles secundarios.
+   - Separar claramente "mes visualizado" de "mes atual".
+   - Adicionar uma acao direta entre calendario mensal e agenda diaria.
+
+
+3.2 Grade mensal
+
+Referencia:
+   - Os eventos aparecem dentro das celulas como blocos/faixas com texto.
+   - O calendario funciona como uma visao de compromissos, nao apenas como
+     indicador de atividade.
+   - A cor comunica categoria ou tipo do evento.
+
+Notas atual:
+   - A grade mensal possui sete colunas e dias selecionaveis.
+   - Sessoes, notas e tarefas sao indicadas principalmente por pontos.
+   - O dia selecionado e o dia atual possuem destaques proprios.
+   - Titulos e horarios dos eventos nao aparecem dentro da celula.
+
+Mudanca necessaria:
+   - Substituir ou complementar os pontos por pequenos blocos de evento.
+   - Exibir titulo truncado, horario ou tipo quando houver espaco.
+   - Manter pontos em telas pequenas como fallback de densidade.
+   - Usar cores por tipo/categoria sem perder a distincao de foco, nota e tarefa.
+
+
+3.3 Agenda do dia
+
+Referencia:
+   - A agenda diaria e uma tela principal de leitura.
+   - Eventos aparecem em ordem cronologica.
+   - Horario e titulo sao informacoes primarias.
+   - Ha uma acao clara para adicionar compromisso.
+
+Notas atual:
+   - Existe historico do dia abaixo do calendario.
+   - O historico e uma lista de cartoes, nao uma agenda horaria.
+   - Os registros podem ser filtrados por todos, sessoes, notas/mensagens e
+     tarefas.
+   - O modo "lista" mostra dias com atividade e contagem de registros, mas nao
+     mostra diretamente a agenda detalhada do dia.
+
+Mudanca necessaria:
+   - Criar uma visao diaria explicita, com linha do tempo ou agrupamento por
+     horario.
+   - Exibir horario, titulo, duracao, categoria e status.
+   - Permitir selecionar um evento para editar, concluir, excluir ou abrir
+     detalhes.
+   - Manter o historico textual como uma camada complementar, nao como unica
+     agenda.
+
+
+3.4 Criacao de registros
+
+Referencia:
+   - O botao de adicionar evento e facilmente identificavel.
+   - A criacao parece contextual: adicionar na data ou horario escolhido.
+
+Notas atual:
+   - A criacao rapida permite escolher nota ou tarefa.
+   - Nota recebe titulo generico e horario padrao ao meio-dia quando criada pela
+     grade.
+   - Tarefa recebe data selecionada, duracao padrao de 25 minutos e prioridade
+     media.
+   - Existe um caminho para criar bloco planejado por horario, mas ele esta
+     associado a componente de linha do tempo que nao esta conectado a tela
+     principal.
+   - O BottomNav recebe um callback de adicao, mas nao ha acionador visivel
+     confirmado nesse fluxo.
+
+Mudanca necessaria:
+   - Adicionar botao de criar evento no calendario e na agenda diaria.
+   - Permitir escolher data e horario antes ou durante a criacao.
+   - Diferenciar nota, tarefa, sessao de foco e bloco planejado.
+   - Preservar os defaults atuais quando o usuario nao informar duracao ou
+     horario.
+
+
+3.5 Edicao e acoes sobre eventos
+
+Referencia:
+   - A estrutura visual sugere eventos acionaveis a partir da agenda.
+   - O usuario deve conseguir abrir o compromisso sem sair do contexto.
+
+Notas atual:
+   - Sessoes e notas podem ser editadas ou excluidas.
+   - Tarefas podem abrir detalhes e ser concluidas/reabertas.
+   - Notas possuem acoes de selecionar, responder, copiar e excluir.
+   - O caminho de edicao iniciado pelo calendario parece direcionar a edicao do
+     corpo da nota; o formulario de titulo/corpo nao e acionado de forma
+     consistente pelo fluxo identificado.
+
+Mudanca necessaria:
+   - Unificar as acoes em um menu/drawer contextual do evento.
+   - Permitir editar horario, duracao, titulo, categoria e conteudo quando
+     aplicavel.
+   - Corrigir ou revisar o fluxo de edicao de titulo e corpo das notas.
+
+
+3.6 Persistencia e funcionamento offline
+
+Referencia:
+   - A imagem nao permite concluir detalhes de persistencia.
+
+Notas atual:
+   - Entradas, tarefas e preferencias usam useStored.
+   - Os dados sao persistidos em armazenamento local com escopo de conta.
+   - diary-entries participa do backup.
+   - O app permanece local-first, com possibilidade de captura para sincronizacao
+     futura em contas autenticadas.
+
+Mudanca necessaria:
+   - Preservar integralmente useStored e as chaves existentes.
+   - Nao depender de rede para abrir calendario, agenda, notas ou tarefas.
+   - Se novos campos forem persistidos, atualizar validacao e backup.
+
+
+4. COMPARACAO DE ESTILOS
+-------------------------
+
+4.1 Superficie e tema
+
+Referencia:
+   - Visual claro, branco/cinza muito claro.
+   - Divisores leves e pouco contraste de superficies.
+   - Aparencia proxima de aplicativo nativo de calendario.
+
+Notas atual:
+   - Visual escuro e personalizado pelo tema Nexo.
+   - Uso frequente de superficies, bordas e cartoes arredondados.
+   - A identidade atual usa laranja como cor de destaque e textos em
+     minusculas.
+
+Mudanca de estilo:
+   - Decidir se a referencia sera incorporada como tema claro proprio da tab
+     Notas ou apenas como linguagem estrutural.
+   - Recomendacao: preservar o tema escuro global e adaptar a estrutura da
+     referencia com superficies Nexo, evitando uma quebra visual brusca.
+   - Reduzir cartoes decorativos onde a informacao puder ser apresentada por
+     divisores e linhas de agenda.
+
+
+4.2 Cabecalho
+
+Referencia:
+   - Mes/ano e acoes ficam no topo.
+   - A hierarquia e curta e funcional.
+   - Navegacao e adicionar evento tem destaque.
+
+Notas atual:
+   - O cabecalho inclui texto editorial, resumo do mes e abas internas.
+   - O calendario pode ficar abaixo de outros elementos de contexto.
+
+Mudanca de estilo:
+   - Reduzir o espaco ocupado por texto introdutorio quando o usuario estiver
+     navegando no calendario.
+   - Dar prioridade visual a mes/ano, data selecionada, navegacao e adicionar.
+   - Manter analise e feedback acessiveis, mas sem competir com o calendario.
+
+
+4.3 Grade e eventos
+
+Referencia:
+   - Celulas compactas.
+   - Blocos coloridos com titulo.
+   - Selecao circular ou preenchida.
+   - Eventos tem leitura imediata por cor e texto.
+
+Notas atual:
+   - Celulas com pontos pequenos para indicar atividade.
+   - Selecao e dia atual usam estilos dedicados.
+   - Informacao detalhada fica fora da grade.
+
+Mudanca de estilo:
+   - Introduzir chips/blocos de evento dentro da grade.
+   - Limitar quantidade visivel por celula e exibir "+N" quando houver excesso.
+   - Aplicar truncamento, altura consistente e contraste acessivel.
+   - Manter uma versao compacta para viewport estreita.
+
+
+4.4 Agenda e lista
+
+Referencia:
+   - Lista cronologica com horario alinhado e eventos coloridos.
+   - Divisao clara entre eventos.
+   - Pouca dependencia de cards grandes.
+
+Notas atual:
+   - Historico usa cartoes com detalhes e filtros.
+   - A lista geral prioriza datas e contagens.
+
+Mudanca de estilo:
+   - Criar layout com coluna de horario e coluna de evento.
+   - Usar linha vertical, marcadores ou divisores para reforcar continuidade.
+   - Reservar cartoes completos para detalhes, tarefas complexas ou estados de
+     erro; usar linhas leves para eventos simples.
+
+
+4.5 Iconografia e acoes
+
+Referencia:
+   - Icones pequenos e discretos para busca, notificacao, navegacao e adicao.
+   - Acoes principais sao reconheciveis sem ocupar muito espaco.
+
+Notas atual:
+   - Usa Phosphor Icons e a linguagem visual existente do Nexo.
+   - Algumas acoes ficam em engrenagem, menu contextual ou controles
+     secundarios.
+
+Mudanca de estilo:
+   - Manter Phosphor para consistencia tecnica.
+   - Tornar navegacao, hoje, adicionar e troca de visao mais visiveis.
+   - Usar icones como apoio, nunca como substituto de rotulos importantes.
+
+
+5. COMPONENTES E RECURSOS JA DISPONIVEIS
+-----------------------------------------
+
+Existe no repositorio o componente:
+   - src/components/DiaryTimelineGrid.jsx
+
+Ele ja possui conceitos proximos da referencia:
+   - Grade por horario.
+   - Linha de agora.
+   - Zoom.
+   - Blocos planejados.
+   - Criacao e ajuste de blocos.
+   - Colunas para eventos sobrepostos.
+   - Selecao de bloco.
+
+Entretanto:
+   - DiaryCalendar.jsx nao importa nem renderiza DiaryTimelineGrid.jsx.
+   - Os estilos diary-tl-* existem, mas a agenda horaria nao faz parte do
+     fluxo principal atual.
+
+Direcao recomendada:
+   - Reutilizar DiaryTimelineGrid como base da agenda diaria.
+   - Conectar a visao diaria a DiaryCalendar por meio de selected e
+     calendarView.
+   - Evitar criar uma segunda implementacao de linha do tempo.
+   - Adaptar o visual do componente para a linguagem da referencia sem remover
+     o comportamento local-first.
+
+
+6. PROPOSTA DE NOVA ORGANIZACAO DA TAB NOTAS
+---------------------------------------------
+
+Estrutura sugerida:
+
+Cabecalho:
+   - Mes e ano atuais da navegacao.
+   - Voltar/avancar mes.
+   - Botao "hoje".
+   - Botao adicionar.
+
+Navegacao de visao:
+   - Mes.
+   - Dia.
+   - Lista/registros.
+   - Analise e feedback continuam como areas secundarias.
+
+Visao mes:
+   - Grade mensal.
+   - Blocos ou chips de eventos.
+   - Dia selecionado destacado.
+   - Toque/clique no dia abre ou atualiza a agenda abaixo.
+
+Visao dia:
+   - Data selecionada em destaque.
+   - Agenda por horario usando DiaryTimelineGrid.
+   - Eventos de foco, notas, tarefas e planejamentos com cores distintas.
+   - Acao de criar no horario selecionado.
+
+Visao lista:
+   - Historico textual e filtros existentes.
+   - Busca, comandos e acoes de nota preservados.
+   - Separacao entre "agenda" e "historico de conversas".
+
+
+7. MAPEAMENTO DE CORES SUGERIDO
+--------------------------------
+
+Manter as categorias existentes e torna-las consistentes em todos os modos:
+
+   - Foco/sessao: laranja ou cor de destaque Nexo.
+   - Nota/mensagem: amarelo ou cor secundaria quente.
+   - Tarefa pendente: azul ou roxo.
+   - Tarefa concluida: verde.
+   - Bloco planejado: cor neutra ou roxo claro.
+   - Evento selecionado: fundo/contorno de destaque, sem depender apenas de
+     cor.
+
+Requisito de acessibilidade:
+   - O tipo do evento deve continuar legivel por texto, icone, titulo ou
+     marcador, nunca somente pela cor.
+
+
+8. DIFERENCAS QUE DEVEM SER PRESERVADAS
+----------------------------------------
+
+A referencia deve orientar a estrutura, mas nao substituir comportamentos
+essenciais do Nexo:
+
+   - Funcionamento offline/local-first.
+   - Persistencia com useStored e escopo de conta.
+   - Backup de diary-entries.
+   - Registro de sessoes de foco.
+   - Filtros e historico de notas.
+   - Tarefas com conclusao/reabertura.
+   - Analise, feedback e indicadores existentes.
+   - Identidade visual geral do Nexo, caso a mudanca seja apenas de estrutura.
+
+
+9. CRITERIOS DE ACEITACAO PARA UMA IMPLEMENTACAO FUTURA
+--------------------------------------------------------
+
+   1. O usuario consegue alternar entre mes, dia e registros sem abrir menus
+      escondidos.
+   2. O calendario mensal mostra atividade com texto curto ou blocos, nao
+      apenas pontos, quando houver espaco suficiente.
+   3. O dia selecionado abre uma agenda cronologica real.
+   4. A agenda exibe horario, titulo, tipo, duracao e estado quando aplicavel.
+   5. E possivel criar uma nota ou tarefa a partir de uma data selecionada.
+   6. E possivel criar ou ajustar um bloco planejado em um horario.
+   7. Edicao, exclusao e conclusao continuam disponiveis.
+   8. O comportamento permanece utilizavel em viewport mobile estreita.
+   9. Os dados continuam disponiveis sem Supabase ou servico de push.
+  10. Novos campos persistidos sao incluidos na validacao de backup.
+  11. A identidade visual do Nexo permanece coerente fora da tab Notas.
+  12. A interface nao depende exclusivamente de cor para comunicar estado.
+
+
+10. RESUMO EXECUTIVO
+--------------------
+
+A tab Notas atual ja possui calendario mensal, selecao de dia, indicadores por
+tipo, historico filtravel, notas, tarefas, sessoes e persistencia local. A
+principal diferenca em relacao a referencia e estrutural: a referencia trata o
+calendario como uma agenda de eventos com blocos visiveis e uma visao diaria por
+horario, enquanto Notas trata o calendario principalmente como um indicador de
+atividade ligado a cartoes de historico.
+
+A mudanca de maior impacto e conectar DiaryTimelineGrid ao fluxo principal,
+criando uma visao diaria real. Em paralelo, a grade mensal deve passar de
+marcadores pontuais para eventos compactos, e o cabecalho deve tornar
+navegacao, data selecionada e criacao mais diretos.
+
+Visualmente, a recomendacao e adotar a hierarquia, densidade e organizacao da
+referencia sem necessariamente copiar o tema claro. O tema escuro e os tokens
+do Nexo podem ser preservados, enquanto divisores, cores de categoria, agenda
+por horario e acoes de calendario tornam a tab mais proxima do fluxo mostrado
+na imagem.

@@ -1,6 +1,6 @@
 :root{--nx-orange:var(--accent);--nx-line:var(--color-border)}
 .focus-home-intro{min-width:0;margin: var(--sp-2) 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
-.focus-home-subpage{min-height:calc(100dvh - 92px);padding-top: var(--sp-2)}
+.focus-home-subpage{min-height:calc(100dvh - 92px);padding-top:var(--sp-2);scroll-margin-top:calc(max(var(--r-s),env(safe-area-inset-top)) + 74px)}
 .focus-home-subpage-head{display:grid;gap:3px;margin:0}
 .focus-home-subpage-head h1{margin:0;font-size:24px;font-weight:800;color:var(--color-text-primary,#f5f5f5)}
 .focus-home-subpage-head span{margin:0;color:var(--color-text-secondary);font-size: var(--font-xs)}
@@ -379,10 +379,11 @@
 /* goal card reference treatment */
 .focus-home-metric-goal{min-height:0;padding:0;background:transparent;border-radius:0}
 .focus-home-goal-view-switch{display:flex;align-items:center;gap:4px;width:max-content;margin:0 0 14px}
-.focus-home-goal-view-switch button{min-height:0;padding:3px 7px;border:0;border-radius:4px;background:var(--surface-dark);color:#99999f;font-size: var(--font-sm);font-weight:400;line-height:1}
-.focus-home-goal-view-switch button.is-selected{background:var(--nx-orange);color:var(--bg-deep)}
-.focus-home-goal-view-switch button:hover{background:#303033;color:#f1f1f2}
-.focus-home-goal-view-switch button.is-selected:hover{background:var(--nx-orange);color:var(--bg-deep)}
+.focus-home-goal-view-switch button{width:max-content;min-width:0;height:30px;min-height:30px;padding:6px 10px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;font-size:var(--font-sm);font-weight:400;line-height:1;box-shadow:-2px 2px 0 #121212;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.focus-home-goal-view-switch button.is-selected{border-color:#121212;background:var(--nx-orange);color:var(--bg-deep)}
+.focus-home-goal-view-switch button:hover{background:#333;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}
+.focus-home-goal-view-switch button.is-selected:hover{background:#333;color:#f5f5f5}
+.focus-home-goal-view-switch button:active{box-shadow:0 0 0 #121212;transform:translate(-4px,2px)}
 .focus-home-goal-bars{gap:16px;margin:0 0 26px}
 .focus-home-goal-bar-row{grid-template-columns:max-content minmax(0,1fr) max-content;gap: var(--sp-2)}
 .focus-home-task-chip{width:fit-content;min-height:0;padding:4px 7px;display:block;border-radius:5px;font-size: var(--font-sm);font-weight:400;line-height:1}

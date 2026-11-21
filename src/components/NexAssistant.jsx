@@ -441,7 +441,7 @@ function TabTarefas() {
       {error && <p className="nxa-tasks-tab__error" role="alert">{error}</p>}
       {planItems.length === 0 ? (
         <p className="nxa-tasks-tab__empty">
-          nenhuma tarefa criada. experimente "criar tarefa estudar react amanhã".
+          nenhuma tarefa criada, experimente "criar tarefa estudar react amanhã".
         </p>
       ) : (
         <ul className="nxa-tasks-tab__list">

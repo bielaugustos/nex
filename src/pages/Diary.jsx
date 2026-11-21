@@ -3,7 +3,7 @@ import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
 import {
-  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, Trash,
+  ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, Trash, XCircle,
 } from '@phosphor-icons/react';
 import { GlassLinksIcon } from '../components/BottomNav.jsx';
 import WeeklyStats from '../components/WeeklyStats';
@@ -22,7 +22,6 @@ import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
-import { timelineForAll } from '../lib/diaryTimeline.js';
 import InsightCard from '../components/InsightCard.jsx';
 import { addLink, normalizeUrl, trashLinks } from '../models/link.js';
 
@@ -49,8 +48,9 @@ export default function Diary({
   const [view, setView] = React.useState('registros');
   const [notesMode, setNotesMode] = React.useState('notas');
   const [linksPanelMinimized, setLinksPanelMinimized] = React.useState(false);
-  const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(true);
+  const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(false);
   const [workspaceChromeHidden, setWorkspaceChromeHidden] = React.useState(false);
+  const [workspaceSearch, setWorkspaceSearch] = React.useState('');
   const [linkTitle, setLinkTitle] = React.useState('');
   const [linkUrl, setLinkUrl] = React.useState('');
   const [recentDiaryLinkId, setRecentDiaryLinkId] = React.useState(null);
@@ -218,21 +218,6 @@ export default function Diary({
   const diaryLinksForCard = recentDiaryLink
     ? [recentDiaryLink, ...visibleDiaryLinks.filter((item) => item.id !== recentDiaryLink.id)]
     : visibleDiaryLinks;
-  const diaryMonthSummary = React.useMemo(() => {
-    const now = new Date();
-    const monthRecords = timelineForAll(sessions, diaryEntries, defaultCategoryColors)
-      .filter((item) => {
-        const date = new Date(item.timestamp);
-        return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
-      });
-    const sessionCount = monthRecords.filter((item) => item.type === 'session').length;
-    const noteCount = monthRecords.filter((item) => item.type === 'note').length;
-    return {
-      label: new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(now),
-      sessionCount,
-      noteCount,
-    };
-  }, [sessions, diaryEntries]);
   const notesLinksCard = (
     <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
       <div className="diary-notes-links-heading">
@@ -273,6 +258,24 @@ export default function Diary({
 
   return (
     <>
+      <label className="diary-workspace-search">
+        <input
+          type="search"
+          value={workspaceSearch}
+          placeholder="buscar ..."
+          aria-label="Buscar no Nex"
+          onChange={(event) => setWorkspaceSearch(event.target.value)}
+        />
+        {workspaceSearch && (
+          <button
+            type="button"
+            aria-label="Limpar busca"
+            onClick={() => setWorkspaceSearch('')}
+          >
+            <XCircle size={17} aria-hidden="true" />
+          </button>
+        )}
+      </label>
       <header className="diary-workspace-header">
         <div className={`diary-workspace-header-row${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
           {view === 'registros' && workspaceChromeHidden
@@ -280,7 +283,7 @@ export default function Diary({
             : <h2>seu espaço, no seu ritmo.</h2>}
           <button
             type="button"
-            className={`diary-workspace-collapse-toggle${workspaceChromeHidden ? ' is-collapsed' : ''}`}
+            className={`diary-workspace-collapse-toggle${workspaceChromeHidden ? ' is-collapsed' : ''}${calendarNavigationHidden ? ' is-calendar-controls-hidden' : ''}`}
             aria-label={workspaceChromeHidden ? 'Mostrar cabeçalho do Diário' : 'Ocultar cabeçalho do Diário'}
             aria-expanded={!workspaceChromeHidden}
             onClick={() => setWorkspaceChromeHidden((current) => !current)}
@@ -288,31 +291,13 @@ export default function Diary({
             <CaretDown size={14} weight="bold" aria-hidden="true" />
           </button>
         </div>
-        <div className={`diary-workspace-header-copy${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
-          <p className="diary-workspace-month-summary">
-            {diaryMonthSummary.label}
-            <br />
-            {diaryMonthSummary.sessionCount} {diaryMonthSummary.sessionCount === 1 ? 'sessão' : 'sessões'}
-            {' · '}
-            {diaryMonthSummary.noteCount} {diaryMonthSummary.noteCount === 1 ? 'nota' : 'notas'}
-          </p>
-        </div>
       </header>
       {view === 'registros' && (
         <div className={`diary-calendar-external-heading${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
-          <button
-            type="button"
-            className="diary-calendar-navigation-toggle"
-            aria-label={calendarNavigationHidden ? 'Mostrar controles do calendário' : 'Ocultar controles do calendário'}
-            aria-pressed={calendarNavigationHidden}
-            onClick={() => setCalendarNavigationHidden((current) => !current)}
-          >
-            <Gear size={14} weight="fill" aria-hidden="true" />
-          </button>
-          <h3>calendário</h3>
+
         </div>
       )}
-      <nav className={`diary-workspace-tabs${workspaceChromeHidden ? ' is-collapsed' : ''}`} aria-label="Visualizações do Diário">
+      <nav className={`diary-workspace-tabs${workspaceChromeHidden || calendarNavigationHidden ? ' is-collapsed' : ''}`} aria-label="Visualizações do Diário">
         {[
           ['registros', 'registros'],
           ['analises', 'análise'],
@@ -345,6 +330,8 @@ export default function Diary({
             sectionRef={diaryCalendarRef}
             addEventRequest={calendarAddRequest}
             navigationHidden={calendarNavigationHidden}
+            onToggleNavigation={() => setCalendarNavigationHidden((current) => !current)}
+            historyQuery={workspaceSearch}
             calendarView={calendarView}
             onCalendarViewChange={onCalendarViewChange}
             navigate={navigate}

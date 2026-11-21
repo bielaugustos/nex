@@ -908,7 +908,7 @@ export default function Focus({
 
       {(focusTimer.running || focusTimer.paused) && !isBreak && (
         <button
-          className={`primary start register-session${isSessionActive ? ' focus-immersive-control' : ''}`}
+          className={`primary start register-session${isSessionActive ? ' focus-immersive-control' : ''}${onboardingActive && welcomeSelection ? ' onboarding-register-session' : ''}`}
           style={{ '--focus-action-color': focusActionColor, '--focus-action-icon-color': focusActionColor }}
           onClick={openFinishDialog}
         >

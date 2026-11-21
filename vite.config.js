@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   /* NEXO_PUSH_DEV_PROXY_30_2_9 */
   server: {
+    hmr: true,
     proxy: {
       '/api/push': {
         target: 'http://127.0.0.1:8787',
@@ -26,7 +27,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Não recarrega a aplicação automaticamente quando uma nova versão do SW aparece.
+      registerType: 'prompt',
       includeAssets: ['nex-logo.png', 'logo.png', 'logo.svg', 'logo-192.png', 'logo-512.png', 'apple-touch-icon.png', 'background-logo-raw.png', 'nexo-push-worker.js'],
       workbox: { importScripts: ['nexo-push-worker.js'] },
       manifest: {

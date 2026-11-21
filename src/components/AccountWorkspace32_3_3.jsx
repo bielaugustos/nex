@@ -2,7 +2,7 @@ import React from 'react';
 import { supabase } from '../lib/supabaseClient.js';
 import { activateStorageScope } from '../lib/accountStorage32_3_3.js';
 import { NexoProvider } from '../store/NexoContext.jsx';
-import App from '../App.jsx';
+import App, { PageLoading } from '../App.jsx';
 
 /** Do not mount private app state until auth identity has been checked. */
 export default function AccountWorkspace() {
@@ -56,7 +56,7 @@ export default function AccountWorkspace() {
   }, []);
 
   if (scope === null) {
-    return <main role="status" aria-live="polite" className="content">Verificando sua sessão com segurança…</main>;
+    return <PageLoading />;
   }
 
   activateStorageScope(scope);

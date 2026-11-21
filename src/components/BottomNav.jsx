@@ -89,7 +89,7 @@ export const tabs = [
 
 export default function BottomNav({
   tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
-  diaryCalendarView = 'month', onDiaryCalendarBack, flashcardDeckOpen = false, onFlashcardDeckBack,
+  flashcardDeckOpen = false, onFlashcardDeckBack,
   linksSettingsOpen = false, onLinksSettingsBack, linksInboxOpen = false, onLinksInboxBack,
   linksCollectionOpen = false, onLinksCollectionBack, onAssistantOpen,
 }) {
@@ -125,7 +125,6 @@ export default function BottomNav({
   };
   const isFocusSubpage = tab === 'Foco'
     && ['today', 'week', 'priority', 'recurring', 'completed', 'reminders'].includes(focusOrganizationView);
-  const isDiaryMonth = tab === 'Notas' && diaryCalendarView === 'month';
   const isFlashcardDeck = tab === 'Regras' && flashcardDeckOpen;
   const isLinksSettings = tab === 'Links' && linksSettingsOpen;
   const isLinksInbox = tab === 'Links' && linksInboxOpen;
@@ -137,19 +136,15 @@ export default function BottomNav({
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className={isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection
+            className={isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection
               ? 'cycle-mode-page-next-button top-nav-back is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
-            title={isFocusSubpage ? 'Voltar para foco' : isDiaryMonth ? 'Voltar ao ano' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
+            aria-label={isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
+            title={isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
             onClick={() => {
               if (isFocusSubpage) {
                 onFocusBack?.();
-                return;
-              }
-              if (isDiaryMonth) {
-                onDiaryCalendarBack?.();
                 return;
               }
               if (isFlashcardDeck) {
@@ -171,7 +166,7 @@ export default function BottomNav({
               onAssistantOpen?.();
             }}
           >
-            {(isFocusSubpage || isDiaryMonth || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) ? (
+            {(isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) ? (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             ) : (
               <img className="nex-assistant-nav-logo" src="/logo.svg" alt="" aria-hidden="true" />
