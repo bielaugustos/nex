@@ -73,6 +73,32 @@ describe('backup NEXO', () => {
     })).toThrow();
   });
 
+  it('preserva preferências e estados adicionados após releases anteriores', () => {
+    const source = makeStore({
+      'nexo_feedback-360': JSON.stringify({ answers: { clarity: 4 } }),
+      'nexo_career-plan-card': JSON.stringify({ open: true, done: ['passo-1'], dismissed: false }),
+      'nexo_career-guide': JSON.stringify({ taskCreated: true, dismissed: false }),
+      'nexo_focus-progress-view': JSON.stringify('duration'),
+      'nexo_diary-calendar-view': JSON.stringify('week'),
+      'nexo_rules-flashcards-enabled': JSON.stringify(true),
+      'nexo_rules-last-module': JSON.stringify('cycles'),
+      'nexo_focus-organization-hidden-cards': JSON.stringify(['foco']),
+      'nexo_job-observability-local-v1': JSON.stringify([{ id: 'evento-1' }]),
+    });
+    const target = makeStore();
+
+    restoreBackup(buildBackup(source), target);
+
+    expect(JSON.parse(target.getItem('nexo_feedback-360')).answers.clarity).toBe(4);
+    expect(JSON.parse(target.getItem('nexo_career-plan-card')).done).toEqual(['passo-1']);
+    expect(JSON.parse(target.getItem('nexo_focus-progress-view'))).toBe('duration');
+    expect(JSON.parse(target.getItem('nexo_diary-calendar-view'))).toBe('week');
+    expect(JSON.parse(target.getItem('nexo_rules-flashcards-enabled'))).toBe(true);
+    expect(JSON.parse(target.getItem('nexo_rules-last-module'))).toBe('cycles');
+    expect(JSON.parse(target.getItem('nexo_focus-organization-hidden-cards'))).toEqual(['foco']);
+    expect(JSON.parse(target.getItem('nexo_job-observability-local-v1'))).toEqual([{ id: 'evento-1' }]);
+  });
+
   it('preserva a meta diária de foco e rejeita valores inválidos', () => {
     const target = makeStore();
     restoreBackup(buildBackup(makeStore({ 'nexo_focus-daily-goal': JSON.stringify(180) })), target);
