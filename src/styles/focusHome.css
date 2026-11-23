@@ -197,6 +197,81 @@
 .focus-home-metric-streak,.focus-home-metric-week{min-height:60px;height:60px}
 .focus-home-activities{margin:0 0 16px}
 .focus-home-today-list{margin:0 0 28px}
+.focus-home-book-cards{display:flex;align-items:center;gap:8px;margin-top:0;margin-bottom:8px}
+.focus-home-book-cards > :first-child{flex:1;min-width:0}
+.focus-home-book-cards.is-empty > :first-child{flex:0 0 38px}
+.focus-home-book-cards.has-linked-book{display:grid}
+.focus-home-book-cards.has-linked-book .focus-home-library-button{justify-self:start}
+.focus-home-library-button{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border-color:#4A4A4A;background:#1E1E1E;color:#fff;box-shadow:-2px 2px 0 #4A4A4A}
+.focus-home-library-button:hover{background:#1E1E1E;color:#fff;box-shadow:-1px 1px 0 #4A4A4A}
+.focus-home-library-button:active{background:#1E1E1E;color:#fff;box-shadow:0 0 0 #4A4A4A}
+.vincular-livro-drawer.dialog-drawer{
+  width:100vw;
+  max-width:none;
+  max-height:calc(100dvh - max(104px,calc(env(safe-area-inset-top) + 72px)));
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:#1E1E1E;
+  padding:max(104px,calc(env(safe-area-inset-top) + 72px)) 26px max(28px,env(safe-area-inset-bottom));
+  overflow-y:auto;
+  overflow-x:hidden;
+  animation:drawer-down .28s cubic-bezier(.22,1,.36,1);
+}
+.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding){
+  position:absolute;
+  width:30px;
+  height:30px;
+  top:max(64px,env(safe-area-inset-top));
+  right:max(24px,env(safe-area-inset-right));
+  margin:0;
+  padding:0;
+  display:grid;
+  place-items:center;
+  border:2px solid var(--bg-deep);
+  border-radius:4px;
+  background:var(--surface-1);
+  color:var(--color-text-secondary);
+  box-shadow:-2px 2px 0 var(--bg-deep);
+  line-height:1;
+  overflow:hidden;
+}
+.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding)::before{
+  content:'';
+  position:absolute;
+  top:3px;
+  left:50%;
+  width:20px;
+  height:10px;
+  border-radius:var(--r-xs);
+  transform:translateX(-50%);
+  background:rgba(255,255,255,.18);
+  pointer-events:none;
+}
+.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding) svg{
+  position:relative;
+  z-index:1;
+}
+.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding):hover{
+  box-shadow:-1px 1px 0 var(--bg-deep);
+  transform:translate(-1px,1px);
+}
+.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding):active{
+  box-shadow:0 0 0 var(--bg-deep);
+  transform:translate(-2px,2px);
+}
+.vincular-livro-drawer.dialog-drawer .vincular-livro-confirm-button,
+.vincular-livro-drawer.dialog-drawer .vincular-livro-confirm-button:hover,
+.vincular-livro-drawer.dialog-drawer .vincular-livro-confirm-button:disabled{
+  color:var(--accent-ink)!important;
+}
+.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input,
+.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input:focus,
+.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input:focus-visible{
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
 .focus-home-today-card{background:transparent}
 .focus-home-today-card-head{display:flex;align-items:center;gap: var(--sp-4);margin:0 0 18px}
 .focus-home-today-progress{width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;border:1px solid #3c3c40;border-radius:50%;background:#18181a;box-shadow:0 0 18px rgba(255,112,31,.16);position:relative}
@@ -272,6 +347,7 @@
 .focus-home-view-all{margin-left:auto;padding:0;border:0;background:transparent;color:var(--color-text-secondary);font-size: var(--font-sm);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .focus-home-view-all:hover{color:var(--nx-orange)}
 .focus-home-gear{width:26px;height:26px;flex-shrink:0;margin: 4px 10px 6px 0;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.focus-home-activities .focus-home-gear{margin-left:8px;margin-right:8px}
 .focus-home-gear:hover{color:var(--nx-orange)}
 .focus-home-metric-goal{font:inherit;cursor:pointer}
 .focus-home-goal-editor{display:grid;gap:16px;justify-items:center;padding: var(--sp-2) 0 0}

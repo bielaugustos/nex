@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback, type Dispatch, type SetStateAction } from 'react'
+import { useStored } from '../hooks/useStored.js'
 
 // ─── Types ───────────────────────────────────────────────────
 
@@ -46,33 +47,12 @@ export type TaskSort = 'createdAt' | 'updatedAt' | 'priority' | 'dueDate' | 'tit
 
 // ─── Helpers ─────────────────────────────────────────────────
 
-const STORAGE_KEY = 'nexo:tasks'
-
 function uid(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
 
 function now(): string {
   return new Date().toISOString()
-}
-
-function load(): Task[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function save(tasks: Task[]): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
-  } catch {
-    // quota exceeded — falha silenciosa
-  }
 }
 
 const PRIORITY_ORDER: Record<TaskPriority, number> = {
@@ -127,21 +107,9 @@ export function useLocalTasks(
   initialFilter: TaskFilter = { status: 'all' },
   initialSort: TaskSort = 'createdAt',
 ) {
-  const [tasks,  setTasks]  = useState<Task[]>(() => load())
+  const [tasks, setTasks] = useStored('tasks', []) as [Task[], Dispatch<SetStateAction<Task[]>>]
   const [filter, setFilter] = useState<TaskFilter>(initialFilter)
   const [sort,   setSort]   = useState<TaskSort>(initialSort)
-
-  // sincroniza com storage sempre que tasks muda
-  useEffect(() => { save(tasks) }, [tasks])
-
-  // escuta mudanças em outras abas
-  useEffect(() => {
-    const handler = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setTasks(load())
-    }
-    window.addEventListener('storage', handler)
-    return () => window.removeEventListener('storage', handler)
-  }, [])
 
   // ── CRUD ──
 
@@ -261,8 +229,7 @@ export function useLocalTasks(
 // ─── Hook simples (sem filtro) para listas pequenas ──────────
 
 export function useTaskList() {
-  const [tasks, setTasks] = useState<Task[]>(() => load())
-  useEffect(() => { save(tasks) }, [tasks])
+  const [tasks, setTasks] = useStored('tasks', []) as [Task[], Dispatch<SetStateAction<Task[]>>]
 
   const add = (data: NewTask) => {
     const t: Task = { ...data, id: uid(), status: data.status ?? 'pending', createdAt: now(), updatedAt: now() }

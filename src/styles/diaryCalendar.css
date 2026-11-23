@@ -17,16 +17,17 @@
 .diary-calendar-header .nexo-date-stepper-day{color:var(--color-text-secondary);font-size:10px}
 .diary-calendar-header .nexo-date-stepper input{position:absolute;inset:0;width:100%;height:36px;cursor:pointer;opacity:0;z-index:1}
 .diary-calendar-header .nexo-date-stepper button{position:relative;z-index:2;display:grid;place-items:center;min-width:34px;min-height:36px;padding:0;border:0;background:transparent;color:var(--color-text-secondary)}
-.diary-calendar-header .nexo-date-stepper .diary-calendar-navigation-toggle{width:26px;min-width:26px;height:26px;min-height:26px}
+.diary-calendar-header .nexo-date-stepper .diary-calendar-navigation-toggle{width:26px;min-width:26px;height:26px;min-height:26px;margin:0 8px}
 .diary-calendar-header .nexo-date-stepper button:hover{color:var(--color-text);background:var(--color-surface-alt)}
 .diary-calendar-header .nexo-date-stepper:focus-within{outline:2px solid var(--color-accent);outline-offset:2px}
 .diary-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
-.diary-calendar-grid:not(.is-week-view){width:100vw;margin-left:calc(50% - 50vw);padding-inline:12px}
+.diary-calendar-grid:not(.is-week-view){width:100%;margin-left:0;padding-inline:12px}
 .diary-calendar-view-toggle{display:flex;gap:4px;margin:0 0 12px}.diary-calendar-view-toggle button{padding:6px 9px;border:0;border-radius:6px;background:var(--color-bg);color:var(--color-text-secondary);font-size:10px;text-transform:lowercase;cursor:pointer}.diary-calendar-view-toggle button.is-active{background:var(--color-accent);color:#121212}
+.diary-calendar.is-searching > :not(.diary-calendar-header):not(.diary-workspace-search):not(.diary-workspace-search-results){display:none}
 .diary-calendar-year-stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:36px;padding:0 8px;border-radius:8px;background:var(--color-surface-card)}.diary-calendar-year-stepper button{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--color-text-secondary);font-size:24px;line-height:1;cursor:pointer}.diary-calendar-year-stepper button:hover{background:var(--color-surface-alt);color:var(--color-text)}.diary-calendar-year-stepper strong{color:var(--color-text);font-size:12px}
-.diary-calendar-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}.diary-calendar-year-month{min-width:0;padding:5px;border-radius:8px}.diary-calendar-year-month.is-current{background:rgba(251,191,36,.07);outline:1px solid rgba(251,191,36,.14)}.diary-calendar-year-month-title{width:100%;padding:0 0 4px;border:0;background:transparent;color:var(--color-text-secondary);font-size:11px;font-weight:800;text-align:left;text-transform:lowercase;cursor:pointer}.diary-calendar-year-month.is-current .diary-calendar-year-month-title{color:#fbbf24}.diary-calendar-year-month-title:hover{color:var(--color-accent)}.diary-calendar-mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.diary-calendar-mini-grid>span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 0;color:var(--color-text-secondary);font-size:8px;text-align:center}.diary-calendar-mini-day{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;padding:1px 0;border:0;border-radius:50%;background:transparent;color:var(--color-text);font-size:10px;line-height:14px;cursor:pointer}.diary-calendar-mini-day:hover{background:var(--color-surface-card)}.diary-calendar-mini-day.is-today:not(.is-selected){outline:1px solid #ff7015;outline-offset:-1px}.diary-calendar-mini-day.is-selected{background:#ff7015;color:#121212;font-weight:800}.diary-calendar-mini-events{display:flex;justify-content:center;gap:2px;height:4px;line-height:4px}.diary-calendar-mini-events i,.diary-calendar-legend i{display:block;width:4px;height:4px;border-radius:50%;background:#ff7015}.diary-calendar-mini-events i.is-note,.diary-calendar-legend i.is-note{background:#fbbf24}.diary-calendar-mini-events i.is-session,.diary-calendar-legend i.is-session{background:#ff8a00}.diary-calendar-mini-events i.is-task,.diary-calendar-legend i.is-task{background:#ff8a00}.diary-calendar-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin:0 0 2px;padding:10px 13px;border-radius:12px;background:var(--color-surface)}.diary-calendar-legend span{display:flex;align-items:center;gap:5px;color:var(--color-text-secondary);font-size:10px}.diary-calendar-legend b{display:grid;place-items:center;width:13px;height:13px;border-radius:50%;background:#ff7015;color:#121212;font-size:8px}.diary-calendar-integration{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-bottom:4px;padding:11px 13px;border:1px solid rgba(255,112,31,.12);border-radius:12px;background:rgba(255,112,31,.06)}.diary-calendar-integration-icon{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:7px;background:rgba(255,112,31,.14);color:#ff7015}.diary-calendar-integration strong,.diary-calendar-integration span{display:block}.diary-calendar-integration strong{margin-bottom:1px;color:#ffa76e;font-size:11px}.diary-calendar-integration span{color:var(--color-text-secondary);font-size:10px}
-.diary-calendar-list{display:grid;gap:6px;width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-inline:12px}.diary-calendar-list>.diary-calendar-empty{margin-left:50px}.diary-calendar-list button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:0;border-radius:8px;background:var(--color-surface-alt);color:var(--color-text);text-align:left;cursor:pointer}.diary-calendar-list button span{color:var(--color-text-secondary);font-size:10px}
-.diary-calendar-records h4{margin:0 0 2px;color:var(--color-text);font-size:19px;font-weight:800}.diary-calendar-records>p{margin:0 0 12px;color:var(--color-text-secondary);font-size:11px}.diary-calendar-records ol{display:grid;gap:7px;margin:0;padding:0;list-style:none}.diary-calendar-history-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-left:3px solid transparent;border-radius:12px;background:var(--color-surface)}.diary-calendar-history-item.is-session{border-left-color:#ff7015}.diary-calendar-history-item.is-note{border-left-color:#fbbf24}.diary-calendar-history-item.is-task{border-left-color:#ff8a00}.diary-calendar-history-icon{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:7px;background:rgba(255,112,31,.14);color:#ff7015}.diary-calendar-history-item.is-note .diary-calendar-history-icon{background:rgba(251,191,36,.12);color:#fbbf24}.diary-calendar-history-item.is-task .diary-calendar-history-icon{background:rgba(255,138,0,.14);color:#ff8a00}.diary-calendar-history-copy{min-width:0}.diary-calendar-history-copy strong,.diary-calendar-history-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.diary-calendar-history-copy strong{margin-bottom:2px;color:var(--color-text);font-size:12px;font-weight:600}.diary-calendar-history-copy span{color:var(--color-text-secondary);font-size:10px}.diary-calendar-history-note{margin:5px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;overflow-wrap:anywhere}.diary-calendar-history-copy .diary-calendar-history-rating{display:flex;align-items:center;gap:2px;margin-top:5px;color:#fbbf24;white-space:normal}.diary-calendar-history-rating b{margin-left:4px;color:var(--color-text-secondary);font-size:10px;font-weight:700}
+.diary-calendar-year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}.diary-calendar-year-grid > .diary-calendar-year-month:first-child{margin-top:12px}.diary-calendar-year-month{min-width:0;padding:5px;border-radius:8px}.diary-calendar-year-month.is-current{background:rgba(251,191,36,.07);outline:1px solid rgba(251,191,36,.14)}.diary-calendar-year-month-title{width:100%;padding:0 0 4px;border:0;background:transparent;color:var(--color-text-secondary);font-size:11px;font-weight:800;text-align:left;text-transform:lowercase;cursor:pointer}.diary-calendar-year-month.is-current .diary-calendar-year-month-title{color:#fbbf24}.diary-calendar-year-month-title:hover{color:var(--color-accent)}.diary-calendar-mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.diary-calendar-mini-grid>span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 0;color:var(--color-text-secondary);font-size:8px;text-align:center}.diary-calendar-mini-day{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;padding:1px 0;border:0;border-radius:50%;background:transparent;color:var(--color-text);font-size:10px;line-height:14px;cursor:pointer}.diary-calendar-mini-day:hover{background:var(--color-surface-card)}.diary-calendar-mini-day.is-today:not(.is-selected){outline:1px solid #ff7015;outline-offset:-1px}.diary-calendar-mini-day.is-selected{background:#ff7015;color:#121212;font-weight:800}.diary-calendar-mini-events{display:flex;justify-content:center;gap:2px;height:4px;line-height:4px}.diary-calendar-mini-events i,.diary-calendar-legend i{display:block;width:4px;height:4px;border-radius:50%;background:#ff7015}.diary-calendar-mini-events i.is-note,.diary-calendar-legend i.is-note{background:#fbbf24}.diary-calendar-mini-events i.is-session,.diary-calendar-legend i.is-session{background:#ff8a00}.diary-calendar-mini-events i.is-task,.diary-calendar-legend i.is-task{background:#ff8a00}.diary-calendar-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin:0 0 2px;padding:10px 13px;border-radius:12px;background:var(--color-surface)}.diary-calendar-legend span{display:flex;align-items:center;gap:5px;color:var(--color-text-secondary);font-size:10px}.diary-calendar-legend b{display:grid;place-items:center;width:13px;height:13px;border-radius:50%;background:#ff7015;color:#121212;font-size:8px}.diary-calendar-integration{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-bottom:4px;padding:11px 13px;border:1px solid rgba(255,112,31,.12);border-radius:12px;background:rgba(255,112,31,.06)}.diary-calendar-integration-icon{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:7px;background:rgba(255,112,31,.14);color:#ff7015}.diary-calendar-integration strong,.diary-calendar-integration span{display:block}.diary-calendar-integration strong{margin-bottom:1px;color:#ffa76e;font-size:11px}.diary-calendar-integration span{color:var(--color-text-secondary);font-size:10px}
+.diary-calendar-list{display:grid;gap:6px;width:100%;box-sizing:border-box;margin:12px 0 0;padding-inline:12px}.diary-calendar-list>.diary-calendar-empty{margin-left:50px}.diary-calendar-list button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:0;border-radius:8px;background:var(--color-surface-alt);color:var(--color-text);text-align:left;cursor:pointer}.diary-calendar-list button span{color:var(--color-text-secondary);font-size:10px}
+.diary-calendar-records h4{margin:0 0 2px;color:var(--color-text);font-size:19px;font-weight:800}.diary-calendar-records>p{margin:0 0 12px;color:var(--color-text-secondary);font-size:11px}.diary-calendar-records ol{display:grid;gap:7px;margin:0;padding:0;list-style:none}.diary-calendar-history-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-left:3px solid transparent;border-radius:12px;background:var(--color-surface)}.diary-calendar-history-item.is-session{border-left-color:#ff7015}.diary-calendar-history-item.is-note{border-left-color:#fbbf24}.diary-calendar-history-item.is-task{border-left-color:#ff8a00}.diary-calendar-history-icon{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:7px;background:rgba(255,112,31,.14);color:#ff7015}.diary-calendar-history-item.is-note .diary-calendar-history-icon{background:rgba(251,191,36,.12);color:#fbbf24}.diary-calendar-history-item.is-task .diary-calendar-history-icon{background:rgba(255,138,0,.14);color:#ff8a00}.diary-calendar-history-copy{min-width:0}.diary-calendar-history-copy strong,.diary-calendar-history-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.diary-calendar-history-copy strong{margin-bottom:2px;color:var(--color-text);font-size:12px;font-weight:600}.diary-calendar-history-copy span{color:var(--color-text-secondary);font-size:10px}.diary-calendar-history-note{display:-webkit-box;margin:5px 0 0;color:var(--color-text-secondary);font-size:10px;line-height:1.35;overflow:hidden;overflow-wrap:anywhere;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:4}.diary-calendar-history-copy .diary-calendar-history-rating{display:flex;align-items:center;gap:2px;margin-top:5px;color:#fbbf24;white-space:normal}.diary-calendar-history-rating b{margin-left:4px;color:var(--color-text-secondary);font-size:10px;font-weight:700}
 .diary-calendar-year-grid{grid-template-columns:1fr;gap:16px}
 .diary-calendar-year-month{grid-column:1/-1;padding:14px;border-radius:12px;background:transparent}
 .diary-calendar-year-month.is-current{background:transparent;outline:0}
@@ -40,7 +41,10 @@
 .diary-calendar-mini-events{gap:3px;height:6px;line-height:6px}
 .diary-calendar-mini-events i{width:6px;height:6px}
 .diary-calendar-month-history{margin-top:16px}.diary-calendar-history-toggle{display:flex;align-items:center;gap:5px;width:100vw;height:1px;margin:0 0 10px calc(50% - 50vw);padding:0 12px;border:0;border-top:1px solid var(--color-border);background:transparent;color:transparent;font-size:0;font-weight:400;letter-spacing:normal;text-align:left;text-transform:lowercase;cursor:pointer}.diary-calendar-history-toggle svg,.diary-calendar-history-toggle span{visibility:hidden}.diary-calendar-history-toggle svg{transition:transform .15s ease}.diary-calendar-history-toggle svg.is-collapsed{transform:rotate(-90deg)}.diary-calendar-month-history ol{display:grid;grid-template-columns:1fr;gap:7px;width:calc(100vw - 24px);box-sizing:border-box;margin:0 0 0 calc(50% - 50vw + 12px);padding:0;list-style:none}
+.diary-calendar-grid.is-week-view ~ .diary-calendar-month-history ol{width:100%;margin-left:0;padding-inline:12px}
 .diary-calendar-history-filters{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding:0 12px}.diary-calendar-history-filters button{width:max-content;min-width:0;height:30px;min-height:30px;margin:0;padding:6px 10px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;font-size:10px;font-weight:400;line-height:1;text-transform:lowercase;box-shadow:-2px 2px 0 #121212;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}.diary-calendar-history-filters button:hover{background:#333;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}.diary-calendar-history-filters button.is-active{border-color:#121212;background:#ff701f;color:#121212;box-shadow:-2px 2px 0 #121212}.diary-calendar-history-filters button.is-active:hover{background:#333;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}.diary-calendar-history-filters button:active{box-shadow:0 0 0 #121212;transform:translate(-4px,2px)}
+.diary-calendar-month-history #diary-calendar-day-history-content ol{display:grid;gap:7px;margin:0;padding:0 12px;list-style:none}
+.diary-workspace-search-result-list{display:grid;gap:7px;margin:0;padding:0 12px;list-style:none}.diary-workspace-search-empty{padding:10px 0;color:var(--color-text-secondary);font-size:10px}
 .diary-calendar-inline-tools button.is-task.is-active,
 .diary-calendar-inline-tools button.is-task.is-active:hover{
   border-color:#121212;
@@ -88,7 +92,7 @@
 .diary-calendar-task-info:active,.diary-calendar-task-toggle:active{box-shadow:0 0 0 #121212;transform:translate(-2px,2px)}
 
 /* ── Weekday headers (single letter, iOS style) ───────────────── */
-.diary-calendar-weekday{padding:8px 0 6px;color:#8A8A8E;text-align:center;font-size:11px;font-weight:600}
+.diary-calendar-weekday{margin-top:12px;padding:8px 0 6px;color:#8A8A8E;text-align:center;font-size:11px;font-weight:600}
 .diary-calendar-weekday.is-weekend{color:#EF4444}
 
 /* ── Day cells: transparent, sem quadrado ─────────────────────── */
@@ -133,11 +137,11 @@
 .diary-calendar-day.is-selected .diary-calendar-week-day-dot.is-task.is-complete{background:#22c55e}
 
 /* ── Visão semana ─────────────────────────────────────────────── */
-.diary-calendar-grid.is-week-view{width:100vw;margin-left:calc(50% - 50vw);padding-inline:12px;gap:0}
+.diary-calendar-grid.is-week-view{width:100%;margin-left:0;padding-inline:12px;gap:0}
 .diary-calendar-grid.is-week-view .diary-calendar-day.is-week-day{aspect-ratio:auto;min-height:60px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#a1a1a6;text-align:center}
 .diary-calendar-week-day-content{display:grid;justify-items:center;gap:4px;padding:0 4px;border-radius:6px}
 .diary-calendar-week-day-content:hover{background:transparent}
-.diary-calendar-week-header{padding:0 0 2px;color:#8a8a8e;text-align:center;font-size:11px;font-weight:600;text-transform:lowercase;letter-spacing:.04em}
+.diary-calendar-week-header{margin-top:12px;padding:0 0 2px;color:#8a8a8e;text-align:center;font-size:11px;font-weight:600;text-transform:lowercase;letter-spacing:.04em}
 .diary-calendar-week-header.is-weekend{color:#ef4444}
 .diary-calendar-grid.is-week-view .diary-calendar-day.is-week-day.is-selected .diary-calendar-week-day-number{background:#ff701f;color:#121212}
 .diary-calendar-grid.is-week-view .diary-calendar-day.is-weekend .diary-calendar-week-day-number{color:#ef4444}
@@ -272,13 +276,13 @@
 @media (max-width:380px){.diary-calendar-year-grid{gap:7px}.diary-calendar-year-month{padding:7px}.diary-calendar-mini-grid{gap:1px}}
 
 /* ── Visão anual no padrão da visão mensal ─────────────────────── */
-.diary-calendar-year-grid{grid-template-columns:1fr;gap:18px}
+.diary-calendar-year-grid{grid-template-columns:minmax(0,1fr);gap:18px}
 .diary-calendar-year-month{padding:0;border-radius:0;background:transparent}
 .diary-calendar-year-month.is-current{background:transparent;outline:0}
 .diary-calendar-year-month-title{padding:0 0 8px;color:var(--color-text);font-size:19px;font-weight:800}
-.diary-calendar-year-month-title{display:block;box-sizing:border-box;width:calc(100% - max(12px, calc((100vw - 430px) / 2 + 20px)));margin-left:max(12px, calc((100vw - 430px) / 2 + 20px));text-align:left}
+.diary-calendar-year-month-title{display:block;box-sizing:border-box;width:100%;margin-left:0;padding-inline:12px;text-align:left}
 .diary-calendar-year-month.is-current .diary-calendar-year-month-title{color:#ff701f}
-.diary-calendar-mini-grid{width:calc(100% + 24px);margin-left:-12px;column-gap:0;row-gap:0}
+.diary-calendar-mini-grid{width:100%;margin-left:0;column-gap:0;row-gap:0}
 .diary-calendar-mini-week{display:grid;grid-column:1/-1;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}
 .diary-calendar-mini-grid>span{padding:8px 0 6px;color:#8a8a8e;font-size:11px;font-weight:600;text-transform:lowercase}
 .diary-calendar-mini-grid>span.is-weekend{color:#ef4444}
@@ -299,8 +303,8 @@
 .diary-calendar-mini-events{gap:3px;height:6px;line-height:6px}
 .diary-calendar-mini-events i{width:5px;height:5px}
 .diary-calendar-year-grid{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-inline:12px}
-.diary-calendar-records{width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);padding-inline:12px}
-.diary-calendar-records h4{margin:0 0 10px;color:var(--color-text-secondary);font-size:16px;font-weight:400;line-height:1.2;text-transform:lowercase}
+.diary-calendar-records{width:100%;box-sizing:border-box;margin-left:0;padding-inline:12px}
+.diary-calendar-records h4{margin:16px 0 10px;color:var(--color-text-secondary);font-size:16px;font-weight:400;line-height:1.2;text-transform:lowercase}
 .diary-calendar-records>p{margin:0 0 12px}
 .diary-calendar{padding-top:4px}
 .diary-calendar-header{margin-top:0;margin-bottom:12px}
@@ -535,7 +539,7 @@
 .diary-calendar-day-event.is-note{border-color:#fbbf24;background:#fbbf24;color:#121212}
 .diary-calendar-day-event.is-task{border-color:#38bdf8;background:#38bdf8;color:#121212}
 .diary-calendar-day-event-more{color:var(--color-text-secondary);font-size:8px;text-align:left}
-.diary-calendar-day-view{display:grid;gap:12px;margin-top:16px}
+.diary-calendar-day-view{display:grid;gap:12px;margin-top:12px}
 .diary-calendar-day-view-heading{display:flex;align-items:end;justify-content:space-between;gap:12px}
 .diary-calendar-day-view-heading>div{display:grid;gap:3px}
 .diary-calendar-day-view-heading span{color:var(--color-accent);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:lowercase}
@@ -550,4 +554,33 @@
   .diary-calendar-day-event{font-size:7px}
   .diary-calendar-day-view-heading{align-items:stretch;flex-direction:column}
   .diary-calendar-add-day{justify-content:center}
+}
+
+@media (max-width:600px){
+  .diary-calendar-year-grid,
+  .diary-calendar-list,
+  .diary-calendar-records{
+    width:100%;
+    box-sizing:border-box;
+    margin-left:0;
+    padding-inline:12px;
+  }
+  .diary-calendar-year-month-title{
+    width:100%;
+    margin-left:0;
+    padding-inline:0;
+  }
+  .diary-calendar-year-month .diary-calendar-mini-grid{
+    width:100%;
+    margin-left:0;
+  }
+  .diary-calendar-month-history #diary-calendar-day-history-content ol{
+    width:100%;
+    box-sizing:border-box;
+    padding-inline:12px;
+  }
+  .diary-calendar-history-item{
+    min-width:0;
+    max-width:100%;
+  }
 }

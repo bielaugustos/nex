@@ -15,6 +15,7 @@ export function createSession(data) {
     focusId = null,
     focusColor = null,
     planItemId = null,
+    bookTitle = null,
   } = data;
 
   if (!title || typeof title !== 'string') {
@@ -39,6 +40,7 @@ export function createSession(data) {
     ...(focusId != null ? { focusId } : {}),
     ...(focusColor ? { focusColor } : {}),
     ...(planItemId ? { planItemId } : {}),
+    ...(bookTitle ? { bookTitle: String(bookTitle).trim() } : {}),
     rating: rating === null || rating === undefined || rating === ''
       ? null
       : (Number.isInteger(Number(rating)) && Number(rating) >= 1 && Number(rating) <= 5

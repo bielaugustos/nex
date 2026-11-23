@@ -33,6 +33,19 @@ describe('backup NEXO', () => {
     expect(JSON.parse(target.getItem('nexo_cycle-history'))[0].id).toBe('focus-1');
   });
 
+  it('preserva tarefas persistidas pelo hook escopado', () => {
+    const source = makeStore({
+      nexo_tasks: JSON.stringify([{ id: 'task-1', title: 'Estudar', status: 'pending' }]),
+    });
+    const target = makeStore();
+
+    restoreBackup(buildBackup(source), target);
+
+    expect(JSON.parse(target.getItem('nexo_tasks'))).toEqual([
+      { id: 'task-1', title: 'Estudar', status: 'pending' },
+    ]);
+  });
+
   it('inclui acompanhamentos privados da comunidade no backup', () => {
     const source = makeStore({
       'nexo_job-community-tracking-34_99': JSON.stringify({

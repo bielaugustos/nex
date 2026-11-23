@@ -59,7 +59,9 @@ export default function App() {
   const navigate = useCallback((nextTab, options = {}) => {
     setAddRequest(null);
     setTab(nextTab);
-    setFocusOrganizationView(options.focusOrganizationView || '');
+    if (Object.prototype.hasOwnProperty.call(options, 'focusOrganizationView')) {
+      setFocusOrganizationView(options.focusOrganizationView || '');
+    }
     if (nextTab === 'Notas') setDiaryCalendarView('month');
     setFlashcardDeckOpen(false);
     if (nextTab !== 'Links') {

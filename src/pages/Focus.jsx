@@ -554,6 +554,14 @@ export default function Focus({
     const onboardingActivityName = welcome?.name || selection?.focusName || welcomeName;
     const selectedMode = selection?.focusName || activeMode;
     const selectedGoal = selection?.category || activeGoal || 'Fundação';
+    const normalizedSelectedGoal = String(selectedGoal).trim().toLocaleLowerCase('pt-BR');
+    const linkedPlanItem = selection?.planItemId
+      ? planItems.find((item) => item.id === selection.planItemId)
+      : planItems.find((item) => {
+        const bookTitle = String(item?.book?.title || '').trim().toLocaleLowerCase('pt-BR');
+        const itemTitle = String(item?.title || '').trim().toLocaleLowerCase('pt-BR');
+        return bookTitle === normalizedSelectedGoal || itemTitle === normalizedSelectedGoal;
+      }) || null;
     const session = createSession({
       timestamp: Date.now(),
       title: (onboardingActive && welcomeSelection
@@ -570,6 +578,7 @@ export default function Focus({
       note: notes || '',
       rating,
       planItemId: selection?.planItemId || null,
+      bookTitle: linkedPlanItem?.book?.title || null,
     });
     saveSession(onboardingActive && welcomeSelection ? { ...session, onboarding: true } : session);
     if (selection?.planItemId && actualSeconds > 0) setAskCompleteId(selection.planItemId);
@@ -1195,6 +1204,12 @@ export default function Focus({
           requireRating={onboardingActive && welcomeSelection}
           showModeLabel={!(onboardingActive && welcomeSelection)}
           showTitle={!(onboardingActive && welcomeSelection)}
+          bookLinked={Boolean(planItems.some((item) => {
+            if (!item?.book?.title) return false;
+            if (item.id === focusTimer.selection?.planItemId) return true;
+            return String(item.book.title).trim().toLocaleLowerCase('pt-BR')
+              === String(activeGoal || '').trim().toLocaleLowerCase('pt-BR');
+          }))}
         />
       </Modal>
       <NewFocusModal

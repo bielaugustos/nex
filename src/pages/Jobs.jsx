@@ -3,8 +3,8 @@ import {
   ArrowsClockwise, BookmarkSimple, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, Compass, FolderSimple,
   DotsThree, Minus, Plus, PlusCircle, SlidersHorizontal, UserCircle,
 } from '@phosphor-icons/react';
-import JobSearch from '../components/JobSearch';
-import JobEditor from '../components/JobEditor.jsx';
+import JobSearch from '../features/jobs/JobSearch';
+import JobEditor from '../features/jobs/JobEditor.jsx';
 import Modal from '../components/Modal';
 import { useNexo } from '../store/NexoContext';
 import { useStored } from '../hooks/useStored';
@@ -14,20 +14,20 @@ import {
   careerJourney, canAccessJobPortal, resumeRequirements, generateCareerSummary,
 } from '../lib/jobRecords.js';
 import { careerShortcut } from '../lib/careerModules.js';
-import CommunityTracking34_99 from '../components/CommunityTracking34_99.jsx';
-import JobCompatibility from '../components/JobCompatibility.jsx';
+import CommunityTracking34_99 from '../features/jobs/CommunityTracking34_99.jsx';
+import JobCompatibility from '../features/jobs/JobCompatibility.jsx';
 import { pipelineCounts } from '../lib/applicationTracking.js';
 import {
   compareProfileToJob, discoverJobs, explainJobRelevance, rankJobsForProfile,
 } from '../lib/jobMatching.js';
-import CareerProfileWizard from '../components/CareerProfileWizard.jsx';
-import ProfessionalProfileCloud34_93 from '../components/ProfessionalProfileCloud34_93.jsx';
-import JobPreferences from '../components/JobPreferences.jsx';
-import CareerToolsSection from '../components/CareerToolsSection.jsx';
-import JobTextEntry from '../components/JobTextEntry.jsx';
-import ExternalJobFeed from '../components/ExternalJobFeed.jsx';
-import JobReport33_12 from '../components/JobReport33_12.jsx';
-import JobConsentMetrics35_05 from '../components/JobConsentMetrics35_05.jsx';
+import CareerProfileWizard from '../features/jobs/CareerProfileWizard.jsx';
+import ProfessionalProfileCloud34_93 from '../features/jobs/ProfessionalProfileCloud34_93.jsx';
+import JobPreferences from '../features/jobs/JobPreferences.jsx';
+import CareerToolsSection from '../features/jobs/CareerToolsSection.jsx';
+import JobTextEntry from '../features/jobs/JobTextEntry.jsx';
+import ExternalJobFeed from '../features/jobs/ExternalJobFeed.jsx';
+import JobReport33_12 from '../features/jobs/JobReport33_12.jsx';
+import JobConsentMetrics35_05 from '../features/jobs/JobConsentMetrics35_05.jsx';
 import { publishJob34_47, retractJob34_47, archiveJobPublication34_47 } from '../lib/jobPublicationService34_47.mjs';
 // NEXO_34_47_PUBLICATION_SERVICE
 import { shareWithIdentity34_21 } from '../lib/shareWithIdentity34_21.mjs';
@@ -38,7 +38,7 @@ import {
   withdrawnTransition34_57,
 } from '../lib/jobTransitions34_57.mjs';
 // NEXO_34_57_TRANSITIONS
-import JobQuota34_22 from '../components/JobQuota34_22.jsx';
+import JobQuota34_22 from '../features/jobs/JobQuota34_22.jsx';
 import {
   withdrawOwnedPost34_27,
 } from '../lib/communityManagement34_27.mjs';
@@ -77,7 +77,7 @@ import {
 import {
   diversifyRecommendations, isJobHidden, normalizeHiddenJobs, setJobHidden,
 } from '../lib/jobDiscoveryControls.js';
-import CareerApplicationPreparation from '../components/CareerApplicationPreparation.jsx';
+import CareerApplicationPreparation from '../features/jobs/CareerApplicationPreparation.jsx';
 import {
   appendJobEvent, JOB_EVENT_TYPES,
 } from '../lib/jobObservability.js';

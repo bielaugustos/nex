@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import CareerToolsSection from '../../components/CareerToolsSection.jsx';
+import CareerToolsSection from '../../features/jobs/CareerToolsSection.jsx';
 
 describe('Etapa 28.7 — painéis de carreira', () => {
   it('mantém o resumo visível quando recolhido', () => {

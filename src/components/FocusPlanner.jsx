@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Cards, CaretDown, DotsSixVertical, Gear, Info, PencilSimple, Plus, Target, Trash, X,
+  Cards, CaretDown, DotsSixVertical, Info, PencilSimple, Plus, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
@@ -50,7 +50,7 @@ const editorPayload = (values) => ({
 
 export default function FocusPlanner({
   items, setItems, sessions, selectedIds, setSelectedIds, disabled, navigate, askCompleteId, onResolveAsk,
-  onDateChange, fixedPeriod = '', fixedFilter = '',
+  onDateChange, fixedPeriod = '', fixedFilter = '', pageTitle = null, topContent = null,
 }) {
   const [taskDate, setTaskDate] = useState(localDate());
   const [title, setTitle] = useState('');
@@ -668,6 +668,7 @@ export default function FocusPlanner({
   return (
     <section
       className={`nexo-planner${expanded ? '' : ' is-collapsed'}${isFixedDateView && showSummary ? ' has-fixed-summary' : ''}`}
+      data-controls-open={controlsOpen ? 'true' : 'false'}
       aria-label="Planejamento diário e semanal"
     >
       <FilterBar
@@ -681,6 +682,7 @@ export default function FocusPlanner({
         onDateChange={onDateChange}
         controlsOpen={controlsOpen}
         onControlsOpenChange={setControlsOpen}
+        alwaysShowSearch={false}
       />
       {pickerOpen && (
         <PlannerMonthPicker
@@ -693,48 +695,31 @@ export default function FocusPlanner({
           onClose={() => setPickerOpen(false)}
         />
       )}
-      <div className="nexo-planner-heading">
-        <button
-          type="button"
-          className="nexo-filter-gesture-toggle focus-home-gear"
-          aria-label={controlsOpen ? 'Ocultar controles de planejamento' : 'Mostrar controles de planejamento'}
-          aria-expanded={controlsOpen}
-          onClick={() => setControlsOpen((open) => !open)}
-        >
-          <Gear size={16} weight="fill" aria-hidden="true" />
-        </button>
-        <div className="nexo-planner-heading-title">
-          <h2>lista de tarefas</h2>
-          <span>
-            • {Math.floor(pendingTimeGoals.plannedSeconds / 60)}min |{' '}
-            {pendingPeriodItems.filter((item) => item.priority === 'alta').length} alta
-            {' '}({pendingPeriodItems.length} tarefas totais)
-          </span>
+      {pageTitle && <div className="nexo-planner-page-title">{pageTitle}</div>}
+      {!searching && topContent && <div className="nexo-planner-top-content">{topContent}</div>}
+      {!searching && (
+        <div className="nexo-planner-create" aria-label="Criar tarefa">
+          <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
+            <input
+              ref={quickInputRef}
+              type="text"
+              value={quickTitle}
+              onChange={(event) => setQuickTitle(event.target.value)}
+              maxLength="120"
+              placeholder="digite o nome da tarefa"
+              aria-label="Nome da nova tarefa"
+            />
+            <span
+              className="nexo-planner-quick-underline"
+              aria-hidden="true"
+              style={{ width: quickTitle.trim() ? `${Math.max(7, quickTitle.length * 7)}px` : 0 }}
+            />
+          </form>
+          <button type="button" className="cycle-new-button" onClick={openCreate}>
+            nova tarefa
+          </button>
         </div>
-
-      </div>
-
-      <div className="nexo-planner-create" aria-label="Criar tarefa">
-        <form className="nexo-planner-quick-create" onSubmit={addQuickTask}>
-          <input
-            ref={quickInputRef}
-            type="text"
-            value={quickTitle}
-            onChange={(event) => setQuickTitle(event.target.value)}
-            maxLength="120"
-            placeholder="digite o nome da tarefa"
-            aria-label="Nome da nova tarefa"
-          />
-          <span
-            className="nexo-planner-quick-underline"
-            aria-hidden="true"
-            style={{ width: quickTitle.trim() ? `${Math.max(7, quickTitle.length * 7)}px` : 0 }}
-          />
-        </form>
-        <button type="button" className="cycle-new-button" onClick={openCreate}>
-          nova tarefa
-        </button>
-      </div>
+      )}
 
       {period === 'semana' && !searching && (
         <div className="nexo-planner-strip" role="group" aria-label="Semana">
@@ -1358,9 +1343,9 @@ export default function FocusPlanner({
             aria-hidden="true"
           />
           <strong>
-            {hasDurationSummary
-              ? `${Math.floor(summaryTimeGoals.recordedSeconds / 60)} de ${Math.floor(summaryTimeGoals.plannedSeconds / 60)} min`
-              : `${dayWidgetCompleted} de ${dayWidgetTotal} · ${Math.floor(timeGoals.recordedSeconds / 60)} min`}
+            {Math.floor(pendingTimeGoals.plannedSeconds / 60)}min |{' '}
+            {pendingPeriodItems.filter((item) => item.priority === 'alta').length} alta
+            {' '}({pendingPeriodItems.length} tarefas totais)
           </strong>
         </div>
       )}

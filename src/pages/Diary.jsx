@@ -1,28 +1,28 @@
 import React from 'react';
-import CloudRecordReview from '../components/CloudRecordReview32_3_9.jsx';
+import CloudRecordReview from '../features/diary/CloudRecordReview32_3_9.jsx';
 import { useCloudReviewIdentity } from '../hooks/useCloudReviewIdentity32_3_10.js';
 import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibility32_3_10.js';
 import {
   ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, Trash, XCircle,
 } from '@phosphor-icons/react';
 import { GlassLinksIcon } from '../components/BottomNav.jsx';
-import WeeklyStats from '../components/WeeklyStats';
-import ProductivityReport from '../components/ProductivityReport.jsx';
+import WeeklyStats from '../features/diary/WeeklyStats';
+import ProductivityReport from '../features/diary/ProductivityReport.jsx';
 import '../styles/diaryWorkspace.css';
-import DiaryNotes from '../components/DiaryNotes.jsx';
-import CareerPlanCard from '../components/CareerPlanCard.jsx';
-import DiaryCalendar from '../components/DiaryCalendar.jsx';
-import AttentionConsistency from '../components/AttentionConsistency.jsx';
-import Feedback360 from '../components/Feedback360.jsx';
-import NexoPlusOffer from '../components/NexoPlusOffer.jsx';
+import DiaryNotes from '../features/diary/DiaryNotes.jsx';
+import CareerPlanCard from '../features/diary/CareerPlanCard.jsx';
+import DiaryCalendar from '../features/diary/DiaryCalendar.jsx';
+import AttentionConsistency from '../features/diary/AttentionConsistency.jsx';
+import Feedback360 from '../features/diary/Feedback360.jsx';
+import NexoPlusOffer from '../features/diary/NexoPlusOffer.jsx';
 import Modal from '../components/Modal';
-import EditSessionDialog from '../components/EditSessionDialog';
+import EditSessionDialog from '../features/diary/EditSessionDialog';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
-import InsightCard from '../components/InsightCard.jsx';
+import InsightCard from '../features/diary/InsightCard.jsx';
 import { addLink, normalizeUrl, trashLinks } from '../models/link.js';
 
 const defaultCategoryColors = {
@@ -48,9 +48,10 @@ export default function Diary({
   const [view, setView] = React.useState('registros');
   const [notesMode, setNotesMode] = React.useState('notas');
   const [linksPanelMinimized, setLinksPanelMinimized] = React.useState(false);
-  const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(false);
+  const [calendarNavigationHidden, setCalendarNavigationHidden] = React.useState(true);
   const [workspaceChromeHidden, setWorkspaceChromeHidden] = React.useState(false);
   const [workspaceSearch, setWorkspaceSearch] = React.useState('');
+  const [workspaceSearchFilter, setWorkspaceSearchFilter] = React.useState('todos');
   const [linkTitle, setLinkTitle] = React.useState('');
   const [linkUrl, setLinkUrl] = React.useState('');
   const [recentDiaryLinkId, setRecentDiaryLinkId] = React.useState(null);
@@ -218,6 +219,61 @@ export default function Diary({
   const diaryLinksForCard = recentDiaryLink
     ? [recentDiaryLink, ...visibleDiaryLinks.filter((item) => item.id !== recentDiaryLink.id)]
     : visibleDiaryLinks;
+  const workspaceSearchResults = React.useMemo(() => {
+    const query = workspaceSearch.trim().toLocaleLowerCase('pt-BR');
+    if (!query) return [];
+    const records = [
+      ...sessions.map((item) => ({
+        id: `session-${item.id}`,
+        type: 'session',
+        sessionId: item.id,
+        title: item.title || 'sessão de foco',
+        detail: [item.bookTitle].filter(Boolean).join(' · '),
+        note: item.note || '',
+        focusName: item.focusName || '',
+        category: item.category || item.activity || '',
+        rating: item.rating,
+        searchText: [
+          item.title,
+          item.note,
+          item.focusName,
+          item.category,
+          item.activity,
+          item.bookTitle,
+          item.minutes,
+          item.actualSeconds,
+          item.rating,
+          Number(item.timestamp) ? new Date(Number(item.timestamp)).toLocaleDateString('pt-BR') : '',
+        ].filter((value) => value !== null && value !== undefined && value !== '').join(' '),
+        timestamp: Number(item.timestamp) || Number(item.createdAt) || Date.parse(item.createdAt || '') || 0,
+      })),
+      ...diaryEntries.map((item) => ({
+        id: `note-${item.id}`,
+        type: 'note',
+        entryId: item.id,
+        title: item.title || 'nota',
+        detail: item.body || '',
+        searchText: [item.title, item.body].filter(Boolean).join(' '),
+        timestamp: Number(item.createdAt) || Date.parse(item.createdAt || '') || 0,
+      })),
+      ...planItems.map((item) => ({
+        id: `task-${item.id}`,
+        type: 'task',
+        taskId: item.id,
+        title: item.title || 'tarefa',
+        detail: item.notes || '',
+        searchText: [item.title, item.notes].filter(Boolean).join(' '),
+        timestamp: item.date ? new Date(`${item.date}T12:00:00`).getTime() : Number(item.createdAt) || 0,
+      })),
+    ];
+    return records
+      .filter((item) => workspaceSearchFilter === 'todos'
+        || (workspaceSearchFilter === 'sessoes' && item.type === 'session')
+        || (workspaceSearchFilter === 'notas' && item.type === 'note')
+        || (workspaceSearchFilter === 'tarefas' && item.type === 'task'))
+      .filter((item) => item.searchText.toLocaleLowerCase('pt-BR').includes(query))
+      .sort((left, right) => right.timestamp - left.timestamp);
+  }, [diaryEntries, planItems, sessions, workspaceSearch, workspaceSearchFilter]);
   const notesLinksCard = (
     <section className="diary-notes-links-card" aria-label="Espaço de notas e links">
       <div className="diary-notes-links-heading">
@@ -258,24 +314,6 @@ export default function Diary({
 
   return (
     <>
-      <label className="diary-workspace-search">
-        <input
-          type="search"
-          value={workspaceSearch}
-          placeholder="buscar ..."
-          aria-label="Buscar no Nex"
-          onChange={(event) => setWorkspaceSearch(event.target.value)}
-        />
-        {workspaceSearch && (
-          <button
-            type="button"
-            aria-label="Limpar busca"
-            onClick={() => setWorkspaceSearch('')}
-          >
-            <XCircle size={17} aria-hidden="true" />
-          </button>
-        )}
-      </label>
       <header className="diary-workspace-header">
         <div className={`diary-workspace-header-row${workspaceChromeHidden ? ' is-collapsed' : ''}`}>
           {view === 'registros' && workspaceChromeHidden
@@ -297,6 +335,28 @@ export default function Diary({
 
         </div>
       )}
+      {view === 'registros' && !calendarNavigationHidden && (
+        <div className="diary-calendar-view-toggle diary-workspace-view-toggle" role="group" aria-label="Visualização do calendário">
+          {[
+            ['month', 'mês'],
+            ['day', 'dia'],
+            ['list', 'lista'],
+            ['week', 'semana'],
+            ['year', 'ano'],
+            ['roadmap', 'registros'],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={calendarView === value ? 'is-active' : ''}
+              aria-pressed={calendarView === value}
+              onClick={() => onCalendarViewChange?.(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <nav className={`diary-workspace-tabs${workspaceChromeHidden || calendarNavigationHidden ? ' is-collapsed' : ''}`} aria-label="Visualizações do Diário">
         {[
           ['registros', 'registros'],
@@ -314,7 +374,6 @@ export default function Diary({
           </button>
         ))}
       </nav>
-
       {view === 'registros' && (
         <div className="diary-workspace-content" id="diary-registros">
           <CareerPlanCard
@@ -332,6 +391,48 @@ export default function Diary({
             navigationHidden={calendarNavigationHidden}
             onToggleNavigation={() => setCalendarNavigationHidden((current) => !current)}
             historyQuery={workspaceSearch}
+            searchActive={Boolean(workspaceSearch.trim())}
+            searchResults={workspaceSearchResults}
+            searchResultFilters={(
+              <div className="diary-calendar-history-filters" role="group" aria-label="Filtrar resultados da busca">
+                {[
+                  ['todos', 'todos'],
+                  ['sessoes', 'sessões'],
+                  ['notas', 'notas'],
+                  ['tarefas', 'tarefas'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={workspaceSearchFilter === value ? 'is-active' : ''}
+                    aria-pressed={workspaceSearchFilter === value}
+                    onClick={() => setWorkspaceSearchFilter(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            searchField={(
+              <label className={`diary-workspace-search${workspaceChromeHidden || calendarNavigationHidden ? ' is-hidden' : ''}`}>
+                <input
+                  type="search"
+                  value={workspaceSearch}
+                  placeholder="buscar ..."
+                  aria-label="Buscar no Nex"
+                  onChange={(event) => setWorkspaceSearch(event.target.value)}
+                />
+                {workspaceSearch && (
+                  <button
+                    type="button"
+                    aria-label="Limpar busca"
+                    onClick={() => setWorkspaceSearch('')}
+                  >
+                    <XCircle size={17} aria-hidden="true" />
+                  </button>
+                )}
+              </label>
+            )}
             calendarView={calendarView}
             onCalendarViewChange={onCalendarViewChange}
             navigate={navigate}

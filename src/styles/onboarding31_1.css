@@ -15,12 +15,11 @@
 .nexo-welcome-form #nexo-welcome-app:focus-visible{outline:0}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input:focus-visible,.nexo-planner .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input::placeholder,.nexo-planner .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
-.nexo-welcome-accordion{position:relative;border:3px solid var(--color-bg);border-radius:6px;background:#FFD23F;box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text);overflow:hidden;transition:transform .12s ease,box-shadow .12s ease}
-.nexo-welcome-accordion::before{position:absolute;top:3px;left:12px;right:12px;height:14px;border-radius:6px;background:rgb(255 255 255 / 28%);content:'';pointer-events:none}
-.nexo-welcome-accordion:hover{transform:translate(-1px,1px);box-shadow:-2px 2px 0 var(--color-bg)}
-.nexo-welcome-accordion:active{transform:translate(-2px,2px);box-shadow:0 0 0 var(--color-bg)}
+.nexo-welcome-accordion{position:relative;border:2px solid rgba(200,136,42,.55);border-radius:8px;background:#232323;box-shadow:none;color:var(--color-text);overflow:hidden}
+.nexo-welcome-accordion::before{content:none;display:none}
+.nexo-welcome-accordion:hover,.nexo-welcome-accordion:active{transform:none;box-shadow:none}
 .nexo-welcome-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;font-size:12px;font-weight:400;cursor:pointer;list-style:none}
-.nexo-welcome-accordion summary{color:#121212}
+.nexo-welcome-accordion summary{color:#e8e4de}
 .nexo-welcome-accordion summary,.nexo-welcome-accordion-content{position:relative;z-index:1}
 .nexo-welcome-accordion summary::-webkit-details-marker{display:none}
 .nexo-welcome-accordion summary:focus,.nexo-welcome-accordion summary:focus-visible{outline:0!important;box-shadow:none!important}
@@ -28,7 +27,7 @@
 .nexo-welcome-accordion[open] summary::after{content:'−'}
 .nexo-welcome-accordion-content{padding:0 12px 10px;border-top:1px solid color-mix(in srgb,var(--color-bg) 45%,transparent);font-size:11px;line-height:1.45}
 .nexo-welcome-accordion-content p{margin:8px 0 0;color:var(--color-text);font-size:11px;line-height:1.45}
-.nexo-welcome-accordion-content p{color:#7A7268}
+.nexo-welcome-accordion-content p{color:#8f8f95}
 .nexo-welcome-select{position:relative;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-card);box-shadow:-4px 4px 0 var(--color-bg);overflow:hidden}
 .nexo-welcome-select::after{content:'';position:absolute;right:12px;top:50%;width:18px;height:18px;border-right:2px solid #ffffff;border-bottom:2px solid #ffffff;transform:translateY(-65%) rotate(45deg) scale(.55);transform-origin:center;pointer-events:none}
 .nexo-welcome-select{transition:margin-bottom .3s cubic-bezier(.22,1,.36,1)}
