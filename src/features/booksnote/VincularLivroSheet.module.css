@@ -53,6 +53,15 @@
   color: #f0ede8;
 }
 
+.titleModal {
+  color: var(--color-text-secondary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--r-m);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+
 .closeBtn {
   width: 26px;
   height: 26px;

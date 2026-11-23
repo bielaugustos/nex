@@ -94,6 +94,7 @@ export default function FocusTodayTasks({
           book: bookCardItem?.book || null,
         }}
         initialState={linkedBookItem ? 'collapsed' : 'empty'}
+        showTaskDone={!linkedBookItem}
         onLinkBook={openBookLink}
         onEdit={(bookPatch) => bookCardItem && setPlanItems((previous) => (
           (Array.isArray(previous) ? previous : []).map((task) => (
@@ -105,7 +106,13 @@ export default function FocusTodayTasks({
         onDelete={() => {}}
         onToggleDone={() => bookCardItem && setPlanItems((previous) => (
           (Array.isArray(previous) ? previous : []).map((task) => (
-            task.id === bookCardItem.id ? { ...task, completed: !task.completed } : task
+            task.id === bookCardItem.id
+              ? {
+                ...task,
+                completed: !task.completed,
+                book: task.book ? { ...task.book } : task.book,
+              }
+              : task
           ))
         ))}
         onClearBook={bookCardItem ? () => setPlanItems((previous) => (

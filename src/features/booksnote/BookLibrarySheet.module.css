@@ -5,6 +5,11 @@
   padding: 0 18px 24px;
 }
 
+.drawerModal {
+  padding-right: 0;
+  padding-left: 0;
+}
+
 .header {
   display: grid;
   gap: 4px;
@@ -14,9 +19,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-text);
-  font-size: var(--font-base);
-  font-weight: 600;
+  color: #f0ede8;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.titleModal {
+  color: var(--color-text-secondary);
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--r-m);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.2;
 }
 
 .header p,
@@ -308,9 +323,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   flex: 0 0 28px;
+  padding: 0;
   border: 2px solid #4A4A4A;
   border-radius: 6px;
   background: var(--color-danger);
@@ -324,9 +343,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
+  min-width: 28px;
+  min-height: 28px;
   flex: 0 0 28px;
+  padding: 0;
   margin-left: auto;
   border: 2px solid #121212;
   border-radius: 6px;
@@ -431,9 +454,18 @@
   padding: 0 18px 24px;
 }
 
+.notesDrawerModal {
+  padding-right: 0;
+  padding-left: 0;
+}
+
 .notesPanel {
   margin-bottom: 18px;
   border-bottom: 1px solid var(--surface-3);
+  background: var(--surface-1);
+}
+
+.notesPanelModal {
   background: var(--surface-1);
 }
 

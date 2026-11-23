@@ -116,7 +116,7 @@ function AddBookPanel({ book, onAdd, onClose }) {
   );
 }
 
-function ReadingNotesPanel({ book, minimized }) {
+function ReadingNotesPanel({ book, minimized, presentation }) {
   const [sessions] = useStored('sessions', []);
   const bookTitle = String(book?.title || '').trim().toLocaleLowerCase('pt-BR');
   const notes = (Array.isArray(sessions) ? sessions : [])
@@ -134,8 +134,11 @@ function ReadingNotesPanel({ book, minimized }) {
     .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
 
   return (
-    <section className={`${styles.notesPanel} ${minimized ? styles.notesPanelMinimized : ''}`} aria-label="Notas da leitura">
-      <div className={styles.notesDrawer}>
+    <section
+      className={`${styles.notesPanel} ${presentation !== 'drawer' ? styles.notesPanelModal : ''} ${minimized ? styles.notesPanelMinimized : ''}`}
+      aria-label="Notas da leitura"
+    >
+      <div className={`${styles.notesDrawer} ${presentation !== 'drawer' ? styles.notesDrawerModal : ''}`}>
         <div className={styles.notesHeader}>
           <span className={styles.title}>
             notas da leitura
@@ -180,6 +183,7 @@ function ReadingNotesPanel({ book, minimized }) {
 
 export default function BookLibrarySheet({ open, onClose }) {
   const [customBooks, setCustomBooks] = useStored('books-library', []);
+  const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [, setPlanItems] = useStored('plan-items', []);
   const [, setFocusGoals] = useStored('focus-goals', []);
   const library = Array.isArray(customBooks) ? customBooks : [];
@@ -215,7 +219,7 @@ export default function BookLibrarySheet({ open, onClose }) {
     });
     setPlanItems((previous) => [
       ...(Array.isArray(previous) ? previous : []),
-      { ...activity, book: readingBook },
+      { ...activity, book: { ...readingBook } },
     ]);
   };
 
@@ -224,12 +228,18 @@ export default function BookLibrarySheet({ open, onClose }) {
       open={open}
       title="leituras"
       onClose={onClose}
-      variant="drawer"
+      variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
       closeIcon="caret"
       className="vincular-livro-drawer"
     >
-      {notesBook && <ReadingNotesPanel book={notesBook} minimized={notesMinimized} />}
-      <div className={styles.drawer}>
+      {notesBook && (
+        <ReadingNotesPanel
+          book={notesBook}
+          minimized={notesMinimized}
+          presentation={newFocusPresentation}
+        />
+      )}
+      <div className={`${styles.drawer} ${newFocusPresentation !== 'drawer' ? styles.drawerModal : ''}`}>
         {notesBook && (
           <button
             type="button"
@@ -242,7 +252,7 @@ export default function BookLibrarySheet({ open, onClose }) {
           </button>
         )}
         <div className={styles.header}>
-          <span className={styles.title}>
+          <span className={`${styles.title} ${newFocusPresentation !== 'drawer' ? styles.titleModal : ''}`}>
             leituras
           </span>
           <p>acompanhe seus livros por status.</p>
@@ -324,6 +334,11 @@ export default function BookLibrarySheet({ open, onClose }) {
                           type="button"
                           className={styles.notesButton}
                           onClick={() => {
+                            if (addBookOpen && editingBook?.id === book.id) {
+                              setEditingBook(null);
+                              setAddBookOpen(false);
+                              return;
+                            }
                             setEditingBook(book);
                             setAddBookOpen(true);
                           }}

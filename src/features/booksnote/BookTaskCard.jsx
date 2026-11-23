@@ -83,7 +83,7 @@ function CollapsedBookCard({ task, book, palette, onExpand, onToggleDone }) {
         '--bk-primary': palette.primary,
         '--bk-border': palette.border,
         '--bk-surface': palette.surface,
-        borderColor: 'var(--surface-3)',
+        border: '1px solid #000',
         background: 'var(--bg-deep)',
       }}
     >
@@ -162,7 +162,7 @@ function ExpandedBookCard({ task, book, palette, onCollapse, onToggleDone, onUpd
         '--bk-primary': palette.primary,
         '--bk-border': palette.border,
         '--bk-surface': palette.surface,
-        borderColor: 'var(--surface-3)',
+        border: '1px solid #000',
         background: 'var(--bg-deep)',
       }}
     >
@@ -375,6 +375,7 @@ export default function BookTaskCard({
   onDelete,
   onClearBook,
   onToggleDone,
+  showTaskDone = true,
 }) {
   const [state, setState] = useState(initialState);
   const [done, setDone] = useState(task.done || false);
@@ -403,7 +404,7 @@ export default function BookTaskCard({
       cover: `linear-gradient(160deg, ${displayBook.coverColor}, #1d1d1d)`,
     }
     : basePalette;
-  const taskWithDone = { ...task, done };
+  const taskWithDone = { ...task, done: showTaskDone ? done : false };
 
   if (state === 'empty' || !book) {
     return <EmptyBookCard task={taskWithDone} onLinkBook={onLinkBook} />;

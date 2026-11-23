@@ -1653,24 +1653,32 @@
 }
 
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']{
-  height:14px;
+  height:28px;
   display:block;
   vertical-align:middle;
 }
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-runnable-track,
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-track,
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-progress{
-  height:4px;
+  height:28px;
 }
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-thumb{
-  width:12px;
-  height:12px;
-  margin-top:8px;
+  width:18px;
+  height:18px;
+  margin-top:5px;
 }
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-thumb{
-  width:12px;
-  height:12px;
-  transform:translateY(8px);
+  width:18px;
+  height:18px;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']:active::-webkit-slider-thumb{
+  width:22px;
+  height:22px;
+  margin-top:3px;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']:active::-moz-range-thumb{
+  width:22px;
+  height:22px;
 }
 .nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'].is-at-min::-webkit-slider-runnable-track{
   background:#29292b;

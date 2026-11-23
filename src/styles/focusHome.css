@@ -206,6 +206,8 @@
 .focus-home-library-button:hover{background:#1E1E1E;color:#fff;box-shadow:-1px 1px 0 #4A4A4A}
 .focus-home-library-button:active{background:#1E1E1E;color:#fff;box-shadow:0 0 0 #4A4A4A}
 .vincular-livro-drawer.dialog-drawer{
+  display:flex;
+  flex-direction:column;
   width:100vw;
   max-width:none;
   max-height:calc(100dvh - max(104px,calc(env(safe-area-inset-top) + 72px)));
@@ -214,11 +216,27 @@
   border-radius:0;
   background:#1E1E1E;
   padding:max(104px,calc(env(safe-area-inset-top) + 72px)) 26px max(28px,env(safe-area-inset-bottom));
-  overflow-y:auto;
+  overflow:hidden;
   overflow-x:hidden;
+  touch-action:pan-y;
   animation:drawer-down .28s cubic-bezier(.22,1,.36,1);
 }
-.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding){
+.vincular-livro-drawer:not(.dialog-drawer){
+  padding-top:40px;
+  background:var(--surface-1);
+}
+.vincular-livro-drawer:not(.dialog-drawer) .close:not(.close-onboarding){
+  top:16px;
+  right:16px;
+}
+.vincular-livro-drawer.dialog-drawer > div{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+}
+.vincular-livro-drawer .close:not(.close-onboarding){
   position:absolute;
   width:30px;
   height:30px;
@@ -236,7 +254,7 @@
   line-height:1;
   overflow:hidden;
 }
-.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding)::before{
+.vincular-livro-drawer .close:not(.close-onboarding)::before{
   content:'';
   position:absolute;
   top:3px;
@@ -248,15 +266,15 @@
   background:rgba(255,255,255,.18);
   pointer-events:none;
 }
-.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding) svg{
+.vincular-livro-drawer .close:not(.close-onboarding) svg{
   position:relative;
   z-index:1;
 }
-.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding):hover{
+.vincular-livro-drawer .close:not(.close-onboarding):hover{
   box-shadow:-1px 1px 0 var(--bg-deep);
   transform:translate(-1px,1px);
 }
-.vincular-livro-drawer.dialog-drawer .close:not(.close-onboarding):active{
+.vincular-livro-drawer .close:not(.close-onboarding):active{
   box-shadow:0 0 0 var(--bg-deep);
   transform:translate(-2px,2px);
 }
@@ -265,9 +283,14 @@
 .vincular-livro-drawer.dialog-drawer .vincular-livro-confirm-button:disabled{
   color:var(--accent-ink)!important;
 }
-.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input,
-.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input:focus,
-.vincular-livro-drawer.dialog-drawer input.vincular-livro-search-input:focus-visible{
+.vincular-livro-drawer:not(.dialog-drawer) .vincular-livro-confirm-button,
+.vincular-livro-drawer:not(.dialog-drawer) .vincular-livro-confirm-button:hover,
+.vincular-livro-drawer:not(.dialog-drawer) .vincular-livro-confirm-button:disabled{
+  color:var(--accent-ink)!important;
+}
+.vincular-livro-drawer input.vincular-livro-search-input,
+.vincular-livro-drawer input.vincular-livro-search-input:focus,
+.vincular-livro-drawer input.vincular-livro-search-input:focus-visible{
   border:0!important;
   box-shadow:none!important;
   outline:0!important;

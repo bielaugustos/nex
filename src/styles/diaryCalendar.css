@@ -613,4 +613,7 @@
     grid-column:1/-1;
     width:100%;
   }
+  .diary-calendar-inline-time-fields{
+    gap:20px;
+  }
 }

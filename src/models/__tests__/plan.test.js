@@ -212,6 +212,31 @@ describe('planejamento diário e semanal', () => {
     expect(setCompleted([plain], (item) => item.id === 'p', true)).toHaveLength(1);
   });
 
+  it('conclui a tarefa vinculada sem alterar o status do livro', () => {
+    const book = {
+      id: 'book-1',
+      title: 'livro',
+      status: 'reading',
+      progress: 42,
+      currentPage: 120,
+    };
+    const task = {
+      ...createPlanItem({
+        id: 'reading-task',
+        title: 'livro',
+        date: '',
+        targetMinutes: null,
+        priority: 'media',
+      }),
+      book,
+    };
+    const completed = toggleCompleted([task], task.id)[0];
+
+    expect(completed.completed).toBe(true);
+    expect(completed.book).toMatchObject(book);
+    expect(completed.book.status).toBe('reading');
+  });
+
   it('adia, conta por mês e exporta CSV', () => {
     expect(postponeDate('amanha', '2026-11-08')).toBe('2026-11-09');
     expect(postponeDate('semana', '2026-11-08')).toBe('2026-11-15');

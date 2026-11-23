@@ -121,6 +121,7 @@ export default function VincularLivroSheet({ onClose, onConfirm }) {
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(null);
   const [customBooks, setCustomBooks] = useStored('books-library', []);
+  const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const searchRef = useRef(null);
 
   const library = Array.isArray(customBooks) ? customBooks : [];
@@ -168,10 +169,19 @@ export default function VincularLivroSheet({ onClose, onConfirm }) {
 
   return (
     <>
-      <Modal open title="vincular livro" onClose={onClose} variant="drawer" closeIcon="caret" className="vincular-livro-drawer">
+      <Modal
+        open
+        title="vincular livro"
+        onClose={onClose}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        closeIcon="caret"
+        className="vincular-livro-drawer"
+      >
       <div className={styles.sheet}>
         <div className={styles.header}>
-          <span className={styles.title}>vincular livro</span>
+          <span className={`${styles.title} ${newFocusPresentation !== 'drawer' ? styles.titleModal : ''}`}>
+            vincular livro
+          </span>
         </div>
 
         {/* search */}
