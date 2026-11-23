@@ -108,12 +108,13 @@ export default function DiaryNotes({
   React.useEffect(() => {
     if (!editingEntry) return;
     setActiveTool('message');
-    setEditingMessageId(editingEntry.id);
-    setMessageDraft(editingEntry.body || '');
+    setEditingId(editingEntry.id);
+    setEditingMessageId(null);
+    setTitle(editingEntry.title || '');
+    setBody(editingEntry.body || '');
     setError('');
     window.requestAnimationFrame(() => {
-      messageRefs.current.get(editingEntry.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      messageInputRef.current?.focus();
+      document.getElementById('diary-note-title')?.focus();
     });
   }, [editingEntry]);
 
@@ -503,7 +504,7 @@ export default function DiaryNotes({
               className="primary nexo-welcome-neobrutalist-button diary-notes-cancel"
               onClick={cancelEditing}
             >
-              Cancelar edição
+              cancelar edição
             </button>
           </div>
         </form>

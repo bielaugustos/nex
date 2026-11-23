@@ -48,19 +48,19 @@ function createWavePath(radius, index) {
   }).join(' ');
 }
 
-function formatTime(seconds) {
+function formatTimeParts(seconds) {
   const safeSeconds = Math.max(0, Math.round(seconds));
   const hours = Math.floor(safeSeconds / 3600);
   const minutes = Math.floor((safeSeconds % 3600) / 60);
   const remainingSeconds = safeSeconds % 60;
 
-  if (hours > 0) {
-    return [hours, minutes, remainingSeconds]
+  return {
+    full: [hours, minutes, remainingSeconds]
       .map((value) => String(value).padStart(2, '0'))
-      .join(':');
-  }
-
-  return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+      .join(':'),
+    hours: hours > 0 ? String(hours).padStart(2, '0') : null,
+    display: `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`,
+  };
 }
 
 export default function RadialFocusTimer({
@@ -95,6 +95,7 @@ export default function RadialFocusTimer({
   const visualElapsed = running && endAt
     ? safeTotal - visualRemaining
     : Math.max(0, Math.min(safeTotal, Number(elapsed) || 0));
+  const timeParts = formatTimeParts(visualRemaining);
   const status = completed || safeSeconds === 0 && elapsed > 0
     ? 'concluído'
     : running
@@ -123,7 +124,7 @@ export default function RadialFocusTimer({
           className="radial-focus-timer-svg"
           viewBox="0 0 320 320"
           role="img"
-          aria-label={`Temporizador ${formatTime(visualRemaining)}. Estado: ${status}.`}
+          aria-label={`Temporizador ${timeParts.full}. Estado: ${status}.`}
         >
           <path
             className="radial-focus-timer-background"
@@ -153,7 +154,8 @@ export default function RadialFocusTimer({
           })}
         </svg>
         <div className="radial-focus-timer-content">
-          <strong>{formatTime(visualRemaining)}</strong>
+          {timeParts.hours && <small className="radial-focus-timer-hours">{timeParts.hours}</small>}
+          <strong>{timeParts.display}</strong>
           <span>{status}</span>
         </div>
       </div>

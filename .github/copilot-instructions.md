@@ -45,7 +45,7 @@ For local push/auth development, put frontend values in the root `.env` (`VITE_S
 - `src/components/JobModeration.jsx` and `server/index.mjs` form the protected moderation path. Frontend moderation uses the same-origin `/api/push` proxy; server credentials and service-role keys must never cross into the browser.
 - `src/lib/` contains pure domain/integration services and their tests; `src/models/` contains the small domain model layer. `tests/` covers higher-level contracts, release gates, community/public-job flows, and push integration, while `server/` is an independently tested Node Web Push service.
 - Notifications and Web Push are optional layers around the local-first app. Notification preferences, inbox entries, push readiness, and background focus-window sync must fail soft so focus, diary, and rules remain usable offline.
-- `src/styles/main.css` is the global stylesheet entry; it only `@import`s `mainBase.css`, `focusSettingsDrawer.css` and `mainRest.css` in that order (cascade order matters; keep it). Components use semantic class names rather than CSS modules or utility classes.
+- `src/styles/main.css` is the global stylesheet entry and imports, in order, `components.css`, `fixes-patch.css`, `mainBase.css`, `focusSettingsDrawer.css`, `mainRest.css`, `planningToggle.css`, `focusHome.css`, `careerModules.css`, and `responsive.css`; cascade order matters. Components use semantic class names rather than CSS modules or utility classes.
 - `vite.config.js` also configures `vite-plugin-pwa`; `public/nex-logo.png`, `public/logo.svg`, and the other listed assets are PWA inputs, while the production build generates `dist/` artifacts. Do not hand-edit generated files in `dist/`.
 - The Vite dev and preview servers proxy `/api/push` to the local push service at `127.0.0.1:8787`; preserve this same-origin path when changing push integration code. `server/index.mjs` is a separate Node Web Push service with its own environment requirements and tests.
 - The scripts under `scripts/` are grouped by purpose (`audit`, `checks`, `probes`, `release`, `maintenance`, and `tools`). Run the relevant audit in dry-run mode before moving or archiving installer scripts.
@@ -73,13 +73,13 @@ For local push/auth development, put frontend values in the root `.env` (`VITE_S
 
 - Em ajustes visuais/CSS, NÃO rodar build nem testes; apenas editar os arquivos, salvo pedido explícito.
 - Responder de forma curta, em português.
-- Estilos globais: `src/styles/main.css` importa `mainBase.css`, `focusSettingsDrawer.css` e `mainRest.css` (nessa ordem). As regras do drawer de ajustar focos (`.focus-settings-modal.dialog-drawer ...`) ficam em `focusSettingsDrawer.css` e sobrescrevem regras base como `.focus-settings-actions` em `mainBase.css`. Antes de editar, usar grep para achar todas as regras que casam com o seletor e evitar conflitos de especificidade. Não refatorar `main.css`.
+- Estilos globais: `src/styles/main.css` importa `components.css`, `fixes-patch.css`, `mainBase.css`, `focusSettingsDrawer.css`, `mainRest.css`, `planningToggle.css`, `focusHome.css`, `careerModules.css` e `responsive.css` nessa ordem. As regras do drawer de ajustar focos (`.focus-settings-modal.dialog-drawer ...`) ficam em `focusSettingsDrawer.css` e podem sobrescrever regras base como `.focus-settings-actions` em `mainBase.css`. Antes de editar, usar grep para achar todas as regras que casam com o seletor e evitar conflitos de especificidade. Não refatorar `main.css`.
 - Estrutura do drawer: `FocusSettingsDialog.jsx`, `DurationStepper.jsx` (duas linhas de 38px) e `Modal.jsx`.
 - Preferir as ferramentas edit/create em vez de scripts python/sed.
 - Para validar visualmente, usar o dev server (`npm run dev`) com HMR e o Playwright MCP (`.mcp.json`) em vez de build.
 
 ## Repository-specific supporting material
 
-- `README.md` describes the product's current MVP boundaries: seeded jobs and metrics are examples, quick application is demonstrative, and the core experience is local-first.
+- `readme.md` describes the product's current MVP boundaries: seeded jobs and metrics are examples, quick application is demonstrative, and the core experience is local-first.
 - `docs/primeiros_passos.md` documents the local Supabase/Web Push environment and moderation dashboard workflow.
 - `scripts/README.md` documents the script taxonomy. Before moving or archiving installer scripts, run the listed maintenance audits in dry-run mode and review external references.

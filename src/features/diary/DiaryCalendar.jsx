@@ -4,7 +4,7 @@ import {
   eventTypesByDay, formatClock, localDayKey, monthDays, timelineBlocksForDay, timelineForAll, timelineForDay, yearMonths,
 } from '../../lib/diaryTimeline.js';
 import { createPlanItem, toggleCompleted } from '../../models/plan.js';
-import { createDiaryEntry } from '../../lib/diaryEntries.js';
+import { createDiaryEntry, updateDiaryEntry } from '../../lib/diaryEntries.js';
 import { useStored } from '../../hooks/useStored.js';
 import DateStepper from '../../components/DateStepper.jsx';
 import TaskDetailsDrawer from '../../components/TaskDetailsDrawer.jsx';
@@ -73,6 +73,9 @@ export default function DiaryCalendar({
   const [inlineCreateText, setInlineCreateText] = React.useState('');
   const [inlineCreateStartTime, setInlineCreateStartTime] = React.useState('');
   const [inlineCreateEndTime, setInlineCreateEndTime] = React.useState('');
+  const [editingNoteId, setEditingNoteId] = React.useState(null);
+  const [editingTaskId, setEditingTaskId] = React.useState(null);
+  const [selectedTaskDuration, setSelectedTaskDuration] = React.useState(null);
   const inlineNoteInputRef = React.useRef(null);
   const year = month.getFullYear();
   const index = month.getMonth();
@@ -150,6 +153,42 @@ export default function DiaryCalendar({
     event.preventDefault();
     const text = inlineCreateText.trim();
     if (!text || !selected) return;
+    if (editingNoteId) {
+      setEntries?.((previous) => updateDiaryEntry(previous, editingNoteId, { body: text }));
+      setInlineCreateText('');
+      setInlineCreateStartTime('');
+      setInlineCreateEndTime('');
+      setInlineCreateOpen(false);
+      setEditingNoteId(null);
+      setEditingTaskId(null);
+      setSelectedTaskDuration(null);
+      return;
+    }
+    if (editingTaskId) {
+      const startMinutes = inlineCreateStartTime
+        ? Number(inlineCreateStartTime.slice(0, 2)) * 60 + Number(inlineCreateStartTime.slice(3))
+        : null;
+      const endMinutes = inlineCreateEndTime
+        ? Number(inlineCreateEndTime.slice(0, 2)) * 60 + Number(inlineCreateEndTime.slice(3))
+        : null;
+      const targetMinutes = startMinutes !== null && endMinutes !== null && endMinutes > startMinutes
+        ? endMinutes - startMinutes
+        : 25;
+      updatePlan(editingTaskId, {
+        title: text,
+        date: selected,
+        startTime: inlineCreateStartTime || undefined,
+        endTime: inlineCreateEndTime || undefined,
+        targetMinutes,
+      });
+      setInlineCreateText('');
+      setInlineCreateStartTime('');
+      setInlineCreateEndTime('');
+      setInlineCreateOpen(false);
+      setEditingTaskId(null);
+      setSelectedTaskDuration(null);
+      return;
+    }
     const createdAt = new Date(`${selected}T12:00:00`).getTime();
     if (inlineCreateType === 'tarefa') {
       const startMinutes = inlineCreateStartTime
@@ -183,12 +222,73 @@ export default function DiaryCalendar({
     setInlineCreateStartTime('');
     setInlineCreateEndTime('');
     setInlineCreateOpen(false);
+    setSelectedTaskDuration(null);
   };
   const discardInlineCreate = () => {
     setInlineCreateText('');
     setInlineCreateStartTime('');
     setInlineCreateEndTime('');
     setInlineCreateOpen(false);
+    setEditingNoteId(null);
+    setEditingTaskId(null);
+    setSelectedTaskDuration(null);
+  };
+  const selectInlineCreateType = (type) => {
+    setInlineCreateType(type);
+    if (type !== 'tarefa') {
+      setInlineCreateStartTime('');
+      setInlineCreateEndTime('');
+      setSelectedTaskDuration(null);
+      return;
+    }
+    const now = new Date();
+    const finish = new Date(now.getTime() + 25 * 60 * 1000);
+    const formatTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    setInlineCreateStartTime(formatTime(now));
+    setInlineCreateEndTime(formatTime(finish));
+    setSelectedTaskDuration(25);
+  };
+  const openInlineNoteEdit = (entry) => {
+    if (!entry) return;
+    if (editingNoteId === entry.id && inlineCreateOpen) {
+      setInlineCreateText('');
+      setInlineCreateStartTime('');
+      setInlineCreateEndTime('');
+      setInlineCreateOpen(false);
+      setEditingNoteId(null);
+      setSelectedTaskDuration(null);
+      return;
+    }
+    setEditingNoteId(entry.id);
+    setEditingTaskId(null);
+    setInlineCreateType('nota');
+    setInlineCreateText(entry.body || '');
+    setInlineCreateStartTime('');
+    setInlineCreateEndTime('');
+    setSelectedTaskDuration(null);
+    setInlineCreateOpen(true);
+  };
+  const openInlineTaskEdit = (block) => {
+    if (!block?.planItemId) return;
+    if (editingTaskId === block.planItemId && inlineCreateOpen) {
+      setInlineCreateText('');
+      setInlineCreateStartTime('');
+      setInlineCreateEndTime('');
+      setInlineCreateOpen(false);
+      setEditingTaskId(null);
+      setSelectedTaskDuration(null);
+      return;
+    }
+    const startMinutes = Number(block.ini) || 0;
+    const duration = Number(block.minutes) > 0 ? Number(block.minutes) : 25;
+    setEditingNoteId(null);
+    setEditingTaskId(block.planItemId);
+    setInlineCreateType('tarefa');
+    setInlineCreateText(block.title || '');
+    setInlineCreateStartTime(formatClock(startMinutes));
+    setInlineCreateEndTime(formatClock(Math.min(1439, startMinutes + duration)));
+    setSelectedTaskDuration(duration);
+    setInlineCreateOpen(true);
   };
   const handledAddEventRequest = React.useRef(0);
   React.useEffect(() => {
@@ -326,7 +426,7 @@ export default function DiaryCalendar({
             className="entry-action-edit"
             onClick={() => (item.type === 'session'
               ? onEditSession?.(sessions.find((session) => session.id === item.sessionId))
-              : onEditNote?.(entries.find((entry) => entry.id === item.entryId)))}
+              : openInlineNoteEdit(entries.find((entry) => entry.id === item.entryId)))}
             aria-label={`Editar ${item.title}`}
             title="Editar"
           >
@@ -376,12 +476,43 @@ export default function DiaryCalendar({
   ];
   const taskDetailsItem = (Array.isArray(planItems) ? planItems : [])
     .find((item) => item.id === taskDetailsId) || null;
+  const setInlineTaskDuration = (minutes) => {
+    const now = new Date();
+    const start = inlineCreateStartTime
+      ? (() => {
+        const [hours, mins] = inlineCreateStartTime.split(':').map(Number);
+        const value = new Date(now);
+        value.setHours(hours, mins, 0, 0);
+        return value;
+      })()
+      : now;
+    const end = new Date(start.getTime() + minutes * 60 * 1000);
+    const formatTime = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    setInlineCreateStartTime(formatTime(start));
+    setInlineCreateEndTime(formatTime(end));
+    setSelectedTaskDuration(minutes);
+  };
+  const renderDurationChips = () => (
+    <div className="diary-calendar-duration-chips diary-calendar-history-filters" aria-label="Duração rápida">
+      {[15, 25, 45, 60].map((minutes) => (
+        <button
+          key={minutes}
+          type="button"
+          className={selectedTaskDuration === minutes ? 'is-active' : ''}
+          aria-pressed={selectedTaskDuration === minutes}
+          onClick={() => setInlineTaskDuration(minutes)}
+        >
+          {minutes} min
+        </button>
+      ))}
+    </div>
+  );
   const renderInlineCreate = () => {
     if (!inlineCreateOpen || !selected) return null;
     return (
       <form className="diary-calendar-inline-create" onSubmit={saveInlineRecord}>
         <div className="diary-calendar-inline-create-heading">
-          <strong>novo registro</strong>
+          <strong>{editingNoteId || editingTaskId ? 'editar registro' : 'novo registro'}</strong>
           <span>{new Date(`${selected}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</span>
         </div>
         <div className="diary-calendar-inline-create-fields">
@@ -389,14 +520,14 @@ export default function DiaryCalendar({
             <button
               type="button"
               className={inlineCreateType === 'nota' ? 'is-active' : ''}
-              onClick={() => setInlineCreateType('nota')}
+              onClick={() => selectInlineCreateType('nota')}
             >
               nota <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
             </button>
             <button
               type="button"
               className={`is-task${inlineCreateType === 'tarefa' ? ' is-active' : ''}`}
-              onClick={() => setInlineCreateType('tarefa')}
+              onClick={() => selectInlineCreateType('tarefa')}
             >
               tarefa <CheckSquare size={12} weight="fill" aria-hidden="true" />
             </button>
@@ -405,7 +536,9 @@ export default function DiaryCalendar({
             ref={inlineNoteInputRef}
             className="diary-calendar-inline-record-value"
             aria-label="Conteúdo do novo registro"
-            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
+            placeholder={editingNoteId || editingTaskId
+              ? 'edite o registro...'
+              : inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
             value={inlineCreateText}
             onChange={(event) => setInlineCreateText(event.target.value)}
           />
@@ -416,7 +549,10 @@ export default function DiaryCalendar({
                 type="time"
                 aria-label="Tempo de início"
                 value={inlineCreateStartTime}
-                onChange={(event) => setInlineCreateStartTime(event.target.value)}
+                onChange={(event) => {
+                  setInlineCreateStartTime(event.target.value);
+                  setSelectedTaskDuration(null);
+                }}
               />
             </label>
             <label>
@@ -425,10 +561,14 @@ export default function DiaryCalendar({
                 type="time"
                 aria-label="Tempo de conclusão"
                 value={inlineCreateEndTime}
-                onChange={(event) => setInlineCreateEndTime(event.target.value)}
+                onChange={(event) => {
+                  setInlineCreateEndTime(event.target.value);
+                  setSelectedTaskDuration(null);
+                }}
               />
             </label>
           </div>
+          {inlineCreateType === 'tarefa' && renderDurationChips()}
           <div className="diary-calendar-inline-create-actions">
             <button type="button" className="is-secondary" onClick={discardInlineCreate}>descartar</button>
             <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
@@ -458,8 +598,18 @@ export default function DiaryCalendar({
     <section ref={sectionRef} className={`diary-calendar${searchActive ? ' is-searching' : ''}`} aria-label="Calendário">
       <div className="diary-calendar-header">
         {calendarView === 'year' ? (
-          !navigationHidden && (
-            <div className="diary-calendar-year-stepper" aria-label="Selecionar ano">
+            <div className={`diary-calendar-year-stepper${navigationHidden ? ' is-navigation-hidden' : ''}`} aria-label="Selecionar ano">
+              <button
+                type="button"
+                className="diary-calendar-navigation-toggle"
+                aria-label={navigationHidden ? 'Mostrar controles do calendário' : 'Ocultar controles do calendário'}
+                aria-pressed={navigationHidden}
+                onClick={onToggleNavigation}
+              >
+                <Gear size={14} weight="fill" aria-hidden="true" />
+              </button>
+              {!navigationHidden && (
+                <>
               <button type="button" aria-label="Ano anterior" onClick={() => changeYear(-1)}>‹</button>
               <strong>{year}</strong>
               <button type="button" aria-label="Próximo ano" onClick={() => changeYear(1)}>›</button>
@@ -472,8 +622,10 @@ export default function DiaryCalendar({
               >
                 <CalendarBlank size={15} weight="bold" aria-hidden="true" />
               </button>
+                </>
+              )}
+              {navigationHidden && <strong>{year}</strong>}
             </div>
-          )
         ) : (
           <DateStepper
             value={selected || todayKey}
@@ -496,6 +648,20 @@ export default function DiaryCalendar({
         )}
       </div>
       {searchField}
+      {calendarView === 'year' && (
+        <>
+          <div className="diary-calendar-integration">
+            <div className="diary-calendar-integration-icon"><Play size={14} weight="fill" /></div>
+            <div><strong>integrado com a tab foco</strong><span>sessões concluídas aparecem automaticamente no calendário</span></div>
+          </div>
+          <div className="diary-calendar-legend" aria-label="Legenda do calendário">
+            <span><b className="is-today">{Number(todayKey.slice(-2))}</b> hoje</span>
+            <span><i className="is-session" /> sessão · foco</span>
+            <span><i className="is-note" /> nota</span>
+            <span><i className="is-task" /> tarefa</span>
+          </div>
+        </>
+      )}
       {searchActive && (
         <section className="diary-workspace-search-results" aria-label="Resultados da busca">
           {searchResultFilters}
@@ -567,7 +733,7 @@ export default function DiaryCalendar({
                     {inlineCreateOpen && selected && row.includes(selected) && (
                       <form className="diary-calendar-inline-create" onSubmit={saveInlineRecord}>
                         <div className="diary-calendar-inline-create-heading">
-                          <strong>novo registro</strong>
+                          <strong>{editingNoteId || editingTaskId ? 'editar registro' : 'novo registro'}</strong>
                           <span>{new Date(`${selected}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</span>
                         </div>
                         <div className="diary-calendar-inline-create-fields">
@@ -575,14 +741,14 @@ export default function DiaryCalendar({
                             <button
                               type="button"
                               className={inlineCreateType === 'nota' ? 'is-active' : ''}
-                              onClick={() => setInlineCreateType('nota')}
+                              onClick={() => selectInlineCreateType('nota')}
                             >
                               nota <ChatTeardrop size={12} weight="fill" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
                               className={`is-task${inlineCreateType === 'tarefa' ? ' is-active' : ''}`}
-                              onClick={() => setInlineCreateType('tarefa')}
+                              onClick={() => selectInlineCreateType('tarefa')}
                             >
                               tarefa <CheckSquare size={12} weight="fill" aria-hidden="true" />
                             </button>
@@ -591,7 +757,9 @@ export default function DiaryCalendar({
                             ref={inlineNoteInputRef}
                             className="diary-calendar-inline-record-value"
                             aria-label="Conteúdo do novo registro"
-                            placeholder={inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
+                            placeholder={editingNoteId || editingTaskId
+                              ? 'edite o registro...'
+                              : inlineCreateType === 'tarefa' ? 'nome da tarefa...' : 'digite uma nota...'}
                             value={inlineCreateText}
                             onChange={(event) => setInlineCreateText(event.target.value)}
                           />
@@ -602,7 +770,10 @@ export default function DiaryCalendar({
                                 type="time"
                                 aria-label="Tempo de início"
                                 value={inlineCreateStartTime}
-                                onChange={(event) => setInlineCreateStartTime(event.target.value)}
+                                onChange={(event) => {
+                                  setInlineCreateStartTime(event.target.value);
+                                  setSelectedTaskDuration(null);
+                                }}
                               />
                             </label>
                             <label>
@@ -611,10 +782,14 @@ export default function DiaryCalendar({
                                 type="time"
                                 aria-label="Tempo de conclusão"
                                 value={inlineCreateEndTime}
-                                onChange={(event) => setInlineCreateEndTime(event.target.value)}
+                                onChange={(event) => {
+                                  setInlineCreateEndTime(event.target.value);
+                                  setSelectedTaskDuration(null);
+                                }}
                               />
                             </label>
                           </div>
+                          {inlineCreateType === 'tarefa' && renderDurationChips()}
                           <div className="diary-calendar-inline-create-actions">
                             <button type="button" className="is-secondary" onClick={discardInlineCreate}>descartar</button>
                             <button type="submit" disabled={!inlineCreateText.trim()}>salvar</button>
@@ -628,16 +803,6 @@ export default function DiaryCalendar({
             </section>
             );
           })}
-          <div className="diary-calendar-legend" aria-label="Legenda do calendário">
-            <span><b className="is-today">{Number(todayKey.slice(-2))}</b> hoje</span>
-            <span><i className="is-session" /> sessão · foco</span>
-            <span><i className="is-note" /> nota</span>
-            <span><i className="is-task" /> tarefa</span>
-          </div>
-          <div className="diary-calendar-integration">
-            <div className="diary-calendar-integration-icon"><Play size={14} weight="fill" /></div>
-            <div><strong>integrado com a tab foco</strong><span>sessões concluídas aparecem automaticamente no calendário</span></div>
-          </div>
         </div>
       )}
       {(calendarView === 'week' || calendarView === 'month') && <div className={`diary-calendar-grid${calendarView === 'week' ? ' is-week-view' : ''}`} role="group" aria-label={`Dias da ${calendarView === 'week' ? 'semana' : 'mês'}`}>
@@ -716,13 +881,26 @@ export default function DiaryCalendar({
             blocks={timelineBlocks.map((block) => ({
               ...block,
               time: formatClock(block.ini),
+              endTime: formatClock(block.fim),
             }))}
             onNewEvent={() => setInlineCreateOpen((current) => !current)}
             onUpdateBlock={updatePlan}
-            onRemoveBlock={(id) => setPlanItems((current) => current.filter((item) => item.id !== id))}
-            onSelectNote={(id) => onSelectNote?.(entries.find((entry) => entry.id === id))}
+            onRemoveBlock={(event) => {
+              if (event?.type === 'planned') {
+                setPlanItems((current) => current.filter((item) => item.id !== event.planItemId));
+              } else if (event?.type === 'note') {
+                onDeleteNote?.(entries.find((entry) => entry.id === event.entryId));
+              } else if (event?.type === 'focus') {
+                onDeleteSession?.(sessions.find((session) => session.id === event.sessionId));
+              }
+            }}
+            onEditNote={(id) => openInlineNoteEdit(entries.find((entry) => entry.id === id))}
+            onEditTask={openInlineTaskEdit}
+            onEditSession={(id) => onEditSession?.(sessions.find((session) => session.id === id))}
+            newEventContent={inlineCreateOpen && !editingNoteId && !editingTaskId ? renderInlineCreate() : null}
+            editingEventId={editingNoteId ? `note:${editingNoteId}` : editingTaskId ? `plan:${editingTaskId}` : null}
+            editContent={inlineCreateOpen && (editingNoteId || editingTaskId) ? renderInlineCreate() : null}
           />
-          {inlineCreateOpen && renderInlineCreate()}
         </>
       )}
       {(calendarView === 'month' || calendarView === 'week') && selected && (

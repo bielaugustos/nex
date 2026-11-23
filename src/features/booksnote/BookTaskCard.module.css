@@ -160,8 +160,8 @@
 }
 
 .bookLabel {
-  font-size: var(--font-base);
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
   color: var(--color-text-secondary);
   letter-spacing: 0.12em;
   text-transform: lowercase;

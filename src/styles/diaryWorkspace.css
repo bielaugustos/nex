@@ -10,7 +10,7 @@
 .diary-workspace-collapse-toggle.is-collapsed svg{transform:rotate(180deg)}
 .diary-workspace-header-copy,.diary-calendar-external-heading,.diary-workspace-tabs{overflow:hidden;max-height:160px;opacity:1;transform:translateY(0);transition:max-height .3s ease,opacity .22s ease,transform .3s ease,margin .3s ease}
 .diary-workspace-header-copy.is-collapsed,.diary-calendar-external-heading.is-collapsed,.diary-workspace-tabs.is-collapsed{max-height:0;margin-top:0;margin-bottom:0;opacity:0;transform:translateY(-24px);pointer-events:none}
-.diary-workspace-search{display:flex;align-items:center;gap:8px;min-height:38px;margin:0;padding:8px 10px;border:0;border-radius:6px;background:var(--color-surface-card);color:#8a8a8e;scroll-margin-top:16px}
+.diary-workspace-search{display:flex;align-items:center;gap:8px;min-height:38px;margin:0 0 12px;padding:8px 10px;border:0;border-radius:6px;background:var(--color-surface-card);color:#8a8a8e;scroll-margin-top:16px}
 .diary-workspace-search.is-hidden{display:none}
 .diary-workspace-search.is-calendar-controls-hidden,.diary-workspace-collapse-toggle.is-calendar-controls-hidden{display:none}
 .diary-workspace-search:focus-within{outline:0}
