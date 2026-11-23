@@ -15,13 +15,15 @@
 .nexo-planner-heading {
   display: flex;
   align-items: baseline;
-  margin-bottom: 16px;
+  margin: 0 0 16px !important;
+  padding-left: 0;
 }
 
 .nexo-planner-heading-title {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
+  margin: 0 !important;
   gap: 7px;
 }
 
@@ -232,6 +234,7 @@
 }
 
 .nexo-filter-bar.is-controls-hidden{height:0;min-height:0;margin-bottom:0}
+.nexo-filter-bar.is-controls-hidden .nexo-filter-search{display:none}
 .nexo-filter-gesture-toggle{display:grid!important;place-items:center;position:relative;z-index:20;justify-self:start;width:26px;height:26px;margin:6px 4px 6px 0;padding:0;border:0;border-radius:0;background:transparent;color:var(--color-text-secondary);cursor:pointer;visibility:visible!important;opacity:1!important}
 .nexo-filter-gesture-toggle:hover{border-color:var(--color-accent);color:var(--color-accent)}
 .nexo-planner-heading .nexo-filter-gesture-toggle{width:16px;margin-right:0}
@@ -587,7 +590,7 @@
   padding: 0;
   border: 0;
   border-radius: 0 0 20px 20px;
-  background: #1c1c1e;
+  background: #1E1E1E;
   color: #f5f5f5;
   box-shadow: 0 14px 40px rgb(0 0 0 / 45%);
   animation: nexo-filter-sheet-drop .24s cubic-bezier(.22, 1, .36, 1);
@@ -966,7 +969,7 @@
   z-index: 2;
   margin: 0 -16px;
   padding: 16px 16px max(16px, env(safe-area-inset-bottom));
-  background: #121212;
+  background: #1E1E1E;
 }
 
 .nexo-filter-sheet-footer button {
@@ -1015,7 +1018,7 @@
   border-top: 0;
   border-left: 0;
   border-radius: 0 0 18px 18px;
-  background: #121212;
+  background: #1E1E1E;
   box-shadow: 0 18px 48px rgb(0 0 0 / 38%);
 }
 
@@ -1475,7 +1478,7 @@
 .nexo-filter-sheet-footer {
   margin: 0 -20px;
   padding: 16px 20px max(16px, env(safe-area-inset-bottom));
-  background: #121212;
+  background: #1E1E1E;
   border-top: 0;
   align-items: center;
 }
@@ -1647,6 +1650,39 @@
   border: 0;
   border-radius: 50%;
   background: #f5f5f5;
+}
+
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']{
+  height:14px;
+  display:block;
+  vertical-align:middle;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-runnable-track,
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-track,
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-progress{
+  height:4px;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-webkit-slider-thumb{
+  width:12px;
+  height:12px;
+  margin-top:8px;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range']::-moz-range-thumb{
+  width:12px;
+  height:12px;
+  transform:translateY(8px);
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'].is-at-min::-webkit-slider-runnable-track{
+  background:#29292b;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'].is-at-min::-moz-range-progress{
+  background:transparent;
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'].is-at-max::-webkit-slider-thumb{
+  transform:translateX(-4px);
+}
+.nexo-filter-sheet-duration .nexo-filter-range-row > input[type='range'].is-at-max::-moz-range-thumb{
+  transform:translate(-4px,8px);
 }
 
 .nexo-filter-sheet-duration .nexo-filter-range-row .nexo-number-stepper {
@@ -3610,6 +3646,100 @@
 .nexo-planner-subtasks button{background:none;border:0;color:var(--color-text-secondary);cursor:pointer}
 .nexo-date-stepper-today{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:8px;border:2px solid var(--color-accent);background:transparent;color:var(--color-accent);font-weight:800;cursor:pointer}
 .nexo-filter-bar .nexo-date-stepper-today{position:relative;z-index:3;font-size:10px;line-height:1;pointer-events:auto}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper{position:sticky;top:8px;z-index:10;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;height:36px;border:0;border-radius:8px;background:var(--color-surface-card)}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.is-navigation-hidden{grid-template-columns:26px minmax(0,1fr)}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.is-navigation-hidden .nexo-date-stepper-center{justify-content:center;transform:none}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.is-navigation-hidden .nexo-date-stepper-month,
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.is-navigation-hidden .nexo-date-stepper-day{flex:0 0 auto}
+.focus-home-today-list .nexo-filter-bar.is-controls-hidden{height:auto;min-height:36px;margin-bottom:18px}
+.focus-home-today-list .nexo-planner-heading{position:relative;left:0;margin-left:16px!important;margin-right:16px}
+.focus-home-today-list .nexo-filter-search{position:relative;top:auto;min-height:38px;height:auto;margin:16px 0 20px;padding:8px 10px;border:0;border-radius:6px;background:var(--color-surface-card);box-shadow:none}
+.focus-home-today-list .nexo-filter-search input{background:transparent!important;color:var(--color-text);font-size:10px!important}
+.focus-home-today-list .nexo-filter-search input::placeholder{color:var(--color-text-secondary);font-size:10px!important}
+.focus-home-today-list .nexo-filter-search:focus-within{outline:0}
+.focus-home-today-list .nexo-filter-search input:focus,
+.focus-home-today-list .nexo-filter-search input:focus-visible{outline:0;box-shadow:none}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.has-today{grid-template-columns:34px minmax(0,1fr) 34px 34px}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.has-leading-action{grid-template-columns:26px 34px minmax(0,1fr) 34px}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.has-leading-action.has-today{grid-template-columns:26px 34px minmax(0,1fr) 34px 34px}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper.is-navigation-hidden{grid-template-columns:26px minmax(0,1fr)}
+.focus-home-today-list .nexo-planner{display:flex;flex-direction:column}
+.focus-home-today-list .nexo-filter-bar{display:contents}
+.focus-home-today-list .nexo-planner > *{order:6}
+.focus-home-today-list .nexo-planner-page-title{order:1;margin:0 0 14px}
+.focus-home-today-list .nexo-filter-bar .nexo-filter-shortcuts{order:2;margin-bottom:14px}
+.focus-home-today-list .nexo-filter-bar .nexo-filter-period-row{order:3;margin-bottom:12px}
+.focus-home-today-list .nexo-filter-bar .nexo-filter-search{order:4;margin:0 0 16px}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden){perspective:700px}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-search{
+  animation:nexo-controls-flip .42s cubic-bezier(.22,.75,.25,1) both;
+  transform-origin:center top;
+  backface-visibility:hidden;
+}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option,
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{
+  animation:nexo-controls-flip .42s cubic-bezier(.22,.75,.25,1) both;
+  transform-origin:center top;
+  backface-visibility:hidden;
+}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(1){animation-delay:.06s}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(2){animation-delay:.12s}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(3){animation-delay:.18s}
+.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{animation-delay:.24s}
+.focus-home-today-list .nexo-planner-top-content{order:5}
+.focus-home-today-list .nexo-planner-create{order:6}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper-leading-action{display:grid;place-items:center;width:26px;height:36px}
+.focus-home-today-list .nexo-filter-bar .diary-calendar-navigation-toggle{width:26px;min-width:26px;height:26px;min-height:26px;padding:0;border:0;background:transparent;color:var(--color-text-secondary)}
+.focus-home-today-list .nexo-filter-bar .diary-calendar-navigation-toggle:hover{background:transparent;color:var(--color-accent)}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper-center{height:36px;gap:8px}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper button{min-width:34px;min-height:36px;border:0;border-radius:0;background:transparent}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper button:hover{background:var(--color-surface-alt)}
+.focus-home-today-list .nexo-filter-shortcuts .nexo-choice-option,
+.focus-home-today-list .nexo-filter-shortcuts .nexo-filter-open-button{
+  min-width:0;
+  min-height:30px;
+  height:30px;
+  padding:6px 10px;
+  border:2px solid #121212;
+  border-radius:6px;
+  background:#2a2a2a;
+  color:#f5f5f5;
+  box-shadow:-2px 2px 0 #121212;
+  font-size:10px!important;
+  font-weight:400;
+  line-height:1;
+  transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+}
+.focus-home-today-list .nexo-filter-shortcuts .nexo-choice-option.is-selected{
+  border-color:#121212;
+  background:#ff701f;
+  color:#121212;
+}
+.focus-home-today-list .nexo-filter-shortcuts .nexo-choice-option:hover,
+.focus-home-today-list .nexo-filter-shortcuts .nexo-filter-open-button:hover{
+  background:#333;
+  color:#f5f5f5;
+  box-shadow:-2px 2px 0 #121212;
+  transform:translate(-2px,2px);
+}
+.focus-home-today-list .nexo-filter-shortcuts .nexo-choice-option.is-selected:hover{
+  background:#333;
+  color:#f5f5f5;
+}
+.focus-home-today-list .nexo-filter-shortcuts .nexo-choice-option:active,
+.focus-home-today-list .nexo-filter-shortcuts .nexo-filter-open-button:active{
+  box-shadow:0 0 0 #121212;
+  transform:translate(-4px,2px);
+}
+@keyframes nexo-controls-flip{
+  from{opacity:1;transform:rotateX(-88deg) rotateY(-12deg) translateY(-10px)}
+  to{opacity:1;transform:rotateX(0) rotateY(0) translateY(0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-search,
+  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option,
+  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{animation:none}
+}
 
 /* planejamento v3: cartões, seções, gestos */
 .nexo-planner-heading{align-items:center;justify-content:flex-start;gap:8px}
@@ -3631,16 +3761,19 @@
 .nexo-date-stepper.has-today{grid-template-columns:44px minmax(0,1fr) 44px auto}
 .nexo-date-stepper-center:has(.nexo-date-stepper-picker){padding-right:30px}
 .nexo-date-stepper .nexo-date-stepper-picker{position:absolute;top:0;right:0;width:30px;height:36px;color:var(--color-text)}
-.nexo-planner-picker{display:grid;gap:8px;margin:8px 0;padding:12px;border:0;border-radius:16px;background:var(--color-surface);box-shadow:-3px 3px 0 var(--color-bg)}
-.nexo-planner-picker-year{display:flex;align-items:center;justify-content:space-between}
-.nexo-planner-picker-year button{display:grid;place-items:center;width:32px;height:32px;border:0;background:transparent;color:var(--color-text);cursor:pointer}
-.nexo-planner-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,40px));gap:4px;justify-content:center}
-.nexo-planner-picker-grid button{position:relative;width:40px;aspect-ratio:1;min-height:0;border:2px solid transparent;border-radius:6px;background:var(--color-bg);color:var(--color-text);font-size:10px;font-weight:700;cursor:pointer}
+.nexo-planner-picker{display:grid;gap:8px;margin:8px 0;padding:12px;border:2px solid var(--surface-3);border-radius:8px;background:var(--bg-deep);box-shadow:none}
+.nexo-planner-picker-year{display:flex;align-items:center;justify-content:space-between;color:var(--color-text)}
+.nexo-planner-picker-year button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.nexo-planner-picker-year button:hover{background:var(--surface-2);color:var(--color-text)}
+.nexo-planner-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,40px));gap:5px;justify-content:center}
+.nexo-planner-picker-grid button{position:relative;width:40px;aspect-ratio:1;min-height:0;border:2px solid transparent;border-radius:6px;background:var(--surface-2);color:var(--color-text-secondary);font-size:10px;font-weight:700;cursor:pointer}
+.nexo-planner-picker-grid button:hover{background:var(--surface-3);color:var(--color-text)}
 .nexo-planner-picker-grid button.is-selected{background:var(--color-accent);color:#111}
 .nexo-planner-picker-grid i,.nexo-planner-picker-hint i{position:absolute;bottom:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--color-accent)}
 .nexo-planner-picker-grid .is-selected i{background:#111}
 .nexo-planner-picker-days{display:grid;grid-template-columns:repeat(8,28px);gap:5px;width:260px;box-sizing:border-box;justify-content:start;justify-self:center;padding-top:4px}
-.nexo-planner-picker-days button{width:28px;height:28px;padding:0;border:0;border-radius:6px;background:var(--color-bg);color:var(--color-text);font-size:11px;font-weight:600;cursor:pointer}
+.nexo-planner-picker-days button{width:28px;height:28px;padding:0;border:0;border-radius:6px;background:var(--surface-2);color:var(--color-text-secondary);font-size:11px;font-weight:600;cursor:pointer}
+.nexo-planner-picker-days button:hover{background:var(--surface-3);color:var(--color-text)}
 .nexo-planner-picker-days button.is-selected{border-color:var(--color-accent);background:var(--color-accent);color:#111}
 .nexo-planner-picker-hint{display:flex;align-items:center;gap:6px;width:260px;box-sizing:border-box;justify-self:center;margin:0;font-size:11px;color:var(--color-text-secondary)}
 .nexo-planner-picker-hint i{position:static;margin:0}

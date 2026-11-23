@@ -18,12 +18,28 @@ export default function FinishSessionDialog({
   requireRating = false,
   showModeLabel = true,
   showTitle = true,
+  bookLinked = false,
 }) {
   const seconds = Math.max(0, Math.round(Number(elapsed) || 0));
   const [showNotes, setShowNotes] = React.useState(Boolean(notes));
+  const [chapterChoices, setChapterChoices] = React.useState(['capítulo 1', 'capítulo 2', 'capítulo 3']);
+  const [pageChoices, setPageChoices] = React.useState(['1–10', '11–20', '21–30', '31–40']);
   const normalizedTitle = String(title || '').toLocaleLowerCase('pt-BR');
   const normalizedGoal = String(goal || 'Sem objetivo').toLocaleLowerCase('pt-BR');
   const normalizedMode = String(mode || 'foco profundo').toLocaleLowerCase('pt-BR');
+  const applyDetailChip = (value, type) => {
+    const current = String(title || '').trim();
+    const chapter = current.match(/capítulo\s+\d+/i)?.[0] || '';
+    const pages = current.match(/páginas\s+\d+(?:\s*[–-]\s*\d+)?/i)?.[0] || '';
+    const base = current
+      .replace(/capítulo\s+\d+/i, '')
+      .replace(/páginas\s+\d+(?:\s*[–-]\s*\d+)?/i, '')
+      .replace(/\s*·\s*/g, ' ')
+      .trim();
+    const nextChapter = type === 'chapter' ? value : chapter;
+    const nextPages = type === 'pages' ? value : pages;
+    onTitleChange([base, nextChapter, nextPages].filter(Boolean).join(' · '));
+  };
 
   return (
     <>
@@ -36,15 +52,64 @@ export default function FinishSessionDialog({
         <span>{showModeLabel ? `modo ${normalizedMode}` : normalizedMode}</span>
       </p>
       {showTitle && (
-        <label>
-          título
-          <input
-            className="nexo-welcome-neobrutalist-input"
-            value={normalizedTitle}
-            onChange={(e) => onTitleChange(e.target.value.toLocaleLowerCase('pt-BR'))}
-            placeholder="conhecer o aplicativo"
-          />
-        </label>
+        <>
+          <label>
+            título do trecho
+            <input
+              className="nexo-welcome-neobrutalist-input"
+              value={normalizedTitle}
+              onChange={(e) => onTitleChange(e.target.value.toLocaleLowerCase('pt-BR'))}
+              placeholder={bookLinked ? 'capítulo 1 · páginas 10–18' : 'o que você focou hoje?'}
+            />
+          </label>
+          {bookLinked && (
+            <div className="finish-session-page-chips">
+              <div className="finish-session-page-chip-group" aria-label="Sugestões de capítulos">
+                <span className="finish-session-page-chip-label">capítulos</span>
+                {chapterChoices.map((chapter) => (
+                  <button
+                    key={chapter}
+                    type="button"
+                    className="finish-session-page-chip"
+                    onClick={() => applyDetailChip(chapter, 'chapter')}
+                  >
+                    {chapter}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="finish-session-page-chip finish-session-page-chip-more"
+                  onClick={() => setChapterChoices((choices) => [...choices, `capítulo ${choices.length + 1}`])}
+                >
+                  + capítulo
+                </button>
+              </div>
+              <div className="finish-session-page-chip-group" aria-label="Sugestões de páginas">
+                <span className="finish-session-page-chip-label">páginas</span>
+                {pageChoices.map((pageRange) => (
+                  <button
+                    key={pageRange}
+                    type="button"
+                    className="finish-session-page-chip"
+                    onClick={() => applyDetailChip(`páginas ${pageRange}`, 'pages')}
+                  >
+                    {pageRange}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="finish-session-page-chip finish-session-page-chip-more"
+                  onClick={() => setPageChoices((choices) => {
+                    const start = choices.length * 10 + 1;
+                    return [...choices, `${start}–${start + 9}`];
+                  })}
+                >
+                  + páginas
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
       <button
         type="button"
@@ -52,14 +117,14 @@ export default function FinishSessionDialog({
         aria-expanded={showNotes}
         onClick={() => setShowNotes((visible) => !visible)}
       >
-        {showNotes ? 'ocultar reflexão (opcional)' : 'adicionar reflexão (opcional)'}
+        {showNotes ? 'ocultar reflexão ou referência (opcional)' : 'adicionar reflexão ou referência (opcional)'}
       </button>
       {showNotes && (
         <textarea
           className="nexo-welcome-neobrutalist-input finish-session-notes-input"
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
-          placeholder="como foi sua concentração?"
+          placeholder={bookLinked ? 'o que você entendeu ou qual trecho quer guardar?' : 'quer deixar alguma reflexão ou anotação?'}
           aria-label="Reflexão opcional"
         />
       )}

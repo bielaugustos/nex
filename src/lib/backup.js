@@ -50,6 +50,8 @@ export const BACKUP_KEYS = [
   'job-observability-local-v1',
   'nexo-focus-onboarding-v1',
   'rules-onboarding-v1',
+  'tasks',
+  'books-library',
 ];
 
 export function buildBackup(store = scopedStorage()) {
@@ -91,7 +93,7 @@ export function validateBackup(backup) {
 
   for (const [key, value] of Object.entries(backup.data)) {
     if (!BACKUP_KEYS.includes(key)) throw new Error(`Chave desconhecida: ${key}`);
-    if (['notifications', 'rules', 'rule-events', 'sessions', 'jobs', 'job-categories', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-pinned-activities', 'focus-modes', 'plan-items', 'diary-entries', 'period-reviews', 'flashcard-decks', 'flashcards', 'flashcard-sessions', 'links', 'link-collections', 'focus-organization-hidden-cards', 'job-observability-local-v1'].includes(key) && !Array.isArray(value)) {
+    if (['notifications', 'rules', 'rule-events', 'sessions', 'jobs', 'job-categories', 'saved', 'cycle-history', 'custom-routines', 'focus-goals', 'focus-pinned-activities', 'focus-modes', 'plan-items', 'diary-entries', 'period-reviews', 'flashcard-decks', 'flashcards', 'flashcard-sessions', 'links', 'link-collections', 'focus-organization-hidden-cards', 'job-observability-local-v1', 'tasks', 'books-library'].includes(key) && !Array.isArray(value)) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'job-reactions', 'job-community-tracking-34_99', 'links-settings', 'flashcard-score', 'native-notification-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection', 'career-plan-card', 'career-guide', 'nexo-focus-onboarding-v1', 'rules-onboarding-v1'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
@@ -122,6 +124,21 @@ export function validateBackup(backup) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'new-focus-presentation' && !['modal', 'drawer'].includes(value)) {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'feedback-360' && value !== null && (!value || typeof value !== 'object' || Array.isArray(value))) {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'rules-flashcards-enabled' && typeof value !== 'boolean') {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'focus-progress-view' && !['tasks', 'duration'].includes(value)) {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'diary-calendar-view' && !['month', 'week', 'day', 'year'].includes(value)) {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'rules-last-module' && (typeof value !== 'string' || !value.trim())) {
       throw new Error(`Formato inválido para ${key}`);
     }
   }

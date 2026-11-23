@@ -10,14 +10,6 @@ import { useStored } from '../hooks/useStored';
 import {
   firstName, greetingForHour,
 } from '../lib/focusHome.js';
-import { localDate } from '../models/plan.js';
-
-const formatPlanningDate = (value) => {
-  const date = new Date(`${value}T12:00:00`);
-  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(date).replace('.', '');
-  const month = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
-  return `${weekday}, ${date.getDate()} · ${month} ${date.getFullYear()}`;
-};
 
 export default function FocusHome({
   active = false,
@@ -65,7 +57,6 @@ export default function FocusHome({
   );
   const [organizationEditing, setOrganizationEditing] = React.useState(false);
   const [localOrganizationView, setLocalOrganizationView] = React.useState('');
-  const [planningDate, setPlanningDate] = React.useState(localDate());
   const [tagCollapsed, setTagCollapsed] = React.useState(false);
   const [revealingMode, setRevealingMode] = React.useState('');
   const organizationSubpageRef = React.useRef(null);
@@ -148,11 +139,11 @@ export default function FocusHome({
     }[status] || 'registrado');
     return (
       <div ref={organizationSubpageRef} className="focus-home focus-home-subpage" data-state="idle">
-        <div className="focus-home-subpage-head">
-          <h1>{viewTitles[currentOrganizationView]}</h1>
-          <span>{formatPlanningDate(planningDate)}</span>
-        </div>
         {isRemindersView ? (
+          <>
+            <div className="focus-home-subpage-head">
+              <h1>{viewTitles[currentOrganizationView]}</h1>
+            </div>
           <section className="focus-home-reminders" aria-label="Notificações das regras">
             <div className="focus-home-reminders-toolbar">
               <span>{reminderItems.length} {reminderItems.length === 1 ? 'notificação' : 'notificações'}</span>
@@ -202,6 +193,7 @@ export default function FocusHome({
               </div>
             )}
           </section>
+          </>
         ) : (
           <FocusTodayTasks
             planItems={planItems}
@@ -211,9 +203,13 @@ export default function FocusHome({
             setSelectedIds={setSelectedPlanIds}
             askCompleteId={askCompleteId}
             onResolveAsk={onResolveAsk}
-            onDateChange={setPlanningDate}
             period={isWeekView ? 'semana' : 'dia'}
             view={currentOrganizationView}
+            pageTitle={(
+              <div className="focus-home-subpage-head">
+                <h1>{viewTitles[currentOrganizationView]}</h1>
+              </div>
+            )}
           />
         )}
       </div>

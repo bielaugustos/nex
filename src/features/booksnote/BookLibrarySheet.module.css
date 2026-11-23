@@ -1,0 +1,618 @@
+.drawer {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: 0 18px 24px;
+}
+
+.header {
+  display: grid;
+  gap: 4px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: var(--font-base);
+  font-weight: 600;
+}
+
+.header p,
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+.addBookButton {
+  justify-self: start;
+  margin-top: 8px;
+  color: #fff;
+}
+
+.addBookPanel {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 2px solid var(--surface-3);
+  border-radius: 8px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--bg-deep);
+}
+
+.addBookHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.addBookIntro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.addBookIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 10px;
+  background: rgba(200, 136, 42, .18);
+  color: var(--color-accent);
+}
+
+.addBookHeader strong {
+  color: var(--color-text);
+  font-size: var(--font-base);
+}
+
+.addBookHeader p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+.addBookSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.addBookSteps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.addBookSteps b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--accent-ink);
+}
+
+.addBookClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.addBookForm {
+  display: grid;
+  gap: 10px;
+}
+
+.addBookForm input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-xs);
+}
+
+.addBookForm input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.addBookColorField {
+  display: grid;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.addBookColorOptions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  gap: 8px;
+}
+
+.addBookColorOption,
+.addBookColorSelected {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.addBookColorSelected {
+  border-color: var(--color-text);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+}
+
+.addBookSubmit {
+  justify-self: center;
+  width: max-content;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--font-xs);
+}
+
+.addBookSubmit::before {
+  width: calc(100% - 20px);
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+.summary strong {
+  color: var(--color-text);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.group {
+  display: grid;
+  gap: 8px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.groupHeader h3 {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-base);
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.groupHeader > span {
+  display: inline-flex;
+  min-width: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.group-reading h3 {
+  color: #c8882a;
+}
+
+.group-later h3 {
+  color: #3b82f6;
+}
+
+.group-completed h3 {
+  color: #22c55e;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.itemRow > .item {
+  flex: 1;
+  min-width: 0;
+}
+
+.notesBookButton {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  color: #fff;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--surface-3);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
+.itemBody {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.itemBody strong,
+.itemBody span,
+.itemBody small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemBody strong {
+  color: var(--color-text);
+  font-size: var(--font-base);
+}
+
+.itemBody span,
+.itemBody small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 2px solid #121212;
+  border-radius: 6px;
+  background: var(--color-danger);
+  color: #fff;
+  box-shadow: -2px 2px 0 #121212;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+
+.notesButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  margin-left: auto;
+  border: 2px solid #121212;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: #fff;
+  box-shadow: -2px 2px 0 #121212;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s, filter .12s;
+}
+
+.notesButton:hover {
+  background: var(--surface-hover);
+  color: #fff;
+  box-shadow: -1px 1px 0 #121212;
+  transform: translate(-1px, 1px);
+}
+
+.notesButtonActive,
+.notesButtonActive:hover {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.notesButton:active {
+  box-shadow: 0 0 0 #121212;
+  transform: translate(-2px, 2px);
+}
+
+.notesButton + .notesButton,
+.notesButton + .deleteButton {
+  margin-left: 1px;
+}
+
+.addBookButton,
+.notesBookButton,
+.notesButton {
+  border-color: #4A4A4A;
+  background: #1E1E1E;
+  box-shadow: -2px 2px 0 #4A4A4A;
+}
+
+.addBookButton:hover,
+.notesBookButton:hover,
+.notesButton:hover {
+  background: #1E1E1E;
+  box-shadow: -1px 1px 0 #4A4A4A;
+}
+
+.addBookButton:active,
+.notesBookButton:active,
+.notesButton:active {
+  background: #1E1E1E;
+  box-shadow: 0 0 0 #4A4A4A;
+}
+
+.notesBookButton.notesButtonActive,
+.notesBookButton.notesButtonActive:hover {
+  border-color: #FFA76E;
+  background: #FF701F;
+  color: #fff;
+  box-shadow: -2px 2px 0 #1e1e1e;
+}
+
+.notesBookButton.notesButtonActive:active {
+  background: #FF701F;
+  box-shadow: 0 0 0 #1e1e1e;
+}
+
+.addBookButtonOpen {
+  border-color: #FFA76E;
+  background: #FF701F;
+  color: #121212;
+  box-shadow: -2px 2px 0 #1e1e1e;
+}
+
+.addBookButtonOpen:hover {
+  background: #FF701F;
+  color: #121212;
+  box-shadow: -1px 1px 0 #1e1e1e;
+}
+
+.addBookButtonOpen:active {
+  background: #FF701F;
+  color: #121212;
+  box-shadow: 0 0 0 #1e1e1e;
+}
+
+.deleteButton:hover {
+  filter: brightness(1.1);
+  box-shadow: -1px 1px 0 #121212;
+  transform: translate(-1px, 1px);
+}
+
+.deleteButton:active {
+  box-shadow: 0 0 0 #121212;
+  transform: translate(-2px, 2px);
+}
+
+.notesDrawer {
+  display: grid;
+  gap: 18px;
+  padding: 0 18px 24px;
+}
+
+.notesPanel {
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--surface-3);
+  background: var(--surface-1);
+}
+
+.notesPanelMinimized {
+  margin-bottom: 12px;
+}
+
+.notesHeader {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+
+.notesHeader p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+}
+
+.notesCloseButton {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--bg-deep);
+  border-radius: 4px;
+  background: var(--surface-1);
+  color: var(--color-text-secondary);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  line-height: 1;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.notesCloseButton::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 20px;
+  height: 10px;
+  border-radius: var(--r-xs);
+  transform: translateX(-50%);
+  background: rgba(255,255,255,.18);
+  pointer-events: none;
+}
+
+.notesCloseButton svg {
+  position: relative;
+  z-index: 1;
+}
+
+.notesCloseButton:hover {
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+
+.notesCloseButton:active {
+  box-shadow: 0 0 0 var(--bg-deep);
+  transform: translate(-2px, 2px);
+}
+
+.notesMinimizeIcon {
+  transform: rotate(180deg);
+}
+
+.notesExpandIcon {
+  transform: none;
+}
+
+.notesList {
+  display: grid;
+  gap: 10px;
+}
+
+.noteItem {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0;
+  background: var(--bg-deep);
+}
+
+.noteMeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.noteMeta strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--font-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noteMeta time {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.noteMeta > span {
+  flex: 0 0 auto;
+  color: var(--color-accent);
+  font-size: 10px;
+}
+
+.noteItem p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.noteRating {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #f5b400;
+}
+
+.noteRating span {
+  margin-left: 4px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.noteCompletion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.miniCover {
+  display: flex;
+  position: relative;
+  width: 32px;
+  height: 44px;
+  flex: 0 0 32px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 4px;
+  border-radius: 2px 4px 4px 2px;
+}
+
+.miniCover span,
+.miniCover strong {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  font-size: 6px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniCover strong {
+  font-size: 7px;
+  white-space: pre-line;
+}
+
+.miniCover div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: rgba(0, 0, 0, .28);
+}

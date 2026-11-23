@@ -3,8 +3,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import { describe, expect, it, beforeEach } from 'vitest';
-import CareerPlanCard from '../CareerPlanCard.jsx';
-import ExplorationGuide from '../ExplorationGuide.jsx';
+import CareerPlanCard from '../../features/diary/CareerPlanCard.jsx';
+import ExplorationGuide from '../../features/habits/ExplorationGuide.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const put = (key, value) => localStorage.setItem(`nexo_${key}`, JSON.stringify(value));

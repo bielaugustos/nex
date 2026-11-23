@@ -71,11 +71,7 @@ function CategoryIcon({ category, ...props }) {
 
 const TABS = [
   { id: 'inicio', label: 'Início', icon: House },
-  { id: 'guias', label: 'Guias', icon: List },
-  { id: 'dicas', label: 'Dicas', icon: Lightbulb },
-  { id: 'buscar', label: 'Buscar', icon: MagnifyingGlass },
   { id: 'tarefas', label: 'Tarefas', icon: ListChecks },
-  { id: 'ajustes', label: 'Ajustes', icon: Gear },
 ];
 
 // ─── DocCard ─────────────────────────────────────────────────────────────────
@@ -157,11 +153,13 @@ function DocDetail({ doc }) {
 
 function TabInicio({ onSelect, activeCategory, onCategoryChange }) {
   const featured = getFeatured();
+  const guides = getGuides();
+  const settings = getByCategory('config');
 
   if (activeCategory !== null) {
     const catDocs = getByCategory(activeCategory);
     return (
-      <div className="nxa-tab">
+      <div className="nxa-tab nxa-tab--category">
         {catDocs.length === 0 ? (
           <p className="nxa-empty-msg">Sem artigos nesta categoria ainda.</p>
         ) : (
@@ -177,6 +175,8 @@ function TabInicio({ onSelect, activeCategory, onCategoryChange }) {
 
   return (
     <div className="nxa-tab">
+      <TabBuscar onSelect={onSelect} autoFocus={false} />
+
       <section className="nxa-section">
         <h3 className="nxa-section__label">Destaques</h3>
         <div className="nxa-doc-list">
@@ -200,6 +200,24 @@ function TabInicio({ onSelect, activeCategory, onCategoryChange }) {
               </span>
               <span className="nxa-cat-btn__label">{CATEGORY_LABELS[cat]}</span>
             </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="nxa-section">
+        <h3 className="nxa-section__label">Tutoriais</h3>
+        <div className="nxa-doc-list">
+          {guides.map((doc) => (
+            <DocCard key={doc.id} doc={doc} onClick={onSelect} />
+          ))}
+        </div>
+      </section>
+
+      <section className="nxa-section">
+        <h3 className="nxa-section__label">Ajustes</h3>
+        <div className="nxa-doc-list">
+          {settings.map((doc) => (
+            <DocCard key={doc.id} doc={doc} onClick={onSelect} />
           ))}
         </div>
       </section>
@@ -262,14 +280,16 @@ function TabDicas({ onSelect }) {
 
 const QUICK_SUGGESTIONS = ['focos', 'ciclos', 'regras', 'flashcards', 'colecao', 'backup'];
 
-function TabBuscar({ onSelect }) {
+function TabBuscar({ onSelect, autoFocus = true }) {
   const [query, setQuery]       = useState('');
   const [results, setResults]   = useState([]);
   const [hasSearched, setHasSearched] = useState(false);
   const inputRef = useRef(null);
 
   // Auto-focus search input when tab mounts
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   const runSearch = useCallback((value) => {
     const trimmed = value.trim();
@@ -305,6 +325,7 @@ function TabBuscar({ onSelect }) {
     <div className="nxa-tab">
       {/* Search bar */}
       <div className="nxa-search-bar" role="search">
+        <MagnifyingGlass className="nxa-search-bar__icon" size={17} aria-hidden="true" />
         <input
           ref={inputRef}
           className="nxa-search-bar__input"
