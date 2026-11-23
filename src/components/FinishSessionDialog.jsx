@@ -70,7 +70,7 @@ export default function FinishSessionDialog({
                   <button
                     key={chapter}
                     type="button"
-                    className="finish-session-page-chip"
+                    className={`finish-session-page-chip${String(title || '').toLocaleLowerCase('pt-BR').includes(chapter.toLocaleLowerCase('pt-BR')) ? ' is-selected' : ''}`}
                     onClick={() => applyDetailChip(chapter, 'chapter')}
                   >
                     {chapter}
@@ -90,7 +90,7 @@ export default function FinishSessionDialog({
                   <button
                     key={pageRange}
                     type="button"
-                    className="finish-session-page-chip"
+                    className={`finish-session-page-chip${String(title || '').toLocaleLowerCase('pt-BR').includes(`páginas ${pageRange}`.toLocaleLowerCase('pt-BR')) ? ' is-selected' : ''}`}
                     onClick={() => applyDetailChip(`páginas ${pageRange}`, 'pages')}
                   >
                     {pageRange}

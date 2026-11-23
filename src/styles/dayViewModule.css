@@ -18,11 +18,13 @@
 
 /* ── tela ── */
 .screen {
-  background: var(--dv-bg);
+  background: transparent;
   color: var(--dv-text);
   font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   padding-bottom: 60px;
+  border: 0;
+  box-shadow: none;
 }
 
 /* ── header ── */
@@ -31,7 +33,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 24px 20px 20px;
-  border-bottom: 1px solid var(--dv-subtle);
+  border-bottom: 0;
 }
 
 .headerLabel {
@@ -58,13 +60,13 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  width: max-content;
-  min-width: 0;
+  width: 38px;
+  min-width: 38px;
   height: 38px;
   min-height: 38px;
   margin: 0;
   overflow: hidden;
-  padding: 8px 12px;
+  padding: 0;
   border: 2px solid #121212;
   border-radius: 6px;
   background: var(--dv-orange);
@@ -84,9 +86,9 @@
   content: '';
   position: absolute;
   top: 3px;
-  right: 12px;
-  left: 12px;
-  height: 8px;
+  right: 6px;
+  left: 6px;
+  height: 10px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.18);
   pointer-events: none;
@@ -114,16 +116,19 @@
 .timeline {
   padding: 0 20px;
   position: relative;
+  border: 0 !important;
+  border-left: 0 !important;
 }
 
 /* linha vertical tracejada */
 .timeline::before {
   content: '';
   position: absolute;
-  left: calc(20px + 52px + 8px + 9px); /* time + node center */
+  left: calc(20px + 36px + 8px + 6px);
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: 2px;
+  border-radius: 999px;
   background: repeating-linear-gradient(
     to bottom,
     var(--dv-subtle) 0,
@@ -131,6 +136,7 @@
     transparent 4px,
     transparent 10px
   );
+  background-color: var(--dv-bg);
 }
 
 /* ── row ── */
@@ -147,11 +153,21 @@
 
 /* ── coluna de hora ── */
 .timeCol {
-  width: 52px;
+  width: 36px;
+  margin-right: 8px;
   flex-shrink: 0;
-  padding-top: 12px;
+  padding-top: 26px;
   text-align: right;
-  padding-right: 0;
+  padding-right: 8px;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-left: 0 !important;
+}
+
+.timeColRange {
+  align-self: stretch;
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
 .time {
@@ -162,23 +178,103 @@
   font-variant-numeric: tabular-nums;
 }
 
+.rowActive .time {
+  color: var(--dv-orange);
+}
+
+.row-planned.rowActive .time {
+  color: #38bdf8;
+}
+
+.timeRange {
+  display: grid;
+  height: 100%;
+  align-content: space-between;
+}
+
 /* ── nó da timeline (losango) ── */
 .nodeCol {
-  width: 17px;
+  width: 12px;
   flex-shrink: 0;
   position: relative;
   z-index: 2;
   padding-top: 26px;
 }
 
+.nodeColRange {
+  display: flex;
+  align-self: stretch;
+  box-sizing: border-box;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.nodeTrack {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.nodeTrack::before {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 50%;
+  width: 2px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--dv-subtle) 0,
+    var(--dv-subtle) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+  content: '';
+  transform: translateX(-50%);
+}
+
+.nodeTrackActive::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    #38bdf8 0,
+    #38bdf8 4px,
+    transparent 4px,
+    transparent 10px
+  );
+  background-color: var(--dv-bg);
+}
+
+.nodeTrackNote.nodeTrackActive::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    #ff701f 0,
+    #ff701f 4px,
+    transparent 4px,
+    transparent 10px
+  );
+  background-color: var(--dv-bg);
+}
+
 .node {
-  width: 9px;
-  height: 9px;
-  border-radius: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
   transform: rotate(45deg);
-  background: var(--dv-muted);
+  background: var(--dv-subtle);
   margin: 0 auto;
   transition: background 0.2s, transform 0.2s;
+}
+
+.row:not(.rowActive) .node {
+  opacity: 0;
+}
+
+.rowActive .node {
+  opacity: 1;
 }
 
 .nodeActive {
@@ -186,10 +282,24 @@
   transform: rotate(45deg) scale(1.3);
 }
 
+.nodeTrack .node {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+.nodeTrackActive .node {
+  background: #38bdf8;
+}
+
+.nodeTrackNote.nodeTrackActive .node {
+  background: #ff701f;
+}
+
 /* ── coluna do card ── */
 .cardCol {
   flex: 1;
-  padding-left: 16px;
+  padding-left: 8px;
 }
 
 /* ── card ── */
@@ -212,6 +322,179 @@
   background: var(--dv-orange-bg);
 }
 
+.noteCard {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #1c1c1c;
+}
+
+.noteCard.cardActive {
+  border: 0;
+  background: #1c1c1c;
+}
+
+.noteCardIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  background: rgba(251, 191, 36, 0.12);
+  color: #fbbf24;
+}
+
+.noteCardCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.noteCard .name,
+.noteCard .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.noteCard .name {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.noteCard .sub {
+  color: #8a8a8e;
+  font-size: 10px;
+}
+
+.noteCard .actions {
+  padding: 0;
+}
+
+.taskCard {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #1c1c1c;
+}
+
+.taskCard.cardActive {
+  border: 0;
+  background: #1c1c1c;
+}
+
+.taskCardIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #38bdf8;
+}
+
+.taskCardCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.taskCard .name,
+.taskCard .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskCard .name {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.taskCard .sub {
+  color: #8a8a8e;
+  font-size: 10px;
+}
+
+.taskCardCompleted .taskCardIcon {
+  background: rgba(34, 197, 94, 0.14);
+  color: #22c55e;
+}
+
+.taskCard .actions {
+  padding: 0;
+}
+
+.focusCard {
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #1c1c1c;
+}
+
+.focusCard.cardActive {
+  border: 0;
+  background: #1c1c1c;
+}
+
+.focusCardIcon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+  background: rgba(255, 112, 31, 0.14);
+  color: #ff701f;
+}
+
+.focusCardCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.focusCard .name,
+.focusCard .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focusCard .name {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.focusCard .sub {
+  color: #8a8a8e;
+  font-size: 10px;
+}
+
+.focusCard .actions {
+  padding: 0;
+}
+
+.focusCardRating {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 5px;
+  color: #fbbf24;
+}
+
+.focusCardRating b {
+  margin-left: 4px;
+  color: #8a8a8e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 /* ── barra lateral (stripe) ── */
 .bar {
   width: 4px;
@@ -221,6 +504,7 @@
 .barOrange { background: var(--dv-orange); }
 .barPurple { background: var(--dv-purple); }
 .barNote   { background: var(--dv-orange); }
+.barTask   { background: #38bdf8; }
 .barMuted  { background: var(--dv-subtle); }
 
 /* ── corpo do card ── */
@@ -251,6 +535,7 @@
 .tagOrange { background: var(--dv-orange); color: #fff; }
 .tagPurple { background: var(--dv-purple); color: #0c0c0c; }
 .tagNote   { background: var(--dv-orange); color: #fff; }
+.tagTask   { background: #38bdf8; color: #121212; }
 .tagMuted  { background: var(--dv-subtle); color: var(--dv-muted); }
 
 .durBadge {
@@ -302,37 +587,42 @@
   min-width: 30px;
   height: 30px;
   border-radius: 5px;
-  background: var(--dv-subtle);
+  background: #2a2a2a;
   border: 1px solid #121212;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--dv-text);
-  box-shadow: -3px 3px 0 #121212;
+  box-shadow: -2px 2px 0 #121212;
   transition: transform 0.12s, box-shadow 0.12s, background 0.12s, color 0.12s;
 }
 
 .act:hover {
   color: var(--dv-text);
-  background: var(--dv-surface2);
-  box-shadow: -2px 2px 0 #121212;
+  background: #333;
+  box-shadow: -1px 1px 0 #121212;
   transform: translate(-1px, 1px);
 }
 
 .actDel {
-  background: var(--dv-red);
-  color: #fff;
+  background: #ef4444;
+  color: #fff !important;
 }
 
 .actDel:hover {
-  background: #dc2626;
-  color: #fff;
+  background: #ef4444;
+  color: #fff !important;
+  box-shadow: -1px 1px 0 #121212;
+}
+
+.actDel svg {
+  color: #fff !important;
 }
 
 .act:active {
   box-shadow: 0 0 0 #121212;
-  transform: translate(-3px, 3px);
+  transform: translate(-4px, 4px);
 }
 
 .act svg {
@@ -397,4 +687,119 @@
   color: var(--dv-muted);
   font-size: 11px;
   text-align: center;
+}
+
+@media (max-width: 600px) {
+  .screen {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .header {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 12px 16px;
+  }
+
+  .header > div:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .headerDay {
+    font-size: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .newBtn {
+    align-self: center;
+    width: 38px;
+    min-width: 38px;
+  }
+
+  .timeline {
+    padding: 0 12px;
+  }
+
+  .timeline::before {
+    left: calc(12px + 30px + 6px + 6px);
+  }
+
+  .timeCol {
+    width: 30px;
+    margin-right: 6px;
+  }
+
+  .cardCol {
+    padding-left: 6px;
+  }
+
+  .body {
+    padding: 10px;
+  }
+
+  .actions {
+    padding-right: 6px;
+    gap: 3px;
+  }
+
+  .act {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+  }
+
+  .act svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .name {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .headerDay {
+    font-size: 18px;
+  }
+
+  .timeCol {
+    width: 28px;
+    margin-right: 6px;
+  }
+
+  .timeline::before {
+    left: calc(12px + 28px + 6px + 6px);
+  }
+
+  .cardCol {
+    padding-left: 8px;
+  }
+
+  .body {
+    padding: 9px 8px;
+  }
+
+  .tagRow {
+    gap: 5px;
+  }
+
+  .tag {
+    padding-inline: 5px;
+    font-size: 8px;
+  }
+
+  .durBadge {
+    font-size: 9px;
+  }
+
+  .act {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+  }
 }

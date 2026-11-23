@@ -16,6 +16,9 @@ export function createSession(data) {
     focusColor = null,
     planItemId = null,
     bookTitle = null,
+    bookChapter = null,
+    bookPageStart = null,
+    bookPageEnd = null,
   } = data;
 
   if (!title || typeof title !== 'string') {
@@ -41,6 +44,11 @@ export function createSession(data) {
     ...(focusColor ? { focusColor } : {}),
     ...(planItemId ? { planItemId } : {}),
     ...(bookTitle ? { bookTitle: String(bookTitle).trim() } : {}),
+    ...(bookChapter ? { bookChapter: String(bookChapter).trim() } : {}),
+    ...(bookPageStart != null && bookPageStart !== '' && Number.isFinite(Number(bookPageStart))
+      ? { bookPageStart: Number(bookPageStart) } : {}),
+    ...(bookPageEnd != null && bookPageEnd !== '' && Number.isFinite(Number(bookPageEnd))
+      ? { bookPageEnd: Number(bookPageEnd) } : {}),
     rating: rating === null || rating === undefined || rating === ''
       ? null
       : (Number.isInteger(Number(rating)) && Number(rating) >= 1 && Number(rating) <= 5

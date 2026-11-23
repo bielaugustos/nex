@@ -20,6 +20,8 @@ import FocusLinks from '../components/FocusLinks.jsx';
 import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
+import { localDate } from '../models/plan.js';
+import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
 import {
   nextCycleAfterFocus, normalizeNamedRoutine, plannedBreakMinutes, ROUTINE_PRESETS,
 } from '../lib/focusCycle.js';
@@ -38,7 +40,6 @@ const modeColors = {
 
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 const cyclePresetKeys = ['classic', 'extended', 'regular'];
-
 const formatRoutineSummary = (routine) => (
   `${routine.focusMinutes}min foco · ${routine.shortBreakMinutes}min pausa curta · ${
     routine.longBreakMinutes ? `${routine.longBreakMinutes}min pausa longa` : 'sem pausa longa'
@@ -112,7 +113,7 @@ export default function Focus({
     focusIcon: null,
   });
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
-  const [planItems] = useStored('plan-items', []);
+  const [planItems, setPlanItems] = useStored('plan-items', []);
   const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const [askCompleteId, setAskCompleteId] = useState(null);
   const [pendingPlanStart, setPendingPlanStart] = useState(null);
@@ -555,13 +556,19 @@ export default function Focus({
     const selectedMode = selection?.focusName || activeMode;
     const selectedGoal = selection?.category || activeGoal || 'Fundação';
     const normalizedSelectedGoal = String(selectedGoal).trim().toLocaleLowerCase('pt-BR');
-    const linkedPlanItem = selection?.planItemId
-      ? planItems.find((item) => item.id === selection.planItemId)
-      : planItems.find((item) => {
+    const linkedPlanItem = planItems.find((item) => item.id === selection?.planItemId)
+      || planItems.find((item) => selectedPlanIds.includes(item.id) && item.book)
+      || planItems.find((item) => {
         const bookTitle = String(item?.book?.title || '').trim().toLocaleLowerCase('pt-BR');
         const itemTitle = String(item?.title || '').trim().toLocaleLowerCase('pt-BR');
-        return bookTitle === normalizedSelectedGoal || itemTitle === normalizedSelectedGoal;
-      }) || null;
+        return item.book && (bookTitle === normalizedSelectedGoal || itemTitle === normalizedSelectedGoal);
+      })
+      || planItems.find((item) => item.book && item.date === localDate())
+      || null;
+    const readingProgress = extractReadingProgress(
+      (onboardingActive && welcomeSelection ? onboardingActivityName : sessionTitle)
+        || (selectedGoal ? `Sessão de ${selectedGoal}` : ''),
+    );
     const session = createSession({
       timestamp: Date.now(),
       title: (onboardingActive && welcomeSelection
@@ -577,10 +584,23 @@ export default function Focus({
       allowedCategories: customGoals.map((item) => item.name),
       note: notes || '',
       rating,
-      planItemId: selection?.planItemId || null,
+      planItemId: selection?.planItemId || linkedPlanItem?.id || null,
       bookTitle: linkedPlanItem?.book?.title || null,
+      bookChapter: readingProgress.chapter || null,
+      bookPageStart: readingProgress.pageStart,
+      bookPageEnd: readingProgress.pageEnd,
     });
     saveSession(onboardingActive && welcomeSelection ? { ...session, onboarding: true } : session);
+    if (linkedPlanItem?.book && (readingProgress.chapter || readingProgress.pageEnd != null)) {
+      setPlanItems((previous) => (Array.isArray(previous) ? previous : []).map((item) => {
+        if (item.id !== linkedPlanItem.id || !item.book) return item;
+        const nextBook = applyReadingProgress(item.book, readingProgress);
+        return {
+          ...item,
+          book: nextBook,
+        };
+      }));
+    }
     if (selection?.planItemId && actualSeconds > 0) setAskCompleteId(selection.planItemId);
     if (onboardingActive && welcomeSelection) {
       setWelcome({ status: 'done' });

@@ -373,6 +373,7 @@ h3{font-size:var(--r-m);letter-spacing:.35px;color:var(--color-text-secondary);m
 
 .radial-focus-timer-content{position:absolute;inset:16%;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 
+.radial-focus-timer-hours{margin-bottom:4px;color:var(--color-text-secondary);font-size:clamp(14px,4vw,20px);font-weight:800;letter-spacing:1px;line-height:1}
 .radial-focus-timer-content strong{font-size:clamp(38px,12vw,58px);letter-spacing:-2px;line-height:1;transform:translateY(var(--r-xs))}
 .radial-focus-timer-content span{margin-top:var(--r-xs);color:var(--color-text-secondary);font-size:var(--r-s);letter-spacing:2px;text-transform:uppercase;font-weight:800}
 
@@ -1044,6 +1045,15 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .finish-session-page-chip:hover{border-color:var(--color-accent);background:var(--surface-hover);color:var(--color-text)}
 .finish-session-page-chip-more{border-style:dashed;color:var(--color-accent)}
 .finish-session-page-chip:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.finish-session-drawer .finish-session-page-chips{gap:10px;margin-top:10px}
+.finish-session-drawer .finish-session-page-chip-group{gap:8px}
+.finish-session-drawer .finish-session-page-chip-label{display:none}
+.finish-session-drawer .finish-session-page-chip{min-height:38px;padding:6px 14px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;font-size:12px;font-weight:400;line-height:1;text-transform:lowercase;box-shadow:-2px 2px 0 #121212;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.finish-session-drawer .finish-session-page-chip:hover{border-color:#121212;background:#333;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}
+.finish-session-drawer .finish-session-page-chip:active{box-shadow:0 0 0 #121212;transform:translate(-4px,2px)}
+.finish-session-drawer .finish-session-page-chip.is-selected{background:#ff701f;color:#121212}
+.finish-session-drawer .finish-session-page-chip.is-selected:hover{background:#ff701f;color:#121212}
+.finish-session-drawer .finish-session-page-chip-more{border-style:dashed;color:var(--color-accent)}
 .edit-session-drawer input::placeholder,.edit-session-drawer textarea::placeholder{color:var(--color-text-secondary);opacity:1;font-size:var(--r-m)}
 .edit-session-drawer>.focus-settings-save{display:flex;width:max-content;min-width:0;margin:4px 0 0 auto;padding:7px var(--r-l);color:var(--bg-deep)}
 .edit-session-drawer>.focus-settings-save:hover{color:var(--bg-deep)}

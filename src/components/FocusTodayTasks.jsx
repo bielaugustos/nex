@@ -6,6 +6,7 @@ import VincularLivroSheet from '../features/booksnote/VincularLivroSheet.jsx';
 import BookLibrarySheet from '../features/booksnote/BookLibrarySheet.jsx';
 import { useStored } from '../hooks/useStored.js';
 import { createPlanItem, localDate } from '../models/plan.js';
+import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
 
 export default function FocusTodayTasks({
   planItems = [], setPlanItems, sessions = [], selectedIds = [], setSelectedIds, askCompleteId = null,
@@ -22,6 +23,49 @@ export default function FocusTodayTasks({
     : [];
   const linkedBookItem = visibleItems.find((item) => item.book) || null;
   const bookCardItem = linkedBookItem || visibleItems[0] || null;
+
+  React.useEffect(() => {
+    if (!linkedBookItem?.book || !Array.isArray(sessions) || sessions.length === 0) return;
+    const bookTitle = String(linkedBookItem.book.title || '').trim().toLocaleLowerCase('pt-BR');
+    const latestLinkedSession = [...sessions]
+      .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0))
+      .find((session) => {
+        const sessionBookTitle = String(session.bookTitle || '').trim().toLocaleLowerCase('pt-BR');
+        const sessionCategory = String(session.category || '').trim().toLocaleLowerCase('pt-BR');
+        return session.planItemId === linkedBookItem.id
+          || sessionBookTitle === bookTitle
+          || sessionCategory === bookTitle;
+      });
+    if (!latestLinkedSession) return;
+
+    const progress = extractReadingProgress(
+      [latestLinkedSession.title, latestLinkedSession.bookChapter, latestLinkedSession.bookPageEnd != null
+        ? `página ${latestLinkedSession.bookPageEnd}` : ''].filter(Boolean).join(' · '),
+    );
+    if (!progress.chapter && progress.pageEnd == null) return;
+
+    setPlanItems((previous) => {
+      const current = Array.isArray(previous) ? previous : [];
+      let changed = false;
+      const next = current.map((item) => {
+        if (item.id !== linkedBookItem.id || !item.book) return item;
+        const nextBook = applyReadingProgress(item.book, progress);
+        changed = nextBook.currentPage !== item.book.currentPage
+          || nextBook.progress !== item.book.progress
+          || nextBook.currentChapter !== item.book.currentChapter
+          || nextBook.totalPages !== item.book.totalPages;
+        return changed ? { ...item, book: nextBook } : item;
+      });
+      return changed ? next : previous;
+    });
+  }, [
+    linkedBookItem?.id,
+    linkedBookItem?.book?.title,
+    linkedBookItem?.book?.currentPage,
+    linkedBookItem?.book?.progress,
+    sessions,
+    setPlanItems,
+  ]);
 
   const openBookLink = () => {
     if (bookCardItem) {

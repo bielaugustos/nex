@@ -128,6 +128,7 @@ export function timelineBlocksForDay({ sessions, entries, planItems, day, now = 
     if (session.planItemId) done.add(String(session.planItemId));
     blocks.push({
       id: `session:${session.id}`,
+      sessionId: session.id,
       type: 'focus',
       ini: Math.round(ini),
       fim: Math.max(Math.round(ini) + 1, Math.round(fim)),
@@ -136,10 +137,11 @@ export function timelineBlocksForDay({ sessions, entries, planItems, day, now = 
       minutes: Math.max(1, Math.round(seconds / 60)),
       planItemId: session.planItemId || null,
       note: session.note || '',
+      rating: session.rating,
     });
   });
   (Array.isArray(planItems) ? planItems : []).forEach((item) => {
-    if (!item || item.date !== day || !item.startTime || !item.targetMinutes || item.completed) return;
+    if (!item || item.date !== day || !item.startTime || !item.targetMinutes) return;
     const [h, m] = item.startTime.split(':').map(Number);
     const ini = h * 60 + m;
     blocks.push({
@@ -152,6 +154,7 @@ export function timelineBlocksForDay({ sessions, entries, planItems, day, now = 
       minutes: item.targetMinutes,
       planItemId: item.id,
       ghost: done.has(String(item.id)),
+      completed: Boolean(item.completed),
     });
   });
   (Array.isArray(entries) ? entries : []).forEach((entry) => {

@@ -307,8 +307,12 @@ function ExpandedBookCard({ task, book, palette, onCollapse, onToggleDone, onUpd
               </div>
               {Number(book.totalPages) > 0 && (
                 <div className={styles.pageCount}>
+                  {book.currentChapter ? `${book.currentChapter} · ` : ''}
                   página {Number(book.currentPage) || 0} de {Number(book.totalPages)}
                 </div>
+              )}
+              {Number(book.totalPages) <= 0 && book.currentChapter && (
+                <div className={styles.pageCount}>{book.currentChapter}</div>
               )}
 
               <div className={styles.bookTags}>
