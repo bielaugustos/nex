@@ -14,13 +14,19 @@ const Diary = React.lazy(() => import('./pages/Diary.jsx'));
 const Jobs = React.lazy(() => import('./pages/Jobs.jsx'));
 const Links = React.lazy(() => import('./pages/Links.jsx'));
 const JobModeration = React.lazy(() => import('./pages/JobModeration.jsx'));
+// Adiciona o import lazy (junto com os outros)
+const Games = React.lazy(() => import('./pages/Games.jsx'));
 
+// Adiciona no objeto pages (linha 18)
 const pages = {
   Foco: Focus,
   Regras: Habits,
   Notas: Diary,
   Vagas: Jobs,
   Links,
+  gems: Games,
+  Gems: Games,
+  Games,
 };
 
 export function PageLoading() {

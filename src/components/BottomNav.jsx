@@ -3,6 +3,8 @@ import {
   ArrowLeft, ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
+
+
 export function GlassFocusIcon({ idPrefix = 'top-nav' }) {
   return (
     <span className="top-nav-glass-icon top-nav-glass-focus-icon" aria-hidden="true">
@@ -21,7 +23,6 @@ export function GlassFocusIcon({ idPrefix = 'top-nav' }) {
     </span>
   );
 }
-
 export function GlassRulesIcon({ idPrefix = 'top-nav' }) {
   return (
     <span className="top-nav-glass-icon top-nav-glass-rules-icon" aria-hidden="true">
@@ -54,6 +55,26 @@ export function GlassNotesIcon() {
   );
 }
 
+export function GlassGamesIcon({ idPrefix = 'top-nav' }) {
+  return (
+    <span className="top-nav-glass-icon top-nav-glass-games-icon" aria-hidden="true">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <defs>
+          <radialGradient id={`${idPrefix}-glass-games-bg`} cx="30%" cy="14%" r="85%">
+            <stop offset="0" stopColor="#b4f0ff" />
+            <stop offset=".5" stopColor="#7c3aed" />
+            <stop offset="1" stopColor="#4c1d95" />
+          </radialGradient>
+        </defs>
+        <rect x="12" y="30" width="76" height="44" rx="14" fill={`url(#${idPrefix}-glass-games-bg)`} />
+        <path d="M34 52 H46 M40 46 V58" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="63" cy="48" r="4" fill="#fff" />
+        <circle cx="72" cy="56" r="4" fill="#fff" />
+      </svg>
+    </span>
+  );
+}
+
 function GlassJobsIcon() {
   return (
     <span className="top-nav-glass-icon top-nav-glass-jobs-icon" aria-hidden="true">
@@ -79,12 +100,14 @@ export function GlassLinksIcon() {
   );
 }
 
+// 2. Adiciona no array tabs (linha 82)
 export const tabs = [
-  { name: 'Foco', icon: Target, glass: 'focus' },
-  { name: 'Regras', icon: SlidersHorizontal, glass: 'rules' },
-  { name: 'Notas', icon: NotePencil, glass: 'notes' },
-  { name: 'Vagas', icon: Briefcase, glass: 'jobs' },
-  { name: 'Links', icon: LinkSimple, glass: 'links' },
+  { name: 'Foco',   icon: Target,            glass: 'focus' },
+  { name: 'Regras', icon: SlidersHorizontal,  glass: 'rules' },
+  { name: 'Notas',  icon: NotePencil,         glass: 'notes' },
+  { name: 'Vagas',  icon: Briefcase,          glass: 'jobs'  },
+  { name: 'Links',  icon: LinkSimple,         glass: 'links' },
+  { name: 'gems',   icon: null,               glass: 'games' },
 ];
 
 export default function BottomNav({
@@ -194,7 +217,7 @@ export default function BottomNav({
               <span className="top-nav-indicator">
                 {glass === 'focus' ? <GlassFocusIcon /> : glass === 'rules' ? <GlassRulesIcon />
                   : glass === 'notes' ? <GlassNotesIcon /> : glass === 'jobs' ? <GlassJobsIcon />
-                    : glass === 'links' ? <GlassLinksIcon /> : (
+                    : glass === 'links' ? <GlassLinksIcon /> : glass === 'games' ? <GlassGamesIcon /> : (
                   <Icon
                     size={20}
                     weight={tab === name && name !== 'Links' ? 'fill' : 'regular'}

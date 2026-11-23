@@ -1,0 +1,53 @@
+.games-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.games-iframe {
+  width: 480px;
+  height: 100dvh;
+  border: none;
+  max-width: 100%;
+}
+
+.games-placeholder {
+  flex-direction: column;
+  gap: 8px;
+  color: #fff;
+  text-align: center;
+}
+
+.games-placeholder-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.games-placeholder-button:hover .top-nav-glass-games-icon {
+  transform: translateY(-1px) scale(1.05);
+  filter: saturate(1.09);
+}
+
+.games-placeholder-button:active .top-nav-glass-games-icon {
+  transform: translateY(1px) scale(.94);
+  filter: brightness(.96) saturate(1.13);
+}
+
+.games-placeholder p,
+.games-placeholder small {
+  margin: 0;
+}
+
+.games-placeholder p {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.games-placeholder small {
+  color: #a7a5bc;
+}
