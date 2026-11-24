@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaretDown, Medal, Target, Trash, Trophy } from '@phosphor-icons/react'
 import { useNexo } from '../store/NexoContext.jsx'
 import { calcMatchXP, useXP } from './useXP.js'
 import { ALL_MISSIONS_BONUS, useMissions } from './useMissions.js'
 import { useAchievements } from './useAchievements.js'
 import { useHighScore } from './useHighScore.js'
+import { GAME_MODES, useGameMode } from './useGameMode.js'
 import styles from './Gems.module.css'
 
 // Config do jogo
@@ -53,6 +54,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         // UI de combo no topo do canvas
         this.comboBar = null      // objeto de texto do multiplicador
         this.comboBarTween = null // tween de saída
+        this.modeOverlay = null
       }
 
       preload() {
@@ -108,6 +110,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         })
         this.input.on('pointerupoutside', () => { this.pointerStart = null })
         callbacks.onReady?.()
+        callbacks.onModeOverReady?.((config) => this.showModeOverlay(config))
       }
 
       // ─── BARRA DE COMBO ────────────────────────────────────────────────────
@@ -643,6 +646,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       swapGems(a, b) {
         this.busy = true
         this.comboCount = 0 // reset a cada jogada manual
+        callbacks.onSwap?.()
 
         const ax = a.x, ay = a.y, bx = b.x, by = b.y
 
@@ -988,6 +992,51 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.shuffleUntilPlayable()
         this.time.delayedCall(900, () => { this.busy = false })
       }
+
+      restartBoard() {
+        this.input.enabled = true
+        this.modeOverlay?.destroy(true)
+        this.modeOverlay = null
+        this.setGemSelected(this.selected, false)
+        this.selected = null
+        this.busy = true
+        this.gemGroup?.clear(true, true)
+        this.grid.flat().forEach((gem) => gem?.destroy())
+        this.grid = []
+        this.comboCount = 0
+        this.updateComboBar(0)
+        this.buildGrid()
+        this.busy = false
+      }
+
+      showModeOverlay(modeConfig) {
+        this.modeOverlay?.destroy(true)
+        const dim = this.add.rectangle(
+          this.scale.width / 2,
+          this.scale.height / 2,
+          this.scale.width,
+          this.scale.height,
+          0x000000,
+          0,
+        ).setDepth(70)
+        const label = this.add.text(this.scale.width / 2, this.scale.height / 2 - 20, modeConfig.icon, {
+          fontFamily: 'monospace',
+          fontSize: '36px',
+        }).setOrigin(0.5).setDepth(71).setAlpha(0).setScale(0.3)
+        const sub = this.add.text(this.scale.width / 2, this.scale.height / 2 + 24, 'fim de partida', {
+          fontFamily: 'monospace',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: modeConfig.color,
+          stroke: '#000',
+          strokeThickness: 3,
+        }).setOrigin(0.5).setDepth(71).setAlpha(0)
+        this.modeOverlay = this.add.container(0, 0, [dim, label, sub]).setDepth(70)
+        this.tweens.add({ targets: dim, fillAlpha: 0.7, duration: 300, ease: 'Quad.Out' })
+        this.tweens.add({ targets: label, alpha: 1, scaleX: 1, scaleY: 1, duration: 350, ease: 'Back.Out' })
+        this.tweens.add({ targets: sub, alpha: 1, duration: 250, delay: 180, ease: 'Quad.Out' })
+        this.input.enabled = false
+      }
     }
 
     const config = {
@@ -1001,6 +1050,103 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
 
     return new Phaser.Game(config)
   })
+}
+
+function ModePicker({ currentMode, onSelect }) {
+  return (
+    <div className={styles.modePickerOverlay} role="dialog" aria-label="selecionar modo de jogo">
+      <p className={styles.modePickerTitle}>modo de jogo</p>
+      <div className={styles.modePickerGrid}>
+        {Object.values(GAME_MODES).map((config) => (
+          <button
+            key={config.id}
+            type="button"
+            className={`${styles.modeCard} ${currentMode === config.id ? styles.modeCardActive : ''}`}
+            style={{ '--mode-color': config.color }}
+            onClick={() => onSelect(config.id)}
+            aria-pressed={currentMode === config.id}
+          >
+            <span className={styles.modeCardIcon}>{config.icon}</span>
+            <span className={styles.modeCardLabel}>{config.label}</span>
+            <span className={styles.modeCardDesc}>{config.description}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ModeHUD({ mode, modeState, onChangeMode }) {
+  const config = GAME_MODES[mode]
+  if (mode === 'zen') {
+    return (
+      <div className={styles.modeHudZen} aria-label="modo zen — sem limites">
+        <span>{config.icon}</span>
+        <span className={styles.modeHudZenLabel}>zen</span>
+        <button type="button" className={styles.modeHudChange} onClick={onChangeMode} title="mudar modo">⇄</button>
+      </div>
+    )
+  }
+
+  const value = mode === 'time'
+    ? `${String(Math.floor(modeState.timeLeft / 60)).padStart(2, '0')}:${String(modeState.timeLeft % 60).padStart(2, '0')}`
+    : `${modeState.movesLeft} mov.`
+  const limit = mode === 'time' ? config.timeLimit : config.moveLimit
+  const current = mode === 'time' ? modeState.timeLeft : modeState.movesLeft
+  const low = mode === 'time' ? current <= 10 : current <= 5
+
+  return (
+    <div className={`${styles.modeHud} ${low ? styles.modeHudLow : ''}`} style={{ '--mode-color': config.color }}>
+      <span className={styles.modeHudIcon}>{config.icon}</span>
+      <div className={styles.modeHudBody}>
+        <span className={`${styles.modeHudValue} ${low ? styles.modeHudValueLow : ''}`}>{value}</span>
+        <div className={styles.modeHudTrack}>
+          <div className={styles.modeHudFill} style={{ width: `${Math.min(100, (current / limit) * 100)}%` }} />
+        </div>
+      </div>
+      <button type="button" className={styles.modeHudChange} onClick={onChangeMode} title="mudar modo">⇄</button>
+    </div>
+  )
+}
+
+function ModeOverScreen({ mode, result, onPlayAgain, onChangeMode }) {
+  if (!result) return null
+  const config = GAME_MODES[mode]
+  return (
+    <div className={styles.modeOverOverlay} role="dialog" aria-label="fim de partida">
+      <div className={styles.modeOverCard} style={{ '--mode-color': config.color }}>
+        <span className={styles.modeOverIcon}>{config.icon}</span>
+        <h2 className={styles.modeOverTitle}>{config.label}</h2>
+        <p className={styles.modeOverReason}>{result.reason}</p>
+        <div className={styles.modeOverStats}>
+          <div className={styles.modeOverStat}>
+            <span className={styles.modeOverStatValue}>{result.score + result.bonusGems}💎</span>
+            <span className={styles.modeOverStatLabel}>total</span>
+          </div>
+          {result.bonusGems > 0 && (
+            <div className={styles.modeOverStat}>
+              <span className={styles.modeOverStatValue} style={{ color: config.color }}>+{result.bonusGems}💎</span>
+              <span className={styles.modeOverStatLabel}>bônus</span>
+            </div>
+          )}
+          <div className={styles.modeOverStat}>
+            <span className={styles.modeOverStatValue}>{result.matches}</span>
+            <span className={styles.modeOverStatLabel}>matches</span>
+          </div>
+          {result.maxCombo >= 2 && (
+            <div className={styles.modeOverStat}>
+              <span className={styles.modeOverStatValue}>x{result.maxCombo}</span>
+              <span className={styles.modeOverStatLabel}>combo máx.</span>
+            </div>
+          )}
+        </div>
+        <div className={styles.modeOverActions}>
+          <button type="button" className={styles.modeOverBtnPrimary} onClick={onPlayAgain}>jogar de novo</button>
+          <button type="button" className={styles.modeOverBtnSecondary} onClick={onChangeMode}>mudar modo</button>
+        </div>
+      </div>
+    </div>
+  )
 }
 
 function MissionsPanel({ missions, allDone, bonusClaimed, onClaimBonus, onClose }) {
@@ -1075,7 +1221,14 @@ function AchievementsPanel({ achievements, onClose }) {
   )
 }
 
-function LeaderboardPanel({ leaderboard, currentSessionGems, onClose }) {
+function LeaderboardPanel({ leaderboard, currentSessionGems, currentMode, onClose }) {
+  const bestByMode = Object.values(GAME_MODES).map((config) => ({
+    config,
+    entry: leaderboard
+      .filter((item) => (item.mode || 'zen') === config.id)
+      .sort((a, b) => b.gems - a.gems)[0] || null,
+  }))
+
   return (
     <div className={styles.panel} role="dialog" aria-label="placar de recordes">
       <div className={styles.panelHeader}>
@@ -1084,27 +1237,36 @@ function LeaderboardPanel({ leaderboard, currentSessionGems, onClose }) {
           <CaretDown size={15} aria-hidden="true" />
         </button>
       </div>
-      {leaderboard.length === 0 ? (
+      {bestByMode.every(({ entry }) => !entry) ? (
         <p className={styles.lbEmpty}>nenhum recorde ainda.<br />jogue para registrar sua pontuação!</p>
       ) : (
         <ol className={styles.lbList}>
-          {leaderboard.map((entry, index) => {
-            const isCurrent = entry.gems === currentSessionGems && index === 0
+          {bestByMode.map(({ config, entry }, index) => {
+            const isCurrent = entry?.gems === currentSessionGems && config.id === currentMode
             return (
-              <li key={entry.id} className={`${styles.lbItem} ${isCurrent ? styles.lbItemCurrent : ''}`}>
+              <li key={config.id} className={`${styles.lbItem} ${isCurrent ? styles.lbItemCurrent : ''}`}>
                 <span className={styles.lbRank}>{index < 3 ? ['🥇', '🥈', '🥉'][index] : <span className={styles.lbRankNum}>{index + 1}</span>}</span>
-                <div className={styles.lbInfo}>
+                <div className={`${styles.lbInfo} ${!entry ? styles.lbInfoEmpty : ''}`}>
                   <div className={styles.lbTopRow}>
-                    <span className={styles.lbGems}>{entry.gems}💎</span>
-                    <span className={styles.lbMeta}>nv.{entry.level}</span>
-                    {entry.maxCombo >= 2 && <span className={styles.lbMeta}>x{entry.maxCombo} combo</span>}
-                    {entry.missions > 0 && <span className={styles.lbMeta}>{entry.missions}🎯</span>}
+                    <span className={styles.lbMode} style={{ '--mode-color': config.color }}>{config.icon} {config.label}</span>
+                    {entry ? (
+                      <>
+                        <span className={styles.lbGems}>{entry.gems}💎</span>
+                        <span className={styles.lbMeta}>nv.{entry.level}</span>
+                        {entry.maxCombo >= 2 && <span className={styles.lbMeta}>x{entry.maxCombo} combo</span>}
+                        {entry.missions > 0 && <span className={styles.lbMeta}>{entry.missions}🎯</span>}
+                      </>
+                    ) : (
+                      <span className={styles.lbMeta}>sem recorde</span>
+                    )}
                   </div>
-                  <div className={styles.lbBottomRow}>
-                    <span className={styles.lbDate}>{entry.date}</span>
-                    <span className={styles.lbDuration}>{entry.duration}</span>
-                    <span className={styles.lbMatches}>{entry.matches} matches</span>
-                  </div>
+                  {entry && (
+                    <div className={styles.lbBottomRow}>
+                      <span className={styles.lbDate}>{entry.date}</span>
+                      <span className={styles.lbDuration}>{entry.duration}</span>
+                      <span className={styles.lbMatches}>{entry.matches} matches</span>
+                    </div>
+                  )}
                 </div>
               </li>
             )
@@ -1116,10 +1278,22 @@ function LeaderboardPanel({ leaderboard, currentSessionGems, onClose }) {
 }
 
 export default function GemsPage() {
-  const { gems, addGems, resetGems } = useNexo()
+  const { addGems, resetGems } = useNexo()
   const { xpIntoLevel, xpNeeded, level, levelName, isCapped, addXP, resetXP } = useXP()
   const { missions, allDone, bonusClaimed, dispatchGameEvent: dispatchMission, claimBonus, resetDay } = useMissions()
   const { achievements, dispatchGameEvent: dispatchAchievement, resetAchievements } = useAchievements()
+  const {
+    mode,
+    modeState,
+    isOver: modeIsOver,
+    selectMode,
+    startMode,
+    tickTime,
+    useMove,
+    addTimeBonus,
+    recordMatch,
+    endMode,
+  } = useGameMode('zen')
   const {
     session,
     leaderboard,
@@ -1139,11 +1313,15 @@ export default function GemsPage() {
   const addSessionMissionRef = useRef(addSessionMission)
   const endSessionRef = useRef(endSession)
   const levelRef = useRef(level)
+  const modeRef = useRef(mode)
+  const modeOverRef = useRef(null)
   const callbackRef = useRef({})
   const [panel, setPanel] = useState(null)
   const [shuffleUses, setShuffleUses] = useState(3)
   const [gameProgress, setGameProgress] = useState(0)
   const [gameReady, setGameReady] = useState(false)
+  const [showModePicker, setShowModePicker] = useState(false)
+  const [modeResult, setModeResult] = useState(null)
 
   useEffect(() => { addGemsRef.current = addGems }, [addGems])
   useEffect(() => { addXPRef.current = addXP }, [addXP])
@@ -1154,6 +1332,16 @@ export default function GemsPage() {
   useEffect(() => { addSessionMissionRef.current = addSessionMission }, [addSessionMission])
   useEffect(() => { endSessionRef.current = endSession }, [endSession])
   useEffect(() => { levelRef.current = level }, [level])
+  useEffect(() => { modeRef.current = mode }, [mode])
+
+  const finishMode = useCallback(() => {
+    const result = endMode()
+    modeOverRef.current?.(GAME_MODES[mode])
+    window.setTimeout(() => {
+      setModeResult(result)
+      if (result.bonusGems > 0) addGemsRef.current(result.bonusGems)
+    }, 350)
+  }, [endMode, mode])
 
   const reward = (items) => {
     items.forEach((item) => {
@@ -1173,6 +1361,8 @@ export default function GemsPage() {
     },
     onMatch: (event) => {
       addSessionGemsRef.current(event.gemsEarned, event)
+      if (mode === 'time') addTimeBonus(event.combo)
+      recordMatch(event.gemsEarned, event.combo)
       const missionRewards = missionRef.current(event)
       missionRewards.forEach(() => addSessionMissionRef.current())
       reward(missionRewards)
@@ -1183,6 +1373,10 @@ export default function GemsPage() {
         achievementRef.current({ type: 'daily_complete' })
       }
       reward(achievementRef.current(event))
+    },
+    onSwap: () => {
+      const { over } = useMove()
+      if (over) finishMode()
     },
     onPower: (power) => {
       const missionRewards = missionRef.current({ type: 'power', power })
@@ -1218,12 +1412,16 @@ export default function GemsPage() {
       (amount) => callbackRef.current.onXPEarned(amount),
       {
         onMatch: (event) => callbackRef.current.onMatch(event),
+        onSwap: () => callbackRef.current.onSwap(),
         onPower: (power) => callbackRef.current.onPower(power),
         onLoadProgress: (progress) => {
           if (!disposed) setGameProgress(Math.round(progress * 100))
         },
         onReady: () => {
           if (!disposed) setGameReady(true)
+        },
+        onModeOverReady: (showOverlay) => {
+          modeOverRef.current = showOverlay
         },
       },
     ).then((createdGame) => {
@@ -1239,9 +1437,18 @@ export default function GemsPage() {
       game?.destroy(true)
       if (gameRef.current === game) gameRef.current = null
       container?.replaceChildren()
-      endSessionRef.current({ level: levelRef.current })
+      endSessionRef.current({ level: levelRef.current, mode: modeRef.current })
     }
   }, [])
+
+  useEffect(() => {
+    if (mode !== 'time' || modeIsOver) return undefined
+    const timerId = window.setInterval(() => {
+      const { over } = tickTime()
+      if (over) finishMode()
+    }, 1000)
+    return () => window.clearInterval(timerId)
+  }, [finishMode, mode, modeIsOver, tickTime])
 
   const doneCount = missions.filter((mission) => mission.done).length
   const unlockedCount = achievements.filter((achievement) => achievement.isUnlocked).length
@@ -1249,7 +1456,6 @@ export default function GemsPage() {
   return (
     <div className={styles.wrapper}>
       <div className={styles.header}>
-        <span className={styles.balance}>saldo: {gems}</span>
         <div className={styles.xpBar} aria-label={`nível ${level}, ${levelName}`}>
           <div className={styles.xpBarHeader}>
             <span className={styles.xpLevel}>nv. {level}</span>
@@ -1261,6 +1467,11 @@ export default function GemsPage() {
           </div>
         </div>
       </div>
+      <ModeHUD
+        mode={mode}
+        modeState={modeState}
+        onChangeMode={() => setShowModePicker(true)}
+      />
       <div className={styles.panelButtons}>
         <button
           type="button"
@@ -1313,6 +1524,7 @@ export default function GemsPage() {
         <LeaderboardPanel
           leaderboard={leaderboard}
           currentSessionGems={session.gems}
+          currentMode={mode}
           onClose={() => setPanel(null)}
         />
       )}
@@ -1326,6 +1538,32 @@ export default function GemsPage() {
             </div>
             <strong>{gameProgress}%</strong>
           </div>
+        )}
+        {showModePicker && (
+          <ModePicker
+            currentMode={mode}
+            onSelect={(nextMode) => {
+              selectMode(nextMode)
+              setModeResult(null)
+              setShowModePicker(false)
+              gameRef.current?.scene.getScene('GemsScene')?.restartBoard()
+            }}
+          />
+        )}
+        {modeResult && !showModePicker && (
+          <ModeOverScreen
+            mode={mode}
+            result={modeResult}
+            onPlayAgain={() => {
+              setModeResult(null)
+              startMode(mode)
+              gameRef.current?.scene.getScene('GemsScene')?.restartBoard()
+            }}
+            onChangeMode={() => {
+              setModeResult(null)
+              setShowModePicker(true)
+            }}
+          />
         )}
       </div>
       <div className={styles.shuffleControl}>

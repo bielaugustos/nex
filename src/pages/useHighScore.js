@@ -97,12 +97,13 @@ export function useHighScore() {
     setSession(nextSession)
   }, [])
 
-  const endSession = useCallback(({ level = 1 } = {}) => {
+  const endSession = useCallback(({ level = 1, mode = 'zen' } = {}) => {
     const currentSession = sessionRef.current
     if (currentSession.gems === 0) return { rank: null, entry: null }
 
     const entry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      mode,
       gems: currentSession.gems,
       level,
       maxCombo: currentSession.maxCombo,
