@@ -1293,3 +1293,168 @@
   box-shadow: 0 0 0 #121212;
   transform: translate(-2px, 2px);
 }
+/* Campanha de níveis */
+.levelSelectOverlay, .levelOverOverlay { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(5,5,12,.84); animation: levelOverlayIn .18s ease-out; }
+.levelSelectCard, .levelCompleteCard, .levelFailedCard { width: min(100%, 360px); padding: 18px; border: 2px solid #312e81; border-radius: 12px; background: #11111f; color: #fff; box-shadow: 6px 6px 0 #050509; }
+.levelSelectHeader { display: flex; align-items: center; justify-content: space-between; } .levelSelectHeader h2 { margin: 0; font: 900 20px monospace; } .levelSelectHeader button { border: 0; background: none; color: #aaa; font-size: 24px; cursor: pointer; }
+.levelSelectHint { margin: 6px 0 14px; color: #9ca3af; font: 11px monospace; }
+.levelGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.levelCell { min-height: 52px; display: grid; place-items: center; gap: 2px; padding: 5px; border: 1px solid #3b3569; border-radius: 7px; background: #1d1b32; color: #fff; cursor: pointer; font-family: monospace; }
+.levelCell span { color: #facc15; font-size: 10px; letter-spacing: -2px; } .levelCell:hover, .levelCellActive { border-color: #c084fc; background: #312e81; } .levelCellLocked { cursor: not-allowed; opacity: .42; } .levelCellDone { border-color: #22c55e; }
+.levelHud { position: absolute; top: 6px; left: 50%; z-index: 4; width: min(300px, calc(100% - 32px)); padding: 7px 10px; transform: translateX(-50%); border: 1px solid #5b21b6; border-radius: 7px; background: rgba(17,17,31,.92); color: #e9d5ff; font: 10px monospace; pointer-events: none; }
+.levelHud > div:first-child { display: flex; justify-content: space-between; gap: 8px; } .levelHudMeta { text-align: right; color: #facc15; } .levelHudTrack { height: 4px; margin-top: 5px; overflow: hidden; border-radius: 2px; background: #292544; } .levelHudTrack span { display: block; height: 100%; background: linear-gradient(90deg,#7c3aed,#c084fc); transition: width .25s ease; }
+.levelOverOverlay { z-index: 30; } .levelCompleteCard { border-color: #22c55e; text-align: center; } .levelFailedCard { border-color: #ef4444; text-align: center; } .levelOverIcon { display: block; font-size: 36px; } .levelCompleteCard h2, .levelFailedCard h2 { margin: 8px 0; font: 900 18px monospace; } .levelCompleteCard p, .levelFailedCard p { color: #c4b5fd; font: 12px monospace; }
+.levelOverActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 14px; } .levelOverActions button { padding: 8px 10px; border: 1px solid #7c3aed; border-radius: 6px; background: #312e81; color: #fff; cursor: pointer; font: 11px monospace; } .levelOverActions button:hover { background: #4c1d95; }
+@keyframes levelOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 380px) { .levelGrid { gap: 5px; } .levelCell { min-height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .levelSelectOverlay, .levelOverOverlay { animation: none; } .levelHudTrack span { transition: none; } }
+
+/* Ajustes de integração com o cabeçalho e os painéis de Gems */
+.header {
+  justify-content: stretch;
+  gap: 6px;
+}
+
+.header .xpBar {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.levelSelectOverlay {
+  align-items: flex-start;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.levelSelectCard {
+  width: 100%;
+  max-width: none;
+  max-height: 72vh;
+  margin: 12px 0;
+  overflow-y: auto;
+  padding: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.levelSelectHeader h2,
+.levelSelectHint,
+.levelCell,
+.levelCell strong,
+.levelCell span {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.levelSelectHeader h2 {
+  font-size: 13px;
+  text-transform: lowercase;
+}
+
+.levelSelectHint {
+  font-size: 10px;
+}
+
+.levelSelectHeader .panelClose {
+  flex-shrink: 0;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--r-xs);
+  background: var(--surface-1);
+  color: var(--color-text);
+  box-shadow: -4px 4px 0 var(--color-bg);
+}
+
+.levelCell {
+  border: 1px solid #121212;
+  border-radius: 5px;
+  background: #2a2a2a;
+  box-shadow: -2px 2px 0 #121212;
+}
+
+.levelCell:hover:not(:disabled),
+.levelCellActive {
+  border-color: #121212;
+  background: #333;
+  box-shadow: -1px 1px 0 #121212;
+  transform: translate(-1px, 1px);
+}
+
+.levelCellDone {
+  border-color: #22c55e;
+}
+
+.levelHud {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  transform: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.levelHud > div:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.levelHud > div:first-child > span:not(.levelHudMeta) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.levelHudMeta,
+.levelHudTrack,
+.levelHudTrack span {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.levelHudMeta {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.levelCompleteCard,
+.levelFailedCard {
+  border: 0;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.levelOverActions button {
+  padding: 9px 12px;
+  border: 1px solid #121212;
+  border-radius: 5px;
+  background: #2a2a2a;
+  box-shadow: -2px 2px 0 #121212;
+  color: var(--color-text, #fff);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+
+.levelOverActions button:hover {
+  border-color: #121212;
+  background: #333;
+  box-shadow: -1px 1px 0 #121212;
+  transform: translate(-1px, 1px);
+}
+
+.levelOverActions button:active {
+  box-shadow: 0 0 0 #121212;
+  transform: translate(-2px, 2px);
+}

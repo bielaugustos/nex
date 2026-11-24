@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CaretDown, Medal, Target, Trash, Trophy } from '@phosphor-icons/react'
 import { useNexo } from '../store/NexoContext.jsx'
+import { useStored } from '../hooks/useStored.js'
 import { calcMatchXP, useXP } from './useXP.js'
 import { ALL_MISSIONS_BONUS, useMissions } from './useMissions.js'
 import { useAchievements } from './useAchievements.js'
@@ -34,6 +35,25 @@ const POWER_ASSETS = {
 const COMBO_MULTIPLIERS = [1, 1.5, 2, 2.5, 3]
 const COMBO_COLORS      = ['#facc15', '#fb923c', '#f87171', '#f43f5e', '#c084fc']
 const COMBO_LABELS      = ['', 'combo!', 'great!', 'amazing!', 'legendary!']
+
+// Campanha declarativa: o modo livre continua usando apenas os eventos do jogo.
+const LEVELS = Array.from({ length: 20 }, (_, index) => {
+  const id = index + 1
+  const objectives = [
+    { type: 'matches', target: 3 + Math.floor(id / 3), label: 'faça combinações' },
+    { type: 'gemsRemoved', target: 18 + id * 3, label: 'remova gems' },
+    { type: 'combo', target: Math.min(5, 2 + Math.floor(id / 5)), label: 'alcance combo' },
+    { type: 'powers', target: 1 + Math.floor(id / 7), label: 'ative poderes' },
+    { type: 'shuffles', target: 1 + Math.floor(id / 10), label: 'use embaralhamentos' },
+  ]
+  const objective = objectives[index % objectives.length]
+  return { id, objective, moves: id % 4 === 0 ? 14 + id : null, time: id % 4 === 1 ? 35 + id * 2 : null, reward: { gems: 20 + id * 5, xp: 20 + id * 8 } }
+})
+const EMPTY_LEVEL_STATE = { unlocked: 1, completed: {} }
+function normalizeLevelState(value) {
+  if (!value || typeof value !== 'object') return EMPTY_LEVEL_STATE
+  return { unlocked: Math.min(20, Math.max(1, Number(value.unlocked) || 1)), completed: value.completed && typeof value.completed === 'object' ? value.completed : {} }
+}
 
 function getMultiplier(combo) {
   const idx = Math.min(combo - 1, COMBO_MULTIPLIERS.length - 1)
@@ -136,6 +156,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.comboText.setOrigin(0.5, 0.5)
         this.comboText.setDepth(41)
         this.comboText.setAlpha(0)
+        this.comboText.setResolution(2)
 
         // Sublinhado: barra de progresso de combo (desaparece quando combo reseta)
         this.comboProgressBg = this.add.rectangle(
@@ -247,6 +268,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         })
         scoreLabel.setOrigin(0.5, 0.5)
         scoreLabel.setDepth(29)
+        scoreLabel.setResolution(2)
 
         this.tweens.add({
           targets: scoreLabel,
@@ -273,6 +295,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           })
           multLabel.setOrigin(0.5, 0.5)
           multLabel.setDepth(28)
+          multLabel.setResolution(2)
           this.tweens.add({
             targets: multLabel,
             y: y - 10,
@@ -383,6 +406,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         text.setOrigin(0.5, 0.5)
         text.setDepth(32)
         text.setScale(0.5)
+        text.setResolution(2)
 
         this.tweens.add({
           targets: text,
@@ -1149,6 +1173,21 @@ function ModeOverScreen({ mode, result, onPlayAgain, onChangeMode }) {
   )
 }
 
+function LevelPicker({ levelState, currentLevel, onSelect, onClose }) {
+  return <div className={styles.levelSelectOverlay} role="dialog" aria-label="selecionar nível"><div className={styles.levelSelectCard}>
+    <div className={styles.levelSelectHeader}><h2>níveis</h2><button type="button" className={styles.panelClose} onClick={onClose} aria-label="fechar níveis"><CaretDown size={15} aria-hidden="true" /></button></div>
+    <p className={styles.levelSelectHint}>complete em ordem para desbloquear o próximo</p><div className={styles.levelGrid}>
+      {LEVELS.map((level) => { const result = levelState.completed[level.id]; const locked = level.id > levelState.unlocked; return <button key={level.id} type="button" className={`${styles.levelCell} ${currentLevel === level.id ? styles.levelCellActive : ""} ${locked ? styles.levelCellLocked : ""} ${result ? styles.levelCellDone : ""}`} disabled={locked} onClick={() => onSelect(level.id)} aria-label={`nível ${level.id}${locked ? ", bloqueado" : ""}`}><strong>{locked ? "🔒" : level.id}</strong><span>{result ? "★".repeat(result.stars) : "☆"}</span></button> })}
+    </div></div></div>
+}
+function LevelHUD({ level, progress, movesLeft, timeLeft }) {
+  const target = level.objective.target; const value = Math.min(target, progress)
+  return <div className={styles.levelHud} aria-live="polite"><div><strong>nível {level.id}</strong><span>{level.objective.label}: {value}/{target}</span><span className={styles.levelHudMeta}>{movesLeft != null && `${movesLeft} mov.`}{timeLeft != null && ` ${timeLeft}s`}</span></div><div className={styles.levelHudTrack}><span style={{ width: `${(value / target) * 100}%` }} /></div></div>
+}
+function LevelOverScreen({ level, status, stars, onNext, onRestart, onLevels }) {
+  const complete = status === "complete"; return <div className={styles.levelOverOverlay} role="dialog" aria-label={complete ? "nível completo" : "nível falhou"}><div className={complete ? styles.levelCompleteCard : styles.levelFailedCard}><span className={styles.levelOverIcon}>{complete ? "🏆" : "💥"}</span><h2>{complete ? "nível completo!" : "tente novamente"}</h2><p>{complete ? `nível ${level.id} · ${"★".repeat(stars)}${"☆".repeat(3 - stars)}` : "o objetivo não foi alcançado a tempo."}</p><div className={styles.levelOverActions}>{complete && level.id < 20 && <button type="button" onClick={onNext}>próximo nível</button>}<button type="button" onClick={onRestart}>jogar de novo</button><button type="button" onClick={onLevels}>ver níveis</button></div></div></div>
+}
+
 function MissionsPanel({ missions, allDone, bonusClaimed, onClaimBonus, onClose }) {
   return (
     <div className={styles.panel} role="dialog" aria-label="missões diárias">
@@ -1279,6 +1318,8 @@ function LeaderboardPanel({ leaderboard, currentSessionGems, currentMode, onClos
 
 export default function GemsPage() {
   const { addGems, resetGems } = useNexo()
+  const [storedLevelState, setStoredLevelState] = useStored("gems-levels-v1", EMPTY_LEVEL_STATE)
+  const levelState = normalizeLevelState(storedLevelState)
   const { xpIntoLevel, xpNeeded, level, levelName, isCapped, addXP, resetXP } = useXP()
   const { missions, allDone, bonusClaimed, dispatchGameEvent: dispatchMission, claimBonus, resetDay } = useMissions()
   const { achievements, dispatchGameEvent: dispatchAchievement, resetAchievements } = useAchievements()
@@ -1320,8 +1361,19 @@ export default function GemsPage() {
   const [shuffleUses, setShuffleUses] = useState(3)
   const [gameProgress, setGameProgress] = useState(0)
   const [gameReady, setGameReady] = useState(false)
-  const [showModePicker, setShowModePicker] = useState(false)
+  const [showModePicker, setShowModePicker] = useState(true)
   const [modeResult, setModeResult] = useState(null)
+  const [showLevelPicker, setShowLevelPicker] = useState(false)
+  const [activeLevelId, setActiveLevelId] = useState(null)
+  const [levelStatus, setLevelStatus] = useState("playing")
+  const [levelProgress, setLevelProgress] = useState(0)
+  const [levelMoves, setLevelMoves] = useState(null)
+  const [levelTime, setLevelTime] = useState(null)
+  const activeLevelRef = useRef(null)
+  const levelProgressRef = useRef(0)
+  const levelStatusRef = useRef("playing")
+  const levelMovesRef = useRef(null)
+  const levelTimeRef = useRef(null)
 
   useEffect(() => { addGemsRef.current = addGems }, [addGems])
   useEffect(() => { addXPRef.current = addXP }, [addXP])
@@ -1333,6 +1385,33 @@ export default function GemsPage() {
   useEffect(() => { endSessionRef.current = endSession }, [endSession])
   useEffect(() => { levelRef.current = level }, [level])
   useEffect(() => { modeRef.current = mode }, [mode])
+  useEffect(() => { activeLevelRef.current = activeLevelId ? LEVELS[activeLevelId - 1] : null }, [activeLevelId])
+  useEffect(() => { levelMovesRef.current = levelMoves }, [levelMoves])
+  useEffect(() => { levelTimeRef.current = levelTime }, [levelTime])
+
+  const finishLevel = useCallback((status, stars = 0) => {
+    if (!activeLevelRef.current || levelStatusRef.current !== "playing") return
+    levelStatusRef.current = status; setLevelStatus(status)
+    if (status !== "complete") return
+    const current = activeLevelRef.current
+    setStoredLevelState((previous) => { const next = normalizeLevelState(previous); const old = next.completed[current.id]; const completed = { ...next.completed, [current.id]: { stars: Math.max(stars, old?.stars || 0) } }; return { ...next, completed, unlocked: Math.max(next.unlocked, Math.min(20, current.id + 1)) } })
+    addGemsRef.current(current.reward.gems); addXPRef.current(current.reward.xp)
+  }, [setStoredLevelState])
+
+  const updateLevelProgress = useCallback((type, amount = 1, combo = 0) => {
+    const current = activeLevelRef.current
+    if (!current || levelStatusRef.current !== "playing") return
+    const objective = current.objective
+    if (objective.type !== type && !(objective.type === "combo" && type === "combo")) return
+    const next = objective.type === "combo" ? Math.max(levelProgressRef.current, combo) : levelProgressRef.current + amount
+    levelProgressRef.current = next; setLevelProgress(next)
+    if (next >= objective.target) {
+      const limit = current.moves || current.time
+      const remaining = current.moves ? levelMovesRef.current : levelTimeRef.current
+      const ratio = limit ? remaining / limit : 1
+      finishLevel("complete", ratio >= .6 ? 3 : ratio >= .25 ? 2 : 1)
+    }
+  }, [finishLevel])
 
   const finishMode = useCallback(() => {
     const result = endMode()
@@ -1360,6 +1439,9 @@ export default function GemsPage() {
       return levelUps
     },
     onMatch: (event) => {
+      updateLevelProgress("matches")
+      updateLevelProgress("gemsRemoved", event.gemsRemoved)
+      if (event.combo >= 2) updateLevelProgress("combo", 1, event.combo)
       addSessionGemsRef.current(event.gemsEarned, event)
       if (mode === 'time') addTimeBonus(event.combo)
       recordMatch(event.gemsEarned, event.combo)
@@ -1375,16 +1457,24 @@ export default function GemsPage() {
       reward(achievementRef.current(event))
     },
     onSwap: () => {
+      if (activeLevelRef.current?.moves && levelStatusRef.current === 'playing') {
+        const next = Math.max(0, (levelMovesRef.current ?? activeLevelRef.current.moves) - 1)
+        levelMovesRef.current = next
+        setLevelMoves(next)
+        if (next <= 0 && activeLevelRef.current.moves) finishLevel("failed")
+      }
       const { over } = useMove()
       if (over) finishMode()
     },
     onPower: (power) => {
+      updateLevelProgress("powers")
       const missionRewards = missionRef.current({ type: 'power', power })
       missionRewards.forEach(() => addSessionMissionRef.current())
       reward(missionRewards)
       reward(achievementRef.current({ type: 'power', power }))
     },
     onShuffle: () => {
+      updateLevelProgress("shuffles")
       const missionRewards = missionRef.current({ type: 'shuffle' })
       missionRewards.forEach(() => addSessionMissionRef.current())
       reward(missionRewards)
@@ -1393,7 +1483,7 @@ export default function GemsPage() {
   }
 
   const shuffleBoard = () => {
-    if (shuffleUses <= 0) return
+    if (shuffleUses <= 0 || levelStatus !== 'playing') return
     gameRef.current?.scene.getScene('GemsScene')?.shuffleBoard()
     callbackRef.current.onShuffle()
     setShuffleUses((count) => count - 1)
@@ -1441,6 +1531,26 @@ export default function GemsPage() {
     }
   }, [])
 
+  const startLevel = useCallback((id) => {
+    const level = LEVELS[id - 1]; if (!level || id > levelState.unlocked) return
+    activeLevelRef.current = level; levelProgressRef.current = 0; levelStatusRef.current = 'playing'
+    levelMovesRef.current = level.moves
+    levelTimeRef.current = level.time
+    setActiveLevelId(id); setLevelProgress(0); setLevelStatus('playing'); setLevelMoves(level.moves); setLevelTime(level.time); setShowLevelPicker(false); setModeResult(null); setShuffleUses(3)
+    gameRef.current?.scene.getScene('GemsScene')?.restartBoard()
+  }, [levelState.unlocked])
+
+  useEffect(() => {
+    if (!activeLevelId || levelStatus !== 'playing' || levelTime == null) return undefined
+    const timerId = window.setInterval(() => setLevelTime((value) => {
+      const next = Math.max(0, value - 1)
+      levelTimeRef.current = next
+      if (next === 0) finishLevel('failed')
+      return next
+    }), 1000)
+    return () => window.clearInterval(timerId)
+  }, [activeLevelId, finishLevel, levelStatus, levelTime])
+
   useEffect(() => {
     if (mode !== 'time' || modeIsOver) return undefined
     const timerId = window.setInterval(() => {
@@ -1456,6 +1566,10 @@ export default function GemsPage() {
   return (
     <div className={styles.wrapper}>
       <div className={styles.header}>
+        <button type="button" className={styles.panelBtn} onClick={() => setShowLevelPicker(true)} aria-label="níveis">
+          ★
+          <span className={styles.panelBtnCount}>{levelState.unlocked}/20</span>
+        </button>
         <div className={styles.xpBar} aria-label={`nível ${level}, ${levelName}`}>
           <div className={styles.xpBarHeader}>
             <span className={styles.xpLevel}>nv. {level}</span>
@@ -1467,6 +1581,7 @@ export default function GemsPage() {
           </div>
         </div>
       </div>
+      {activeLevelId && <LevelHUD level={LEVELS[activeLevelId - 1]} progress={levelProgress} movesLeft={levelMoves} timeLeft={levelTime} />}
       <ModeHUD
         mode={mode}
         modeState={modeState}
@@ -1539,6 +1654,8 @@ export default function GemsPage() {
             <strong>{gameProgress}%</strong>
           </div>
         )}
+        {showLevelPicker && <LevelPicker levelState={levelState} currentLevel={activeLevelId} onSelect={startLevel} onClose={() => setShowLevelPicker(false)} />}
+        {activeLevelId && levelStatus !== 'playing' && !showLevelPicker && <LevelOverScreen level={LEVELS[activeLevelId - 1]} status={levelStatus} stars={levelState.completed[activeLevelId]?.stars || 1} onNext={() => startLevel(activeLevelId + 1)} onRestart={() => startLevel(activeLevelId)} onLevels={() => setShowLevelPicker(true)} />}
         {showModePicker && (
           <ModePicker
             currentMode={mode}
