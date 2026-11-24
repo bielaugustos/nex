@@ -15,7 +15,7 @@
 .nexo-welcome-form #nexo-welcome-app:focus-visible{outline:0}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input:focus-visible,.nexo-planner .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input::placeholder,.nexo-planner .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
-.nexo-welcome-accordion{position:relative;border:2px solid rgba(200,136,42,.55);border-radius:8px;background:#232323;box-shadow:none;color:var(--color-text);overflow:hidden}
+.nexo-welcome-accordion{position:relative;border:2px solid #666;border-radius:8px;background:#232323;box-shadow:none;color:var(--color-text);overflow:hidden}
 .nexo-welcome-accordion::before{content:none;display:none}
 .nexo-welcome-accordion:hover,.nexo-welcome-accordion:active{transform:none;box-shadow:none}
 .nexo-welcome-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;font-size:12px;font-weight:400;cursor:pointer;list-style:none}

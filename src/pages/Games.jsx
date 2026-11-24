@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Trash } from '@phosphor-icons/react'
+import { CaretDown, Medal, Target, Trash, Trophy } from '@phosphor-icons/react'
 import { useNexo } from '../store/NexoContext.jsx'
+import { calcMatchXP, useXP } from './useXP.js'
+import { ALL_MISSIONS_BONUS, useMissions } from './useMissions.js'
+import { useAchievements } from './useAchievements.js'
+import { useHighScore } from './useHighScore.js'
 import styles from './Gems.module.css'
 
 // Config do jogo
@@ -28,14 +32,14 @@ const POWER_ASSETS = {
 // combo 1 = x1, combo 2 = x1.5, combo 3 = x2, combo 4+ = x3
 const COMBO_MULTIPLIERS = [1, 1.5, 2, 2.5, 3]
 const COMBO_COLORS      = ['#facc15', '#fb923c', '#f87171', '#f43f5e', '#c084fc']
-const COMBO_LABELS      = ['', 'COMBO!', 'GREAT!', 'AMAZING!', 'LEGENDARY!']
+const COMBO_LABELS      = ['', 'combo!', 'great!', 'amazing!', 'legendary!']
 
 function getMultiplier(combo) {
   const idx = Math.min(combo - 1, COMBO_MULTIPLIERS.length - 1)
   return COMBO_MULTIPLIERS[Math.max(0, idx)]
 }
 
-function createGame(container, onGemsEarned) {
+function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
   return import('phaser').then(({ default: Phaser }) => {
 
     class GemsScene extends Phaser.Scene {
@@ -52,6 +56,8 @@ function createGame(container, onGemsEarned) {
       }
 
       preload() {
+        this.load.on('progress', (value) => callbacks.onLoadProgress?.(value))
+        this.load.once('complete', () => callbacks.onLoadProgress?.(1))
         GEM_TYPES.forEach((name) => {
           this.load.image(name, `/data/${name}.png`)
         })
@@ -101,6 +107,7 @@ function createGame(container, onGemsEarned) {
           this.pointerStart = null
         })
         this.input.on('pointerupoutside', () => { this.pointerStart = null })
+        callbacks.onReady?.()
       }
 
       // ─── BARRA DE COMBO ────────────────────────────────────────────────────
@@ -166,7 +173,7 @@ function createGame(container, onGemsEarned) {
         const mult   = getMultiplier(combo)
         const idx    = Math.min(combo - 1, COMBO_COLORS.length - 1)
         const color  = COMBO_COLORS[idx]
-        const label  = COMBO_LABELS[idx] || 'LEGENDARY!'
+        const label  = COMBO_LABELS[idx] || 'legendary!'
         const progW  = Math.min(120, (combo / 5) * 120) // até 5 combos = barra cheia
 
         // Atualiza texto e cor
@@ -275,6 +282,74 @@ function createGame(container, onGemsEarned) {
         }
       }
 
+      showXPFloat(amount, matches) {
+        if (!amount || matches.length === 0) return
+        const anchor = matches[Math.floor(matches.length / 2)]
+        const x = this.offsetX + anchor.col * CELL + CELL / 2
+        const y = this.offsetY + anchor.row * CELL + CELL / 2 + 14
+        const label = this.add.text(x, y, `+${amount} XP`, {
+          fontFamily: 'monospace',
+          fontSize: '10px',
+          fontStyle: 'bold',
+          color: '#c084fc',
+          stroke: '#000000',
+          strokeThickness: 2,
+        })
+        label.setOrigin(0.5, 0.5)
+        label.setDepth(28)
+        this.tweens.add({
+          targets: label,
+          y: y - 24,
+          alpha: 0,
+          duration: 800,
+          ease: 'Quad.Out',
+          onComplete: () => label.destroy(),
+        })
+      }
+
+      showLevelUpToast(levelUps) {
+        if (!levelUps?.length) return
+        const latest = levelUps[levelUps.length - 1]
+        const text = this.add.text(
+          this.scale.width / 2,
+          28,
+          `nível ${latest.level}! ${latest.reward?.label || ''}`,
+          {
+            fontFamily: 'monospace',
+            fontSize: '11px',
+            fontStyle: 'bold',
+            color: '#fde68a',
+            padding: { left: 8, right: 8, top: 5, bottom: 5 },
+            stroke: '#000000',
+            strokeThickness: 2,
+          },
+        )
+        text.setOrigin(0.5, 0.5)
+        text.setDepth(50)
+        const background = this.add.graphics()
+        background.fillStyle(0x312e81, 1)
+        background.fillRoundedRect(
+          -text.width / 2,
+          -text.height / 2,
+          text.width,
+          text.height,
+          8,
+        )
+        background.setPosition(text.x, text.y)
+        background.setDepth(49)
+        this.tweens.add({
+          targets: [text, background],
+          alpha: 0,
+          y: 18,
+          delay: 1800,
+          duration: 500,
+          onComplete: () => {
+            text.destroy()
+            background.destroy()
+          },
+        })
+      }
+
       // ─── TEXTO FLUTUANTE DE COMBO ─────────────────────────────────────────
 
       showComboText(combo, matches) {
@@ -290,7 +365,7 @@ function createGame(container, onGemsEarned) {
 
         const idx   = Math.min(combo - 1, COMBO_COLORS.length - 1)
         const color = COMBO_COLORS[idx]
-        const label = COMBO_LABELS[idx] || 'LEGENDARY!'
+        const label = COMBO_LABELS[idx] || 'legendary!'
         const size  = Math.min(11 + combo * 2, 22)
 
         const text = this.add.text(cx, cy, label, {
@@ -696,6 +771,7 @@ function createGame(container, onGemsEarned) {
           const gem = this.grid[row]?.[col]
           if (!gem || activatedPowers.has(key) || !gem.isPower) continue
           activatedPowers.add(key)
+          callbacks.onPower?.(gem.gemType)
           this.showPowerEffect(gem.gemType, row, col)
           this.getPowerCells(gem.gemType, row, col).forEach((cell) => {
             const cellKey = `${cell.row},${cell.col}`
@@ -710,6 +786,14 @@ function createGame(container, onGemsEarned) {
 
         // Passa pontos com multiplicador para o componente React
         onGemsEarned(finalScore)
+        const xpAmount = calcMatchXP(removalCount, this.comboCount)
+        const levelUps = onXPEarned?.(xpAmount) || []
+        callbacks.onMatch?.({
+          type: 'match',
+          gemsRemoved: removalCount,
+          combo: this.comboCount,
+          gemsEarned: finalScore,
+        })
 
         // UI de combo (barra no topo do canvas)
         this.updateComboBar(this.comboCount)
@@ -717,6 +801,8 @@ function createGame(container, onGemsEarned) {
         // Texto flutuante de combo e pontos
         this.showComboText(this.comboCount, matches)
         this.showScoreFloat(baseScore, this.comboCount, matches)
+        this.showXPFloat(xpAmount, matches)
+        this.showLevelUpToast(levelUps)
 
         // Flash + remoção animada
         this.flashMatchedGems(removalKeys, () => {
@@ -917,48 +1003,334 @@ function createGame(container, onGemsEarned) {
   })
 }
 
+function MissionsPanel({ missions, allDone, bonusClaimed, onClaimBonus, onClose }) {
+  return (
+    <div className={styles.panel} role="dialog" aria-label="missões diárias">
+      <div className={styles.panelHeader}>
+        <span>missões diárias <small>{missions.filter((mission) => mission.done).length}/3</small></span>
+        <button type="button" className={styles.panelClose} onClick={onClose} aria-label="fechar missões">
+          <CaretDown size={15} aria-hidden="true" />
+        </button>
+      </div>
+      <ul className={styles.missionList}>
+        {missions.map((mission) => (
+          <li key={mission.id} className={`${styles.missionItem} ${mission.done ? styles.missionDone : ''}`}>
+            <div className={styles.missionLabel}>
+              <span className={styles.missionCheck}>
+                {mission.done && <span className={styles.missionCheckDot} />}
+              </span>
+              <span>{mission.label}</span>
+            </div>
+            <div className={styles.missionMeta}>
+              <div className={styles.missionTrack}>
+                <div className={styles.missionFill} style={{ width: `${(mission.progress / mission.goal) * 100}%` }} />
+              </div>
+              <span className={styles.missionCount}>{mission.progress}/{mission.goal}</span>
+              <span className={styles.missionReward}>💎 {mission.reward.gems} · xp {mission.reward.xp}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {allDone && !bonusClaimed && (
+        <button type="button" className={styles.bonusButton} onClick={onClaimBonus}>
+          reivindicar bônus · 💎 {ALL_MISSIONS_BONUS.gems} · xp {ALL_MISSIONS_BONUS.xp}
+        </button>
+      )}
+      {bonusClaimed && <div className={styles.bonusClaimed}>bônus reivindicado ✓</div>}
+    </div>
+  )
+}
+
+function AchievementsPanel({ achievements, onClose }) {
+  const unlocked = achievements.filter((achievement) => achievement.isUnlocked)
+  const pending = achievements.filter((achievement) => !achievement.isUnlocked)
+  const completed = achievements.filter((achievement) => achievement.isUnlocked)
+  const renderAchievement = (achievement) => (
+    <div key={achievement.id} className={`${styles.achievItem} ${achievement.isUnlocked ? styles.achievUnlocked : styles.achievLocked}`}>
+      <span className={styles.achievIcon}>{achievement.isUnlocked ? achievement.icon : '🔒'}</span>
+      <span className={styles.achievLabel}>{achievement.label}</span>
+      <span className={styles.achievDesc}>{achievement.isUnlocked ? achievement.desc : '???'}</span>
+    </div>
+  )
+
+  return (
+    <div className={`${styles.panel} ${styles.achievementsPanel}`} role="dialog" aria-label="conquistas">
+      <div className={styles.panelHeader}>
+        <span>conquistas <small>{unlocked.length} desbloqueadas</small></span>
+        <button type="button" className={styles.panelClose} onClick={onClose} aria-label="fechar conquistas">
+          <CaretDown size={15} aria-hidden="true" />
+        </button>
+      </div>
+      <div className={styles.achievColumns}>
+        <section className={styles.achievColumn} aria-label="conquistas pendentes">
+          <h3 className={styles.achievColumnTitle}>pendentes</h3>
+          <div className={styles.achievGrid}>{pending.map(renderAchievement)}</div>
+        </section>
+        <section className={styles.achievColumn} aria-label="conquistas concluídas">
+          <h3 className={styles.achievColumnTitle}>concluídas</h3>
+          <div className={styles.achievGrid}>{completed.map(renderAchievement)}</div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function LeaderboardPanel({ leaderboard, currentSessionGems, onClose }) {
+  return (
+    <div className={styles.panel} role="dialog" aria-label="placar de recordes">
+      <div className={styles.panelHeader}>
+        <span>placar de recordes</span>
+        <button type="button" onClick={onClose} className={styles.panelClose} aria-label="fechar placar">
+          <CaretDown size={15} aria-hidden="true" />
+        </button>
+      </div>
+      {leaderboard.length === 0 ? (
+        <p className={styles.lbEmpty}>nenhum recorde ainda.<br />jogue para registrar sua pontuação!</p>
+      ) : (
+        <ol className={styles.lbList}>
+          {leaderboard.map((entry, index) => {
+            const isCurrent = entry.gems === currentSessionGems && index === 0
+            return (
+              <li key={entry.id} className={`${styles.lbItem} ${isCurrent ? styles.lbItemCurrent : ''}`}>
+                <span className={styles.lbRank}>{index < 3 ? ['🥇', '🥈', '🥉'][index] : <span className={styles.lbRankNum}>{index + 1}</span>}</span>
+                <div className={styles.lbInfo}>
+                  <div className={styles.lbTopRow}>
+                    <span className={styles.lbGems}>{entry.gems}💎</span>
+                    <span className={styles.lbMeta}>nv.{entry.level}</span>
+                    {entry.maxCombo >= 2 && <span className={styles.lbMeta}>x{entry.maxCombo} combo</span>}
+                    {entry.missions > 0 && <span className={styles.lbMeta}>{entry.missions}🎯</span>}
+                  </div>
+                  <div className={styles.lbBottomRow}>
+                    <span className={styles.lbDate}>{entry.date}</span>
+                    <span className={styles.lbDuration}>{entry.duration}</span>
+                    <span className={styles.lbMatches}>{entry.matches} matches</span>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </div>
+  )
+}
+
 export default function GemsPage() {
   const { gems, addGems, resetGems } = useNexo()
+  const { xpIntoLevel, xpNeeded, level, levelName, isCapped, addXP, resetXP } = useXP()
+  const { missions, allDone, bonusClaimed, dispatchGameEvent: dispatchMission, claimBonus, resetDay } = useMissions()
+  const { achievements, dispatchGameEvent: dispatchAchievement, resetAchievements } = useAchievements()
+  const {
+    session,
+    leaderboard,
+    addSessionGems,
+    addSessionMission,
+    endSession,
+    resetLeaderboard,
+  } = useHighScore()
   const containerRef = useRef(null)
-  const gameRef      = useRef(null)
+  const gameRef = useRef(null)
+  const addGemsRef = useRef(addGems)
+  const addXPRef = useRef(addXP)
+  const missionRef = useRef(dispatchMission)
+  const achievementRef = useRef(dispatchAchievement)
+  const claimBonusRef = useRef(claimBonus)
+  const addSessionGemsRef = useRef(addSessionGems)
+  const addSessionMissionRef = useRef(addSessionMission)
+  const endSessionRef = useRef(endSession)
+  const levelRef = useRef(level)
+  const callbackRef = useRef({})
+  const [panel, setPanel] = useState(null)
   const [shuffleUses, setShuffleUses] = useState(3)
+  const [gameProgress, setGameProgress] = useState(0)
+  const [gameReady, setGameReady] = useState(false)
+
+  useEffect(() => { addGemsRef.current = addGems }, [addGems])
+  useEffect(() => { addXPRef.current = addXP }, [addXP])
+  useEffect(() => { missionRef.current = dispatchMission }, [dispatchMission])
+  useEffect(() => { achievementRef.current = dispatchAchievement }, [dispatchAchievement])
+  useEffect(() => { claimBonusRef.current = claimBonus }, [claimBonus])
+  useEffect(() => { addSessionGemsRef.current = addSessionGems }, [addSessionGems])
+  useEffect(() => { addSessionMissionRef.current = addSessionMission }, [addSessionMission])
+  useEffect(() => { endSessionRef.current = endSession }, [endSession])
+  useEffect(() => { levelRef.current = level }, [level])
+
+  const reward = (items) => {
+    items.forEach((item) => {
+      addGemsRef.current(item.gems)
+      addXPRef.current(item.xp)
+    })
+  }
+
+  callbackRef.current = {
+    onXPEarned: (amount) => {
+      const levelUps = addXPRef.current(amount)
+      levelUps.forEach((levelUp) => {
+        addGemsRef.current(levelUp.reward?.gems || 0)
+        reward(achievementRef.current({ type: 'level', level: levelUp.level }))
+      })
+      return levelUps
+    },
+    onMatch: (event) => {
+      addSessionGemsRef.current(event.gemsEarned, event)
+      const missionRewards = missionRef.current(event)
+      missionRewards.forEach(() => addSessionMissionRef.current())
+      reward(missionRewards)
+      const bonus = claimBonusRef.current()
+      if (bonus) {
+        addGemsRef.current(bonus.gems)
+        addXPRef.current(bonus.xp)
+        achievementRef.current({ type: 'daily_complete' })
+      }
+      reward(achievementRef.current(event))
+    },
+    onPower: (power) => {
+      const missionRewards = missionRef.current({ type: 'power', power })
+      missionRewards.forEach(() => addSessionMissionRef.current())
+      reward(missionRewards)
+      reward(achievementRef.current({ type: 'power', power }))
+    },
+    onShuffle: () => {
+      const missionRewards = missionRef.current({ type: 'shuffle' })
+      missionRewards.forEach(() => addSessionMissionRef.current())
+      reward(missionRewards)
+      achievementRef.current({ type: 'shuffle' })
+    },
+  }
 
   const shuffleBoard = () => {
     if (shuffleUses <= 0) return
     gameRef.current?.scene.getScene('GemsScene')?.shuffleBoard()
-    setShuffleUses((c) => c - 1)
+    callbackRef.current.onShuffle()
+    setShuffleUses((count) => count - 1)
   }
 
   useEffect(() => {
     const container = containerRef.current
-    let game, disposed = false
+    let game
+    let disposed = false
     container?.replaceChildren()
-    createGame(container, (amount) => { addGems(amount) }).then(g => {
-      if (disposed) { g.destroy(true); return }
-      game = g; gameRef.current = g
+    setGameProgress(0)
+    setGameReady(false)
+    createGame(
+      container,
+      (amount) => addGemsRef.current(amount),
+      (amount) => callbackRef.current.onXPEarned(amount),
+      {
+        onMatch: (event) => callbackRef.current.onMatch(event),
+        onPower: (power) => callbackRef.current.onPower(power),
+        onLoadProgress: (progress) => {
+          if (!disposed) setGameProgress(Math.round(progress * 100))
+        },
+        onReady: () => {
+          if (!disposed) setGameReady(true)
+        },
+      },
+    ).then((createdGame) => {
+      if (disposed) {
+        createdGame.destroy(true)
+        return
+      }
+      game = createdGame
+      gameRef.current = createdGame
     })
     return () => {
       disposed = true
       game?.destroy(true)
       if (gameRef.current === game) gameRef.current = null
       container?.replaceChildren()
+      endSessionRef.current({ level: levelRef.current })
     }
   }, [])
+
+  const doneCount = missions.filter((mission) => mission.done).length
+  const unlockedCount = achievements.filter((achievement) => achievement.isUnlocked).length
 
   return (
     <div className={styles.wrapper}>
       <div className={styles.header}>
         <span className={styles.balance}>saldo: {gems}</span>
+        <div className={styles.xpBar} aria-label={`nível ${level}, ${levelName}`}>
+          <div className={styles.xpBarHeader}>
+            <span className={styles.xpLevel}>nv. {level}</span>
+            <span className={styles.xpLevelName}>{levelName}</span>
+            <span className={styles.xpAmount}>{isCapped ? 'máximo' : `${xpIntoLevel}/${xpNeeded} xp`}</span>
+          </div>
+          <div className={styles.xpBarTrack}>
+            <div className={styles.xpBarFill} style={{ '--xp-pct': `${isCapped ? 100 : (xpIntoLevel / xpNeeded) * 100}%` }} />
+          </div>
+        </div>
       </div>
-      <div ref={containerRef} className={styles.canvas} />
-      <div className={styles.shuffleControl}>
-        <span className={styles.shuffleUses} aria-label={`${shuffleUses} usos restantes`}>
-          {shuffleUses}
-        </span>
+      <div className={styles.panelButtons}>
         <button
-          type="button" className={styles.shuffle} onClick={shuffleBoard}
-          aria-label="embaralhar gems" title="embaralhar gems" disabled={shuffleUses === 0}
+          type="button"
+          className={`${styles.panelBtn} ${panel === 'missions' ? styles.panelBtnSelected : ''} ${allDone ? styles.panelBtnComplete : ''} ${allDone && !bonusClaimed ? styles.panelBtnAlert : ''}`}
+          onClick={() => setPanel(panel === 'missions' ? null : 'missions')}
+          aria-label={`missões do dia — ${doneCount} de 3 completas`}
         >
+          <Target size={18} weight={doneCount > 0 ? 'fill' : 'regular'} />
+          <span className={styles.panelBtnCount}>{doneCount}/3</span>
+          {allDone && !bonusClaimed && <span className={styles.panelBtnDot} />}
+        </button>
+        <button
+          type="button"
+          className={`${styles.panelBtn} ${panel === 'achievements' ? styles.panelBtnSelected : ''}`}
+          onClick={() => setPanel(panel === 'achievements' ? null : 'achievements')}
+          aria-label={`conquistas — ${unlockedCount} desbloqueadas`}
+        >
+          <Trophy size={18} weight={unlockedCount > 0 ? 'fill' : 'regular'} />
+          <span className={styles.panelBtnCount}>{unlockedCount}</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.panelBtn} ${panel === 'leaderboard' ? styles.panelBtnSelected : ''}`}
+          onClick={() => setPanel(panel === 'leaderboard' ? null : 'leaderboard')}
+          aria-label={`placar de recordes — ${leaderboard.length} entradas`}
+          title="placar de recordes"
+        >
+          <Medal size={18} weight={leaderboard.length > 0 ? 'fill' : 'regular'} />
+          <span className={styles.panelBtnCount}>{leaderboard.length}</span>
+        </button>
+      </div>
+      {panel === 'missions' && (
+        <MissionsPanel
+          missions={missions}
+          allDone={allDone}
+          bonusClaimed={bonusClaimed}
+          onClaimBonus={() => {
+            const bonus = claimBonusRef.current()
+            if (bonus) {
+              addGemsRef.current(bonus.gems)
+              addXPRef.current(bonus.xp)
+              achievementRef.current({ type: 'daily_complete' })
+            }
+          }}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      {panel === 'achievements' && <AchievementsPanel achievements={achievements} onClose={() => setPanel(null)} />}
+      {panel === 'leaderboard' && (
+        <LeaderboardPanel
+          leaderboard={leaderboard}
+          currentSessionGems={session.gems}
+          onClose={() => setPanel(null)}
+        />
+      )}
+      <div className={styles.gameStage}>
+        <div ref={containerRef} className={styles.canvas} />
+        {!gameReady && (
+          <div className={styles.gameLoader} role="status" aria-live="polite">
+            <span>carregando gems</span>
+            <div className={styles.gameLoaderTrack} aria-hidden="true">
+              <div className={styles.gameLoaderFill} style={{ width: `${gameProgress}%` }} />
+            </div>
+            <strong>{gameProgress}%</strong>
+          </div>
+        )}
+      </div>
+      <div className={styles.shuffleControl}>
+        <span className={styles.shuffleUses} aria-label={`${shuffleUses} usos restantes`}>{shuffleUses}</span>
+        <button type="button" className={styles.shuffle} onClick={shuffleBoard} aria-label="embaralhar gems" disabled={shuffleUses === 0}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h3.5c2.8 0 4.2 2 6.1 5s3.3 5 6.4 5H22" />
             <path d="m19 14 3 3-3 3" />
@@ -967,14 +1339,24 @@ export default function GemsPage() {
           </svg>
         </button>
         <button
-          type="button" className={`${styles.shuffle} ${styles.resetGems}`}
-          onClick={() => { if (window.confirm('zerar o saldo de gems?')) resetGems() }}
-          aria-label="zerar saldo de gems" title="zerar saldo de gems"
+          type="button"
+          className={`${styles.shuffle} ${styles.resetGems}`}
+          onClick={() => {
+            if (window.confirm('zerar saldo, xp, missões, conquistas e recordes?')) {
+              resetGems()
+              resetXP()
+              resetDay()
+              resetAchievements()
+              resetLeaderboard()
+            }
+          }}
+          aria-label="zerar tudo"
+          title="zerar tudo"
         >
           <Trash size={18} weight="bold" aria-hidden="true" />
         </button>
       </div>
-      <p className={styles.hint}>combine 3 ou mais gems para ganhar 💎</p>
+      <p className={styles.hint}>combine 3 ou mais gems para ganhar 💎, xp e missões</p>
     </div>
   )
 }

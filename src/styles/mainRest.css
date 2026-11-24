@@ -445,7 +445,7 @@ h3{font-size:var(--r-m);letter-spacing:.35px;color:var(--color-text-secondary);m
 .active-rules-chips::-webkit-scrollbar{display:none}
 .active-rules-chips .chip{flex:0 0 auto}
 .active-rules-chips .goal-new{border-style:dashed}
-.active-rules-empty-hint{position:relative;display:grid;flex:0 0 min(240px,72vw);gap:3px;padding:12px 14px;border:2px solid rgba(200,136,42,.55);border-radius:8px;background:#232323;color:#e8e4de;font-size:var(--r-xs);line-height:1.35}
+.active-rules-empty-hint{position:relative;display:grid;flex:0 0 min(240px,72vw);gap:3px;padding:12px 14px;border:2px solid #666;border-radius:8px;background:#232323;color:#e8e4de;font-size:var(--r-xs);line-height:1.35}
 .active-rules-empty-hint::before{content:none;display:none}
 .active-rules-empty-hint>*{position:relative;z-index:1}
 .active-rules-empty-hint strong{font-size:var(--r-s);font-weight:800;color:#e8e4de}
