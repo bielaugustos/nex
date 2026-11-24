@@ -1,0 +1,411 @@
+[     386ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 3521093ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/CloudRecordReview32_3_9.jsx?t=1795314661981:1
+[ 3521094ms] [ERROR] [vite] Failed to reload /src/components/CloudRecordReview32_3_9.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521099ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/WeeklyStats.jsx?t=1795314661986:1
+[ 3521099ms] [ERROR] [vite] Failed to reload /src/components/WeeklyStats.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521104ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/ProductivityReport.jsx?t=1795314661989:1
+[ 3521105ms] [ERROR] [vite] Failed to reload /src/components/ProductivityReport.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521110ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/DiaryNotes.jsx?t=1795314661993:1
+[ 3521110ms] [ERROR] [vite] Failed to reload /src/components/DiaryNotes.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521119ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/CareerPlanCard.jsx?t=1795314661995:1
+[ 3521119ms] [ERROR] [vite] Failed to reload /src/components/CareerPlanCard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521128ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/DiaryCalendar.jsx?t=1795314661997:1
+[ 3521129ms] [ERROR] [vite] Failed to reload /src/components/DiaryCalendar.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521137ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/AttentionConsistency.jsx?t=1795314661999:1
+[ 3521137ms] [ERROR] [vite] Failed to reload /src/components/AttentionConsistency.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521167ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/Feedback360.jsx?t=1795314662081:1
+[ 3521168ms] [ERROR] [vite] Failed to reload /src/components/Feedback360.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521174ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/EditSessionDialog.jsx?t=1795314662082:1
+[ 3521174ms] [ERROR] [vite] Failed to reload /src/components/EditSessionDialog.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521180ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/InsightCard.jsx?t=1795314662085:1
+[ 3521180ms] [ERROR] [vite] Failed to reload /src/components/InsightCard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521200ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/DiaryTimelineGrid.jsx?t=1795314662086:1
+[ 3521200ms] [ERROR] [vite] Failed to reload /src/components/DiaryTimelineGrid.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521209ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/DayView.jsx?t=1795314662087:1
+[ 3521210ms] [ERROR] [vite] Failed to reload /src/components/DayView.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521287ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/NexoPlusOffer.jsx?t=1795314662183:1
+[ 3521287ms] [ERROR] [vite] Failed to reload /src/components/NexoPlusOffer.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521294ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/ActiveRulesSelector.jsx?t=1795314662200:1
+[ 3521295ms] [ERROR] [vite] Failed to reload /src/components/ActiveRulesSelector.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521301ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/RuleCard.jsx?t=1795314662202:1
+[ 3521302ms] [ERROR] [vite] Failed to reload /src/components/RuleCard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521307ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/RulesOnboarding.jsx?t=1795314662204:1
+[ 3521308ms] [ERROR] [vite] Failed to reload /src/components/RulesOnboarding.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521324ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/TemplateCard.jsx?t=1795314662204:1
+[ 3521324ms] [ERROR] [vite] Failed to reload /src/components/TemplateCard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521331ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/RuleFormDialog.jsx?t=1795314662206:1
+[ 3521331ms] [ERROR] [vite] Failed to reload /src/components/RuleFormDialog.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521338ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/FlashcardStudy.jsx?t=1795314662207:1
+[ 3521338ms] [ERROR] [vite] Failed to reload /src/components/FlashcardStudy.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521345ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/FlashcardRow.jsx?t=1795314662207:1
+[ 3521346ms] [ERROR] [vite] Failed to reload /src/components/FlashcardRow.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521372ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/FlashcardSession.jsx?t=1795314662287:1
+[ 3521372ms] [ERROR] [vite] Failed to reload /src/components/FlashcardSession.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521381ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/FocusCycleContent.jsx?t=1795314662292:1
+[ 3521381ms] [ERROR] [vite] Failed to reload /src/components/FocusCycleContent.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3521389ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/components/ExplorationGuide.jsx?t=1795314662293:1
+[ 3521389ms] [ERROR] [vite] Failed to reload /src/components/ExplorationGuide.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3622336ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Diary.jsx?t=1795314762883:1
+[ 3622337ms] [ERROR] [vite] Failed to reload /src/pages/Diary.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3623719ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1795314762883:1
+[ 3623719ms] [ERROR] [vite] Failed to reload /src/pages/Habits.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 3822185ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 3828762ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/pages/Diary.jsx?t=1795314762883:1
+[ 3828784ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Diary.jsx?t=1795314762883
+[ 3828821ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Diary.jsx?t=1795314762883
+[ 3828799ms] [ERROR] The above error occurred in the <Offscreen> component:
+
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795314762892:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795314762892:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[ 3828822ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Diary.jsx?t=1795314762883
+[ 4198502ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 4530302ms] [ERROR] [NEXO] Falha ao compartilhar vaga {code: undefined, kind: auth_required, message: Entre na sua conta antes de compartilhar., name: Error} @ http://127.0.0.1:5173/src/pages/Jobs.jsx?t=1795315338753:524
+[ 4904768ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 4948674ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5157769ms] [LOG] [vite] server connection lost. Polling for restart... @ http://127.0.0.1:5173/@vite/client:964
+[ 5157868ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5158883ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5159886ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5160889ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5161901ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5162906ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5163916ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5164934ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5165967ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5167006ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5168122ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5169373ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5170539ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5172382ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5174266ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/src/pages/Habits.jsx?t=1795315338753:1
+[ 5174288ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Habits.jsx?t=1795315338753
+[ 5174289ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Habits.jsx?t=1795315338753
+[ 5174274ms] [ERROR] The above error occurred in the <Offscreen> component:
+
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795315338753:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795315338753:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[ 5174290ms] Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/pages/Habits.jsx?t=1795315338753
+[ 5175446ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5177598ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5180499ms] [ERROR] WebSocket connection to 'ws://127.0.0.1:5173/' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5173/@vite/client:1035
+[ 5189191ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5202716ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5300321ms] [ERROR] Warning: `value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components.%s input 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx:95:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx:20:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[ 5383220ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5395460ms] [ERROR] Warning: `value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components.%s input 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx:95:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx:20:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[ 5782991ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 5945224ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 6112205ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 6175502ms] ReferenceError: useEffect is not defined
+    at BookTaskCard (http://127.0.0.1:5173/src/features/booksnote/BookTaskCard.jsx?t=1795317316185:639:3)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[ 6175502ms] ReferenceError: useEffect is not defined
+    at BookTaskCard (http://127.0.0.1:5173/src/features/booksnote/BookTaskCard.jsx?t=1795317316185:639:3)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[ 6175493ms] [ERROR] The above error occurred in the <BookTaskCard> component:
+
+    at BookTaskCard (http://127.0.0.1:5173/src/features/booksnote/BookTaskCard.jsx?t=1795317316185:628:3)
+    at div
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795317135883:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795317135883:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795317135883:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795317135883:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795317135883:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[ 6175502ms] ReferenceError: useEffect is not defined
+    at BookTaskCard (http://127.0.0.1:5173/src/features/booksnote/BookTaskCard.jsx?t=1795317316185:639:3)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19806:22)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+    at renderRootSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19169:15)
+    at recoverFromConcurrentError (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18786:28)
+    at performSyncWorkOnRoot (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18932:28)
+[ 6305164ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 6333228ms] [ERROR] Warning: `value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components.%s input 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx:95:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795317400055:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795317400055:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795317400055:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795317400055:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795317400055:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[ 6335638ms] [ERROR] Warning: A component is changing an uncontrolled input to be controlled. This is likely caused by the value changing from undefined to a defined value, which should not happen. Decide between using a controlled or uncontrolled input element for the lifetime of the component. More info: https://reactjs.org/link/controlled-components%s 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx:95:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795317400055:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795317400055:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795317400055:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795317400055:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795317400055:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
+[ 6373052ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[ 7959047ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795319099875:1
+[ 7959049ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 8113784ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795319254593:1
+[ 8113785ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 8113823ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795319254593:1
+[ 8113824ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[ 8149883ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795319290731:1
+[ 8149883ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[10988537ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[11541643ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[13445709ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324586522:1
+[13445710ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[13445756ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324586522:1
+[13445756ms] [ERROR] [vite] Failed to reload /src/features/booksnote/VincularLivroSheet.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:882
+[13477150ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[13477153ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[13477136ms] [ERROR] The above error occurred in the <VincularLivroSheet> component:
+
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:131:46)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795322431077:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795322431077:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795322431077:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795322672183:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795322672183:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[13477153ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19806:22)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+    at renderRootSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19169:15)
+    at recoverFromConcurrentError (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18786:28)
+    at performSyncWorkOnRoot (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18932:28)
+[13605336ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[13609146ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[13609162ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at HTMLUnknownElement.callCallback2 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3680:22)
+    at Object.invokeGuardedCallbackDev (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3705:24)
+    at invokeGuardedCallback (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:3739:39)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19818:15)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+[13609162ms] [ERROR] The above error occurred in the <VincularLivroSheet> component:
+
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:131:46)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795324617307:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795324617307:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795324617307:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795324617307:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795324617307:25:35)
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14080
+[13609165ms] ReferenceError: book is not defined
+    at VincularLivroSheet (http://127.0.0.1:5173/src/features/booksnote/VincularLivroSheet.jsx?t=1795324617307:254:114)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:11596:26)
+    at mountIndeterminateComponent (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:14974:21)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:15962:22)
+    at beginWork$1 (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19806:22)
+    at performUnitOfWork (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19251:20)
+    at workLoopSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19190:13)
+    at renderRootSync (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:19169:15)
+    at recoverFromConcurrentError (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18786:28)
+    at performSyncWorkOnRoot (http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:18932:28)
+[15493334ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[15501536ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[17560083ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:21609
+[18415697ms] [ERROR] Warning: `value` prop on `%s` should not be null. Consider using an empty string to clear the component or `undefined` for uncontrolled components.%s input 
+    at input
+    at div
+    at div
+    at DurationStepper (http://127.0.0.1:5173/src/components/DurationStepper.jsx:20:3)
+    at label
+    at div
+    at form
+    at section
+    at div
+    at TaskEditorDrawer (http://127.0.0.1:5173/src/components/TaskEditorDrawer.jsx:33:3)
+    at section
+    at FocusPlanner (http://127.0.0.1:5173/src/components/FocusPlanner.jsx?t=1795327446936:95:3)
+    at section
+    at FocusTodayTasks (http://127.0.0.1:5173/src/components/FocusTodayTasks.jsx?t=1795327446936:24:3)
+    at div
+    at FocusHome (http://127.0.0.1:5173/src/components/FocusHome.jsx?t=1795327446936:39:3)
+    at Focus (http://127.0.0.1:5173/src/pages/Focus.jsx?t=1795327446936:137:3)
+    at Suspense
+    at main
+    at div
+    at AmbientAudioProvider (http://127.0.0.1:5173/src/components/AmbientAudioController.jsx:26:40)
+    at App (http://127.0.0.1:5173/src/App.jsx?t=1795327446936:66:25)
+    at NexoProvider (http://127.0.0.1:5173/src/store/NexoContext.jsx:83:32)
+    at AccountWorkspace (http://127.0.0.1:5173/src/components/AccountWorkspace32_3_3.jsx?t=1795327446936:25:35) @ http://127.0.0.1:5173/node_modules/.vite/deps/chunk-NXESFFTV.js?v=f53612b4:521
