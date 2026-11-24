@@ -11,6 +11,7 @@ export const BACKUP_KEYS = [
   'job-preferences',
   'saved',
   'sound',
+  'gems',
   'focus-environment',
   'focus-timer',
   'focus-cycle',
@@ -103,6 +104,9 @@ export function validateBackup(backup) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'rules-flashcards-enabled' && typeof value !== 'boolean') {
+      throw new Error(`Formato inválido para ${key}`);
+    }
+    if (key === 'gems' && (!Number.isInteger(value) || value < 0)) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'focus-progress-view' && !['tasks', 'duration'].includes(value)) {

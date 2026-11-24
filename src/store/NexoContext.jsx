@@ -62,6 +62,7 @@ export function NexoProvider({ children }) {
   const [saved, setSaved] = useStored('saved', []);
   const [sound, setSound] = useStored('sound', initialSound);
   const [focusTimer, setFocusTimer] = useStored('focus-timer', initialFocusTimer);
+  const [gems, setGems] = useStored('gems', 0);
   const [notice, setNotice] = React.useState('');
   const [cycle, setCycle] = useStored('focus-cycle', {
     enabled: false,
@@ -525,6 +526,14 @@ export function NexoProvider({ children }) {
     }));
   };
 
+  const addGems = (amount) => {
+    const increment = Math.floor(Number(amount));
+    if (!Number.isFinite(increment) || increment <= 0) return;
+    setGems((previous) => previous + increment);
+  };
+
+  const resetGems = () => setGems(0);
+
   const value = {
     rules,
     setRules,
@@ -552,6 +561,9 @@ export function NexoProvider({ children }) {
     removeRuleEvent,
     clearRuleEvents,
     sound,
+    gems,
+    addGems,
+    resetGems,
     setSoundSelected,
     setSoundVolume,
     addCustomSound,
