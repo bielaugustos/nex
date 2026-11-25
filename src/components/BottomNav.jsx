@@ -115,6 +115,7 @@ export default function BottomNav({
   flashcardDeckOpen = false, onFlashcardDeckBack,
   linksSettingsOpen = false, onLinksSettingsBack, linksInboxOpen = false, onLinksInboxBack,
   linksCollectionOpen = false, onLinksCollectionBack, onAssistantOpen,
+  notesEditorOpen = false, onNotesEditorBack,
 }) {
   const navRef = React.useRef(null);
   const [edges, setEdges] = React.useState({ start: false, end: true });
@@ -152,6 +153,7 @@ export default function BottomNav({
   const isLinksSettings = tab === 'Links' && linksSettingsOpen;
   const isLinksInbox = tab === 'Links' && linksInboxOpen;
   const isLinksCollection = tab === 'Links' && linksCollectionOpen;
+  const isNotesEditor = tab === 'Notas' && notesEditorOpen;
 
   return (
     <div className="top-nav-shell">
@@ -159,13 +161,17 @@ export default function BottomNav({
       <div className="top-nav-layout">
         <div className="top-nav-actions">
           <button
-            className={isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection
+            className={isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection || isNotesEditor
               ? 'cycle-mode-page-next-button top-nav-back is-back'
               : 'primary start-play-button focus-play-button top-nav-plus'}
             type="button"
-            aria-label={isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
-            title={isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
+            aria-label={isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
+            title={isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
             onClick={() => {
+              if (isNotesEditor) {
+                onNotesEditorBack?.();
+                return;
+              }
               if (isFocusSubpage) {
                 onFocusBack?.();
                 return;
@@ -189,7 +195,7 @@ export default function BottomNav({
               onAssistantOpen?.();
             }}
           >
-            {(isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection) ? (
+            {(isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection || isNotesEditor) ? (
               <ArrowLeft size={14} weight="bold" aria-hidden="true" />
             ) : (
               <img className="nex-assistant-nav-logo" src="/logo.svg" alt="" aria-hidden="true" />

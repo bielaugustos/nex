@@ -58,11 +58,14 @@ export default function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
+  const [notesEditorOpen, setNotesEditorOpen] = useState(false);
+  const [notesEditorBackRequest, setNotesEditorBackRequest] = useState(0);
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
   const navigate = useCallback((nextTab, options = {}) => {
+    if (notesEditorOpen && nextTab !== 'Notas') return;
     setAddRequest(null);
     setTab(nextTab);
     if (Object.prototype.hasOwnProperty.call(options, 'focusOrganizationView')) {
@@ -87,7 +90,7 @@ export default function App() {
     if (nextTab === 'Regras' && options.studyDeck) {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
-  }, []);
+  }, [notesEditorOpen]);
   const addFromNavigation = useCallback((target) => {
     setAddRequest((request) => ({
       target,
@@ -183,6 +186,8 @@ export default function App() {
           onLinksInboxBack={() => setLinksInboxBackRequest((value) => value + 1)}
           linksCollectionOpen={linksCollectionOpen}
           onLinksCollectionBack={() => setLinksCollectionBackRequest((value) => value + 1)}
+          notesEditorOpen={notesEditorOpen}
+          onNotesEditorBack={() => setNotesEditorBackRequest((value) => value + 1)}
         />
         <main
           ref={contentRef}
@@ -215,6 +220,8 @@ export default function App() {
               onShareConsumed={consumeShareDraft}
               calendarView={diaryCalendarView}
               onCalendarViewChange={setDiaryCalendarView}
+              onMarkdownEditorChange={setNotesEditorOpen}
+              markdownEditorBackRequest={notesEditorBackRequest}
             />
           </React.Suspense>
         </main>

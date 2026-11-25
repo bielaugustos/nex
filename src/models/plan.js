@@ -97,6 +97,8 @@ export function createPlanItem(input) {
   const subtasks = normalizeSubtasks(input.subtasks);
   const repeat = !undated && input.repeat ? input.repeat : null;
   const deckId = input.deckId ? String(input.deckId) : null;
+  const headerColor = typeof input.headerColor === 'string' ? input.headerColor : null;
+  const titleIcon = typeof input.titleIcon === 'string' ? input.titleIcon : null;
 
   return {
     id: input.id || newId(),
@@ -112,6 +114,8 @@ export function createPlanItem(input) {
     ...(Number.isFinite(input.completedAt) && input.completed ? { completedAt: input.completedAt } : {}),
     ...(repeat ? { repeat } : {}),
     ...(deckId ? { deckId } : {}),
+    ...(headerColor ? { headerColor } : {}),
+    ...(titleIcon ? { titleIcon } : {}),
     ...(startTime ? { startTime } : {}),
     ...(endTime ? { endTime } : {}),
   };
