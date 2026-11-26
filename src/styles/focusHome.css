@@ -576,3 +576,5 @@
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start:hover:not(:disabled){background:#FF701F;color:#121212;box-shadow:-1px 1px 0 #1e1e1e;transform:translate(-1px,1px)}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start:active:not(:disabled){box-shadow:none;transform:translate(-2px,2px)}
 .focus-home-goal-modal.dialog-drawer .focus-home-goal-editor{padding-top:46px}
+.focus-home-goal-modal--required:not(.dialog-drawer){transform-origin:center;animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both!important}
+.focus-home-goal-modal--required.dialog-drawer{animation:drawer-down .28s cubic-bezier(.22,1,.36,1) both}

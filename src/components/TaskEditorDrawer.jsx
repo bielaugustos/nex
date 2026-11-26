@@ -4,6 +4,7 @@ import {
   ArrowCounterClockwise, ArrowDown, CalendarBlank, CaretDown, X,
 } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
+import { useStored } from '../hooks/useStored.js';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
 
@@ -23,6 +24,8 @@ export default function TaskEditorDrawer({
   onSubmit,
   onFieldChange,
 }) {
+  const [presentation] = useStored('new-focus-presentation', 'modal');
+  const boxMode = presentation !== 'drawer';
   const drawerRef = useRef(null);
   const dateInputRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
@@ -72,14 +75,14 @@ export default function TaskEditorDrawer({
 
   return createPortal((
     <div
-      className="nexo-task-editor-overlay"
+      className={`nexo-task-editor-overlay${boxMode ? ' is-box' : ''}`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={drawerRef}
-        className="nexo-task-editor-drawer"
+        className={`nexo-task-editor-drawer${boxMode ? ' is-box' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="nexo-task-editor-title"
@@ -92,7 +95,9 @@ export default function TaskEditorDrawer({
           title="Fechar"
           onClick={onClose}
         >
-          <ArrowDown size={18} weight="bold" aria-hidden="true" />
+          {boxMode
+            ? <CaretDown size={18} weight="bold" aria-hidden="true" />
+            : <ArrowDown size={18} weight="bold" aria-hidden="true" />}
         </button>
         <form className="nexo-task-editor" onSubmit={onSubmit}>
           <div className="nexo-task-editor-heading">

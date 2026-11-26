@@ -4029,3 +4029,17 @@
 .nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]:not(:checked):hover{border-color:#22c55e}
 .nexo-task-editor input.nexo-task-circular-check:not(.is-completed):hover{border-color:#22c55e!important}
 }
+
+.nexo-task-editor-overlay.is-box{align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.nexo-task-editor-drawer.is-box{width:min(400px,100%);max-height:calc(100dvh - 32px);padding:28px 24px 24px;border-radius:25px;transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-drawer-handle{display:none}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-drawer-close{top:16px;right:16px}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-heading{padding-right:40px}
+.nexo-task-editor .nexo-task-date-button{flex:0 0 40px;box-sizing:border-box;width:40px;min-width:40px;height:40px;min-height:40px;aspect-ratio:1;padding:0;border-radius:10px}
+.nexo-task-editor-drawer.is-box .nexo-task-undated{width:100%;max-width:100%;white-space:normal;align-items:flex-start;line-height:1.2}
+.nexo-task-editor-drawer.is-box .nexo-task-undated span{min-width:0;overflow-wrap:anywhere}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-schedule-row{grid-template-columns:minmax(0,1fr);gap:12px}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-schedule-row .nexo-task-undated{grid-column:1;justify-self:start}
+.focus-home-today-list .nexo-filter-bar .nexo-date-stepper{z-index:5}
+.nexo-planner-week-hint-modal:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both}
+.nexo-planner-week-hint-modal.dialog-drawer:not(.is-closing){animation:drawer-down .28s cubic-bezier(.22,1,.36,1) both}
