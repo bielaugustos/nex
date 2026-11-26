@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  DotsSixVertical, Flame, Gear, Target, Timer, Trash,
+  BookOpen, DotsSixVertical, Flame, Gear, LinkSimple, ListChecks, SlidersHorizontal, Target, Timer, Trash,
 } from '@phosphor-icons/react';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
@@ -17,7 +17,14 @@ import { localDate, weekDates } from '../models/plan.js';
 
 const WEEK_LABELS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const GOAL_STEP = 5;
-const GOAL_PRESETS = [5, 10, 15, 25, 30, 45];
+const GOAL_PRESETS = [15, 25, 45, 60];
+const QUICKSTART_STEPS = [
+  { Icon: Timer, title: 'comece pela tab foco', text: 'escolha um foco, inicie o timer e registre a sessão ao terminar.' },
+  { Icon: ListChecks, title: 'adicione atividades', text: 'crie tarefas e organize por prioridade, data ou repetição.' },
+  { Icon: SlidersHorizontal, title: 'personalize seus focos', text: 'crie modos de foco e ajuste durações em ajustar focos.' },
+  { Icon: LinkSimple, title: 'vincule tarefas', text: 'ligue tarefas aos seus focos para acompanhar o progresso da meta.' },
+  { Icon: BookOpen, title: 'registre leituras', text: 'vincule livros às sessões e acompanhe o status de cada leitura.' },
+];
 const TASK_GROUPS = [
   { key: 'priority', label: 'alta', color: '#EF4444', match: (item) => item.priority === 'alta' },
   { key: 'recurring', label: 'recorrentes', color: '#3b82f6', match: (item) => Boolean(item.repeat) },
@@ -40,6 +47,10 @@ export default function FocusHomeMetrics({
   setSelectedPlanIds, presentation = 'modal',
 }) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
+  const [goalConfirmed, setGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
+  const [goalTouched, setGoalTouched] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [presetMultiplier, setPresetMultiplier] = useState({ minutes: 0, count: 1 });
   const [progressView, setProgressView] = useStored('focus-progress-view', 'tasks');
   const [editing, setEditing] = useState(false);
   const [linkedTasksOpen, setLinkedTasksOpen] = useState(true);
@@ -138,8 +149,27 @@ export default function FocusHomeMetrics({
     : `${completedTasks} / ${totalTasks}`;
   const activeProgressView = progressView === 'duration' ? 'duration' : 'tasks';
   const changeProgressView = (value) => setProgressView(value);
-  const changeGoal = (delta) => setStoredGoal(normalizeDailyGoalMinutes(goalMinutes + delta));
-  const selectPreset = (minutes) => setStoredGoal(normalizeDailyGoalMinutes(minutes));
+  const goalRequired = goalConfirmed !== true;
+  useEffect(() => {
+    if (goalRequired) setEditing(true);
+  }, [goalRequired]);
+  const changeGoal = (delta) => {
+    setGoalTouched(true);
+    setPresetMultiplier({ minutes: 0, count: 1 });
+    setStoredGoal(normalizeDailyGoalMinutes(goalMinutes + delta));
+  };
+  const selectPreset = (minutes) => {
+    setGoalTouched(true);
+    const repeated = presetMultiplier.minutes === minutes && goalMinutes === minutes * presetMultiplier.count;
+    const nextCount = repeated && minutes * (presetMultiplier.count + 1) <= MAX_DAILY_GOAL_MINUTES ? presetMultiplier.count + 1 : 1;
+    setPresetMultiplier({ minutes, count: nextCount });
+    setStoredGoal(normalizeDailyGoalMinutes(minutes * nextCount));
+  };
+  const finishGoal = () => {
+    if (goalRequired) setGuideOpen(true);
+    setGoalConfirmed(true);
+    setEditing(false);
+  };
   const reorderLinkedTasks = (sourceId, targetId) => {
     if (!sourceId || !targetId || sourceId === targetId || typeof setPlanItems !== 'function') return;
     setPlanItems((previous) => {
@@ -370,26 +400,35 @@ export default function FocusHomeMetrics({
       </div>
       <Modal
         open={editing}
-        title="meta diária"
+        title={goalRequired ? 'defina sua meta de hoje' : 'meta diária'}
         onClose={() => setEditing(false)}
-        variant={presentation === 'drawer' ? 'drawer' : 'default'}
-        className="focus-home-goal-modal"
+        dismissible={!goalRequired}
+        variant={presentation === 'drawer' && !goalRequired ? 'drawer' : 'default'}
+        className={`focus-home-goal-modal${goalRequired ? ' focus-home-goal-modal--required' : ''}`}
         closeIcon="caret"
       >
         <div className="focus-home-goal-editor">
-          <p className="focus-home-goal-subtitle">mínimo recomendado para manter o hábito</p>
+          <p className="focus-home-goal-subtitle">
+            {goalRequired ? 'defina quantos minutos de foco você quer fazer hoje para continuar' : 'mínimo recomendado para manter o hábito'}
+          </p>
           <div className="focus-home-goal-presets" aria-label="Metas rápidas">
-            {GOAL_PRESETS.map((minutes) => (
-              <button
-                key={minutes}
-                type="button"
-                className={goalMinutes === minutes ? 'is-selected' : ''}
-                aria-pressed={goalMinutes === minutes}
-                onClick={() => selectPreset(minutes)}
-              >
-                {minutes}
-              </button>
-            ))}
+            {GOAL_PRESETS.map((minutes) => {
+              const count = presetMultiplier.minutes === minutes && goalMinutes === minutes * presetMultiplier.count ? presetMultiplier.count : 1;
+              const selected = goalMinutes === minutes * count && (count > 1 || goalMinutes === minutes);
+              return (
+                <button
+                  key={minutes}
+                  type="button"
+                  className={selected ? 'is-selected' : ''}
+                  aria-pressed={selected}
+                  aria-label={count > 1 ? `${minutes} min, ${count} vezes` : undefined}
+                  onClick={() => selectPreset(minutes)}
+                >
+                  {minutes} min
+                  {count > 1 && <span className="focus-home-goal-count" aria-hidden="true">{count}</span>}
+                </button>
+              );
+            })}
           </div>
           <div className="focus-home-goal-controls">
             <button
@@ -413,9 +452,36 @@ export default function FocusHomeMetrics({
           <button
             type="button"
             className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button"
-            onClick={() => setEditing(false)}
+            disabled={goalRequired && !goalTouched}
+            onClick={finishGoal}
           >
-            pronto
+            {goalRequired ? 'definir meta' : 'pronto'}
+          </button>
+        </div>
+      </Modal>
+      <Modal
+        open={guideOpen}
+        title="primeiros passos"
+        onClose={() => setGuideOpen(false)}
+        className="focus-home-goal-modal focus-home-quickstart-modal"
+        closeIcon="caret"
+      >
+        <div className="focus-home-goal-editor">
+          <p className="focus-home-goal-subtitle">um resumo rápido para começar</p>
+          <ol className="focus-home-quickstart-list">
+            {QUICKSTART_STEPS.map(({ Icon, title, text }) => (
+              <li key={title}>
+                <span className="focus-home-quickstart-icon" aria-hidden="true"><Icon size={18} weight="bold" /></span>
+                <span><strong>{title}</strong><small>{text}</small></span>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+            onClick={() => setGuideOpen(false)}
+          >
+            começar
           </button>
         </div>
       </Modal>

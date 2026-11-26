@@ -18,6 +18,19 @@ export function normalizeTags(tags) {
     .filter((tag) => /^[\p{L}\p{N}_-]{1,30}$/u.test(tag)))].slice(0, 10);
 }
 
+export function normalizeAttachments(attachments) {
+  return (Array.isArray(attachments) ? attachments : [])
+    .map((attachment) => ({
+      id: attachment?.id || newId(),
+      name: String(attachment?.name || '').trim().slice(0, 80),
+      url: String(attachment?.url || '').trim().slice(0, 2000),
+      addedAt: Number.isFinite(attachment?.addedAt) ? attachment.addedAt : Date.now(),
+    }))
+    .filter((attachment) => /^(https?:\/\/|mailto:)/i.test(attachment.url))
+    .map((attachment) => ({ ...attachment, name: attachment.name || attachment.url }))
+    .slice(0, 20);
+}
+
 export function normalizeSubtasks(subtasks) {
   return (Array.isArray(subtasks) ? subtasks : [])
     .map((subtask) => ({
@@ -68,8 +81,8 @@ export function createPlanItem(input) {
   if (!title || title.length > 120) {
     throw new Error('Informe um título de até 120 caracteres');
   }
-  if (notes.length > 2000) {
-    throw new Error('As notas devem ter até 2000 caracteres');
+  if (notes.length > 20000) {
+    throw new Error('As notas devem ter até 20000 caracteres');
   }
   const undated = input.date === '';
   if (!undated && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || localDate(`${date}T12:00:00`) !== date)) {
@@ -95,6 +108,7 @@ export function createPlanItem(input) {
   const endTime = !undated && input.endTime ? input.endTime : null;
   const tags = normalizeTags(input.tags);
   const subtasks = normalizeSubtasks(input.subtasks);
+  const attachments = normalizeAttachments(input.attachments);
   const repeat = !undated && input.repeat ? input.repeat : null;
   const deckId = input.deckId ? String(input.deckId) : null;
   const headerColor = typeof input.headerColor === 'string' ? input.headerColor : null;
@@ -111,6 +125,7 @@ export function createPlanItem(input) {
     createdAt: input.createdAt || Date.now(),
     ...(tags.length ? { tags } : {}),
     ...(subtasks.length ? { subtasks } : {}),
+    ...(attachments.length ? { attachments } : {}),
     ...(Number.isFinite(input.completedAt) && input.completed ? { completedAt: input.completedAt } : {}),
     ...(repeat ? { repeat } : {}),
     ...(deckId ? { deckId } : {}),
@@ -169,7 +184,7 @@ export function postponeDate(kind, today = localDate()) {
 
 export function weekStrip(items, dateString) {
   const dates = weekDates(dateString);
-  return [...dates.slice(-1), ...dates.slice(0, -1)]
+  return dates
     .map((date) => ({ date, count: dayLoad(items, date).count }));
 }
 

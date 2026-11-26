@@ -36,7 +36,7 @@ export default function DateStepper({
   const today = localDate();
 
   return (
-    <div className={`nexo-date-stepper${showToday && value !== today ? ' has-today' : ''}${navigationHidden ? ' is-navigation-hidden' : ''}${leadingAction ? ' has-leading-action' : ''}`} aria-label="Selecionar data">
+    <div className={`nexo-date-stepper${showToday && value !== today && !navigationHidden ? ' has-today' : ''}${navigationHidden ? ' is-navigation-hidden' : ''}${leadingAction ? ' has-leading-action' : ''}`} aria-label="Selecionar data">
       {leadingAction && (
         <div className="nexo-date-stepper-leading-action">
           {leadingAction}

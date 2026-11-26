@@ -209,15 +209,20 @@
   font-size: 10px;
 }
 
-.nexo-planner-create > button.cycle-new-button {
-  height: 30px;
-  min-height: 30px;
-  animation: nexo-planner-new-task-pulse 2.8s ease-in-out infinite;
-}
-
-@keyframes nexo-planner-new-task-pulse {
-  0%, 100% { box-shadow: -4px 4px 0 #121212; }
-  50% { box-shadow: -4px 4px 0 #121212, 0 0 0 5px rgb(34 197 94 / 18%); }
+.nexo-planner-create > button.nexo-planner-new-task {
+  width: fit-content;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 2px solid #FFA76E;
+  border-radius: 10px;
+  background: #FF701F;
+  color: #121212;
+  box-shadow: -2px 2px 0 #1e1e1e;
+  font-size: 11px;
+  text-transform: lowercase;
+  animation: none;
 }
 
 .nexo-planner-create > button.start:hover {
@@ -3678,22 +3683,6 @@
 .focus-home-today-list .nexo-filter-bar .nexo-filter-shortcuts{order:2;margin-bottom:14px}
 .focus-home-today-list .nexo-filter-bar .nexo-filter-period-row{order:3;margin-bottom:12px}
 .focus-home-today-list .nexo-filter-bar .nexo-filter-search{order:4;margin:0 0 16px}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden){perspective:700px}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-search{
-  animation:nexo-controls-flip .42s cubic-bezier(.22,.75,.25,1) both;
-  transform-origin:center top;
-  backface-visibility:hidden;
-}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option,
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{
-  animation:nexo-controls-flip .42s cubic-bezier(.22,.75,.25,1) both;
-  transform-origin:center top;
-  backface-visibility:hidden;
-}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(1){animation-delay:.06s}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(2){animation-delay:.12s}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option:nth-child(3){animation-delay:.18s}
-.focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{animation-delay:.24s}
 .focus-home-today-list .nexo-planner-top-content{order:5}
 .focus-home-today-list .nexo-planner-create{order:6}
 .focus-home-today-list .nexo-filter-bar .nexo-date-stepper-leading-action{display:grid;place-items:center;width:26px;height:36px}
@@ -3739,16 +3728,6 @@
   box-shadow:0 0 0 #121212;
   transform:translate(-4px,2px);
 }
-@keyframes nexo-controls-flip{
-  from{opacity:1;transform:rotateX(-88deg) rotateY(-12deg) translateY(-10px)}
-  to{opacity:1;transform:rotateX(0) rotateY(0) translateY(0)}
-}
-@media (prefers-reduced-motion:reduce){
-  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-search,
-  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-choice-option,
-  .focus-home-today-list .nexo-filter-bar:not(.is-controls-hidden) .nexo-filter-open-button{animation:none}
-}
-
 /* planejamento v3: cartões, seções, gestos */
 .nexo-planner-heading{align-items:center;justify-content:flex-start;gap:8px}
 .nexo-planner-bulk-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%;box-sizing:border-box;margin:0 0 8px;color:var(--color-text-secondary);font-size:8px;scrollbar-width:none}
@@ -3803,8 +3782,7 @@
 .nexo-planner-strip .is-selected strong{background:#ff701f;color:#121212;font-weight:700;border:2px solid #ffa76e;box-shadow:-2px 2px 0 #121212}
 .nexo-planner-strip .is-selected small,.nexo-planner-strip .is-selected i{color:#a1a1a6}
 .nexo-planner-strip .is-selected i span{background:var(--color-accent)}
-.nexo-planner-strip .is-complete strong{color:#22c55e;font-weight:700}
-.nexo-planner-strip .is-selected.is-complete strong{background:#ff701f;color:#121212}
+.nexo-planner-strip i span.is-done,.nexo-planner-strip .is-selected i span.is-done{background:#22c55e}
 .nexo-planner-week-hint{margin:6px 0 14px;padding:10px 12px 11px;background:#ffc52b}
 .nexo-planner-week-hint::before{display:none}
 .nexo-planner-week-hint h2{margin-bottom:3px;font-size:11px}
@@ -3937,3 +3915,60 @@
 .nexo-task-subtasks li button{border:0;background:transparent;color:var(--color-text-secondary);cursor:pointer}
 .nexo-task-subtasks input[type="text"],.nexo-task-subtasks > input{min-height:38px;padding:0 10px;border:2px solid var(--color-border-strong);border-radius:10px;background:var(--color-bg);color:var(--color-text)}
 .nexo-filter-shortcuts{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+
+.nexo-planner-summary > span.nexo-planner-summary-progress{height:28px;border-radius:999px;background:linear-gradient(90deg,#22c55e 0 var(--planner-summary-progress),#121212 var(--planner-summary-progress) 100%)}
+.nexo-planner-summary > strong{font-size:11px;font-weight:700}
+.nexo-planner-summary > span.nexo-planner-summary-progress{position:relative;overflow:hidden;background:#121212}
+.nexo-planner-summary > span.nexo-planner-summary-progress::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--planner-summary-progress);border-radius:999px;background:#22c55e;transition:width .3s}
+.nexo-planner-summary,.nexo-planner-summary.is-week-view{flex-wrap:wrap;gap:8px}
+.nexo-planner-summary > span.nexo-planner-summary-progress,.nexo-planner-summary.is-week-view > span.nexo-planner-summary-progress{flex:0 0 100%;width:100%}
+.nexo-planner-summary > strong,.nexo-planner-summary.is-week-view > strong{flex:0 0 100%;width:100%;text-align:left;white-space:normal}
+.nexo-planner-summary > strong,.nexo-planner-summary.is-week-view > strong{font-size:8px}
+.nexo-planner-summary > span.nexo-planner-summary-progress{flex:0 0 100%;width:100%}
+.nexo-planner-summary > span.nexo-planner-summary-progress > strong{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;box-sizing:border-box;flex:none;width:auto;color:#f5f5f5;font-size:8px;font-weight:700;line-height:1;text-align:left;white-space:nowrap;pointer-events:none}
+.nexo-planner-summary > span.nexo-planner-summary-progress > strong.nexo-planner-summary-label-fill{color:#121212;clip-path:inset(0 calc(100% - var(--planner-summary-progress)) 0 0)}
+.nexo-planner-day-add{position:relative;overflow:hidden;width:30px;height:30px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;transition:transform .12s ease,box-shadow .12s ease}
+.nexo-planner-day-add::before{content:'';position:absolute;top:3px;left:6px;right:6px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
+.nexo-planner-day-add svg{position:relative;z-index:1}
+.nexo-planner-day-add:hover{background:#FF701F;transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
+.nexo-planner-day-add:active{transform:translate(-2px,2px);box-shadow:none}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 16px}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend span{color:var(--color-text);font-size:var(--font-sm);font-weight:400}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i{width:10px;height:10px}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i.is-empty{background:#fff;opacity:.35}
+.nexo-planner-week-hint-modal .nexo-welcome-start-button{width:180px;margin:0 auto}
+.nexo-planner-week-hint-modal .nexo-planner-week-hint-intro{margin:0 0 10px;color:var(--color-text-secondary);font-size:var(--font-sm);line-height:1.4}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i.is-today{background:#ff701f}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i.is-weekend{background:#ef4444;border-radius:2px}
+.nexo-planner-week-steps{display:grid;gap:8px;margin:0 0 16px;padding-left:18px;color:var(--color-text-secondary);font-size:var(--font-sm);line-height:1.4;text-align:left}
+.nexo-planner-week-steps b{color:var(--color-text);font-weight:700}
+.nexo-planner-week-hint-modal button.nexo-welcome-start-button.start{width:fit-content;height:38px;min-height:38px;margin:0 auto;padding:6px 16px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;font-size:11px;text-transform:lowercase}
+.nexo-planner-week-hint-modal button.nexo-welcome-start-button.start:hover{background:#FF701F;transform:translate(-1px,1px);box-shadow:-1px 1px 0 #1e1e1e}
+.nexo-planner-week-hint-modal button.nexo-welcome-start-button.start{display:flex;justify-content:center;margin-inline:auto}
+.nexo-planner-day-head strong{color:#8A8A8E;font-weight:600}
+.nexo-planner-day-head.is-weekend strong{color:#EF4444}
+.nexo-planner-day-head.is-complete strong{color:#fff}
+.nexo-planner-day-head.is-today strong{color:#fff}
+.nexo-planner-strip .is-selected strong{position:relative;overflow:hidden}
+.nexo-planner-strip .is-selected strong::before{content:'';position:absolute;top:3px;left:4px;right:4px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);pointer-events:none}
+.nexo-planner-create > button.nexo-planner-week-hint-button{flex:0 0 38px;width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
+.nexo-planner-strip .nexo-planner-inline-create{grid-column:1/-1;width:100%;margin:12px 0 0;box-sizing:border-box}
+.nexo-planner-inline-create .diary-calendar-inline-create-fields{grid-template-columns:minmax(0,1fr)}
+.nexo-planner-note-row{display:flex;align-items:flex-start;gap:8px;margin:0 16px;padding:8px 12px;color:var(--color-text);font-size:12px;line-height:1.35}
+.nexo-planner-note-row svg{flex:0 0 auto;margin-top:2px;color:#fbbf24}
+.nexo-planner-note-row span{min-width:0;overflow-wrap:anywhere}
+.nexo-planner-strip i span.is-task,.nexo-planner-strip .is-selected i span.is-task{background:#38bdf8}
+.nexo-planner-strip i span.is-note,.nexo-planner-strip .is-selected i span.is-note{background:#fbbf24}
+.nexo-planner-strip i span.is-alta,.nexo-planner-strip .is-selected i span.is-alta{background:#ef4444}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i.is-task{background:#38bdf8}
+.nexo-planner-week-hint-modal .nexo-planner-week-legend i.is-note{background:#fbbf24}
+.nexo-planner-inline-create .diary-calendar-inline-create-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:0;padding:0}
+.nexo-planner-inline-create .diary-calendar-inline-create-heading strong,.nexo-planner-inline-create .diary-calendar-inline-create-heading span{margin:0;padding:0;white-space:nowrap;text-align:left}
+.nexo-planner-strip .nexo-planner-inline-create .diary-calendar-inline-create-heading strong{display:block;width:auto;height:auto;border-radius:0;color:var(--color-text);font-size:12px;font-weight:800;line-height:1.2}
+.nexo-planner-strip .nexo-planner-inline-create .diary-calendar-inline-create-heading span{display:block;width:auto;height:auto}
+.nexo-planner-strip .nexo-planner-inline-create{padding:16px;overflow:hidden}
+.nexo-planner-strip{width:100%;margin:8px 0;padding-inline:12px;box-sizing:border-box}
+.nexo-planner-strip .nexo-planner-inline-create{width:100%;margin:16px 0 0}
+.focus-home-today-list .nexo-planner > .nexo-planner-create.is-bottom{order:9;margin-top:16px}
+.focus-home-today-list .nexo-planner > .nexo-planner-parsed.is-bottom{order:9}
+.nexo-planner-strip button{border-bottom:0}

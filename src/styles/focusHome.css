@@ -522,3 +522,50 @@
   .focus-home-linked-task-actions{grid-column:3 / -1;gap: 4px;margin-top: 4px}
   .focus-home-linked-task-action{width:30px;height:30px}
 }
+@keyframes focus-home-goal-bubble{
+  0%{opacity:0;transform:scale(.35);border-radius:50%}
+  45%{opacity:1;transform:scale(1.1,.94);border-radius:42% 58% 55% 45% / 52% 44% 56% 48%}
+  65%{transform:scale(.96,1.05);border-radius:54% 46% 44% 56% / 46% 56% 44% 54%}
+  82%{transform:scale(1.02,.99)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes focus-home-goal-bubble-drawer{
+  0%{opacity:0;transform:translateY(-100%) scale(.9,1.1)}
+  55%{opacity:1;transform:translateY(4%) scale(1.04,.96)}
+  75%{transform:translateY(-2%) scale(.99,1.02)}
+  100%{opacity:1;transform:none}
+}
+.focus-home-goal-modal--required{animation:focus-home-goal-bubble .7s cubic-bezier(.34,1.56,.64,1) both}
+.focus-home-goal-modal--required.dialog-drawer{transform-origin:top center;animation:focus-home-goal-bubble-drawer .7s cubic-bezier(.34,1.56,.64,1) both}
+.focus-home-goal-modal--required .nexo-welcome-neobrutalist-button:disabled{opacity:.5}
+@media (prefers-reduced-motion:reduce){.focus-home-goal-modal--required,.focus-home-goal-modal--required.dialog-drawer{animation:none}}
+.focus-home-goal-modal .focus-home-goal-presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
+.focus-home-goal-modal .focus-home-goal-presets button{position:relative;overflow:hidden;width:auto;aspect-ratio:auto;height:44px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;font-size:var(--font-sm);font-weight:400;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.focus-home-goal-modal .focus-home-goal-presets button::before{content:'';position:absolute;top:4px;left:18%;right:18%;height:10px;border-radius:6px;background:rgb(255 255 255 / 22%);pointer-events:none}
+.focus-home-goal-modal .focus-home-goal-presets button:hover{border-color:#121212;background:#333;box-shadow:-1px 1px 0 #121212;transform:translate(-1px,1px)}
+.focus-home-goal-modal .focus-home-goal-presets button.is-selected{border-color:#121212;background:#ff701f;color:#121212}
+.focus-home-goal-modal .focus-home-goal-presets button:active{box-shadow:0 0 0 #121212;transform:translate(-2px,2px)}
+@media (max-width:638px){.focus-home-goal-modal .focus-home-goal-presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+.focus-home-goal-modal .focus-home-goal-controls{display:grid;grid-template-columns:94px 1fr;align-items:center;gap:12px}
+.focus-home-goal-modal .focus-home-goal-controls strong{grid-column:2;grid-row:1;min-width:0;text-align:left;font-weight:400;opacity:.7}
+.focus-home-goal-modal .focus-home-goal-controls button{grid-row:1;width:47px;height:32px;border:0;border-radius:0;background:rgb(118 118 128 / 24%);color:#fff;font-size:22px;font-weight:400;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .12s ease}
+.focus-home-goal-modal .focus-home-goal-controls button:first-of-type{grid-column:1;justify-self:start;border-radius:8px 0 0 8px;position:relative}
+.focus-home-goal-modal .focus-home-goal-controls button:first-of-type::after{content:'';position:absolute;right:0;top:7px;bottom:7px;width:1px;background:rgb(235 235 245 / 30%)}
+.focus-home-goal-modal .focus-home-goal-controls button:last-of-type{grid-column:1;justify-self:end;border-radius:0 8px 8px 0}
+.focus-home-goal-modal .focus-home-goal-controls button:hover:not(:disabled){background:rgb(118 118 128 / 24%);border:0}
+.focus-home-goal-modal .focus-home-goal-controls button:active:not(:disabled){background:rgb(118 118 128 / 45%)}
+.focus-home-goal-modal .focus-home-goal-presets button{overflow:visible}
+.focus-home-goal-modal .focus-home-goal-count{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:4px;background:#e5322d;color:#fff;border:2px solid #121212;font-size:11px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box;animation:focus-home-goal-count-pop .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes focus-home-goal-count-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.focus-home-goal-modal .focus-home-goal-count{animation:none}}
+.focus-home-goal-modal .focus-home-goal-presets button{isolation:isolate}
+.focus-home-goal-modal .focus-home-goal-count{z-index:-1}
+.focus-home-goal-modal .focus-home-goal-count{top:-4px;right:-4px;border-radius:8px}
+.focus-home-quickstart-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.focus-home-quickstart-list li{display:flex;align-items:flex-start;gap:12px}
+.focus-home-quickstart-icon{flex:none;width:34px;height:34px;display:grid;place-items:center;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:var(--nx-orange);box-shadow:-2px 2px 0 #121212}
+.focus-home-quickstart-list li>span:last-child{display:grid;gap:2px;min-width:0}
+.focus-home-quickstart-list strong{font-size:var(--font-sm);font-weight:700;line-height:1.2}
+.focus-home-quickstart-list small{font-size:var(--font-xs);line-height:1.35;opacity:.7}
+.focus-home-book-cards.has-linked-book{grid-template-columns:repeat(2,38px);justify-content:start}
+.focus-home-book-cards.has-linked-book > :first-child{grid-column:1/-1}

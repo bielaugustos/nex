@@ -8,11 +8,13 @@ import Modal from './components/Modal.jsx';
 import NexAssistant from './components/NexAssistant.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 import { useStored } from './hooks/useStored.js';
+import { parseNoteRoute, closeNoteEditor } from './lib/noteRoute.js';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
 const Habits = React.lazy(() => import('./pages/Habits.jsx'));
 const Diary = React.lazy(() => import('./pages/Diary.jsx'));
 const Jobs = React.lazy(() => import('./pages/Jobs.jsx'));
 const Links = React.lazy(() => import('./pages/Links.jsx'));
+const NoteEditor = React.lazy(() => import('./pages/NoteEditor.jsx'));
 const JobModeration = React.lazy(() => import('./pages/JobModeration.jsx'));
 // Adiciona o import lazy (junto com os outros)
 const Games = React.lazy(() => import('./pages/Games.jsx'));
@@ -45,7 +47,11 @@ export default function App() {
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
-  const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
+  const [newFocusPresentation, setNewFocusPresentation] = useStored('new-focus-presentation', 'modal');
+  useEffect(() => {
+    setNewFocusPresentation('modal');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'month');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
@@ -58,14 +64,12 @@ export default function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
-  const [notesEditorOpen, setNotesEditorOpen] = useState(false);
-  const [notesEditorBackRequest, setNotesEditorBackRequest] = useState(0);
+  const [noteEditorId, setNoteEditorId] = useState(() => parseNoteRoute());
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
   const navigate = useCallback((nextTab, options = {}) => {
-    if (notesEditorOpen && nextTab !== 'Notas') return;
     setAddRequest(null);
     setTab(nextTab);
     if (Object.prototype.hasOwnProperty.call(options, 'focusOrganizationView')) {
@@ -90,7 +94,7 @@ export default function App() {
     if (nextTab === 'Regras' && options.studyDeck) {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
-  }, [notesEditorOpen]);
+  }, []);
   const addFromNavigation = useCallback((target) => {
     setAddRequest((request) => ({
       target,
@@ -101,6 +105,20 @@ export default function App() {
     setFlashcardDeckBackRequest((request) => ({ nonce: (request?.nonce || 0) + 1 }));
     setFlashcardDeckOpen(false);
   }, []);
+
+  useEffect(() => {
+    const sync = () => setNoteEditorId(parseNoteRoute());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (noteEditorId) setTab('Notas');
+  }, [noteEditorId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -165,6 +183,24 @@ export default function App() {
 
   return (
     <AmbientAudioProvider>
+      {noteEditorId && (
+        <BottomNav
+          tab="Notas"
+          setTab={(next) => {
+            closeNoteEditor();
+            navigate(next);
+          }}
+          notesEditorOpen
+          onNotesEditorBack={closeNoteEditor}
+          onAssistantOpen={() => setAssistantOpen(true)}
+        />
+      )}
+      {noteEditorId && (
+        <React.Suspense fallback={<PageLoading />}>
+          <NoteEditor taskId={noteEditorId} onClose={closeNoteEditor} />
+        </React.Suspense>
+      )}
+      <div style={noteEditorId ? { display: 'none' } : undefined}>
       <div className="shell">
         <StorageWarning />
         <a className="skip-link" href="#nexo-content">Pular para o conteúdo</a>
@@ -186,8 +222,6 @@ export default function App() {
           onLinksInboxBack={() => setLinksInboxBackRequest((value) => value + 1)}
           linksCollectionOpen={linksCollectionOpen}
           onLinksCollectionBack={() => setLinksCollectionBackRequest((value) => value + 1)}
-          notesEditorOpen={notesEditorOpen}
-          onNotesEditorBack={() => setNotesEditorBackRequest((value) => value + 1)}
         />
         <main
           ref={contentRef}
@@ -220,8 +254,6 @@ export default function App() {
               onShareConsumed={consumeShareDraft}
               calendarView={diaryCalendarView}
               onCalendarViewChange={setDiaryCalendarView}
-              onMarkdownEditorChange={setNotesEditorOpen}
-              markdownEditorBackRequest={notesEditorBackRequest}
             />
           </React.Suspense>
         </main>
@@ -240,6 +272,7 @@ export default function App() {
           duration={tab === 'Vagas' ? 5000 : 4000}
           onDismiss={() => setNotice('')}
         />
+      </div>
       </div>
     </AmbientAudioProvider>
   );

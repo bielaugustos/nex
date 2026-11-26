@@ -259,7 +259,7 @@ export default function TaskEditorDrawer({
               <textarea
                 value={editorValues.notes}
                 onChange={(event) => onFieldChange('notes', event.target.value)}
-                maxLength="2000"
+                maxLength="20000"
                 placeholder="conte um pouco mais sobre o assunto..."
               />
             </div>

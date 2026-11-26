@@ -34,8 +34,7 @@ const defaultCategoryColors = {
 
 export default function Diary({
   navigate, onNotice, openSessionRequest = null, addRequest = null,
-  calendarView = 'month', onCalendarViewChange, onMarkdownEditorChange,
-  markdownEditorBackRequest = 0,
+  calendarView = 'month', onCalendarViewChange,
 }) {
   const cloudUserId = useCloudReviewIdentity();
   const {
@@ -394,8 +393,6 @@ export default function Diary({
             historyQuery={workspaceSearch}
             searchActive={Boolean(workspaceSearch.trim())}
             searchResults={workspaceSearchResults}
-            onMarkdownEditorChange={onMarkdownEditorChange}
-            markdownEditorBackRequest={markdownEditorBackRequest}
             searchResultFilters={(
               <div className="diary-calendar-history-filters" role="group" aria-label="Filtrar resultados da busca">
                 {[

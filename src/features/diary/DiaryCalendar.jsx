@@ -8,11 +8,11 @@ import { createDiaryEntry, updateDiaryEntry } from '../../lib/diaryEntries.js';
 import { useStored } from '../../hooks/useStored.js';
 import DateStepper from '../../components/DateStepper.jsx';
 import TaskDetailsDrawer from '../../components/TaskDetailsDrawer.jsx';
-import MarkdownEditor, { blocksToMarkdown } from '../../components/MarkdownEditor.jsx';
+import { openNoteEditor } from '../../lib/noteRoute.js';
 import DiaryTimelineGrid from './DiaryTimelineGrid.jsx';
 import DayView from './DayView.jsx';
 import {
-  CalendarBlank, CheckSquare, ChatTeardrop, FileText, Play, Star,
+  CalendarBlank, CheckSquare, ChatTeardrop, Play, Star,
 } from '@phosphor-icons/react';
 import '../../styles/diaryCalendar.css';
 
@@ -58,8 +58,6 @@ export default function DiaryCalendar({
   searchActive = false,
   searchResults = [],
   searchResultFilters = null,
-  onMarkdownEditorChange,
-  markdownEditorBackRequest = 0,
 }) {
   const [selected, setSelected] = React.useState(() => localDayKey(Date.now()));
   const [internalCalendarView, setInternalCalendarView] = React.useState('month');
@@ -70,11 +68,6 @@ export default function DiaryCalendar({
   });
   const [planItems, setPlanItems] = useStored('plan-items', []);
   const [taskDetailsId, setTaskDetailsId] = React.useState(null);
-  const [editingMarkdownTaskId, setEditingMarkdownTaskId] = React.useState(() => (
-    typeof window !== 'undefined'
-      ? window.sessionStorage.getItem('nexo-markdown-editor-task')
-      : null
-  ));
   const [historyFilter, setHistoryFilter] = React.useState('todos');
   const [historyCollapsed, setHistoryCollapsed] = React.useState(false);
   const [inlineCreateOpen, setInlineCreateOpen] = React.useState(false);
@@ -381,7 +374,7 @@ export default function DiaryCalendar({
       <div className="diary-calendar-history-icon" aria-hidden="true">
         {item.type === 'session' ? <Play size={13} weight="fill" />
           : item.type === 'task' ? <Check size={13} weight="bold" />
-            : <FileText size={13} weight="bold" />}
+            : <ChatTeardrop size={13} weight="fill" />}
       </div>
       <div className="diary-calendar-history-copy">
         <strong>{item.type === 'session'
@@ -485,26 +478,6 @@ export default function DiaryCalendar({
   ];
   const taskDetailsItem = (Array.isArray(planItems) ? planItems : [])
     .find((item) => item.id === taskDetailsId) || null;
-  const editingMarkdownTask = (Array.isArray(planItems) ? planItems : [])
-    .find((item) => item.id === editingMarkdownTaskId) || null;
-  const closeMarkdownEditor = React.useCallback(() => {
-    window.sessionStorage.removeItem('nexo-markdown-editor-task');
-    setEditingMarkdownTaskId(null);
-  }, []);
-  React.useEffect(() => {
-    onMarkdownEditorChange?.(Boolean(editingMarkdownTaskId));
-  }, [editingMarkdownTaskId, onMarkdownEditorChange]);
-  React.useEffect(() => {
-    if (!editingMarkdownTaskId) {
-      const storedId = window.sessionStorage.getItem('nexo-markdown-editor-task');
-      if (storedId) setEditingMarkdownTaskId(storedId);
-      return;
-    }
-    window.sessionStorage.setItem('nexo-markdown-editor-task', editingMarkdownTaskId);
-  }, [editingMarkdownTaskId]);
-  React.useEffect(() => {
-    if (markdownEditorBackRequest) closeMarkdownEditor();
-  }, [markdownEditorBackRequest, closeMarkdownEditor]);
   const setInlineTaskDuration = (minutes) => {
     const now = new Date();
     const start = inlineCreateStartTime
@@ -622,42 +595,6 @@ export default function DiaryCalendar({
       </span>
     );
   };
-
-  if (editingMarkdownTask) {
-    const taskMeta = [
-      { label: editingMarkdownTask.completed ? 'concluída' : 'pendente', variant: editingMarkdownTask.completed ? 'purple' : 'orange' },
-      {
-        label: priorityLabel(editingMarkdownTask.priority).toLocaleLowerCase('pt-BR'),
-        variant: { alta: 'red', media: 'yellow', baixa: 'green' }[editingMarkdownTask.priority] || 'yellow',
-      },
-      ...(editingMarkdownTask.targetMinutes ? [{ label: `${editingMarkdownTask.targetMinutes} min`, variant: 'zinc' }] : []),
-      ...(editingMarkdownTask.date ? [{ label: formatTaskDate(editingMarkdownTask.date), variant: 'zinc', kind: 'date' }] : []),
-      ...(editingMarkdownTask.repeat ? [{ label: `↺ ${repeatLabel(editingMarkdownTask.repeat)}`, variant: 'blue' }] : []),
-      ...((editingMarkdownTask.tags || []).map((tag) => ({ label: `#${tag}`, variant: 'zinc', kind: 'tag' }))),
-    ];
-    return (
-      <MarkdownEditor
-        taskTitle={editingMarkdownTask.title}
-        taskMeta={taskMeta}
-        initialNotes={editingMarkdownTask.notes || ''}
-        initialHeaderColor={editingMarkdownTask.headerColor}
-        initialTitleIcon={editingMarkdownTask.titleIcon}
-        taskCompleted={Boolean(editingMarkdownTask.completed)}
-        onToggleCompleted={() => setPlanItems((current) => toggleCompleted(current, editingMarkdownTask.id))}
-        onBack={closeMarkdownEditor}
-        onSave={({ title, blocks, headerColor, titleIcon }) => {
-          const next = createPlanItem({
-            ...editingMarkdownTask,
-            title,
-            notes: blocksToMarkdown(blocks),
-            headerColor,
-            titleIcon,
-          });
-          setPlanItems((current) => current.map((item) => item.id === next.id ? next : item));
-        }}
-      />
-    );
-  }
 
   return (
     <section ref={sectionRef} className={`diary-calendar${searchActive ? ' is-searching' : ''}`} aria-label="Calendário">
@@ -1047,7 +984,7 @@ export default function DiaryCalendar({
         onClose={() => setTaskDetailsId(null)}
         onEdit={(item) => {
           setTaskDetailsId(null);
-          setEditingMarkdownTaskId(item?.id || null);
+          if (item?.id) openNoteEditor(item.id);
         }}
       />
     </section>

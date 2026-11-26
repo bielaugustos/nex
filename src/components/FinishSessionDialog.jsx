@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowCounterClockwise } from '@phosphor-icons/react';
 import PeekRating from './PeekRating';
 
 export default function FinishSessionDialog({
@@ -152,15 +151,15 @@ export default function FinishSessionDialog({
       </fieldset>
       <div className="session-actions">
         <button
-          className="secondary focus-settings-save"
+          className="secondary focus-settings-save finish-session-save"
           onClick={() => {
             if (window.confirm('Deseja descartar esta sessão?')) onDiscard();
           }}
         >
-          descartar sessão <ArrowCounterClockwise size={16} />
+          descartar sessão
         </button>
         <button
-          className="primary start focus-settings-save"
+          className="primary start focus-settings-save finish-session-save"
           onClick={onSave}
           disabled={requireRating && rating == null}
         >

@@ -10,6 +10,7 @@ export default function Modal({
   onboardingClose = false,
   closeIcon = 'x',
   showClose = true,
+  dismissible = true,
   className = '',
   closeAnimation = '',
   closeAnimationDuration = 220,
@@ -23,6 +24,7 @@ export default function Modal({
   const [isClosing, setIsClosing] = React.useState(false);
 
   const requestClose = React.useCallback(() => {
+    if (!dismissible) return;
     if (!closeAnimation || !open) {
       onCloseRef.current?.();
       return;
@@ -33,7 +35,7 @@ export default function Modal({
     closeTimerRef.current = window.setTimeout(() => {
       onCloseRef.current?.();
     }, closeAnimationDuration);
-  }, [closeAnimation, closeAnimationDuration, isClosing, open]);
+  }, [closeAnimation, closeAnimationDuration, dismissible, isClosing, open]);
 
   React.useEffect(() => {
     if (!open) return undefined;
@@ -94,7 +96,7 @@ export default function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         {variant === 'drawer' && <span className="drawer-handle" aria-hidden="true" />}
-        {showClose && (
+        {showClose && dismissible && (
           <button
             className={`close ${onboardingClose ? 'close-onboarding' : ''}`}
             type="button"

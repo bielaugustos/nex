@@ -60,7 +60,7 @@
 .nexo-welcome-neobrutalist-button:hover{transform:translate(-2px,2px);box-shadow:-2px 2px 0 var(--color-bg);background:#ea6317}
 .nexo-welcome-neobrutalist-button:active{transform:translate(-4px,4px);box-shadow:0 0 0 var(--color-bg)}
 .nexo-welcome-timer{width:100%;max-width:360px;align-self:center}.nexo-welcome-timer .timer-wrap{margin:16px 0 12px}.nexo-welcome-timer .radial-focus-timer{width:220px;min-width:220px}.nexo-welcome-timer .radial-focus-timer-content strong{font-size:38px}
-.nexo-welcome-controls{display:flex;flex-wrap:wrap;gap:10px}.nexo-welcome-controls button{text-transform:lowercase}
+.nexo-welcome-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}.nexo-welcome-controls button{text-transform:lowercase}
 .nexo-welcome-controls button{flex:1;min-width:155px}
 .nexo-welcome-controls .nexo-welcome-start-button{flex:0 0 auto;min-width:0;width:fit-content}
 .nexo-welcome-controls .secondary{font-size:11px}

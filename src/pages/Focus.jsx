@@ -714,10 +714,10 @@ export default function Focus({
                     <button className="primary" type="button" onClick={() => setModal('finish')}>Avaliar minha primeira sessão</button>
                   ) : (
                     <>
+                      <button className="secondary nexo-welcome-finish-button" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
                       <button className="primary start nexo-welcome-start-button" type="button" onClick={() => focusTimer.running ? pauseFocusTimer() : startFocusTimer()}>
                         {focusTimer.running ? 'pausar sessão' : 'retomar sessão'}
                       </button>
-                      <button className="secondary nexo-welcome-finish-button" type="button" onClick={openFinishDialog}>finalizar e avaliar</button>
                     </>
                   )}
                 </div>
@@ -1191,8 +1191,8 @@ export default function Focus({
         open={modal === 'finish'}
         title="Registrar sessão"
         onClose={() => setModal('')}
-        variant="drawer"
-        closeIcon="arrow-down"
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        closeIcon="caret"
         className="finish-session-drawer"
       >
         <PendingRulePrompt

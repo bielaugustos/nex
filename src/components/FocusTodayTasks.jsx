@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Books } from '@phosphor-icons/react';
+import { BookOpen, Books, Eye, EyeSlash } from '@phosphor-icons/react';
 import FocusPlanner from './FocusPlanner.jsx';
 import BookTaskCard from '../features/booksnote/BookTaskCard.jsx';
 import VincularLivroSheet from '../features/booksnote/VincularLivroSheet.jsx';
@@ -16,6 +16,7 @@ export default function FocusTodayTasks({
   const [linkTaskId, setLinkTaskId] = React.useState(null);
   const [libraryOpen, setLibraryOpen] = React.useState(false);
   const [, setFocusGoals] = useStored('focus-goals', []);
+  const [summaryHidden, setSummaryHidden] = useStored('planner-summary-hidden', false);
   const today = localDate();
   const isTodayView = view === '' || view === 'today';
   const visibleItems = isTodayView
@@ -132,6 +133,16 @@ export default function FocusTodayTasks({
       >
         <Books size={18} aria-hidden="true" />
       </button>
+      <button
+        type="button"
+        className="focus-home-library-button start-play-button"
+        onClick={() => setSummaryHidden((value) => !value)}
+        aria-pressed={summaryHidden === true}
+        aria-label={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
+        title={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
+      >
+        {summaryHidden === true ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+      </button>
     </div>
   ) : null;
 
@@ -151,6 +162,7 @@ export default function FocusTodayTasks({
         fixedFilter={['priority', 'recurring', 'completed'].includes(view) ? view : ''}
         pageTitle={pageTitle}
         topContent={bookCard}
+        summaryHidden={summaryHidden === true}
       />
       {linkTaskId && (
         <VincularLivroSheet

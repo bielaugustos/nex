@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowClockwise, ArrowCounterClockwise, CaretDown, Check, ListChecks,
-  Paperclip, PencilSimple, Plus, Table, TextAa, Trash, X,
+  ArrowClockwise, ArrowCounterClockwise, CaretDown, Check, LinkSimple, ListChecks,
+  Paperclip, Plus, Table, TextAa, Trash, X,
 } from '@phosphor-icons/react';
 import s from './MarkdownEditor.module.css';
 import { focusColors } from './focusColors.js';
 import { focusIconOptions } from './focusIcons.js';
+import { parseInline, hasInlineFormatting } from '../lib/inlineMarkdown.js';
+import { emptyTable, isTableBlock, isTableLine, parseTable, serializeTable } from '../lib/markdownTable.js';
+import { normalizeAttachments, normalizeTags } from '../models/plan.js';
 
 const BLOCK_TYPES = [
   ['p', '¶', 'Texto'],
@@ -34,8 +37,19 @@ export function markdownToBlocks(markdown = '') {
   const lines = String(markdown).split('\n');
   const blocks = [];
   let codeLines = null;
-  lines.forEach((line) => {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
     const trimmed = line.trim();
+    if (!codeLines && isTableLine(line)) {
+      let end = index;
+      while (end < lines.length && isTableLine(lines[end])) end += 1;
+      const group = lines.slice(index, end);
+      if (isTableBlock(group)) {
+        blocks.push({ id: newId(), type: 'table', content: group.join('\n'), checked: false });
+        index = end - 1;
+        continue;
+      }
+    }
     if (/^```/.test(trimmed)) {
       if (codeLines) {
         blocks.push({ id: newId(), type: 'code', content: codeLines.join('\n'), checked: false });
@@ -43,38 +57,38 @@ export function markdownToBlocks(markdown = '') {
       } else {
         codeLines = [];
       }
-      return;
+      continue;
     }
     if (codeLines) {
       codeLines.push(line);
-      return;
+      continue;
     }
     if (/^[-*•](?:\s+.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'bullet', content: trimmed.replace(/^[-*•]\s*/, ''), checked: false });
-      return;
+      continue;
     }
     if (/^\[[ xX]\](?:\s+.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'check', content: trimmed.replace(/^\[[ xX]\]\s*/, ''), checked: /^\[[xX]\]/.test(trimmed) });
-      return;
+      continue;
     }
     if (/^###(?:\s+.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'h3', content: trimmed.replace(/^###\s*/, ''), checked: false });
-      return;
+      continue;
     }
     if (/^##(?:\s+.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'h2', content: trimmed.replace(/^##\s*/, ''), checked: false });
-      return;
+      continue;
     }
     if (/^#(?:\s+.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'h1', content: trimmed.replace(/^#\s*/, ''), checked: false });
-      return;
+      continue;
     }
     if (/^>(?:\s?.*)?$/.test(trimmed)) {
       blocks.push({ id: newId(), type: 'quote', content: trimmed.replace(/^>\s?/, ''), checked: false });
-      return;
+      continue;
     }
     blocks.push({ id: newId(), type: 'p', content: line, checked: false });
-  });
+  }
   if (codeLines) blocks.push({ id: newId(), type: 'code', content: codeLines.join('\n'), checked: false });
   return blocks.length ? blocks : [{ id: newId(), type: 'p', content: '', checked: false }];
 }
@@ -89,8 +103,66 @@ export function blocksToMarkdown(blocks = []) {
     if (block.type === 'check') return `[${block.checked ? 'x' : ' '}] ${content}`.trimEnd();
     if (block.type === 'quote') return `> ${content}`.trimEnd();
     if (block.type === 'code') return `\`\`\`\n${content}\n\`\`\``;
+    if (block.type === 'table') return content;
     return content;
   }).join('\n');
+}
+
+function renderTokens(tokens, prefix = '') {
+  return tokens.map((token, index) => {
+    const key = `${prefix}${index}`;
+    if (token.type === 'text') return token.text;
+    if (token.type === 'code') return <code key={key} className={s.inlineCode}>{token.text}</code>;
+    const children = token.children ? renderTokens(token.children, key) : null;
+    if (token.type === 'bold') return <strong key={key}>{children}</strong>;
+    if (token.type === 'italic') return <em key={key}>{children}</em>;
+    if (token.type === 'strike') return <s key={key}>{children}</s>;
+    if (token.type === 'underline') return <u key={key}>{children}</u>;
+    return (
+      <a key={key} className={s.inlineLink} href={token.href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    );
+  });
+}
+
+function TableBlock({ block, onFocus, onChange }) {
+  const rows = useMemo(() => parseTable(block.content), [block.content]);
+  const update = (next) => onChange({ ...block, content: serializeTable(next) });
+  const width = rows[0].length;
+  return (
+    <div className={s.tableWrap} data-block-id={block.id} onFocusCapture={() => onFocus(block.id)}>
+      <div className={s.tableScroll}>
+        <table className={s.table}>
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => (
+                  <td key={c}>
+                    <input
+                      className={`${s.cell}${r === 0 ? ` ${s.cellHead}` : ''}`}
+                      value={cell}
+                      spellCheck={false}
+                      aria-label={`Linha ${r + 1}, coluna ${c + 1}`}
+                      onChange={(event) => update(rows.map((current, ri) => (ri === r
+                        ? current.map((value, ci) => (ci === c ? event.target.value : value))
+                        : current)))}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className={s.tableActions}>
+        <button type="button" onClick={() => update([...rows, Array(width).fill('')])}>+ linha</button>
+        <button type="button" onClick={() => update(rows.map((row) => [...row, '']))}>+ coluna</button>
+        <button type="button" disabled={rows.length <= 2} onClick={() => update(rows.slice(0, -1))}>− linha</button>
+        <button type="button" disabled={width <= 1} onClick={() => update(rows.map((row) => row.slice(0, -1)))}>− coluna</button>
+      </div>
+    </div>
+  );
 }
 
 function Block({ block, focused, onFocus, onOpenType, onChange, onDelete, onResetStyle, onInsertAfter, onMergePrevious, onNavigate, hideHandle }) {
@@ -100,6 +172,19 @@ function Block({ block, focused, onFocus, onOpenType, onChange, onDelete, onRese
     ref.current.style.height = 'auto';
     ref.current.style.height = `${ref.current.scrollHeight}px`;
   }, [block.content, block.type]);
+
+  const showView = !focused && block.type !== 'code' && hasInlineFormatting(block.content);
+  const textStyle = block.type === 'h1' ? {
+    fontSize: '28px',
+    fontWeight: 800,
+    lineHeight: 1.25,
+    color: '#f4f4f5',
+  } : block.type === 'h2' || block.type === 'h3' ? {
+    fontSize: block.type === 'h2' ? '22px' : '20px',
+    fontWeight: block.type === 'h2' ? 700 : 600,
+    lineHeight: 1.3,
+    color: '#f4f4f5',
+  } : undefined;
 
   return (
     <div
@@ -129,24 +214,21 @@ function Block({ block, focused, onFocus, onOpenType, onChange, onDelete, onRese
           {block.checked && <Check size={11} weight="bold" />}
         </button>
       )}
+      {block.type === 'table' ? (
+        <TableBlock block={block} onFocus={onFocus} onChange={onChange} />
+      ) : (
+      <div className={s.field}>
+      {showView && (
+        <div className={`${s.input} ${s.view}`} style={textStyle}>{renderTokens(parseInline(block.content))}</div>
+      )}
       <textarea
         ref={ref}
-        className={s.input}
+        className={`${s.input}${showView ? ` ${s.inputGhost}` : ''}`}
         data-block-id={block.id}
         rows={1}
         spellCheck={false}
         value={block.content}
-        style={block.type === 'h1' ? {
-          fontSize: '28px',
-          fontWeight: 800,
-          lineHeight: 1.25,
-          color: '#f4f4f5',
-        } : block.type === 'h2' || block.type === 'h3' ? {
-          fontSize: block.type === 'h2' ? '22px' : '20px',
-          fontWeight: block.type === 'h2' ? 700 : 600,
-          lineHeight: 1.3,
-          color: '#f4f4f5',
-        } : undefined}
+        style={textStyle}
         placeholder={block.type === 'code' ? 'código...' : 'escreva algo...'}
         onFocus={() => onFocus(block.id)}
         onKeyDown={(event) => {
@@ -156,18 +238,6 @@ function Block({ block, focused, onFocus, onOpenType, onChange, onDelete, onRese
           const allSelected = selectionStart === 0
             && selectionEnd === value.length
             && value.length > 0;
-          if (event.key === 'Backspace') {
-            console.log('[MarkdownEditor] Backspace', {
-              blockId: block.id,
-              blockType: block.type,
-              content: value,
-              selectionStart,
-              selectionEnd,
-              atStart,
-              empty,
-              allSelected,
-            });
-          }
           if (event.key === 'Enter' && !event.shiftKey) {
             if (value) return;
             event.preventDefault();
@@ -209,6 +279,8 @@ function Block({ block, focused, onFocus, onOpenType, onChange, onDelete, onRese
         }}
         onChange={(event) => onChange({ ...block, content: event.target.value })}
       />
+      </div>
+      )}
     </div>
   );
 }
@@ -219,6 +291,8 @@ export default function MarkdownEditor({
   initialNotes = '',
   initialHeaderColor = '#09090b',
   initialTitleIcon = '',
+  initialTags = [],
+  initialAttachments = [],
   taskCompleted = false,
   onToggleCompleted = () => {},
   onBack = () => {},
@@ -230,6 +304,12 @@ export default function MarkdownEditor({
   const [titleIcon, setTitleIcon] = useState(() => initialTitleIcon || '');
   const [titleMenuOpen, setTitleMenuOpen] = useState(true);
   const [focusedId, setFocusedId] = useState(null);
+  const [tags, setTags] = useState(() => normalizeTags(initialTags));
+  const [attachments, setAttachments] = useState(() => normalizeAttachments(initialAttachments));
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [tagDraft, setTagDraft] = useState('');
+  const [attachmentDraft, setAttachmentDraft] = useState({ name: '', url: '' });
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [typeOpen, setTypeOpen] = useState(false);
   const [hideHandles, setHideHandles] = useState(false);
   const [styleBarOpen, setStyleBarOpen] = useState(false);
@@ -238,6 +318,7 @@ export default function MarkdownEditor({
   const saveTimerRef = useRef(null);
   const statusTimerRef = useRef(null);
   const skipAutoSaveRef = useRef(true);
+  const dirtyRef = useRef(false);
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
   const editorRef = useRef(null);
@@ -247,19 +328,10 @@ export default function MarkdownEditor({
   const blocksRef = useRef(blocks);
   blocksRef.current = blocks;
 
-  useEffect(() => {
-    skipAutoSaveRef.current = true;
-    setTitle(taskTitle);
-    setHeaderColor(initialHeaderColor || '#09090b');
-    setTitleIcon(initialTitleIcon || '');
-    setBlocks(markdownToBlocks(initialNotes));
-    setFocusedId(null);
-    setHideHandles(false);
-  }, [taskTitle, initialNotes, initialHeaderColor, initialTitleIcon]);
-
   const persist = useCallback(() => {
     window.clearTimeout(saveTimerRef.current);
     window.clearTimeout(statusTimerRef.current);
+    dirtyRef.current = false;
     setSaveStatus('saving');
     const showSaved = () => {
       statusTimerRef.current = window.setTimeout(() => {
@@ -268,7 +340,7 @@ export default function MarkdownEditor({
       }, 700);
     };
     try {
-      const result = onSaveRef.current({ title: title.trim(), blocks, headerColor, titleIcon });
+      const result = onSaveRef.current({ title: title.trim(), blocks, headerColor, titleIcon, tags, attachments });
       if (result && typeof result.then === 'function') {
         return result.then(
           () => {
@@ -290,7 +362,7 @@ export default function MarkdownEditor({
       setSaveStatus('error');
       return null;
     }
-  }, [blocks, headerColor, title, titleIcon]);
+  }, [attachments, blocks, headerColor, tags, title, titleIcon]);
 
   useEffect(() => {
     if (skipAutoSaveRef.current) {
@@ -302,12 +374,122 @@ export default function MarkdownEditor({
     window.clearTimeout(statusTimerRef.current);
     setSaveStatus('editing');
     window.clearTimeout(saveTimerRef.current);
+    dirtyRef.current = true;
     saveTimerRef.current = window.setTimeout(() => {
       persist();
     }, 1800);
 
     return () => window.clearTimeout(saveTimerRef.current);
-  }, [blocks, headerColor, persist, title, titleIcon]);
+  }, [attachments, blocks, headerColor, persist, tags, title, titleIcon]);
+
+  const flushRef = useRef(() => {});
+  flushRef.current = () => {
+    if (!dirtyRef.current) return;
+    dirtyRef.current = false;
+    persist();
+  };
+  useEffect(() => {
+    const flush = () => flushRef.current();
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+      flush();
+    };
+  }, []);
+  const handleBack = () => {
+    flushRef.current();
+    onBack();
+  };
+
+  // Histórico de blocos: edições rápidas (<800ms) são agrupadas em um único passo.
+  const historyRef = useRef({ past: [], future: [], current: blocks, lastAt: 0 });
+  useEffect(() => {
+    const history = historyRef.current;
+    if (blocks === history.current) return;
+    const now = Date.now();
+    if (now - history.lastAt > 800) {
+      history.past.push(history.current);
+      if (history.past.length > 100) history.past.shift();
+    }
+    history.future = [];
+    history.current = blocks;
+    history.lastAt = now;
+    setHistoryVersion((version) => version + 1);
+  }, [blocks]);
+  const undo = useCallback(() => {
+    const history = historyRef.current;
+    const previous = history.past.pop();
+    if (!previous) return;
+    history.future.push(history.current);
+    history.current = previous;
+    history.lastAt = 0;
+    setBlocks(previous);
+    setHistoryVersion((version) => version + 1);
+  }, []);
+  const redo = useCallback(() => {
+    const history = historyRef.current;
+    const next = history.future.pop();
+    if (!next) return;
+    history.past.push(history.current);
+    history.current = next;
+    history.lastAt = 0;
+    setBlocks(next);
+    setHistoryVersion((version) => version + 1);
+  }, []);
+  const canUndo = historyVersion >= 0 && historyRef.current.past.length > 0;
+  const canRedo = historyVersion >= 0 && historyRef.current.future.length > 0;
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return;
+      if (!editorRef.current?.contains(document.activeElement)) return;
+      event.preventDefault();
+      if (event.shiftKey) redo();
+      else undo();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [redo, undo]);
+
+  // Mantém a barra acima do teclado virtual e o bloco em edição visível.
+  const pageRef = useRef(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+    let frame = 0;
+    const sync = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const offset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+        pageRef.current?.style.setProperty('--kb', `${Math.round(offset)}px`);
+        const active = document.activeElement;
+        if (offset > 0 && active instanceof HTMLElement && editorRef.current?.contains(active)) {
+          active.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      });
+    };
+    viewport.addEventListener('resize', sync);
+    viewport.addEventListener('scroll', sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      viewport.removeEventListener('resize', sync);
+      viewport.removeEventListener('scroll', sync);
+    };
+  }, []);
+
+  const addTag = () => {
+    const next = normalizeTags([...tags, tagDraft]);
+    setTags(next);
+    setTagDraft('');
+  };
+  const addAttachment = () => {
+    const next = normalizeAttachments([...attachments, { ...attachmentDraft, addedAt: Date.now() }]);
+    if (next.length === attachments.length) return;
+    setAttachments(next);
+    setAttachmentDraft({ name: '', url: '' });
+  };
 
   useEffect(() => () => {
     window.clearTimeout(saveTimerRef.current);
@@ -389,11 +571,11 @@ export default function MarkdownEditor({
   }, []);
 
   const addBlock = useCallback((type = 'p') => {
-    const block = { id: newId(), type, content: '', checked: false };
+    const block = { id: newId(), type, content: type === 'table' ? emptyTable() : '', checked: false };
     setBlocks((current) => [...current, block]);
     window.setTimeout(() => {
-      const inputs = editorRef.current?.querySelectorAll('textarea');
-      inputs?.[inputs.length - 1]?.focus();
+      const target = editorRef.current?.querySelector(`[data-block-id="${block.id}"]`);
+      (target?.matches('textarea') ? target : target?.querySelector('input'))?.focus();
     }, 0);
   }, []);
 
@@ -421,7 +603,7 @@ export default function MarkdownEditor({
   const SelectedTitleIcon = selectedTitleIcon?.Icon;
 
   return (
-    <div className={s.page}>
+    <div className={s.page} ref={pageRef}>
       <header className={s.topBar} style={{ backgroundColor: headerColor }}>
         <div className={`${s.titleRow} ${s.topTitleRow}`}>
           <button
@@ -453,7 +635,7 @@ export default function MarkdownEditor({
         >
           {saveStatus === 'editing' ? 'editando...' : saveStatus === 'saving' ? 'salvando...' : saveStatus === 'saved' ? 'salvo' : saveStatus === 'error' ? 'erro ao salvar' : 'editar'}
         </button>
-        <button type="button" className={s.close} onClick={onBack} aria-label="Fechar editor">
+        <button type="button" className={s.close} onClick={handleBack} aria-label="Fechar editor">
           <CaretDown size={17} weight="regular" />
         </button>
       </header>
@@ -529,6 +711,67 @@ export default function MarkdownEditor({
             ))}
           </div>
         </div>
+      )}
+
+      {detailsOpen && (
+        <section className={s.details} aria-label="Etiquetas e anexos">
+          <strong>etiquetas</strong>
+          <div className={s.chips}>
+            {tags.map((tag) => (
+              <button type="button" key={tag} className={s.chip} onClick={() => setTags(tags.filter((item) => item !== tag))} aria-label={`Remover etiqueta ${tag}`}>
+                #{tag} <X size={10} aria-hidden="true" />
+              </button>
+            ))}
+            <input
+              className={s.detailInput}
+              value={tagDraft}
+              placeholder="nova etiqueta"
+              enterKeyHint="done"
+              onChange={(event) => setTagDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ',') {
+                  event.preventDefault();
+                  addTag();
+                }
+              }}
+              onBlur={() => tagDraft.trim() && addTag()}
+            />
+          </div>
+          <strong>anexos (links)</strong>
+          <ul className={s.attachments}>
+            {attachments.map((attachment) => (
+              <li key={attachment.id}>
+                <a href={attachment.url} target="_blank" rel="noopener noreferrer">{attachment.name}</a>
+                <button type="button" onClick={() => setAttachments(attachments.filter((item) => item.id !== attachment.id))} aria-label={`Remover anexo ${attachment.name}`}>
+                  <Trash size={14} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className={s.attachmentForm}>
+            <input
+              className={s.detailInput}
+              value={attachmentDraft.name}
+              placeholder="nome"
+              onChange={(event) => setAttachmentDraft((draft) => ({ ...draft, name: event.target.value }))}
+            />
+            <input
+              className={s.detailInput}
+              value={attachmentDraft.url}
+              placeholder="https://..."
+              inputMode="url"
+              autoCapitalize="none"
+              onChange={(event) => setAttachmentDraft((draft) => ({ ...draft, url: event.target.value }))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  addAttachment();
+                }
+              }}
+            />
+            <button type="button" onClick={addAttachment}>adicionar</button>
+          </div>
+        </section>
       )}
 
       <main className={s.editor} ref={editorRef}>
@@ -638,14 +881,20 @@ export default function MarkdownEditor({
             <button type="button" onClick={() => addBlock('check')} aria-label="Adicionar checklist">
               <ListChecks size={27} weight="regular" />
             </button>
-            <button type="button" onClick={() => insertMarkdown('| coluna | valor |\n| --- | --- |\n|  |  |')} aria-label="Inserir tabela">
+            <button type="button" onClick={undo} disabled={!canUndo} aria-label="Desfazer">
+              <ArrowCounterClockwise size={27} weight="regular" />
+            </button>
+            <button type="button" onClick={redo} disabled={!canRedo} aria-label="Refazer">
+              <ArrowClockwise size={27} weight="regular" />
+            </button>
+            <button type="button" onClick={() => addBlock('table')} aria-label="Inserir tabela">
               <Table size={27} weight="regular" />
             </button>
-            <button type="button" onClick={() => insertMarkdown('[arquivo](', ')')} aria-label="Inserir anexo">
-              <Paperclip size={27} weight="regular" />
+            <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertMarkdown('[', '](https://)')} aria-label="Inserir link">
+              <LinkSimple size={27} weight="regular" />
             </button>
-            <button type="button" onClick={() => insertMarkdown('_', '_')} aria-label="Itálico">
-              <PencilSimple size={27} weight="regular" />
+            <button type="button" onClick={() => setDetailsOpen((open) => !open)} aria-label="Etiquetas e anexos" aria-expanded={detailsOpen}>
+              <Paperclip size={27} weight="regular" />
             </button>
             <button type="button" onClick={() => setStyleBarOpen(false)} aria-label="Fechar barra de estilos">
               <X size={27} weight="regular" />
