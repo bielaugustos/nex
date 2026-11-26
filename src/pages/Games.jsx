@@ -16,7 +16,8 @@ const FLAT_FONT = "'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif"
 const CELL = 48
 const BOARD_PAD = 12
 const BOARD_RADIUS = 20
-const POWER_SIZE = CELL - 4
+const GEM_SIZE = CELL - 10
+const POWER_SIZE = GEM_SIZE
 const GEM_TYPES = [
   'gem_amethyst',
   'gem_cross',
@@ -118,7 +119,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       }
 
       createFlatGemTextures() {
-        this.gemStyle = callbacks.getGemStyle?.() || 'triangle'
+        this.gemStyle = callbacks.getGemStyle?.() || 'square'
         const S = 256
         const c = S / 2
         const shade = (hex, f) => {
@@ -144,7 +145,8 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         }
         const gemBody = (g, hex) => {
           hex = col(hex)
-          if (this.gemStyle === 'square') { g.fillStyle(hex); g.fillRoundedRect(22, 22, S - 44, S - 44, 56) }
+          if (this.gemStyle === 'square') { g.fillStyle(hex); g.fillRoundedRect(22, 22, S - 44, S - 44, 56)
+            g.fillStyle(0xffffff, 0.22); g.fillRoundedRect(58, 58, S - 116, c - 58, 24) }
           else pyramid(g, hex)
         }
         const shapes = {
@@ -235,8 +237,10 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.input.on('gameobjectdown', (pointer, gem) => {
           if (!this.canInteract(gem)) return
           this.pointerStart = { x: pointer.worldX, y: pointer.worldY, gem }
+          this.startHold(gem)
         })
         this.input.on('pointerup', (pointer) => {
+          this.endHold()
           if (!this.pointerStart) return
           const { x, y, gem } = this.pointerStart
           if (!this.canInteract(gem)) { this.pointerStart = null; return }
@@ -259,7 +263,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           }
           this.pointerStart = null
         })
-        this.input.on('pointerupoutside', () => { this.pointerStart = null })
+        this.input.on('pointerupoutside', () => { this.endHold(); this.pointerStart = null })
         callbacks.onReady?.()
         callbacks.onModeOverReady?.((config) => this.showModeOverlay(config))
       }
@@ -278,7 +282,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         // Texto principal: "x2 GREAT!"
         this.comboText = this.add.text(this.scale.width / 2, 24, '', {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: '15px',
           fontStyle: '600',
           color: '#facc15',
@@ -286,7 +290,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.comboText.setOrigin(0.5, 0.5)
         this.comboText.setDepth(41)
         this.comboText.setAlpha(0)
-        this.comboText.setResolution(2)
+        this.comboText.setResolution(4)
 
         // Sublinhado: barra de progresso de combo (desaparece quando combo reseta)
         this.comboProgressBg = this.add.rectangle(
@@ -309,14 +313,14 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         // Placar da sessão: ocupa o lugar do texto de combo quando não há combo
         this.scoreText = this.add.text(this.scale.width / 2, 24, `${this.score || 0}💎`, {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: '15px',
           fontStyle: '600',
           color: '#facc15',
         })
         this.scoreText.setOrigin(0.5, 0.5)
         this.scoreText.setDepth(41)
-        this.scoreText.setResolution(2)
+        this.scoreText.setResolution(4)
       }
 
       showScoreText(visible, duration = 300) {
@@ -410,14 +414,14 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         // Pontos principais
         const scoreLabel = this.add.text(x, y, `+${finalScore}`, {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: combo >= 3 ? '17px' : '13px',
           fontStyle: '600',
           color,
         })
         scoreLabel.setOrigin(0.5, 0.5)
         scoreLabel.setDepth(29)
-        scoreLabel.setResolution(2)
+        scoreLabel.setResolution(4)
 
         this.tweens.add({
           targets: scoreLabel,
@@ -435,7 +439,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         if (combo >= 2) {
           const multLabel = this.add.text(x, y + 14, `x${mult % 1 === 0 ? mult : mult.toFixed(1)}`, {
             fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
             fontSize: '10px',
             fontStyle: '600',
             color,
@@ -443,7 +447,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           })
           multLabel.setOrigin(0.5, 0.5)
           multLabel.setDepth(28)
-          multLabel.setResolution(2)
+          multLabel.setResolution(4)
           this.tweens.add({
             targets: multLabel,
             y: y - 10,
@@ -463,7 +467,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         const y = this.offsetY + anchor.row * CELL + CELL / 2 + 14
         const label = this.add.text(x, y, `+${amount} XP`, {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: '10px',
           fontStyle: '600',
           color: '#c084fc',
@@ -485,18 +489,19 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         const latest = levelUps[levelUps.length - 1]
         const text = this.add.text(
           this.scale.width / 2,
-          28,
+          11,
           `nível ${latest.level}! ${latest.reward?.label || ''}`,
           {
             fontFamily: FLAT_FONT,
-          resolution: 3,
+            resolution: 4,
             fontSize: '11px',
             fontStyle: '600',
             color: '#fde68a',
-            padding: { left: 8, right: 8, top: 5, bottom: 5 },
+            padding: { left: 8, right: 8, top: 3, bottom: 3 },
           },
         )
         text.setOrigin(0.5, 0.5)
+        text.setResolution(4)
         text.setDepth(50)
         const background = this.add.graphics()
         background.fillStyle(0x312e81, 1)
@@ -512,7 +517,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.tweens.add({
           targets: [text, background],
           alpha: 0,
-          y: 18,
+          y: 4,
           delay: 1800,
           duration: 500,
           onComplete: () => {
@@ -542,7 +547,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
 
         const text = this.add.text(cx, cy, label, {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: `${size}px`,
           fontStyle: '600',
           color,
@@ -550,7 +555,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         text.setOrigin(0.5, 0.5)
         text.setDepth(32)
         text.setScale(0.5)
-        text.setResolution(2)
+        text.setResolution(4)
 
         this.tweens.add({
           targets: text,
@@ -716,7 +721,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         const startY  = instant ? targetY : this.offsetY - CELL
 
         const gem = this.add.image(x, startY, type)
-        gem.setDisplaySize(CELL - 4, CELL - 4)
+        gem.setDisplaySize(GEM_SIZE, GEM_SIZE)
         gem.setInteractive()
         gem.gemRow   = row
         gem.gemCol   = col
@@ -736,8 +741,8 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.tweens.killTweensOf(gem)
         gem.setTexture(selected ? `${gem.gemType}_sel` : gem.gemType)
         const size = selected
-          ? gem.isPower ? CELL - 4 : CELL + 2
-          : gem.isPower ? POWER_SIZE : CELL - 4
+          ? GEM_SIZE + 6
+          : GEM_SIZE
         gem.setDisplaySize(size, size)
         if (selected) {
           gem.angle = -3
@@ -764,6 +769,33 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           this.cascading && this.inputWindow && !this.playerSwapping &&
           !gem.falling && !gem.isPower,
         )
+      }
+
+      // Ao segurar, a gem cresce e uma camada vívida vai ganhando opacidade
+      startHold(gem) {
+        this.endHold()
+        const overlay = this.add.image(gem.x, gem.y, `${gem.gemType}_sel`)
+        overlay.setDisplaySize(GEM_SIZE, GEM_SIZE).setAlpha(0).setDepth(gem.depth + 1)
+        const state = { gem, overlay, t: 0, tween: null }
+        state.tween = this.tweens.add({
+          targets: state, t: 1, duration: 700, ease: 'Sine.Out',
+          onUpdate: () => {
+            if (!gem.active) return
+            const size = GEM_SIZE + 10 * state.t
+            gem.setDisplaySize(size, size)
+            overlay.setDisplaySize(size, size).setAlpha(state.t)
+          },
+        })
+        this.holdState = state
+      }
+
+      endHold() {
+        const state = this.holdState
+        if (!state) return
+        this.holdState = null
+        state.tween.remove()
+        state.overlay.destroy()
+        if (state.gem.active && this.selected !== state.gem) state.gem.setDisplaySize(GEM_SIZE, GEM_SIZE)
       }
 
       onGemClick(gem) {
@@ -1023,7 +1055,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       resolveMatches(matches, lightningTargets, fromFall = false) {
         this.comboCount++
         this.cascading = true
-        this.inputWindow = false
+        this.inputWindow = true
         if (this.selected) { this.setGemSelected(this.selected, false); this.selected = null }
 
         const removalKeys     = new Set(matches.map(({ row, col }) => `${row},${col}`))
@@ -1045,6 +1077,13 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
             if (!removalDelays.has(cellKey) || delay < removalDelays.get(cellKey)) removalDelays.set(cellKey, delay)
           })
         }
+
+        // Gems em remoção ficam bloqueadas; o resto do tabuleiro segue jogável
+        removalKeys.forEach((key) => {
+          const [row, col] = key.split(',').map(Number)
+          const gem = this.grid[row]?.[col]
+          if (gem) gem.falling = true
+        })
 
         const removalCount = removalKeys.size
         const baseScore    = Math.max(1, Math.floor(removalCount / 3))
@@ -1070,7 +1109,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         // Texto flutuante de combo e pontos
         this.showComboText(this.comboCount, matches)
         this.showScoreFloat(baseScore, this.comboCount, matches)
-        this.showXPFloat(xpAmount, matches)
+        if (callbacks.awardsXP?.()) this.showXPFloat(xpAmount, matches)
         this.showLevelUpToast(levelUps)
 
         // Flash + remoção animada
@@ -1107,6 +1146,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           created.forEach(({ power, cell }) => {
             const gem = this.grid[cell.row][cell.col]
             if (!gem) return
+            gem.falling = false
             gem.gemType  = power
             gem.matchType = null
             gem.isPower  = true
@@ -1117,7 +1157,11 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
             this.powerSpawnEffect(gem)
           })
 
-          this.time.delayedCall(200 + maxDelay, () => this.dropGems())
+          const startDrop = () => {
+            if (this.playerSwapping) { this.time.delayedCall(50, startDrop); return }
+            this.dropGems()
+          }
+          this.time.delayedCall(200 + maxDelay, startDrop)
         })
       }
 
@@ -1242,7 +1286,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
               } else {
                 const type = GEM_TYPES[Phaser.Math.Between(0, GEM_TYPES.length - 1)]
                 gem.gemType = type; gem.matchType = type
-                gem.setTexture(type).setDisplaySize(CELL - 4, CELL - 4).setAngle(0)
+                gem.setTexture(type).setDisplaySize(GEM_SIZE, GEM_SIZE).setAngle(0)
               }
               gem.x = this.offsetX + c * CELL + CELL / 2
               gem.y = this.offsetY + r * CELL + CELL / 2
@@ -1257,7 +1301,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
               this.grid[r][c].gemType  = type
               this.grid[r][c].matchType = type
               this.grid[r][c].isPower  = false
-              this.grid[r][c].setTexture(type).setDisplaySize(CELL - 4, CELL - 4)
+              this.grid[r][c].setTexture(type).setDisplaySize(GEM_SIZE, GEM_SIZE)
             }
           }
         }
@@ -1334,6 +1378,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
 
       restartBoard() {
         this.input.enabled = true
+        this.endHold()
         this.modeOverlay?.destroy(true)
         this.modeOverlay = null
         this.setGemSelected(this.selected, false)
@@ -1364,12 +1409,12 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         ).setDepth(70)
         const label = this.add.text(this.scale.width / 2, this.scale.height / 2 - 20, modeConfig.icon, {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: '36px',
         }).setOrigin(0.5).setDepth(71).setAlpha(0).setScale(0.3)
         const sub = this.add.text(this.scale.width / 2, this.scale.height / 2 + 24, 'fim de partida', {
           fontFamily: FLAT_FONT,
-          resolution: 3,
+          resolution: 4,
           fontSize: '14px',
           fontStyle: '600',
           color: modeConfig.color,
@@ -1642,8 +1687,8 @@ export default function GemsPage() {
   const { addGems, resetGems } = useNexo()
   const [storedLevelState, setStoredLevelState] = useStored("gems-levels-v1", EMPTY_LEVEL_STATE)
   const levelState = normalizeLevelState(storedLevelState)
-  const [storedGemStyle, setStoredGemStyle] = useStored("gems-gem-style", 'triangle')
-  const gemStyle = storedGemStyle === 'square' ? 'square' : 'triangle'
+  const [storedGemStyle, setStoredGemStyle] = useStored("gems-gem-style-v2", 'square')
+  const gemStyle = storedGemStyle === 'triangle' ? 'triangle' : 'square'
   const gemStyleRef = useRef(gemStyle)
   gemStyleRef.current = gemStyle
   const { xpIntoLevel, xpNeeded, level, levelName, isCapped, addXP, resetXP } = useXP()
@@ -1672,7 +1717,7 @@ export default function GemsPage() {
   const containerRef = useRef(null)
   const gameRef = useRef(null)
   const addGemsRef = useRef(addGems)
-  const addXPRef = useRef(addXP)
+  const addXPRef = useRef(() => [])
   const missionRef = useRef(dispatchMission)
   const achievementRef = useRef(dispatchAchievement)
   const claimBonusRef = useRef(claimBonus)
@@ -1705,7 +1750,8 @@ export default function GemsPage() {
   const levelTimeRef = useRef(null)
 
   useEffect(() => { addGemsRef.current = addGems }, [addGems])
-  useEffect(() => { addXPRef.current = addXP }, [addXP])
+  // A barra de xp só avança ao jogar os níveis; o zen e os outros modos não alteram
+  useEffect(() => { addXPRef.current = (amount) => (activeLevelRef.current ? addXP(amount) : []) }, [addXP])
   useEffect(() => { missionRef.current = dispatchMission }, [dispatchMission])
   useEffect(() => { achievementRef.current = dispatchAchievement }, [dispatchAchievement])
   useEffect(() => { claimBonusRef.current = claimBonus }, [claimBonus])
@@ -1837,6 +1883,7 @@ export default function GemsPage() {
           if (!disposed) setGameProgress(Math.round(progress * 100))
         },
         getGemStyle: () => gemStyleRef.current,
+        awardsXP: () => !!activeLevelRef.current,
         shouldSaveBoard: () => modeRef.current === 'zen' && !activeLevelRef.current,
         onReady: () => {
           if (!disposed) setGameReady(true)
@@ -1917,13 +1964,12 @@ export default function GemsPage() {
       <div className={styles.panelButtons}>
         <button
           type="button"
-          className={`${styles.panelBtn} ${panel === 'missions' ? styles.panelBtnSelected : ''} ${allDone ? styles.panelBtnComplete : ''} ${allDone && !bonusClaimed ? styles.panelBtnAlert : ''}`}
+          className={`${styles.panelBtn} ${panel === 'missions' ? styles.panelBtnSelected : ''}`}
           onClick={() => { setShowLevelPicker(false); setPanel(panel === 'missions' ? null : 'missions') }}
           aria-label={`missões do dia — ${doneCount} de 3 completas`}
         >
           <Target size={18} weight={doneCount > 0 ? 'fill' : 'regular'} />
           <span className={styles.panelBtnCount}>{doneCount}/3</span>
-          {allDone && !bonusClaimed && <span className={styles.panelBtnDot} />}
         </button>
         <button
           type="button"
@@ -1950,13 +1996,13 @@ export default function GemsPage() {
           </button>
         <button
           type="button"
-          className={`${styles.panelBtn} ${gemStyle === 'square' ? styles.panelBtnSelected : ''}`}
-          onClick={() => setStoredGemStyle(gemStyle === 'square' ? 'triangle' : 'square')}
-          aria-label={gemStyle === 'square' ? 'usar gems em triângulo' : 'usar gems quadradas'}
-          aria-pressed={gemStyle === 'square'}
+          className={`${styles.panelBtn} ${gemStyle === 'triangle' ? styles.panelBtnSelected : ''}`}
+          onClick={() => setStoredGemStyle(gemStyle === 'triangle' ? 'square' : 'triangle')}
+          aria-label={gemStyle === 'triangle' ? 'usar gems quadradas' : 'usar gems em triângulo'}
+          aria-pressed={gemStyle === 'triangle'}
           title="formato das gems"
         >
-          <Triangle size={18} weight={gemStyle === 'square' ? 'fill' : 'regular'} aria-hidden="true" />
+          <Triangle size={18} weight={gemStyle === 'triangle' ? 'fill' : 'regular'} aria-hidden="true" />
         </button>
       </div>
       {showLevelPicker && <LevelPicker levelState={levelState} currentLevel={activeLevelId} onSelect={startLevel} onClose={() => setShowLevelPicker(false)} />}
@@ -2048,12 +2094,16 @@ export default function GemsPage() {
           type="button"
           className={`${styles.shuffle} ${styles.resetGems}`}
           onClick={() => {
-            if (window.confirm('zerar saldo, xp, missões, conquistas e recordes?')) {
+            if (window.confirm('zerar saldo, xp, missões, conquistas, recordes e níveis?')) {
               resetGems()
               resetXP()
               resetDay()
               resetAchievements()
               resetLeaderboard()
+              setStoredLevelState(EMPTY_LEVEL_STATE)
+              activeLevelRef.current = null
+              setActiveLevelId(null)
+              setShowLevelPicker(false)
             }
           }}
           aria-label="zerar tudo"

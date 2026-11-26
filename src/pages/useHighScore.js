@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { useStored } from '../hooks/useStored.js'
+import { storage, useStored } from '../hooks/useStored.js'
 
 const LEADERBOARD_KEY = 'gems-leaderboard-v1'
 const HIGH_SCORE_KEY = 'gems-highscore-v1'
@@ -117,6 +117,8 @@ export function useHighScore() {
     leaderboardRef.current = entries
     setLeaderboard(entries)
     setStoredLeaderboard(entries)
+    // Ao desmontar (sair da aba) o efeito do useStored não roda mais, então grava direto
+    storage.set(LEADERBOARD_KEY, entries)
     return { rank, entry }
   }, [setStoredLeaderboard])
 
