@@ -616,4 +616,7 @@
   .diary-calendar-inline-time-fields{
     gap:20px;
   }
+}@media (max-width:600px){
+  .diary-calendar-inline-tools button{white-space:nowrap}
+  .diary-calendar-inline-tools button svg{flex:0 0 auto}
 }

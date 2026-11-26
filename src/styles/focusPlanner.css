@@ -4043,3 +4043,8 @@
 .focus-home-today-list .nexo-filter-bar .nexo-date-stepper{z-index:5}
 .nexo-planner-week-hint-modal:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both}
 .nexo-planner-week-hint-modal.dialog-drawer:not(.is-closing){animation:drawer-down .28s cubic-bezier(.22,1,.36,1) both}
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-time-row{column-gap:24px;row-gap:12px}
+@media (max-width:600px){
+  .nexo-planner-strip{width:100%;margin:8px 0;padding-inline:0}
+  .nexo-planner-strip .nexo-planner-inline-create{width:calc(100% - 24px);margin:16px auto 0;justify-self:center}
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  ArrowLeft, ArrowRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
+  CaretLeft, CaretRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
 
 
@@ -196,7 +196,7 @@ export default function BottomNav({
             }}
           >
             {(isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection || isNotesEditor) ? (
-              <ArrowLeft size={14} weight="bold" aria-hidden="true" />
+              <CaretLeft size={14} weight="bold" aria-hidden="true" />
             ) : (
               <img className="nex-assistant-nav-logo" src="/logo.svg" alt="" aria-hidden="true" />
             )}
@@ -243,7 +243,7 @@ export default function BottomNav({
             title="Mostrar mais itens"
             onClick={() => navRef.current?.scrollBy({ left: 156, behavior: 'smooth' })}
           >
-            <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            <CaretRight size={14} weight="bold" aria-hidden="true" />
           </button>
         </div>
       </div>

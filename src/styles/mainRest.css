@@ -1390,3 +1390,17 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .cycle-new-button:hover:not(:disabled),.cycle-new-button:focus-visible{background:#FF701F;color:#121212;box-shadow:-1px 1px 0 #1e1e1e;transform:translate(-1px,1px)}
 .cycle-new-button:active:not(:disabled){transform:translate(-2px,2px);box-shadow:none}
 .cycle-new-button::before{top:3px;left:var(--r-m);right:var(--r-m);width:auto;height:var(--r-l);border-radius:var(--r-xs);background:rgba(255,255,255,.18)}
+.top-nav-scroll-actions .cycle-mode-page-next-button{border-color:#121212}
+.top-nav-scroll-actions .cycle-mode-page-next-button:hover{border-color:#121212}
+.top-nav-scroll-actions .cycle-mode-page-next-button{border-radius:6px}
+.top-nav-actions .top-nav-back{border-color:#121212;border-radius:6px}
+.top-nav-actions .top-nav-back:hover{border-color:#121212}
+.top-nav-actions .top-nav-plus{border-color:#121212}
+.top-nav-actions .top-nav-plus:hover{border-color:#121212}
+.top-nav-actions button.top-nav-plus{border-color:#121212!important}
+.top-nav-actions button.top-nav-plus:hover{border-color:#121212!important}
+.top-nav-actions button.top-nav-plus{box-shadow:-2px 2px 0 #121212!important}
+.top-nav-actions button.top-nav-plus:hover{box-shadow:-1px 1px 0 #121212!important}
+.top-nav-actions button.top-nav-plus:active{box-shadow:0 0 0 #121212!important}
+.top-nav-shell{background:rgb(30 30 30 / 72%);border:1px solid rgb(255 255 255 / 10%);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.top-nav-shell{background:transparent}
