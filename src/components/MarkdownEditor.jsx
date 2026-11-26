@@ -556,7 +556,12 @@ export default function MarkdownEditor({
         ))}
       </main>
 
-      <button type="button" className={s.fab} onClick={() => addBlock()} aria-label="Adicionar bloco">
+      <button
+        type="button"
+        className={`${s.fab}${typeOpen ? ` ${s.fabTypeOpen}` : ''}`}
+        onClick={() => addBlock()}
+        aria-label="Adicionar bloco"
+      >
         <Plus size={22} />
       </button>
 
@@ -576,14 +581,40 @@ export default function MarkdownEditor({
         <div className={s.toolbar}>
           {typeOpen && (
             <div className={s.typePopup} role="listbox" aria-label="Tipo do bloco">
-              {BLOCK_TYPES.map(([type, icon, label]) => (
+              <span className={s.formatLabel}>formatar</span>
+              <div className={s.typeTextRow}>
+                {[
+                  ['h1', 'Título'],
+                  ['h2', 'Cabeçalho'],
+                  ['h3', 'Subtítulo'],
+                  ['p', 'Corpo'],
+                  ['code', 'Estilo fixo'],
+                ].map(([type, label]) => (
+                  <button
+                    type="button"
+                    key={type}
+                    className={`${s.typeTextButton}${currentType === type ? ` ${s.typeSelected}` : ''}`}
+                    onClick={() => {
+                      if (focusedBlock) updateBlock({ ...focusedBlock, type });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className={s.inlineFormatRow}>
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertMarkdown('**', '**')} aria-label="Negrito"><b>B</b></button>
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertMarkdown('*', '*')} aria-label="Itálico"><i>I</i></button>
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertMarkdown('<u>', '</u>')} aria-label="Sublinhado"><u>U</u></button>
+                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => insertMarkdown('~~', '~~')} aria-label="Tachado"><s>S</s></button>
+              </div>
+              {BLOCK_TYPES.filter(([type]) => !['p', 'h1', 'h2', 'h3', 'code'].includes(type)).map(([type, icon, label]) => (
                 <button
                   type="button"
                   key={type}
                   className={currentType === type ? s.typeSelected : ''}
                   onClick={() => {
                     if (focusedBlock) updateBlock({ ...focusedBlock, type });
-                    setTypeOpen(false);
                   }}
                 >
                   <b>{icon}</b>{label}
