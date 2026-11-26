@@ -70,3 +70,30 @@ export function cycleHistorySummary(history) {
     breakSeconds: breaks.reduce((sum, event) => sum + event.actualSeconds, 0),
   };
 }
+
+const dayKey = (date) => (
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+);
+
+export function cycleHistoryByDay(history, days = 7, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const map = new Map();
+  for (let i = 0; i < days; i += 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+    map.set(dayKey(date), {
+      key: dayKey(date),
+      weekday: date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''),
+      label: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
+      focusSeconds: 0,
+      breakSeconds: 0,
+    });
+  }
+  normalizeCycleHistory(history).forEach((event) => {
+    const day = map.get(dayKey(new Date(event.timestamp)));
+    if (!day) return;
+    if (event.type === 'focus') day.focusSeconds += event.actualSeconds;
+    else day.breakSeconds += event.actualSeconds;
+  });
+  return [...map.values()];
+}

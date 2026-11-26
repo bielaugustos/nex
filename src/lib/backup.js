@@ -34,6 +34,7 @@ export const BACKUP_KEYS = [
   'focus-daily-goal-confirmed',
   'planner-summary-hidden',
   'week-hint-seen',
+  'links-onboarding-seen',
   'flashcard-decks',
   'flashcards',
   'flashcard-score',
@@ -136,7 +137,7 @@ export function validateBackup(backup) {
     if (key === 'focus-daily-goal' && !(Number.isInteger(value) && value >= 30 && value <= 720)) {
       throw new Error(`Formato inválido para ${key}`);
     }
-    if ((key === 'focus-daily-goal-confirmed' || key === 'planner-summary-hidden' || key === 'week-hint-seen') && typeof value !== 'boolean') {
+    if ((key === 'focus-daily-goal-confirmed' || key === 'planner-summary-hidden' || key === 'week-hint-seen' || key === 'links-onboarding-seen') && typeof value !== 'boolean') {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'links-layout' && !['grade', 'lista'].includes(value)) {

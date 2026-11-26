@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  ArrowCounterClockwise, ArrowDown, CaretDown, X,
+  ArrowCounterClockwise, ArrowDown, CalendarBlank, CaretDown, X,
 } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
+
+const formatMonth = (value) => new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+  .format(new Date(`${value}T12:00:00`));
+const formatDay = (value) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', weekday: 'short' })
+  .format(new Date(`${value}T12:00:00`));
 
 export default function TaskEditorDrawer({
   open,
@@ -19,6 +24,7 @@ export default function TaskEditorDrawer({
   onFieldChange,
 }) {
   const drawerRef = useRef(null);
+  const dateInputRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const [subtaskText, setSubtaskText] = React.useState('');
   const onCloseRef = useRef(onClose);
@@ -131,15 +137,33 @@ export default function TaskEditorDrawer({
             </fieldset>
           </div>
           <div className="nexo-task-editor-row nexo-task-schedule-row">
-            <label className={`nexo-task-date-field${editorValues.undated ? ' is-undated' : ''}`}>
-              <span>Data</span>
+            <div className={`nexo-task-date-field${editorValues.undated ? ' is-undated' : ''}`}>
+              <button
+                type="button"
+                className="nexo-task-date-button"
+                aria-label="Escolher data no calendário"
+                disabled={Boolean(editorValues.undated)}
+                onClick={() => dateInputRef.current?.showPicker?.()}
+              >
+                <CalendarBlank size={16} weight="bold" aria-hidden="true" />
+              </button>
+              {editorValues.date && !editorValues.undated && (
+                <span className="nexo-task-date-label">
+                  <span className="nexo-task-date-month">{formatMonth(editorValues.date)}</span>
+                  <span className="nexo-task-date-day">{formatDay(editorValues.date)}</span>
+                </span>
+              )}
               <input
+                ref={dateInputRef}
+                className="nexo-task-date-native"
                 type="date"
+                tabIndex={-1}
+                aria-hidden="true"
                 value={editorValues.date || ''}
                 onChange={(event) => onFieldChange('date', event.target.value)}
                 required={!editorValues.undated}
               />
-            </label>
+            </div>
             <label className="nexo-task-undated">
               <input
                 className={`nexo-task-circular-check${editorValues.undated ? ' is-completed' : ''}`}
@@ -151,6 +175,7 @@ export default function TaskEditorDrawer({
                   if (undated) {
                     onFieldChange('date', '');
                     onFieldChange('startTime', '');
+                    onFieldChange('endTime', '');
                     onFieldChange('repeat', '');
                   }
                 }}
@@ -160,12 +185,21 @@ export default function TaskEditorDrawer({
           </div>
           <div className="nexo-task-editor-row nexo-task-time-row">
             <label>
-              Horário
+              Início
               <input
                 type="time"
                 value={editorValues.startTime || ''}
                 disabled={Boolean(editorValues.undated)}
                 onChange={(event) => onFieldChange('startTime', event.target.value)}
+              />
+            </label>
+            <label>
+              Conclusão
+              <input
+                type="time"
+                value={editorValues.endTime || ''}
+                disabled={Boolean(editorValues.undated)}
+                onChange={(event) => onFieldChange('endTime', event.target.value)}
               />
             </label>
             <label>

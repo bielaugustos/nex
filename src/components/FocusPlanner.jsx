@@ -21,7 +21,7 @@ import '../styles/diaryCalendar.css';
 const priorities = [['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']];
 const SWIPE_DISTANCE = 80;
 const EMPTY_EXTRAS = {
-  tagsText: '', repeat: '', startTime: '', deckId: '', undated: false, subtasks: [],
+  tagsText: '', repeat: '', startTime: '', endTime: '', deckId: '', undated: false, subtasks: [],
 };
 const UNDO_MS = 5000;
 const WEEKDAY_LABELS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
@@ -48,6 +48,7 @@ const editorPayload = (values) => ({
   repeat: values.repeat || null,
   deckId: values.deckId || null,
   startTime: values.startTime || null,
+  endTime: values.endTime || null,
   subtasks: values.subtasks || [],
 });
 
@@ -103,7 +104,7 @@ export default function FocusPlanner({
     ...(fixedPeriod === 'semana' ? { status: 'todas' } : {}),
     ...(fixedFilter === 'completed' ? { status: 'concluidas', period: 'todos' } : {}),
     ...(fixedFilter === 'priority' ? { status: 'pendentes', period: 'todos', priority: ['alta'] } : {}),
-    ...(fixedFilter === 'recurring' ? { status: 'pendentes', period: 'todos' } : {}),
+    ...(fixedFilter === 'recurring' ? { status: 'todas', period: 'todos' } : {}),
   };
   const period = fixedPeriod || viewFilters.period;
   const [weekHintOpen, setWeekHintOpen] = useState(false);
@@ -125,7 +126,8 @@ export default function FocusPlanner({
     includeUndated: !searching && !sectioned,
   });
   const visible = fixedFilter === 'recurring'
-    ? filteredVisible.filter((item) => item.repeat)
+    ? filteredVisible.filter((item) => item.repeat
+      && (!item.completed || item.date === today || (item.completedAt && localDate(new Date(item.completedAt)) === today)))
     : filteredVisible;
   const quickPreview = useMemo(() => parseQuickTask(quickTitle, quickTaskDate), [quickTitle, quickTaskDate]);
   const overdue = items.filter((item) => isOverdue(item, today));
@@ -238,6 +240,7 @@ export default function FocusPlanner({
       repeat: item.repeat || '',
       deckId: item.deckId || '',
       startTime: item.startTime || '',
+      endTime: item.endTime || '',
       undated: !item.date,
       subtasks: item.subtasks || [],
     });
@@ -1154,7 +1157,7 @@ export default function FocusPlanner({
               </button>
             </>
           ) : items.length === 0 ? (
-            <p>o que você quer fazer hoje? digite acima, por exemplo: “estudar 25m !! #foco”.</p>
+            <p>o que você quer fazer hoje? digite abaixo, por exemplo: “estudar 25m !! #foco”.</p>
           ) : filters.status === 'pendentes' ? <p>tudo feito por aqui 🎉</p> : <p>Nenhuma atividade corresponde aos filtros.</p>}
         </div>
       ) : (

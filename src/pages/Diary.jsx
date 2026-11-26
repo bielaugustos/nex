@@ -21,6 +21,7 @@ import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext.jsx';
 import { dailyBars, dailyBarActivity, sessionMinutes } from '../lib/analytics.js';
 import { cycleHistorySummary } from '../lib/cycleHistory.js';
+import CycleHistoryChart from '../components/CycleHistoryChart.jsx';
 import { deriveProductivityInsights } from '../lib/productivityInsights.js';
 import InsightCard from '../features/diary/InsightCard.jsx';
 import { addLink, normalizeUrl, trashLinks } from '../models/link.js';
@@ -521,6 +522,7 @@ export default function Diary({
                 <p><span>descansos interrompidos</span><strong>{cycleSummary.interruptedBreaks}</strong></p>
                 <p><span>de descanso</span><strong>{Math.floor(cycleSummary.breakSeconds / 60)}m</strong></p>
               </div>
+              {cycleHistory.length > 0 && <CycleHistoryChart history={cycleHistory} />}
               {cycleHistory.length === 0 ? (
                 <p className="cycle-history-empty">nenhum ciclo registrado ainda.</p>
               ) : (

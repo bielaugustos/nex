@@ -8,7 +8,7 @@ export default function LinkSaveSheet({
   sheet, collections, nameOf, onChange, onSubmit, onMoveDuplicate, onClose,
 }) {
   return (
-    <Modal open={Boolean(sheet)} title="salvar link" variant="drawer" closeIcon="caret" className="links-save-drawer" onClose={onClose}>
+    <Modal open={Boolean(sheet)} title="salvar link" closeIcon="caret" className="links-save-drawer" onClose={onClose}>
       {sheet && (
         <form className="links-sheet" onSubmit={onSubmit}>
           <h2>salvar link</h2>

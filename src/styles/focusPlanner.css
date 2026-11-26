@@ -3733,8 +3733,9 @@
 .nexo-planner-bulk-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%;box-sizing:border-box;margin:0 0 8px;color:var(--color-text-secondary);font-size:8px;scrollbar-width:none}
 .nexo-planner-bulk-actions::-webkit-scrollbar{display:none}
 .nexo-planner-bulk-actions strong{flex:0 0 auto;margin-right:0;color:var(--color-text);font-size:8px;white-space:nowrap}
-.nexo-planner-bulk-actions button{display:inline-flex;align-items:center;flex:0 0 auto;gap:5px;min-height:0;padding:3px 6px;border:1px solid #8a8a8e;border-radius:4px;background:#232325;color:inherit;font-size:8px;cursor:pointer;white-space:nowrap}
-.nexo-planner-bulk-actions button:hover:not(:disabled){border-color:#8a8a8e;background:#2c2c2d;color:var(--color-text)}
+.nexo-planner-bulk-actions button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:max-content;min-width:0;height:30px;min-height:30px;margin:0;padding:6px 10px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;font-size:10px;font-weight:400;line-height:1;white-space:nowrap;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.nexo-planner-bulk-actions button:hover:not(:disabled){background:#333;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;transform:translate(-2px,2px)}
+.nexo-planner-bulk-actions button:active:not(:disabled){box-shadow:0 0 0 #121212;transform:translate(-4px,2px)}
 .nexo-planner-bulk-actions button:disabled{opacity:.45;cursor:default}
 .nexo-planner-bulk-actions input[type=date]{height:24px;flex:0 0 120px;box-sizing:border-box;padding:0 6px;border:1px solid #8a8a8e;border-radius:4px;background:#232325;color:var(--color-text);font-size:8px}
 .nexo-planner-bulk-check{width:15px;height:15px;margin:0 2px 0 0;flex:0 0 15px;accent-color:var(--color-accent);cursor:pointer}
@@ -3972,3 +3973,59 @@
 .focus-home-today-list .nexo-planner > .nexo-planner-create.is-bottom{order:9;margin-top:16px}
 .focus-home-today-list .nexo-planner > .nexo-planner-parsed.is-bottom{order:9}
 .nexo-planner-strip button{border-bottom:0}
+.nexo-task-editor-row.nexo-task-schedule-row{grid-template-columns:minmax(0,1fr)}
+.nexo-task-editor-row.nexo-task-schedule-row .nexo-task-undated{grid-column:1/-1;justify-self:start}
+.nexo-task-editor .nexo-task-time-row input[type="time"]{width:100%;min-height:40px;box-sizing:border-box;padding:12px;border:0;border-radius:12px;background:#2c2c2e;color:#8a8a8e;color-scheme:dark;font-size:12px;box-shadow:none;outline:0}
+.nexo-task-editor .nexo-task-time-row input[type="time"]:focus{background:#2c2c2e;box-shadow:none;transform:none}
+.nexo-task-editor .nexo-task-time-row input[type="time"]::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1)}
+.nexo-task-editor .nexo-task-time-row input[type="time"]:disabled{opacity:.5}
+.nexo-task-editor 
+/* Tipografia padrão: DM Sans 12px regular */
+.nexo-planner,
+.nexo-planner button,
+.nexo-planner input,
+.nexo-planner textarea,
+.nexo-planner select,
+.nexo-task-editor-drawer,
+.nexo-task-editor-drawer button,
+.nexo-task-editor-drawer input,
+.nexo-task-editor-drawer select,
+.duration-ios-field,
+.duration-ios-field input,
+.duration-ios-stepper button{font-family:var(--font-family);font-size:var(--font-size-base);font-weight:var(--font-weight-base)}
+
+.nexo-task-date-field{position:relative;display:inline-flex;width:44px;height:44px}
+.nexo-task-date-button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#2c2c2e;color:#fff;cursor:pointer}
+.nexo-task-date-button:disabled{opacity:.4;cursor:default}
+.nexo-task-date-field.is-undated .nexo-task-date-button{text-decoration:none}
+.nexo-task-date-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.nexo-task-date-field{width:auto;align-items:center;gap:12px}
+.nexo-task-date-label{display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap;font-family:var(--font-family)}
+.nexo-task-date-month{color:#fff;font-size:14px;font-weight:400}
+.nexo-task-date-day{color:var(--color-text-secondary);font-size:12px;font-weight:400}
+.nexo-task-date-month{font-size:12px}
+.nexo-task-date-day{font-size:10px}
+.nexo-task-date-field{height:40px}
+.nexo-task-date-button{width:40px;height:40px}
+.nexo-task-editor-row.nexo-task-schedule-row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px}
+.nexo-task-editor-row.nexo-task-schedule-row .nexo-task-undated{grid-column:2;justify-self:start;align-self:center;margin:0}
+.nexo-task-editor-row.nexo-task-schedule-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.nexo-task-editor-row.nexo-task-schedule-row .nexo-task-undated{grid-column:2;gap:12px}
+.nexo-task-editor-row.nexo-task-schedule-row .nexo-task-undated input.nexo-task-circular-check{width:16px!important;height:16px!important;min-width:16px!important;flex-basis:16px!important}
+@media (max-width:480px){.nexo-task-editor-row.nexo-task-schedule-row{gap:18px}}
+.nexo-task-editor input.nexo-task-circular-check.is-completed{background:radial-gradient(circle at center,#121212 0 3px,transparent 3.5px),#22c55e!important}
+.nexo-task-editor input.nexo-task-circular-check.is-completed::before,.nexo-task-editor input.nexo-task-circular-check.is-completed::after{content:none!important;display:none!important}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"]{box-sizing:border-box;appearance:none;-webkit-appearance:none;width:18px;height:18px;min-width:18px;min-height:18px;margin:0;padding:0;flex:0 0 18px;border:1px solid #f5f5f5;border-radius:50%;background:transparent;box-shadow:none;outline:0}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"]:checked{border-color:#22c55e;background:radial-gradient(circle at center,#121212 0 3px,#22c55e 3.5px)}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]{border:1px solid #f5f5f5;border-radius:50%;background:transparent;box-shadow:none;transform:none;outline:0}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]:checked{border-color:#22c55e;background:radial-gradient(circle at center,#121212 0 3px,#22c55e 3.5px)}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]:checked::after{content:none;display:none}
+.nexo-planner-week-hint-modal:not(.is-closing){animation:focus-home-goal-bubble .7s cubic-bezier(.34,1.56,.64,1) both}
+.nexo-planner-week-hint-modal.dialog-drawer:not(.is-closing){transform-origin:top center;animation:focus-home-goal-bubble-drawer .7s cubic-bezier(.34,1.56,.64,1) both}
+@media (prefers-reduced-motion:reduce){.nexo-planner-week-hint-modal{animation:none!important}}
+.nexo-planner-check,.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"],.nexo-task-editor input.nexo-task-circular-check{transition:border-color .15s ease,background-color .15s ease}
+@media (hover:hover){
+.nexo-planner-check:not(.is-completed):hover{border-color:#22c55e}
+.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]:not(:checked):hover{border-color:#22c55e}
+.nexo-task-editor input.nexo-task-circular-check:not(.is-completed):hover{border-color:#22c55e!important}
+}

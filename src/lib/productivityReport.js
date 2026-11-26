@@ -36,7 +36,8 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
     const category = typeof session.category === 'string' && session.category.trim()
       ? session.category
       : 'Sem objetivo';
-    categories.set(category, (categories.get(category) || 0) + value);
+    const current = categories.get(category) || { seconds: 0, sessions: 0 };
+    categories.set(category, { seconds: current.seconds + value, sessions: current.sessions + 1 });
     const date = new Date(Number(session.timestamp));
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const day = daysMap.get(key);
@@ -60,7 +61,7 @@ export function productivityReport(sessions, days = 7, now = new Date()) {
       ),
     })),
     categories: [...categories.entries()]
-      .map(([name, total]) => ({ name, seconds: Math.round(total) }))
+      .map(([name, total]) => ({ name, seconds: Math.round(total.seconds), sessions: total.sessions }))
       .sort((a, b) => b.seconds - a.seconds),
   };
 }

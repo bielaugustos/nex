@@ -7,6 +7,7 @@ import Modal from '../components/Modal';
 import RuleFormDialog from '../features/habits/RuleFormDialog';
 import DataManagement from '../components/DataManagement.jsx';
 import NexoAccount from '../components/NexoAccount.jsx';
+import { ENGINEERING_DECK_ID, createEngineeringStarterCards, createStarterCards } from '../models/flashcard.js';
 import FlashcardStudy from '../features/habits/FlashcardStudy.jsx';
 import FocusCycleContent from '../features/habits/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
@@ -33,6 +34,8 @@ export default function Habits({
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
   const [flashcards, setFlashcards] = useStored('flashcards', []);
   const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
+  const [starterSeeded, setStarterSeeded] = useStored('flashcards-starter-seeded', false);
+  const [engineeringSeeded, setEngineeringSeeded] = useStored('flashcards-engineering-seeded', false);
   const [modal, setModal] = useState('');
   const [ruleCategory, setRuleCategory] = useState('Fundação');
   const [ruleName, setRuleName] = useState('');
@@ -93,12 +96,28 @@ export default function Habits({
         destLang: deck.destLang || 'português',
       })));
     }
+    if (!starterSeeded) {
+      setStarterSeeded(true);
+      if (flashcards.length === 0 && (flashcardDecks.length === 0 || flashcardDecks.some((deck) => deck.id === defaultDeckId))) setFlashcards(createStarterCards(defaultDeckId));
+    }
+    if (flashcardDecks.some((deck) => deck.id === ENGINEERING_DECK_ID && !deck.color)) {
+      setFlashcardDecks((previous) => previous.map((deck) => (
+        deck.id === ENGINEERING_DECK_ID && !deck.color ? { ...deck, color: '#38bdf8' } : deck
+      )));
+    }
+    if (!engineeringSeeded) {
+      setEngineeringSeeded(true);
+      setFlashcardDecks((previous) => (previous.some((deck) => deck.id === ENGINEERING_DECK_ID)
+        ? previous
+        : [...previous, { id: ENGINEERING_DECK_ID, name: 'engenharia', color: '#38bdf8', sourceLang: 'português', destLang: 'português' }]));
+      setFlashcards((previous) => [...previous, ...createEngineeringStarterCards()]);
+    }
     if (flashcards.some((card) => !card.deckId)) {
       setFlashcards((previous) => previous.map((card) => (
         card.deckId ? card : { ...card, deckId: defaultDeckId }
       )));
     }
-  }, [flashcardDecks, flashcards, setFlashcardDecks, setFlashcards]);
+  }, [flashcardDecks, flashcards, starterSeeded, setStarterSeeded, engineeringSeeded, setEngineeringSeeded, setFlashcardDecks, setFlashcards]);
   const categories = ['Todas', ...defaultCategories, ...customGoals
     .map((goal) => goal.name)
     .filter((name) => name && !defaultCategories.includes(name))];
@@ -209,7 +228,7 @@ export default function Habits({
         preset: cycle.preset || 'classic',
         cycleStartFocusName: cycle.cycleStartFocusName || 'Foco profundo',
         cycleStartCategory: cycle.cycleStartCategory || 'Fundação',
-      } : {}),
+      } : { completedFocus: 0, pendingBreak: false }),
     });
     if (enabled) {
       setFocusTimerDuration((cycle.routine?.focusMinutes || 25) * 60);
@@ -529,7 +548,7 @@ export default function Habits({
         <h3 className="models-title recent-rules-title">RECENTE</h3>
         <div className="rules recent-rules">
           {ruleEvents.length === 0 ? (
-            <p className="hint">Nenhum lembrete disparado ainda.</p>
+            <p className="hint">nenhum lembrete disparado ainda.</p>
           ) : ruleEvents.slice(0, 1).map((event) => (
             <article className="rule-prompt rule-event-prompt focus-home-reminder-prompt" key={event.id}>
               <div className="rule-prompt-content">

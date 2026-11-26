@@ -1,13 +1,14 @@
 import React from 'react';
 import {
-  Archive, ArrowCounterClockwise, ArrowRight, BookOpen, Briefcase, CaretRight, ClipboardText, Code,
-  DotsThreeVertical, Folder, FolderPlus, Gear, GraduationCap, GridFour, ListBullets,
+  Archive, ArrowRight, BookOpen, Briefcase, CaretRight, ClipboardText, Code,
+  DotsThreeVertical, Folder, Info, FolderPlus, Gear, GraduationCap, GridFour, ListBullets,
   MagnifyingGlass, PencilSimple, Plus, Star, Trash, X, Barbell, Brain, Coffee, Compass,
   Lightbulb, SketchLogo, Target,
 } from '@phosphor-icons/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { StarIcon as RatingStarIcon } from '@hugeicons/core-free-icons';
 import '../styles/links.css';
+import Modal from '../components/Modal.jsx';
 import LinkRow from '../components/LinkRow.jsx';
 import LinkSaveSheet from '../components/LinkSaveSheet.jsx';
 import LinksSettings from '../components/LinksSettings.jsx';
@@ -20,7 +21,7 @@ import {
   restoreLinks, searchLinks, sortLinks, toggleFavorite, trashLinks, triageQueue, updateCollection,
 } from '../models/link.js';
 
-const FILTERS = [['todos', 'todos'], ['nao-lidos', 'não lidos'], ['favoritos', 'favoritos']];
+const FILTERS = [['todos', 'todos'], ['favoritos', 'favoritos']];
 const ICONS = {
   folder: Folder, briefcase: Briefcase, graduation: GraduationCap, book: BookOpen, code: Code, star: Star,
   target: Target, brain: Brain, coffee: Coffee, compass: Compass, barbell: Barbell, bulb: Lightbulb, sketch: SketchLogo,
@@ -53,7 +54,10 @@ export default function Links({
   const [selected, setSelected] = React.useState(null);
   const [bulkTags, setBulkTags] = React.useState('');
   const newCollectionFormRef = React.useRef(null);
+  const [onboardingSeen, setOnboardingSeen] = useStored('links-onboarding-seen', false);
+  const [onboardingOpen, setOnboardingOpen] = React.useState(false);
   const notify = (message) => onNotice?.(message);
+  const closeOnboarding = () => { setOnboardingSeen(true); setOnboardingOpen(false); };
 
   const settings = { ...DEFAULT_SETTINGS, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
   const allLinks = Array.isArray(links) ? links.filter((item) => item && item.url) : [];
@@ -74,26 +78,21 @@ export default function Links({
     });
   }, []);
 
+  // Remove a pasta "sistema" que era criada automaticamente; os links voltam para a caixa.
   React.useEffect(() => {
-    setCollections((current) => {
-      const list = Array.isArray(current) ? current : [];
-      const hasSystem = list.some((item) => (
-        !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema'
-      ));
-      if (hasSystem) {
-        const needsIconUpdate = list.some((item) => (
-          !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema' && item.icon !== 'code'
-        ));
-        if (!needsIconUpdate) return current;
-        return list.map((item) => (
-          !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema' && item.icon !== 'code'
-            ? { ...item, icon: 'code' }
-            : item
-        ));
-      }
-      return addCollection(list, { name: 'sistema', icon: 'code' });
+    const isSystem = (item) => !item.parentId && item.name?.toLocaleLowerCase('pt-BR') === 'sistema' && item.icon === 'code';
+    const system = allCollections.filter(isSystem);
+    if (system.length === 0) return;
+    let nextCollections = allCollections;
+    let nextLinks = allLinks;
+    system.forEach((item) => {
+      const result = removeCollection(nextCollections, nextLinks, item.id);
+      nextCollections = result.collections;
+      nextLinks = result.links;
     });
-  }, [collections]);
+    setCollections(nextCollections);
+    setLinks(nextLinks);
+  }, []);
 
   React.useEffect(() => {
     onLinksSettingsChange?.(view === 'settings');
@@ -422,7 +421,7 @@ export default function Links({
                 <Trash size={16} aria-hidden="true" />
               </button>
               <button type="button" onClick={() => setDeferred((list) => [...list.filter((id) => id !== current.id), current.id])}>
-                <ArrowCounterClockwise size={16} aria-hidden="true" /> depois
+                depois
               </button>
             </div>
           </>
@@ -597,10 +596,19 @@ export default function Links({
     })),
   ];
 
-  return (
-    <section className="links-page" aria-label="Links">
+  const linksToolbar = (
+    <>
       <header className="links-toolbar">
         <span className="links-spacer" />
+        <button
+          type="button"
+          className="focus-home-library-button start-play-button links-hint-button"
+          aria-label="Como usar os links"
+          title="Como usar os links"
+          onClick={() => setOnboardingOpen(true)}
+        >
+          <Info size={16} aria-hidden="true" />
+        </button>
         <button type="button" className="links-icon-btn links-action-btn" aria-label="Nova coleção" onClick={() => setNewName('')}>
           <FolderPlus size={18} aria-hidden="true" />
         </button>
@@ -629,9 +637,14 @@ export default function Links({
           {query && <button type="button" className="links-search-clear" aria-label="Limpar busca" onClick={() => setQuery('')}><X size={14} weight="bold" aria-hidden="true" /></button>}
         </div>
       )}
+    </>
+  );
 
+  return (
+    <section className="links-page" aria-label="Links">
       {found ? (
         <>
+          {linksToolbar}
           {selectionBar}
           {listFor(found, 'Nenhum link encontrado.')}
         </>
@@ -696,6 +709,8 @@ export default function Links({
             </div>
           </div>
 
+          {linksToolbar}
+
           <ul className={`links-collections ${layout === 'lista' ? 'is-list' : ''}`}>
             {cards.map((item) => {
               const Icon = ICONS[item.icon] || Folder;
@@ -744,6 +759,28 @@ export default function Links({
         </>
       )}
       {saveSheet}
+      <Modal
+        open={onboardingSeen !== true || onboardingOpen}
+        title="bem-vindo aos links"
+        onClose={closeOnboarding}
+        className="links-onboarding-modal"
+        showClose={false}
+      >
+        <p className="links-onboarding-intro">guarde o que você quer ler, estudar ou usar depois, tudo organizado em um só lugar.</p>
+        <ol className="links-onboarding-steps">
+          <li><b>cole um link</b> no campo do topo ou use o botão de colar para salvar direto da área de transferência.</li>
+          <li><b>crie coleções</b> com o ícone de pasta para agrupar links por assunto ou objetivo.</li>
+          <li><b>use tags e estrelas</b> para achar e priorizar o que importa; a caixa guarda o que ainda não tem pasta.</li>
+          <li><b>alterne grade ou lista</b> para escolher como ver suas coleções.</li>
+        </ol>
+        <button
+          type="button"
+          className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button"
+          onClick={closeOnboarding}
+        >
+          entendi
+        </button>
+      </Modal>
     </section>
   );
 }

@@ -1,0 +1,484 @@
+/* Modais de ajustar foco, novo foco e metas */
+/* ── 3. "salvar ajustes" — border-radius muito arredondado
+   O botão herdava border-radius do .nexo-welcome-neobrutalist-button global
+   que usa r-full (999px). Corrige para o raio neobrutalist padrão.
+   ──────────────────────────────────────────────────────────── */
+.focus-settings-save,
+.focus-settings-modal .focus-settings-save {
+  border-radius: var(--r-xs) !important;
+}
+
+.focus-settings-modal:not(.dialog-drawer) {
+  animation: focus-settings-modal-open .38s cubic-bezier(.34, 1.56, .64, 1) both !important;
+  transform-origin: center;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-header h2 {
+  margin: 0 0 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-base);
+  font-weight: 700;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-header p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-xs);
+  line-height: 1.5;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding) {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  top: 16px;
+  right: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg-deep);
+  border-radius: var(--r-xs);
+  background: var(--surface-1);
+  color: var(--color-text-secondary);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding)::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 20px;
+  height: 10px;
+  border-radius: var(--r-xs);
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, .18);
+  pointer-events: none;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding) svg {
+  position: relative;
+  z-index: 1;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding):hover {
+  border-color: var(--bg-deep);
+  background: var(--surface-1);
+  color: var(--color-text-secondary);
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .close:not(.close-onboarding):active {
+  box-shadow: 0 0 0 var(--bg-deep);
+  transform: translate(-2px, 2px);
+}
+
+.focus-settings-modal.dialog .focus-settings-save,
+.focus-settings-modal.dialog .focus-settings-save:hover {
+  color: var(--bg-deep);
+}
+
+.new-focus-overlay .new-focus-dialog.new-focus-dialog-drawer {
+  align-self: flex-start;
+  height: auto;
+  max-height: 100dvh;
+}
+
+.new-focus-dialog.new-focus-dialog-drawer .new-focus-content {
+  max-height: 100dvh;
+}
+
+.goal-create-modal .nexo-welcome-neobrutalist-input,
+.goal-settings-modal .focus-settings-fields .nexo-welcome-neobrutalist-input {
+  border: 0;
+  background: var(--surface-dark);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+
+.goal-create-modal .nexo-welcome-neobrutalist-input::placeholder,
+.goal-settings-modal .focus-settings-fields .nexo-welcome-neobrutalist-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.goal-settings-modal .goal-settings-name-field .nexo-welcome-neobrutalist-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 7px !important;
+  padding: var(--r-s) var(--r-m) !important;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--surface-dark);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-size: var(--r-m) !important;
+  font-weight: 400;
+}
+
+.goal-settings-modal .goal-settings-name-field {
+  grid-column: 1 / -1;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-name-field .nexo-welcome-neobrutalist-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 7px !important;
+  padding: var(--r-s) var(--r-m) !important;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--surface-dark);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-size: var(--r-m) !important;
+  font-weight: 400;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-name-field,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-core {
+  grid-column: 1 / -1;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--r-l);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-misc {
+  display: flex;
+  align-items: center;
+  gap: var(--r-s);
+  justify-self: end;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-misc-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--r-xs);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-fields .duration-stepper-value input,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-fields .duration-stepper-value input:focus,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-fields .duration-stepper-value input:focus-visible {
+  border: 0 !important;
+  background: var(--surface-1);
+  box-shadow: none;
+  outline: none;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-personalization {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--r-l);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-colors,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--r-xs);
+  margin-top: 0;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+  gap: var(--r-xs);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-colors button,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options button {
+  flex: 0 0 auto;
+}
+
+.focus-settings-modal .focus-settings-misc > span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-base);
+  font-weight: 600;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-colors button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--focus-color);
+  box-shadow: none;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-colors button.selected {
+  outline: 3px solid #ff9a61;
+  outline-offset: 2px;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 4px;
+  background: #2B2B2B;
+  color: var(--color-text-secondary);
+  box-shadow: none;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-icon-options button.selected {
+  background: var(--color-accent);
+  color: var(--bg-deep);
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-name-field .nexo-welcome-neobrutalist-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+  font-size: var(--r-m) !important;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-name-field .nexo-welcome-neobrutalist-input:focus,
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-name-field .nexo-welcome-neobrutalist-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.goal-settings-modal .goal-settings-name-field .nexo-welcome-neobrutalist-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+  font-size: var(--r-m) !important;
+}
+
+.goal-settings-modal:not(.dialog-drawer) .goal-settings-name-field .nexo-welcome-neobrutalist-input:focus,
+.goal-settings-modal:not(.dialog-drawer) .goal-settings-name-field .nexo-welcome-neobrutalist-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.goal-create-modal .nexo-welcome-neobrutalist-input:focus-visible,
+.goal-settings-modal .focus-settings-fields .nexo-welcome-neobrutalist-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.goal-create-modal .close:not(.close-onboarding) {
+  width: 30px;
+  height: 30px;
+  top: 16px;
+  right: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg-deep);
+  border-radius: var(--r-xs);
+  background: var(--surface-1);
+  color: var(--color-text-secondary);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  line-height: 1;
+  overflow: hidden;
+}
+
+.goal-create-modal .close:not(.close-onboarding)::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 20px;
+  height: 10px;
+  border-radius: var(--r-xs);
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, .18);
+  pointer-events: none;
+}
+
+.goal-create-modal .close:not(.close-onboarding) svg {
+  position: relative;
+  z-index: 1;
+}
+
+.goal-create-modal .close:not(.close-onboarding):hover {
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+
+.goal-create-modal .close:not(.close-onboarding):active {
+  box-shadow: 0 0 0 var(--bg-deep);
+  transform: translate(-2px, 2px);
+}
+
+.goal-create-modal.dialog .focus-settings-save,
+.goal-create-modal.dialog .focus-settings-save:hover {
+  color: var(--bg-deep);
+}
+
+.goal-create-modal:not(.dialog-drawer) .nexo-welcome-neobrutalist-input:focus,
+.goal-create-modal:not(.dialog-drawer) .nexo-welcome-neobrutalist-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.goal-create-modal .focus-settings-save {
+  display: flex;
+  width: max-content;
+  margin: 4px 0 0 auto;
+}
+
+.goal-create-modal.dialog-drawer .nexo-welcome-neobrutalist-input {
+  border: 0;
+  background: var(--surface-dark);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+
+.goal-create-modal.dialog-drawer {
+  background: var(--surface-1);
+}
+
+.goal-create-modal.dialog-drawer .close:not(.close-onboarding) {
+  top: max(64px, env(safe-area-inset-top));
+  right: max(24px, env(safe-area-inset-right));
+}
+
+.new-focus-dialog-modal .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,
+.new-focus-dialog-modal .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.goal-create-modal .focus-color-option {
+  border-radius: 4px;
+}
+
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors button.selected {
+  outline: 3px solid #ff9a61;
+  outline-offset: 2px;
+}
+
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-colors {
+  flex-wrap: wrap;
+}
+
+.goal-settings-modal:not(.dialog-drawer) .focus-settings-actions {
+  flex: 0 0 100%;
+  margin-left: 0;
+  align-items: flex-start;
+}
+
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-save {
+  display: flex;
+  width: max-content;
+  margin: 4px 0 0 auto;
+}
+
+.goal-settings-modal .focus-settings-actions button {
+  box-sizing: border-box;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #121212 !important;
+  border-radius: 5px;
+  background: #EF4444 !important;
+  color: #fff !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+}
+
+.goal-settings-modal .focus-settings-actions button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.goal-settings-modal .focus-settings-actions button:hover {
+  border-color: #121212;
+  background: #dc2626 !important;
+  color: #fff !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1px, 1px);
+}
+
+.goal-settings-modal .focus-settings-actions button:active {
+  box-shadow: 0 0 0 var(--color-bg) !important;
+  transform: translate(-4px, 4px);
+}
+
+.focus-settings-modal .focus-settings-actions button {
+  box-sizing: border-box;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid #121212 !important;
+  border-radius: 5px;
+  background: #2a2a2a !important;
+  color: var(--color-text) !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+}
+
+.focus-settings-modal .focus-settings-actions button:nth-child(3) {
+  background: #EF4444 !important;
+  color: #fff !important;
+}
+
+.focus-settings-modal .focus-settings-actions button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.focus-settings-modal .focus-settings-actions button:hover {
+  border-color: #121212;
+  background: #333 !important;
+  color: var(--color-text) !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1px, 1px);
+}
+
+.focus-settings-modal .focus-settings-actions button:nth-child(3):hover {
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+
+.focus-settings-modal .focus-settings-actions button:active {
+  box-shadow: 0 0 0 var(--color-bg) !important;
+  transform: translate(-4px, 4px);
+}
+
+.goal-settings-modal .focus-settings-actions button {
+  background: #EF4444 !important;
+  color: #fff !important;
+}
+
+.goal-settings-modal .focus-settings-actions button:hover {
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+
+@keyframes focus-settings-modal-open {
+  0% {
+    opacity: 0;
+    transform: scale(.88);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  78% {
+    transform: scale(.985);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

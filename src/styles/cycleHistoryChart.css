@@ -1,0 +1,11 @@
+.cycle-chart{display:grid;gap:10px}
+.cycle-chart-legend{display:flex;gap:14px;color:var(--color-text-secondary);font-size:10px}
+.cycle-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.cycle-chart-legend i,.cycle-chart-fill{background:#ff701f}
+.cycle-chart-legend i{width:10px;height:10px;border-radius:50%}
+.cycle-chart-legend i.is-break,.cycle-chart-fill.is-break{background:#38bdf8}
+.cycle-chart-row{display:grid;grid-template-columns:minmax(52px,84px) minmax(0,1fr) 44px;align-items:center;gap:10px}
+.cycle-chart-label{overflow:hidden;color:var(--color-text-secondary);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.cycle-chart-track{display:flex;height:28px;border-radius:999px;background:#121212;overflow:hidden}
+.cycle-chart-fill{display:block;height:100%;transition:width .3s ease}
+.cycle-chart-value{color:var(--color-text);font-size:10px;font-weight:400;font-variant-numeric:tabular-nums;text-align:right}

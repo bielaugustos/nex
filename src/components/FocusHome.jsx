@@ -163,7 +163,7 @@ export default function FocusHome({
               </button>
             </div>
             {reminderItems.length === 0 ? (
-              <p className="focus-home-reminders-empty">Nenhum lembrete disparado ainda.</p>
+              <p className="focus-home-reminders-empty">nenhum lembrete disparado ainda.</p>
             ) : (
               <div className="focus-home-reminders-list">
                 {reminderItems.map((event, index) => (

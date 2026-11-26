@@ -17,7 +17,7 @@ describe('relatórios de produtividade', () => {
     expect(report.count).toBe(3);
     expect(report.averageSeconds).toBe(60);
     expect(report.activeDays).toBe(2);
-    expect(report.categories[0]).toEqual({ name: 'Estudo', seconds: 120 });
+    expect(report.categories[0]).toEqual({ name: 'Estudo', seconds: 120, sessions: 2 });
   });
 
   it('não inventa sessões para períodos vazios', () => {

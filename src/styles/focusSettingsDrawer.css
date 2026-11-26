@@ -148,3 +148,12 @@
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{border:0;border-radius:var(--r-xs);background:var(--surface-dark);box-shadow:none;color:var(--color-text-secondary);padding:var(--r-s) var(--r-m);font-size:var(--r-m)!important}
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input::placeholder{font-size:var(--r-m)!important}
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.focus-settings-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
+.new-focus-dialog .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
+.goal-create-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
+.new-focus-dialog.new-focus-dialog-modal:not(.is-created){transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
+.new-focus-dialog.new-focus-dialog-modal{background:#1E1E1E}
+.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible{background:#2C2C2E!important;color:#8A8A8E!important}
+.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}
+.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input{box-sizing:border-box;height:auto;min-height:0;padding:12px;border-radius:12px;font-size:12px!important;font-weight:400}
+.new-focus-dialog .focus-create-intro + label{color:var(--color-text-secondary)}

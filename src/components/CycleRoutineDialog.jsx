@@ -61,6 +61,7 @@ export default function CycleRoutineDialog({
               value={routine[key]}
               min={min}
               max={max}
+              step={key === 'focusCount' ? 1 : 5}
               unit={key === 'focusCount' ? 'un' : 'min'}
               ariaLabel={key === 'focusCount' ? 'Focos por sequência' : label}
               onChange={(value) => onChange({ [key]: value })}

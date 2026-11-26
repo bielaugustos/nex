@@ -9,14 +9,22 @@ const formatTime = (seconds) => (
 export default function ProductivityReport({ sessions, categoryColors = {} }) {
   const [days, setDays] = React.useState(7);
   const [chartMode, setChartMode] = React.useState('category');
+  const [selectedKey, setSelectedKey] = React.useState(null);
   const categoryBarsRef = React.useRef(null);
   const dayBarsRef = React.useRef(null);
   const report = React.useMemo(() => productivityReport(sessions, days), [sessions, days]);
   const maxCategory = Math.max(1, ...report.categories.map((category) => category.seconds));
+  const selectedEntry = selectedKey
+    ? (chartMode === 'category'
+      ? report.categories.find((category) => category.name === selectedKey)
+      : report.daily.find((day) => day.key === selectedKey))
+    : null;
   const maxDay = Math.max(1, ...report.daily.map((day) => day.seconds));
 
+  React.useEffect(() => { setSelectedKey(null); }, [chartMode, days]);
+
   React.useEffect(() => {
-    if (chartMode === 'day' && dayBarsRef.current) dayBarsRef.current.scrollLeft = dayBarsRef.current.scrollWidth;
+    [categoryBarsRef, dayBarsRef].forEach((ref) => { if (ref.current) ref.current.scrollTop = 0; });
   }, [chartMode, days, report]);
 
   return (
@@ -24,7 +32,7 @@ export default function ProductivityReport({ sessions, categoryColors = {} }) {
       <div className="productivity-report-head">
         <h3>RELATÓRIO DE PRODUTIVIDADE</h3>
         <div className="productivity-period">
-          <span className="sr-only">Período</span>
+          <span className="productivity-period-label">Período</span>
           <div className="productivity-period-chips" role="group" aria-label="Período">
             {[7, 30, 90].map((value) => (
               <button
@@ -71,74 +79,67 @@ export default function ProductivityReport({ sessions, categoryColors = {} }) {
               </button>
             </div>
           </div>
-          {chartMode === 'category' ? (
-            <div
-              ref={categoryBarsRef}
-              className="productivity-bars productivity-category-bars"
-              role="img"
-              aria-label={`Comparação de tempo produtivo por categoria nos últimos ${days} dias`}
-            >
-              {report.categories.map((category) => (
-                <div
-                  key={category.name}
-                  className="productivity-category-bar-column"
-                  title={`${category.name}: ${formatTime(category.seconds)}`}
+          <div
+            ref={chartMode === 'category' ? categoryBarsRef : dayBarsRef}
+            className="productivity-hbars"
+            role="group"
+            aria-label={chartMode === 'category'
+              ? `Comparação de tempo produtivo por categoria nos últimos ${days} dias`
+              : `Comparação de tempo produtivo por dia nos últimos ${days} dias`}
+          >
+            {(chartMode === 'category' ? report.categories : [...report.daily].reverse()).map((entry) => {
+              const isCategory = chartMode === 'category';
+              const seconds = entry.seconds;
+              const max = isCategory ? maxCategory : maxDay;
+              const title = isCategory
+                ? `${entry.name}: ${formatTime(seconds)}`
+                : `${entry.label}: ${formatTime(seconds)}${Object.keys(entry.categories).length ? ` · ${Object.keys(entry.categories).join(', ')}` : ''}`;
+              return (
+                <button
+                  type="button"
+                  key={isCategory ? entry.name : entry.key}
+                  className={`productivity-hbar-row${selectedKey === (isCategory ? entry.name : entry.key) ? ' is-selected' : ''}`}
+                  title={title}
+                  aria-pressed={selectedKey === (isCategory ? entry.name : entry.key)}
+                  onClick={() => setSelectedKey((current) => (current === (isCategory ? entry.name : entry.key) ? null : (isCategory ? entry.name : entry.key)))}
                 >
-                  <div
-                    className="productivity-category-bar"
-                    style={{
-                      height: `${Math.max(8, (category.seconds / maxCategory) * 108)}px`,
-                      backgroundColor: categoryColors[category.name] || 'var(--color-accent)',
-                    }}
-                  />
-                  <span className="productivity-category-bar-label">{category.name}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              ref={dayBarsRef}
-              className="productivity-bars productivity-day-bars"
-              role="img"
-              aria-label={`Comparação de tempo produtivo por dia nos últimos ${days} dias`}
-            >
-              {report.daily.map((day) => (
-                <div
-                  key={day.key}
-                  className="productivity-day-bar-column"
-                  title={`${day.label}: ${formatTime(day.seconds)}${Object.keys(day.categories).length ? ` · ${Object.keys(day.categories).join(', ')}` : ''}`}
-                >
-                  <div
-                    className="productivity-day-bar"
-                    style={{ height: `${Math.max(day.seconds ? 8 : 3, (day.seconds / maxDay) * 108)}px` }}
-                  />
-                  <span className="productivity-day-bar-label">
-                    <strong>{day.weekday}</strong>
-                    <small>{formatTime(day.seconds)}</small>
+                  <span className="productivity-hbar-label">{isCategory ? entry.name : `${entry.weekday} ${entry.label}`}</span>
+                  <span className="productivity-hbar-track">
+                    <span
+                      className="productivity-hbar-fill"
+                      style={{
+                        width: `${seconds ? Math.max(4, (seconds / max) * 100) : 0}%`,
+                        backgroundColor: isCategory ? (categoryColors[entry.name] || 'var(--color-accent)') : 'var(--color-accent)',
+                      }}
+                    />
                   </span>
-                </div>
-              ))}
-            </div>
-          )}
-          <h4>TEMPO POR OBJETIVO</h4>
-          <div className="productivity-categories">
-            {report.categories.map((category) => (
-              <div key={category.name}>
-                <div className="productivity-category-row">
-                  <span>{category.name}</span>
-                  <strong>{formatTime(category.seconds)}</strong>
-                </div>
-                <div className="productivity-track">
-                  <span
-                    style={{
-                      width: `${report.seconds ? (category.seconds / report.seconds) * 100 : 0}%`,
-                      backgroundColor: categoryColors[category.name] || 'var(--color-accent)',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+                  <strong className="productivity-hbar-value">{formatTime(seconds)}</strong>
+                </button>
+              );
+            })}
           </div>
+          {selectedEntry && (
+            <dl className="productivity-detail" aria-live="polite">
+              <dt>{chartMode === 'category' ? selectedEntry.name : `${selectedEntry.weekday} ${selectedEntry.label}`}</dt>
+              {chartMode === 'category' ? (
+                <>
+                  <dd><span>participação</span><strong>{report.seconds ? Math.round((selectedEntry.seconds / report.seconds) * 100) : 0}%</strong></dd>
+                  <dd><span>sessões</span><strong>{selectedEntry.sessions}</strong></dd>
+                  <dd><span>média por sessão</span><strong>{formatTime(selectedEntry.sessions ? Math.round(selectedEntry.seconds / selectedEntry.sessions) : 0)}</strong></dd>
+                  <dd><span>dias ativos</span><strong>{report.daily.filter((day) => day.categories[selectedEntry.name]).length}</strong></dd>
+                </>
+              ) : (
+                <>
+                  <dd><span>sessões</span><strong>{selectedEntry.sessions}</strong></dd>
+                  <dd><span>total</span><strong>{formatTime(selectedEntry.seconds)}</strong></dd>
+                  {Object.entries(selectedEntry.categories).map(([name, total]) => (
+                    <dd key={name}><span>{name}</span><strong>{formatTime(total)}</strong></dd>
+                  ))}
+                  {selectedEntry.sessions === 0 && <dd><span>nenhuma sessão neste dia</span></dd>}
+                </>
+              )}
+            </dl>
+          )}
         </>
       )}
       <p className="productivity-note">Somente sessões registradas. Descansos não entram nestes totais.</p>

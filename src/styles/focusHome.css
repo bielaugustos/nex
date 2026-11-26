@@ -383,7 +383,7 @@
 .focus-home-goal-controls button{width:44px;height:44px;border:2px solid #3f3f43;border-radius:var(--r-xs);background:transparent;color:inherit;font-size:20px;cursor:pointer}
 .focus-home-goal-controls button:hover:not(:disabled){border-color:var(--nx-orange)}
 .focus-home-goal-controls button:disabled{opacity:.4;cursor:default}
-.focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start{width:180px;height:34px;min-height:34px;margin:4px auto 0;padding: 4px 12px;border:2px solid var(--accent-border);border-radius:var(--r-s);background:var(--accent);color:var(--bg-deep);box-shadow:-2px 2px 0 var(--surface-1);font-size: var(--font-xs);font-weight:400;text-transform:lowercase}
+.focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start{width:180px;height:34px;min-height:34px;margin:4px auto 0;padding: 4px 12px;border:2px solid var(--accent-border);border-radius:var(--r-s);background:var(--accent);color:var(--bg-deep);box-shadow:-2px 2px 0 var(--surface-1);font-size: var(--font-sm);font-weight:400;text-transform:lowercase}
 .focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start:hover{background:var(--accent);color:var(--bg-deep);box-shadow:-2px 2px 0 var(--surface-1);transform:none}
 .focus-home-goal-editor>.nexo-welcome-neobrutalist-button.start:active{background:var(--accent);color:var(--bg-deep);box-shadow:0 0 0 var(--surface-1);transform:translate(-2px,2px)}
 .focus-home-goal-editor .nexo-welcome-neobrutalist-button{position:relative;overflow:hidden;color:var(--bg-deep)}
@@ -569,3 +569,10 @@
 .focus-home-quickstart-list small{font-size:var(--font-xs);line-height:1.35;opacity:.7}
 .focus-home-book-cards.has-linked-book{grid-template-columns:repeat(2,38px);justify-content:start}
 .focus-home-book-cards.has-linked-book > :first-child{grid-column:1/-1}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{font-size:11px!important}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{width:fit-content;min-width:0;padding:4px 16px}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{height:38px;min-height:38px;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;letter-spacing:.1px}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start::before{top:3px;left:var(--r-m);right:var(--r-m);width:auto;height:var(--r-l);border-radius:var(--r-xs);background:rgba(255,255,255,.18)}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start:hover:not(:disabled){background:#FF701F;color:#121212;box-shadow:-1px 1px 0 #1e1e1e;transform:translate(-1px,1px)}
+.focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start:active:not(:disabled){box-shadow:none;transform:translate(-2px,2px)}
+.focus-home-goal-modal.dialog-drawer .focus-home-goal-editor{padding-top:46px}

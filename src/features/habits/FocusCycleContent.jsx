@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, PencilSimple, Sparkle, Trash } from '@phosphor-icons/react';
+import { ArrowRight, PencilSimple, Trash } from '@phosphor-icons/react';
 import FocusPagination from '../../components/FocusPagination.jsx';
 import { ROUTINE_PRESETS, plannedBreakMinutes } from '../../lib/focusCycle.js';
 
@@ -46,7 +46,6 @@ export default function FocusCycleContent({
                     disabled={disabled}
                     onClick={onNewRoutine}
                   >
-                    <Sparkle size={13} weight="fill" aria-hidden="true" />
                     novo ciclo
                   </button>
                 )}

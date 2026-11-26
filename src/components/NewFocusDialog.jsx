@@ -1,5 +1,5 @@
 import React from 'react';
-import { CaretDown, Hand, HandGrabbing, Target } from '@phosphor-icons/react';
+import { CaretDown, CaretUp, Target } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
 import { focusIconOptions, focusIcons } from './focusIcons';
 import { focusColors } from './focusColors';
@@ -68,8 +68,8 @@ export default function NewFocusDialog({
           onClick={() => setPersonalizationOpen((open) => !open)}
         >
           {personalizationOpen
-            ? <HandGrabbing size={18} aria-hidden="true" />
-            : <Hand size={18} aria-hidden="true" />}
+            ? <CaretUp size={18} aria-hidden="true" />
+            : <CaretDown size={18} aria-hidden="true" />}
         </button>
         <button
           className="primary start focus-settings-save"

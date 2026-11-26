@@ -1,5 +1,188 @@
+/* ── 1. Skip link "Pular para o conteúdo"
+   O link de acessibilidade estava visível com estilo padrão do browser.
+   Deve ficar invisível exceto quando focado por teclado.
+   ──────────────────────────────────────────────────────────── */
+a[href="#main"],
+a[href="#content"],
+a[href*="pular"],
+.skip-to-content,
+[class*="skip-link"] {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+a[href="#main"]:focus,
+a[href="#content"]:focus,
+a[href*="pular"]:focus,
+.skip-to-content:focus,
+[class*="skip-link"]:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 9999;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  padding: 8px 16px;
+  background: var(--color-accent);
+  color: var(--accent-ink);
+  border-radius: var(--r-xs);
+  font-size: var(--font-base);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+
+/* ── 2. Botão "enviar" da IA (.rules-ai-submit)
+   O seletor só definia padding — sem background, borda ou cor.
+   Herda do .nexo-welcome-neobrutalist-button global que está em outro arquivo.
+   Este patch garante o estilo neobrutalist no submit da IA.
+   ──────────────────────────────────────────────────────────── */
+.rules-ai-input-row .rules-ai-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 16px;
+  border: 2px solid var(--bg-deep);
+  border-radius: var(--r-xs);
+  background: var(--surface-1);
+  color: var(--color-text);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  font-size: var(--font-sm);
+  font-weight: 700;
+  transition: transform .12s ease, box-shadow .12s ease;
+  white-space: nowrap;
+}
+.rules-ai-input-row .rules-ai-submit:hover {
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+.rules-ai-input-row .rules-ai-submit:active {
+  box-shadow: none;
+  transform: translate(-2px, 2px);
+}
+
+/* ── 4. Toggle (.switch) — cor do estado ON ainda hardcoded
+   .switch.on usava #ffa76b que é o --accent-border do :root.
+   ──────────────────────────────────────────────────────────── */
+.switch.on {
+  background: var(--accent-border);
+  border-color: var(--accent-border);
+}
+.switch.on span {
+  background: var(--accent-ink);
+}
+
+
+/* ── 5. Checkbox nativo — estilo neobrutalist
+   Elementos <input type="checkbox"> sem wrapper .switch ficavam com
+   aparência padrão do browser. Este patch aplica estilo consistente.
+   ──────────────────────────────────────────────────────────── */
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: background .12s ease, box-shadow .12s ease, transform .12s ease;
+}
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox):checked {
+  background: var(--color-accent);
+  border-color: var(--bg-deep);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+}
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox):checked::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: 2px solid var(--accent-ink);
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox):hover {
+  border-color: var(--color-accent);
+}
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+input[type="checkbox"]:not([role="switch"]):not(.switch input):not(.links-task-checkbox):active {
+  box-shadow: none;
+  transform: translate(-2px, 2px);
+}
+
+/* ── 6. Setas da navbar — botão primário translúcido */
+.top-nav-scroll-actions .cycle-mode-page-next-button,
+.top-nav-actions .top-nav-back {
+  position: relative;
+  overflow: hidden;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 2px solid var(--accent-border);
+  border-radius: var(--r-s);
+  background: var(--color-surface);
+  color: #fff;
+  box-shadow: -2px 2px 0 var(--bg-deep);
+}
+
+.top-nav-scroll-actions .cycle-mode-page-next-button::before,
+.top-nav-actions .top-nav-back::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  left: 7px;
+  right: 7px;
+  height: 9px;
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, .18);
+  pointer-events: none;
+}
+
+.top-nav-scroll-actions .cycle-mode-page-next-button svg,
+.top-nav-actions .top-nav-back svg {
+  position: relative;
+  z-index: 1;
+}
+
+.top-nav-scroll-actions .cycle-mode-page-next-button:hover,
+.top-nav-actions .top-nav-back:hover {
+  border-color: var(--accent-border);
+  background: var(--color-surface);
+  color: #fff;
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+
+.top-nav-scroll-actions .cycle-mode-page-next-button:active,
+.top-nav-actions .top-nav-back:active {
+  box-shadow: 0 0 0 var(--bg-deep);
+  transform: translate(-2px, 2px);
+}
+
 :root {
   --font-family: 'DM Sans', sans-serif;
+  --font-size-base: 12px;
+  --font-weight-base: 400;
   --bg: #000000;
   --bg-deep: #121212;
   --surface-1: #1E1E1E;
@@ -1205,4 +1388,12 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
   .top-nav[data-fade-start="true"]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
   .top-nav[data-fade-start="true"][data-fade-end="false"]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px);mask-image:linear-gradient(to right,transparent 0,#000 28px)}
   .top-nav button{flex:0 0 calc(100% / 3)}
-}
+}.duration-stepper{display:grid;justify-items:start;gap:8px;margin-top:7px}
+.duration-ios-stepper{display:inline-flex;border-radius:8px;overflow:hidden;background:rgb(118 118 128 / 24%)}
+.duration-ios-stepper button{position:relative;display:flex;align-items:center;justify-content:center;width:47px;height:32px;min-height:32px;padding:0;border:0;border-radius:0;background:transparent;color:#fff;font-size:22px;font-weight:400;line-height:1;box-shadow:none;transform:none;cursor:pointer}
+.duration-ios-stepper button:first-child::after{content:'';position:absolute;right:0;top:7px;bottom:7px;width:1px;background:rgb(235 235 245 / 30%)}
+.duration-ios-stepper button:active:not(:disabled){background:rgb(118 118 128 / 45%)}
+.duration-ios-stepper button:disabled{opacity:.4;cursor:default}
+.duration-ios-field{display:flex;align-items:center;gap:8px}
+.duration-ios-field input{width:72px;min-height:40px;box-sizing:border-box;padding:0 12px;border:0;border-radius:12px;background:#2c2c2e;color:#fff;color-scheme:dark;font-family:var(--font-family);font-size:var(--font-size-base);font-weight:var(--font-weight-base);box-shadow:none;outline:0}
+.duration-ios-field span{color:#8a8a8e;font-size:12px}

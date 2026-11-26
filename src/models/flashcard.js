@@ -106,6 +106,48 @@ export function parseTags(input) {
   return [...new Set(list.map((tag) => String(tag).trim().replace(/^#+/, '').toLocaleLowerCase('pt-BR')).filter(Boolean))].slice(0, 10);
 }
 
+const STARTER_CARDS = [
+  ['hello', 'olá', 'Hello, how are you?'],
+  ['thank you', 'obrigado(a)', 'Thank you for your help.'],
+  ['please', 'por favor', 'Please, sit down.'],
+  ['good morning', 'bom dia', 'Good morning, everyone!'],
+  ['goodbye', 'tchau', 'Goodbye, see you tomorrow.'],
+  ['water', 'água', 'I need a glass of water.'],
+  ['to learn', 'aprender', 'I want to learn English.'],
+  ['how much is it?', 'quanto custa?', 'Excuse me, how much is it?'],
+  ['I don’t understand', 'eu não entendo', 'Sorry, I don’t understand.'],
+  ['see you later', 'até logo', 'See you later, my friend!'],
+];
+
+/** Cartões de exemplo (inglês → português) para o primeiro deck. */
+export function createStarterCards(deckId, now = new Date()) {
+  return STARTER_CARDS.map(([front, back, example]) => createCard({
+    front, back, example, deckId, language: 'inglês', tags: ['exemplo'], now,
+  }));
+}
+
+export const ENGINEERING_DECK_ID = 'engineering-starter';
+
+const ENGINEERING_CARDS = [
+  ['Lei de Ohm', 'V = R · I: a tensão é igual à resistência vezes a corrente.', 'Com 12 V e 4 Ω, a corrente é 3 A.'],
+  ['Segunda lei de Newton', 'F = m · a: a força resultante é a massa vezes a aceleração.', 'Um corpo de 2 kg com 10 N acelera 5 m/s².'],
+  ['Tensão (σ)', 'Força aplicada por unidade de área: σ = F / A.', 'Unidade no SI: pascal (Pa).'],
+  ['Módulo de Young (E)', 'Razão entre tensão e deformação no regime elástico: E = σ / ε.', 'Mede a rigidez do material.'],
+  ['Entropia', 'Medida da desordem de um sistema; em processos isolados, nunca diminui.', 'Segunda lei da termodinâmica.'],
+  ['Teorema de Bernoulli', 'Em um fluido ideal, pressão + energia cinética + energia potencial por volume é constante ao longo da linha de corrente.', 'Explica a sustentação de uma asa.'],
+  ['Transformada de Laplace', 'Converte equações diferenciais no tempo em equações algébricas no domínio s.', 'Muito usada em controle e circuitos.'],
+  ['Complexidade O(n log n)', 'Crescimento do custo proporcional a n · log n.', 'Merge sort e heap sort.'],
+  ['Fator de segurança', 'Razão entre a resistência do material e a tensão de projeto.', 'FS = σ_ruptura / σ_admissível.'],
+  ['Potência elétrica', 'P = V · I: energia por unidade de tempo.', 'Unidade: watt (W).'],
+];
+
+/** Cartões de exemplo de engenharia (conceito → definição). */
+export function createEngineeringStarterCards(deckId = ENGINEERING_DECK_ID, now = new Date()) {
+  return ENGINEERING_CARDS.map(([front, back, example]) => createCard({
+    front, back, example, deckId, language: 'português', tags: ['engenharia', 'exemplo'], now,
+  }));
+}
+
 export function createDeck({
   name, color = '#ff7015', icon = 'folder', sourceLang = 'inglês', destLang = 'português', id,
 }) {
