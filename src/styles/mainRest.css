@@ -1033,12 +1033,16 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .finish-session-notes-input{margin:var(--r-xs) 0 0!important}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));margin:0;padding:0;display:grid;place-items:center;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
 .edit-session-drawer.dialog-drawer .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));margin:0;padding:0;display:grid;place-items:center;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
+.edit-session-drawer:not(.dialog-drawer) .close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:16px;right:16px;margin:0;padding:0;display:grid;place-items:center;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:var(--r-s);border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .edit-session-drawer.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:var(--r-s);border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
+.edit-session-drawer:not(.dialog-drawer) .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:var(--r-s);border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
 .edit-session-drawer.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
+.edit-session-drawer:not(.dialog-drawer) .close:not(.close-onboarding) svg{position:relative;z-index:1}
 .finish-session-drawer.dialog-drawer .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 var(--bg-deep)}
 .edit-session-drawer.dialog-drawer .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 var(--bg-deep)}
+.edit-session-drawer:not(.dialog-drawer) .close:not(.close-onboarding):hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 var(--bg-deep)}
 .finish-session-drawer .session-actions{align-items:center;justify-content:space-between}
 .finish-session-drawer .session-actions .secondary{width:135px;height:30px;min-height:30px;margin-left:0;padding:0;display:flex;align-items:center;justify-content:center;gap:var(--r-xs)}
 .finish-session-drawer .session-actions .primary{margin-left:auto}

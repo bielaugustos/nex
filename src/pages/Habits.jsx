@@ -5,14 +5,11 @@ import RulesOnboarding from '../features/habits/RulesOnboarding.jsx';
 import TemplateCard from '../features/habits/TemplateCard';
 import Modal from '../components/Modal';
 import RuleFormDialog from '../features/habits/RuleFormDialog';
-import DataManagement from '../components/DataManagement.jsx';
-import NexoAccount from '../components/NexoAccount.jsx';
 import { ENGINEERING_DECK_ID, createEngineeringStarterCards, createStarterCards } from '../models/flashcard.js';
 import FlashcardStudy from '../features/habits/FlashcardStudy.jsx';
 import FocusCycleContent from '../features/habits/FocusCycleContent.jsx';
 import CycleRoutineDialog from '../components/CycleRoutineDialog.jsx';
 import ExplorationGuide from '../features/habits/ExplorationGuide.jsx';
-import TextLoop from '../components/TextLoop.jsx';
 import { PaperPlaneTilt } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
 import { useNexo } from '../store/NexoContext';
@@ -302,34 +299,6 @@ export default function Habits({
   return (
     <div className="rules-page">
       {!flashcardDeckOpen && (
-        <div className="rules-text-loop" aria-hidden="true">
-          <TextLoop
-            text="regras"
-            shape="wave"
-            speed={35}
-            direction="forward"
-            separator="꩜"
-            curviness={26}
-            tilt={0}
-            fontSize={12}
-            fontWeight={800}
-            letterSpacing={0}
-            uppercase={false}
-            ribbon
-            ribbonColor="#22C55E"
-            ribbonWidth={60}
-            edgeFade={0}
-            cross
-            crossAngle={16}
-            draggable={false}
-            scrollBoost={0}
-            outline={false}
-            pauseOnHover={false}
-            crossColor="#bbf7d0"
-          />
-        </div>
-      )}
-      {!flashcardDeckOpen && (
         <>
           <div className={`rules-module-cards${!hasEnabledModule ? ' is-all-disabled' : ''}`} aria-label="Módulos de foco">
             {rulesEnabled && rules.length === 0 && (
@@ -568,8 +537,6 @@ export default function Habits({
             </article>
           ))}
         </div>
-        <DataManagement />
-        <NexoAccount />
         </div>
       )}
       {flashcardsEnabled && selectedModule === 'flashcards' && (

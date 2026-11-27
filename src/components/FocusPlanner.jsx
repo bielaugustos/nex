@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Cards, CaretDown, ChatTeardrop, CheckSquare, DotsSixVertical, Info, PencilSimple, Plus, Target, Trash, X,
+  Cards, CaretDown, ChatTeardrop, Check, CheckSquare, DotsSixVertical, Info, PencilSimple, Plus, Target, Trash, X,
 } from '@phosphor-icons/react';
 import FilterBar from './FilterBar.jsx';
 import Modal from './Modal.jsx';
@@ -1177,17 +1177,25 @@ export default function FocusPlanner({
             const isSelected = selectedIds.includes(item.id);
             const isLinkedActive = disabled && isSelected;
             const isExpanded = expandedItemIds.has(item.id);
+            const activeSwipe = swipeState?.id === item.id ? swipeState : null;
+            const swipeProgress = activeSwipe
+              ? Math.min(1, Math.abs(activeSwipe.dx) / SWIPE_DISTANCE)
+              : 0;
             const status = item.completed
               ? 'Concluída'
               : isOverdue(item, today) ? 'Atrasada' : 'Pendente';
 
             return (
               <article
-                className={`nexo-planner-item${item.completed ? ' is-completed' : ''}${isSelected ? ' is-selected' : ''}${isExpanded ? ' is-expanded' : ''}${swipeState?.id === item.id ? ' is-swiping' : ''}`}
+                className={`nexo-planner-item${item.completed ? ' is-completed' : ''}${isSelected ? ' is-selected' : ''}${isExpanded ? ' is-expanded' : ''}${activeSwipe ? ' is-swiping' : ''}`}
                 data-dragging={draggedId === item.id ? 'true' : undefined}
                 data-drop-target={dropTargetId === item.id ? 'true' : undefined}
                 key={item.id}
-                style={swipeState?.id === item.id ? { transform: `translateX(${swipeState.dx}px)` } : undefined}
+                style={activeSwipe ? {
+                  transform: `translateX(${activeSwipe.dx}px)`,
+                  '--swipe-counter-x': `${-activeSwipe.dx}px`,
+                  '--swipe-progress': swipeProgress,
+                } : undefined}
                 onClick={(event) => toggleItemExpanded(event, item)}
                 onDragOver={(event) => {
                   if (!event.dataTransfer?.types.includes(REORDER_MIME)) return;
@@ -1219,6 +1227,16 @@ export default function FocusPlanner({
                 }}
                 {...swipeHandlers(item, isLinkedActive)}
               >
+                {activeSwipe?.dx > 0 && (
+                  <span className="nexo-planner-swipe-indicator is-complete" aria-hidden="true">
+                    <Check size={18} weight="bold" />
+                  </span>
+                )}
+                {activeSwipe?.dx < 0 && (
+                  <span className="nexo-planner-swipe-indicator is-select" aria-hidden="true">
+                    <CheckSquare size={18} weight="bold" />
+                  </span>
+                )}
                 {editingId === item.id && draft && !editorOpen ? (
                   <form className="nexo-planner-edit" onSubmit={saveEdit}>
                     <label>

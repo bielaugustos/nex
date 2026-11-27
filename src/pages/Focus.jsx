@@ -1275,10 +1275,7 @@ export default function Focus({
       />
       <Modal
         open={modal === 'focus-settings'}
-        onClose={() => {
-          setFocusSettingsSaved(false);
-          setModal('');
-        }}
+        onClose={() => setModal('')}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="focus-settings-modal"

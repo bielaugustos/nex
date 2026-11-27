@@ -1,6 +1,6 @@
 /**
  * NexAssistant.jsx
- * Componente de ajuda com 4 abas: Início · Guias · Dicas · Buscar
+ * Drawer de ajuda com artigos, categorias e pesquisa local.
  *
  * Uso:
  *   import NexAssistant from './NexAssistant'
@@ -11,42 +11,36 @@
  *   ./NexAssistant.css
  */
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
+  CaretLeft,
   ArrowsClockwise,
   Cards,
   ChartLineUp,
   Briefcase,
+  CaretDown,
   CaretRight,
+  Database,
+  Export,
   Gear,
-  House,
   LinkSimple,
   Lightbulb,
-  List,
-  ListChecks,
-  MagnifyingGlass,
-  Wrench,
+  Question,
+  Trash,
   X,
 } from '@phosphor-icons/react';
 import { GlassFocusIcon, GlassRulesIcon, GlassNotesIcon } from './BottomNav.jsx';
+import { supabase } from '../lib/supabaseClient.js';
 import {
   CATEGORY_LABELS,
-  ALL_CATEGORIES,
+  HELP_DOCS,
   searchDocs,
   getByCategory,
-  getFeatured,
-  getGuides,
-  getTips,
 } from '../lib/helpKnowledge.js';
-import {
-  createPlanItem,
-  localDate,
-  parseQuickTask,
-  toggleCompleted,
-} from '../models/plan.js';
-import { useStored } from '../hooks/useStored.js';
 import '../styles/nexAssistant.css';
+
+const DataManagement = React.lazy(() => import('./DataManagement.jsx'));
+const NexoAccount = React.lazy(() => import('./NexoAccount.jsx'));
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -59,7 +53,7 @@ const CATEGORY_ICON_COMPONENTS = {
   vagas: Briefcase,
   links: LinkSimple,
   flashcards: Cards,
-  config: Wrench,
+  config: Database,
   geral: Lightbulb,
 };
 
@@ -69,9 +63,23 @@ function CategoryIcon({ category, ...props }) {
   return <Icon {...props} {...(customIcon ? { idPrefix: 'nxa' } : {})} aria-hidden="true" />;
 }
 
-const TABS = [
-  { id: 'inicio', label: 'Início', icon: House },
-  { id: 'tarefas', label: 'Tarefas', icon: ListChecks },
+const HELP_CATEGORIES = [
+  { id: 'focos', label: 'focos' },
+  { id: 'ciclos', label: 'ciclos' },
+  { id: 'regras', label: 'regras' },
+  { id: 'flashcards', label: 'flashcards' },
+  { id: 'vagas', label: 'vagas' },
+  { id: 'notas', label: 'notas' },
+  { id: 'links', label: 'links' },
+  { id: 'carreira', label: 'carreira' },
+  { id: 'config', label: 'dados' },
+];
+
+const QUICK_START = [
+  { id: 'foco-iniciar', label: 'iniciar um foco', sub: 'tab foco → começar', category: 'focos' },
+  { id: 'ciclos-gerenciar', label: 'criar e alterar ciclos', sub: 'blocos repetíveis de sessão', category: 'ciclos' },
+  { id: 'regras-criar-editar', label: 'criar e editar regras', sub: 'condições para suas sessões', category: 'regras' },
+  { id: 'flashcards-estudar', label: 'criar e estudar flashcards', sub: 'revise na tab regras', category: 'flashcards' },
 ];
 
 // ─── DocCard ─────────────────────────────────────────────────────────────────
@@ -104,17 +112,24 @@ function DocDetail({ doc }) {
         <span className="nxa-detail__big-icon" aria-hidden="true">
           <CategoryIcon category={doc.category} size={32} weight="bold" />
         </span>
-        <div>
+        <div className="nxa-detail__meta">
           <span className="nxa-detail__cat-label">
             {CATEGORY_LABELS[doc.category]}
           </span>
-          <h2 className="nxa-detail__title">{doc.title}</h2>
+          <span className="nxa-detail__step-count">
+            {doc.answer.length} {doc.answer.length === 1 ? 'orientação' : 'orientações'}
+          </span>
         </div>
       </div>
 
-      <div className="nxa-detail__content">
-        {doc.answer.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-      </div>
+      <ol className="nxa-detail__content" aria-label="Etapas do artigo">
+        {doc.answer.map((paragraph, index) => (
+          <li className="nxa-detail__step" key={`${doc.id}-${index}`}>
+            <span className="nxa-detail__step-number" aria-hidden="true">{index + 1}</span>
+            <p>{paragraph}</p>
+          </li>
+        ))}
+      </ol>
 
       {doc.sources.length > 0 && (
         <div className="nxa-detail__steps">
@@ -149,437 +164,488 @@ function DocDetail({ doc }) {
   );
 }
 
-// ─── Tab: Início ──────────────────────────────────────────────────────────────
-
-function TabInicio({ onSelect, activeCategory, onCategoryChange }) {
-  const featured = getFeatured();
-  const guides = getGuides();
-  const settings = getByCategory('config');
-
-  if (activeCategory !== null) {
-    const catDocs = getByCategory(activeCategory);
-    return (
-      <div className="nxa-tab nxa-tab--category">
-        {catDocs.length === 0 ? (
-          <p className="nxa-empty-msg">Sem artigos nesta categoria ainda.</p>
-        ) : (
-          <div className="nxa-doc-list">
-            {catDocs.map((doc) => (
-              <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
+function HelpHome({ onSelect, onCategory }) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('tudo');
+  const searchResults = query.trim().length >= 2 ? searchDocs(query) : null;
+  const quickDocs = QUICK_START
+    .map((item) => ({ ...item, doc: HELP_DOCS.find((doc) => doc.id === item.id) }))
+    .filter((item) => item.doc && (filter === 'tudo' || item.category === filter));
+  const filteredDocs = filter === 'tudo' ? HELP_DOCS : getByCategory(filter);
+  const articles = searchResults
+    ? searchResults.filter((doc) => filter === 'tudo' || doc.category === filter)
+    : filter === 'tudo' ? null : filteredDocs;
 
   return (
-    <div className="nxa-tab">
-      <TabBuscar onSelect={onSelect} autoFocus={false} />
-
-      <section className="nxa-section">
-        <h3 className="nxa-section__label">Destaques</h3>
-        <div className="nxa-doc-list">
-          {featured.map((doc) => (
-            <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-          ))}
-        </div>
-      </section>
-
-      <section className="nxa-section">
-        <h3 className="nxa-section__label">Explorar por categoria</h3>
-        <div className="nxa-cat-grid">
-          {ALL_CATEGORIES.map((cat) => (
+    <div className="nxa-help-panel">
+      <div className="nxa-help-controls">
+        <div className="nxa-search-bar" role="search">
+          <input
+            className="nxa-search-bar__input"
+            type="search"
+            placeholder="buscar..."
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar na documentação"
+          />
+          {query && (
             <button
-              key={cat}
-              className="nxa-cat-btn"
-              onClick={() => onCategoryChange(cat)}
+              className="nxa-search-bar__clear"
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Limpar busca"
             >
-              <span className="nxa-cat-btn__icon" aria-hidden="true">
-                <CategoryIcon category={cat} size={20} weight="bold" />
-              </span>
-              <span className="nxa-cat-btn__label">{CATEGORY_LABELS[cat]}</span>
+              <X size={14} weight="bold" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="nxa-filter-pills" role="group" aria-label="Filtrar categorias">
+          {[{ id: 'tudo', label: 'tudo' }, ...HELP_CATEGORIES].map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={`nxa-filter-pill${filter === category.id ? ' is-active' : ''}`}
+              aria-pressed={filter === category.id}
+              onClick={() => setFilter(category.id)}
+            >
+              {category.label}
             </button>
           ))}
         </div>
-      </section>
-
-      <section className="nxa-section">
-        <h3 className="nxa-section__label">Tutoriais</h3>
-        <div className="nxa-doc-list">
-          {guides.map((doc) => (
-            <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-          ))}
-        </div>
-      </section>
-
-      <section className="nxa-section">
-        <h3 className="nxa-section__label">Ajustes</h3>
-        <div className="nxa-doc-list">
-          {settings.map((doc) => (
-            <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-// ─── Tab: Guias ───────────────────────────────────────────────────────────────
-
-function TabGuias({ onSelect }) {
-  const guides = getGuides();
-  return (
-    <div className="nxa-tab">
-      <p className="nxa-tab-desc">
-        Tutoriais passo a passo para cada funcionalidade do Nexo.
-      </p>
-      <div className="nxa-doc-list">
-        {guides.map((doc) => (
-          <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-        ))}
       </div>
-    </div>
-  );
-}
 
-// ─── Tab: Dicas ───────────────────────────────────────────────────────────────
-
-function TabDicas({ onSelect }) {
-  const tips = getTips();
-  return (
-    <div className="nxa-tab">
-      <p className="nxa-tab-desc">
-        Dicas pro para tirar o máximo do Nexo.
-      </p>
-      <div className="nxa-tips-list">
-        {tips.map((doc) => (
-          <div key={doc.id} className="nxa-tip-card">
-            <div className="nxa-tip-card__header">
-              <CategoryIcon className="nxa-tip-card__cat-icon" category={doc.category} size={17} weight="bold" />
-              <span className="nxa-tip-card__title">{doc.title}</span>
+      <div className="nxa-help-body">
+        {articles ? (
+          <section className="nxa-section">
+            <h2 className="nxa-section__label">
+              {searchResults ? 'resultados' : filter === 'config' ? 'dados' : filter}
+            </h2>
+            {articles.length > 0 ? (
+              <div className="nxa-doc-list">
+                {articles.map((doc) => <DocCard key={doc.id} doc={doc} onClick={onSelect} />)}
+              </div>
+            ) : (
+              <p className="nxa-empty-msg">nenhum artigo encontrado.</p>
+            )}
+          </section>
+        ) : (
+          <section className="nxa-section">
+            <h2 className="nxa-section__label">início rápido</h2>
+            <div className="nxa-quick-list">
+              {quickDocs.map(({ id, label, sub, category, doc }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="nxa-quick-row"
+                  onClick={() => onSelect(doc)}
+                >
+                  <span className={`nxa-quick-icon is-${category}`} aria-hidden="true">
+                    <CategoryIcon category={category} size={19} weight="fill" />
+                  </span>
+                  <span className="nxa-quick-text">
+                    <span className="nxa-quick-title">{label}</span>
+                    <span className="nxa-quick-sub">{sub}</span>
+                  </span>
+                </button>
+              ))}
             </div>
-            <p className="nxa-tip-card__tip">
-              <Lightbulb size={14} weight="fill" aria-hidden="true" />
-              {doc.tip}
-            </p>
+          </section>
+        )}
+
+        <section className="nxa-section">
+          <h2 className="nxa-section__label">categorias</h2>
+          <div className="nxa-cat-grid">
+            {HELP_CATEGORIES.map(({ id, label }) => (
+              <button key={id} type="button" className="nxa-cat-btn" onClick={() => onCategory(id)}>
+                <span className={`nxa-cat-icon is-${id}`} aria-hidden="true">
+                  <CategoryIcon category={id} size={19} weight="fill" />
+                </span>
+                <span className="nxa-cat-btn__label">{label}</span>
+                <span className="nxa-cat-btn__count">
+                  {getByCategory(id).length} artigos
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="nxa-section">
+          <h2 className="nxa-section__label">dados e privacidade</h2>
+          {getByCategory('config').map((doc) => (
             <button
-              className="nxa-tip-card__link"
+              key={doc.id}
+              type="button"
+              className="nxa-quick-row"
               onClick={() => onSelect(doc)}
             >
-              ver guia completo →
+              <span className={`nxa-quick-icon ${doc.id.includes('remover') ? 'is-danger' : 'is-data'}`} aria-hidden="true">
+                {doc.id.includes('remover')
+                  ? <Trash size={18} weight="fill" />
+                  : <Export size={18} weight="fill" />}
+              </span>
+              <span className="nxa-quick-text">
+                <span className={`nxa-quick-title${doc.id.includes('remover') ? ' is-danger' : ''}`}>
+                  {doc.id.includes('remover') ? 'remover dados locais' : 'exportar e importar dados'}
+                </span>
+                <span className="nxa-quick-sub">
+                  {doc.id.includes('remover') ? 'exporte antes de limpar' : 'ajustes → gerenciamento'}
+                </span>
+              </span>
+              <CaretRight size={14} aria-hidden="true" />
             </button>
-          </div>
-        ))}
+          ))}
+        </section>
+
       </div>
     </div>
   );
 }
 
-// ─── Tab: Buscar ──────────────────────────────────────────────────────────────
+const SETTINGS_SECTIONS = [
+  {
+    id: 'preferences',
+    title: 'preferências',
+    items: [
+      { label: 'tema escuro', description: 'aparência do app' },
+      { label: 'vibração ao concluir', description: 'feedback háptico' },
+      { label: 'notificações', description: 'alertas de fim de sessão' },
+    ],
+  },
+  {
+    id: 'account',
+    title: 'conta',
+    items: [{ label: 'alterar senha' }],
+  },
+  {
+    id: 'about',
+    title: 'sobre',
+    items: [
+      { label: 'versão do app', value: '2.4.1' },
+      { label: 'avaliar na App Store', preserveCase: true },
+    ],
+  },
+];
 
-const QUICK_SUGGESTIONS = ['focos', 'ciclos', 'regras', 'flashcards', 'colecao', 'backup'];
+function getAccountName(user) {
+  const metadata = user?.user_metadata;
+  const fullName = typeof metadata?.full_name === 'string' ? metadata.full_name.trim() : '';
+  const name = typeof metadata?.name === 'string' ? metadata.name.trim() : '';
+  return fullName || name || user?.email?.split('@')[0] || 'visitante';
+}
 
-function TabBuscar({ onSelect, autoFocus = true }) {
-  const [query, setQuery]       = useState('');
-  const [results, setResults]   = useState([]);
-  const [hasSearched, setHasSearched] = useState(false);
-  const inputRef = useRef(null);
+function TabAjustes() {
+  const [profileUser, setProfileUser] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [profileEmail, setProfileEmail] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileNotice, setProfileNotice] = useState('');
 
-  // Auto-focus search input when tab mounts
   useEffect(() => {
-    if (autoFocus) inputRef.current?.focus();
-  }, [autoFocus]);
+    let active = true;
 
-  const runSearch = useCallback((value) => {
-    const trimmed = value.trim();
-    if (trimmed.length >= 2) {
-      setResults(searchDocs(trimmed));
-      setHasSearched(true);
-    } else {
-      setResults([]);
-      setHasSearched(false);
+    async function loadProfile() {
+      if (!supabase) {
+        setProfileLoading(false);
+        setProfileNotice('Entre em uma conta para editar nome e e-mail.');
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!active) return;
+
+        const user = data?.user ?? null;
+        setProfileUser(user);
+        setProfileName(user ? getAccountName(user) : '');
+        setProfileEmail(user?.email ?? '');
+        setProfileNotice(user ? '' : 'Entre em uma conta para editar nome e e-mail.');
+      } catch (error) {
+        if (active) {
+          setProfileNotice(`Não foi possível carregar o perfil: ${error.message}`);
+        }
+      } finally {
+        if (active) setProfileLoading(false);
+      }
     }
+
+    void loadProfile();
+    return () => { active = false; };
   }, []);
 
-  function handleChange(e) {
-    const val = e.target.value;
-    setQuery(val);
-    runSearch(val);
+  function startProfileEdit() {
+    if (!profileUser || profileLoading || profileSaving) return;
+    setProfileName(getAccountName(profileUser));
+    setProfileEmail(profileUser.email ?? '');
+    setProfileNotice('');
+    setProfileEditing(true);
   }
 
-  function handleSuggestion(s) {
-    setQuery(s);
-    setResults(searchDocs(s));
-    setHasSearched(true);
+  function cancelProfileEdit() {
+    setProfileName(getAccountName(profileUser));
+    setProfileEmail(profileUser?.email ?? '');
+    setProfileNotice('');
+    setProfileEditing(false);
   }
 
-  function handleClear() {
-    setQuery('');
-    setResults([]);
-    setHasSearched(false);
-    inputRef.current?.focus();
-  }
-
-  return (
-    <div className="nxa-tab">
-      {/* Search bar */}
-      <div className="nxa-search-bar" role="search">
-        <MagnifyingGlass className="nxa-search-bar__icon" size={17} aria-hidden="true" />
-        <input
-          ref={inputRef}
-          className="nxa-search-bar__input"
-          type="search"
-          placeholder="buscar ajuda..."
-          value={query}
-          onChange={handleChange}
-          autoComplete="off"
-          spellCheck={false}
-          aria-label="Buscar na documentação"
-        />
-        {query && (
-          <button
-            className="nxa-search-bar__clear"
-            onClick={handleClear}
-            aria-label="Limpar busca"
-          >
-            <X size={14} weight="bold" aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      {/* Estado: sem busca */}
-      {!hasSearched && (
-        <div className="nxa-search-idle">
-          <p className="nxa-search-idle__hint">
-            Digite pelo menos 2 caracteres para buscar
-          </p>
-          <div className="nxa-search-chips" role="group" aria-label="Sugestões rápidas">
-            {QUICK_SUGGESTIONS.map((s) => (
-              <button
-                key={s}
-                className="nxa-search-chip"
-                onClick={() => handleSuggestion(s)}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Estado: sem resultados */}
-      {hasSearched && results.length === 0 && (
-        <p className="nxa-search-empty">
-          Nenhum resultado para "<strong>{query}</strong>"
-        </p>
-      )}
-
-      {/* Resultados */}
-      {results.length > 0 && (
-        <>
-          <p className="nxa-search-count">
-            {results.length} resultado{results.length !== 1 ? 's' : ''}
-          </p>
-          <div className="nxa-doc-list">
-            {results.map((doc) => (
-              <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-function TabAjustes({ onSelect }) {
-  const docs = getByCategory('config');
-  return (
-    <div className="nxa-tab">
-      <p className="nxa-tab-desc">
-        Ajustes e recursos para administrar o Nexo.
-      </p>
-      <div className="nxa-doc-list">
-        {docs.map((doc) => (
-          <DocCard key={doc.id} doc={doc} onClick={onSelect} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function TabTarefas() {
-  const [planItems, setPlanItems] = useStored('plan-items', []);
-  const [draft, setDraft] = useState('');
-  const [error, setError] = useState('');
-  const quickPreview = parseQuickTask(draft, localDate());
-
-  function handleSubmit(event) {
+  async function saveProfile(event) {
     event.preventDefault();
-    const parsed = parseQuickTask(draft, localDate());
-    if (!parsed.title) {
-      setError('Digite o nome da tarefa.');
+    if (!supabase || !profileUser || profileSaving) return;
+
+    const nextName = profileName.trim();
+    const nextEmail = profileEmail.trim();
+    if (!nextName || !nextEmail) {
+      setProfileNotice('Informe seu nome e um e-mail válido.');
       return;
     }
-    setPlanItems((items) => {
-      return [...(Array.isArray(items) ? items : []), createPlanItem({
-        ...parsed,
-        priority: 'baixa',
-      })];
-    });
-    setDraft('');
-    setError('');
+
+    setProfileSaving(true);
+    setProfileNotice('');
+    try {
+      const { data: identity, error: identityError } = await supabase.auth.getUser();
+      if (identityError) throw identityError;
+      if (!identity?.user || identity.user.id !== profileUser.id) {
+        throw new Error('A conta mudou. Reabra os ajustes e tente novamente.');
+      }
+
+      const emailChanged = nextEmail.toLowerCase() !== (identity.user.email ?? '').toLowerCase();
+      const attributes = {
+        data: {
+          ...(identity.user.user_metadata ?? {}),
+          full_name: nextName,
+        },
+      };
+      if (emailChanged) attributes.email = nextEmail;
+
+      const { error: updateError } = await supabase.auth.updateUser(attributes);
+      if (updateError) throw updateError;
+
+      const { data: verified, error: verifyError } = await supabase.auth.getUser();
+      if (verifyError) throw verifyError;
+      if (!verified?.user || verified.user.id !== profileUser.id) {
+        throw new Error('A conta mudou durante a atualização. Verifique o perfil novamente.');
+      }
+
+      setProfileUser(verified.user);
+      setProfileName(getAccountName(verified.user));
+      setProfileEmail(verified.user.email ?? '');
+      setProfileEditing(false);
+      setProfileNotice(
+        emailChanged
+          ? 'Enviamos uma confirmação para o novo e-mail. O endereço muda após a confirmação.'
+          : 'Nome atualizado.',
+      );
+    } catch (error) {
+      setProfileNotice(`Não foi possível atualizar o perfil: ${error.message}`);
+    } finally {
+      setProfileSaving(false);
+    }
   }
 
+  const displayedName = profileLoading ? 'carregando perfil' : getAccountName(profileUser);
+  const displayedEmail = profileUser?.email
+    || (profileLoading ? 'verificando conta' : 'conta não conectada');
+
   return (
-    <div className="nxa-tab nxa-tasks-tab">
-      <h2 className="nxa-tasks-tab__title">criar tarefa</h2>
-      <form className="nxa-tasks-tab__form" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          value={draft}
-          placeholder="digite o nome da tarefa"
-          aria-label="Nova tarefa"
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <span
-          className="nxa-tasks-tab__underline"
-          aria-hidden="true"
-          style={{ width: draft.trim() ? `${Math.max(7, draft.length * 7)}px` : 0 }}
-        />
-        <button type="submit" className="cycle-new-button">nova tarefa</button>
-      </form>
-      {draft.trim() && (
-        <div className="nxa-tasks-tab__tags" aria-label="Interpretação da tarefa">
-          <span>{new Date(`${quickPreview.date}T12:00:00`).toLocaleDateString('pt-BR', {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-          })}</span>
-          <span>baixa</span>
-        </div>
-      )}
-      {error && <p className="nxa-tasks-tab__error" role="alert">{error}</p>}
-      {planItems.length === 0 ? (
-        <p className="nxa-tasks-tab__empty">
-          nenhuma tarefa criada, experimente "criar tarefa estudar react amanhã".
-        </p>
-      ) : (
-        <ul className="nxa-tasks-tab__list">
-          {planItems.map((item) => (
-            <li key={item.id} className={item.completed ? 'is-completed' : ''}>
+    <div className="nxa-content">
+      <div className="nxa-settings-panel">
+        <section className="nxa-settings-profile" aria-label="Perfil">
+          <span className="nxa-settings-avatar" aria-hidden="true">
+            {displayedName.charAt(0).toUpperCase()}
+          </span>
+          {profileEditing ? (
+            <form className="nxa-settings-profile-form" onSubmit={saveProfile}>
+              <label className="nxa-settings-profile-field">
+                Nome
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={profileName}
+                  onChange={(event) => setProfileName(event.target.value)}
+                  required
+                />
+              </label>
+              <label className="nxa-settings-profile-field">
+                E-mail
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={profileEmail}
+                  onChange={(event) => setProfileEmail(event.target.value)}
+                  required
+                />
+              </label>
+              <div className="nxa-settings-profile-actions">
+                <button type="submit" className="nxa-settings-profile-save" disabled={profileSaving}>
+                  {profileSaving ? 'salvando...' : 'salvar'}
+                </button>
+                <button
+                  type="button"
+                  className="nxa-settings-profile-cancel"
+                  onClick={cancelProfileEdit}
+                  disabled={profileSaving}
+                >
+                  cancelar
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className="nxa-settings-profile-copy">
+                <strong>{displayedName}</strong>
+                <span>{displayedEmail}</span>
+              </div>
               <button
                 type="button"
-                className={`nexo-planner-check${item.completed ? ' is-completed' : ''}`}
-                role="checkbox"
-                aria-checked={Boolean(item.completed)}
-                onClick={() => setPlanItems((items) => toggleCompleted(items, item.id))}
-                aria-label={`${item.completed ? 'Reabrir' : 'Concluir'} ${item.title}`}
+                className="nxa-settings-edit"
+                onClick={startProfileEdit}
+                disabled={!profileUser || profileLoading || profileSaving}
               >
-                {item.completed && <span className="nexo-planner-check-dot" aria-hidden="true" />}
+                editar
               </button>
-              <span>{item.title}</span>
-            </li>
+            </>
+          )}
+        </section>
+        {profileNotice && (
+          <p className="nxa-settings-profile-notice" role="status">{profileNotice}</p>
+        )}
+        <div className="nxa-settings-sections">
+          {SETTINGS_SECTIONS.map((section) => (
+            <section
+              key={section.id}
+              className={`nxa-settings-section${section.id === 'danger' ? ' is-danger' : ''}`}
+            >
+              <h2 className="nxa-settings-section-title">{section.title}</h2>
+              <div className="nxa-settings-list">
+                {section.items.map((item) => (
+                  <div className="nxa-settings-row" key={item.label}>
+                    <div className="nxa-settings-row-copy">
+                      <strong className={item.preserveCase ? 'preserve-case' : ''}>{item.label}</strong>
+                      {item.description && <span>{item.description}</span>}
+                    </div>
+                    {item.value && <span className="nxa-settings-row-value">{item.value}</span>}
+                  </div>
+                ))}
+              </div>
+            </section>
           ))}
-        </ul>
-      )}
+        </div>
+        <div className="nxa-settings-integrations">
+          <React.Suspense fallback={<p className="nxa-settings-loading" role="status">carregando ajustes...</p>}>
+            <NexoAccount />
+            <DataManagement />
+          </React.Suspense>
+        </div>
+      </div>
     </div>
   );
 }
 
 // ─── NexAssistant (main) ──────────────────────────────────────────────────────
 
-export function NexAssistant() {
-  const [activeTab, setActiveTab]     = useState('inicio');
+export function NexAssistant({ onClose }) {
+  const [activeTab, setActiveTab] = useState('ajuda');
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [activeCategory, setActiveCategory] = useState(null);
 
   function handleSelectDoc(doc) {
     setSelectedDoc(doc);
+    setActiveCategory(null);
   }
 
-  function handleBackFromDetail() {
+  function handleBack() {
     setSelectedDoc(null);
+    setActiveCategory(null);
   }
 
   function handleTabChange(id) {
     setActiveTab(id);
-    setSelectedDoc(null);  // fechar detail ao trocar de aba
+    setSelectedDoc(null);
     setActiveCategory(null);
   }
 
-  const hasHeaderBack = Boolean(selectedDoc || activeCategory);
+  const category = HELP_CATEGORIES.find((item) => item.id === activeCategory);
 
   return (
     <div className="nxa-root">
-      {/* Header */}
-      <header className="nxa-header">
-        {hasHeaderBack && (
-          <button
-            type="button"
-            className="nxa-header__back nxa-back-btn"
-            onClick={selectedDoc ? handleBackFromDetail : () => setActiveCategory(null)}
-            aria-label="Voltar"
-            title="Voltar"
-          >
-            <ArrowLeft size={15} weight="bold" aria-hidden="true" />
+      <header className="nxa-brand-header">
+        <div className="nxa-brand-copy">
+          <h1>assistente</h1>
+        </div>
+        {onClose && (
+          <button type="button" className="nxa-close" onClick={onClose} aria-label="Fechar ajuda">
+            <CaretDown size={15} aria-hidden="true" />
           </button>
         )}
-        <div className="nxa-header__content">
-          <h1 className="nxa-header__title">todo seu</h1>
-          <p className="nxa-header__subtitle">Ajuda &amp; documentação</p>
-        </div>
       </header>
-
-      {/* Detail view (sobrepõe abas) */}
-      {selectedDoc ? (
-        <div className="nxa-content">
-          <DocDetail doc={selectedDoc} />
-        </div>
-      ) : (
-        <>
-          {/* Tab nav */}
-          <nav className="nxa-tabs" role="tablist" aria-label="Seções de ajuda">
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                aria-controls={`nxa-panel-${tab.id}`}
-                className={[
-                  'nxa-tabs__btn',
-                  activeTab === tab.id ? 'nxa-tabs__btn--active' : '',
-                ].join(' ').trim()}
-                onClick={() => handleTabChange(tab.id)}
-              >
-                <tab.icon className="nxa-tabs__icon" size={16} weight={activeTab === tab.id ? 'fill' : 'regular'} aria-hidden="true" />
-                <span className="nxa-tabs__label">{tab.label}</span>
-              </button>
-            ))}
-          </nav>
-
-          {/* Tab panels */}
-          <div
-            id={`nxa-panel-${activeTab}`}
-            className="nxa-content"
-            role="tabpanel"
-            aria-label={TABS.find((t) => t.id === activeTab)?.label}
+      <nav className="nxa-top-tabs" role="tablist" aria-label="Ajuda e ajustes">
+        {[
+          { id: 'ajuda', label: 'ajuda', icon: Question },
+          { id: 'ajustes', label: 'ajustes', icon: Gear },
+        ].map((tab) => (
+          <button
+            type="button"
+            key={tab.id}
+            role="tab"
+            id={`nxa-tab-${tab.id}`}
+            aria-controls="nxa-assistant-panel"
+            aria-selected={activeTab === tab.id}
+            className={`nxa-top-tab${activeTab === tab.id ? ' is-active' : ''}`}
+            onClick={() => handleTabChange(tab.id)}
           >
-            {activeTab === 'inicio' && (
-              <TabInicio
-                onSelect={handleSelectDoc}
-                activeCategory={activeCategory}
-                onCategoryChange={setActiveCategory}
-              />
-            )}
-            {activeTab === 'guias'  && <TabGuias  onSelect={handleSelectDoc} />}
-            {activeTab === 'dicas'  && <TabDicas  onSelect={handleSelectDoc} />}
-            {activeTab === 'buscar' && <TabBuscar onSelect={handleSelectDoc} />}
-            {activeTab === 'tarefas' && <TabTarefas />}
-            {activeTab === 'ajustes' && <TabAjustes onSelect={handleSelectDoc} />}
-          </div>
-        </>
-      )}
+            <tab.icon size={14} weight="bold" aria-hidden="true" />
+            <span>{tab.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div
+        id="nxa-assistant-panel"
+        className="nxa-panel"
+        role="tabpanel"
+        aria-labelledby={`nxa-tab-${activeTab}`}
+      >
+        {selectedDoc ? (
+          <>
+            <header className="nxa-screen-header">
+              <button type="button" className="nxa-icon-btn" onClick={handleBack} aria-label="Voltar">
+                <CaretLeft size={16} weight="bold" aria-hidden="true" />
+              </button>
+              <span>{selectedDoc.title}</span>
+            </header>
+            <div className="nxa-content">
+              <DocDetail doc={selectedDoc} />
+            </div>
+          </>
+        ) : activeCategory ? (
+          <>
+            <header className="nxa-screen-header">
+              <button type="button" className="nxa-icon-btn" onClick={handleBack} aria-label="Voltar">
+                <CaretLeft size={16} weight="bold" aria-hidden="true" />
+              </button>
+              <span className="nxa-screen-header__category">{category?.label || 'categoria'}</span>
+            </header>
+            <div className="nxa-content">
+              <div className="nxa-doc-list">
+                {getByCategory(activeCategory).map((doc) => (
+                  <DocCard key={doc.id} doc={doc} onClick={handleSelectDoc} />
+                ))}
+              </div>
+            </div>
+          </>
+        ) : activeTab === 'ajustes' ? (
+          <TabAjustes />
+        ) : (
+          <HelpHome
+            onSelect={handleSelectDoc}
+            onCategory={setActiveCategory}
+          />
+        )}
+      </div>
     </div>
   );
 }

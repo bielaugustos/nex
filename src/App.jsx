@@ -5,7 +5,6 @@ const NexoNotifications = React.lazy(() => import('./components/NexoNotification
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
 import Modal from './components/Modal.jsx';
-import NexAssistant from './components/NexAssistant.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 import { useStored } from './hooks/useStored.js';
 import { parseNoteRoute, closeNoteEditor } from './lib/noteRoute.js';
@@ -20,6 +19,7 @@ const Pages = React.lazy(() => import('./pages/Pages.jsx'));
 const JobModeration = React.lazy(() => import('./pages/JobModeration.jsx'));
 // Adiciona o import lazy (junto com os outros)
 const Games = React.lazy(() => import('./pages/Games.jsx'));
+const NexAssistant = React.lazy(() => import('./components/NexAssistant.jsx'));
 
 // Adiciona no objeto pages (linha 18)
 const pages = {
@@ -276,15 +276,20 @@ export default function App() {
             <Pages routeMode />
           </React.Suspense>
         )}
-        <Modal
-          open={assistantOpen}
-          title="Ajuda do Nexo"
-          onClose={() => setAssistantOpen(false)}
-          closeIcon="caret"
-          className="nex-assistant-modal"
-        >
-          <NexAssistant />
-        </Modal>
+        {assistantOpen && (
+          <Modal
+            open
+            title="Ajuda do Nexo"
+            onClose={() => setAssistantOpen(false)}
+            closeIcon="caret"
+            showClose={false}
+            className="nex-assistant-modal"
+          >
+            <React.Suspense fallback={<PageLoading />}>
+              <NexAssistant onClose={() => setAssistantOpen(false)} />
+            </React.Suspense>
+          </Modal>
+        )}
         <Toast
           notice={notice}
           duration={tab === 'Vagas' ? 5000 : 4000}
