@@ -138,8 +138,6 @@ export default function Focus({
     handledAddRequest.current = addRequest.nonce;
     setModal('new-focus');
   }, [addRequest]);
-  const [focusSettingsSaved, setFocusSettingsSaved] = useState(false);
-  const [goalSettingsSaved, setGoalSettingsSaved] = useState(false);
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
   const [dailyGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
   const [welcomeName, setWelcomeName] = useState('');
@@ -176,10 +174,8 @@ export default function Focus({
   const [newFocusPresentation, setNewFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [newGoalName, setNewGoalName] = useState('');
   const [newGoalColor, setNewGoalColor] = useState('#06b6d4');
-  const [goalCreated, setGoalCreated] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
   const [isEditingRoutine, setIsEditingRoutine] = useState(false);
-  const [routineSaved, setRoutineSaved] = useState(false);
   const [routineError, setRoutineError] = useState('');
   const handledPlanStart = useRef(0);
   const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
@@ -512,11 +508,7 @@ export default function Focus({
     setLastFocusSelection((current) => ({ ...current, goal: normalizedName }));
     setNewGoalName('');
     setNewGoalColor('#06b6d4');
-    setGoalCreated(true);
-    window.setTimeout(() => {
-      setGoalCreated(false);
-      setModal('');
-    }, 3400);
+    setModal('');
   };
 
   const saveRoutine = () => {
@@ -536,12 +528,8 @@ export default function Focus({
         setFocusTimerDuration(saved.focusMinutes * 60);
       }
       setRoutineError('');
-      setRoutineSaved(true);
-      window.setTimeout(() => {
-        setRoutineSaved(false);
-        setIsEditingRoutine(false);
-        setEditingRoutine(null);
-      }, 3400);
+      setIsEditingRoutine(false);
+      setEditingRoutine(null);
     } catch (error) {
       setRoutineError(error.message);
     }
@@ -861,11 +849,9 @@ export default function Focus({
         }}
         onNewGoal={() => setModal('new-goal')}
         onManageModes={() => {
-          setFocusSettingsSaved(false);
           setModal('focus-settings');
         }}
         onManageGoals={() => {
-          setGoalSettingsSaved(false);
           setModal('goal-settings');
         }}
       >
@@ -1301,7 +1287,6 @@ export default function Focus({
           modes={customModes}
           newFocusPresentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
           onNewFocusPresentationChange={setNewFocusPresentation}
-          onSaved={() => setFocusSettingsSaved(true)}
           onSave={(updatedModes) => {
             const previousMode = customModes.find((item) => item.name === mode);
             setCustomModes(updatedModes);
@@ -1319,39 +1304,28 @@ export default function Focus({
       </Modal>
       <Modal
         open={modal === 'new-goal'}
-        onClose={() => { setGoalCreated(false); setModal(''); }}
+        onClose={() => setModal('')}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="goal-create-modal"
       >
-        {goalCreated ? (
-          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
-            <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>atividade criada</strong>
-          </div>
-        ) : (
-          <NewGoalDialog
-            name={newGoalName}
-            color={newGoalColor}
-            onNameChange={setNewGoalName}
-            onColorChange={setNewGoalColor}
-            onSave={createGoal}
-          />
-        )}
+        <NewGoalDialog
+          name={newGoalName}
+          color={newGoalColor}
+          onNameChange={setNewGoalName}
+          onColorChange={setNewGoalColor}
+          onSave={createGoal}
+        />
       </Modal>
       <Modal
         open={modal === 'goal-settings'}
-        onClose={() => {
-          setGoalSettingsSaved(false);
-          setModal('');
-        }}
+        onClose={() => setModal('')}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="focus-settings-modal goal-settings-modal"
       >
         <GoalSettingsDialog
           goals={allGoals}
-          onSaved={() => setGoalSettingsSaved(true)}
           onSave={(updatedGoals) => {
             const normalizedGoals = updatedGoals
               .map((item) => (
@@ -1374,7 +1348,6 @@ export default function Focus({
       <Modal
         open={Boolean(editingRoutine)}
         onClose={() => {
-          setRoutineSaved(false);
           setIsEditingRoutine(false);
           setEditingRoutine(null);
         }}
@@ -1382,12 +1355,7 @@ export default function Focus({
         closeIcon="caret"
         className="cycle-routine-modal"
       >
-        {routineSaved ? (
-          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
-            <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>{isEditingRoutine ? 'Rotina editada' : 'Rotina criada'}</strong>
-          </div>
-        ) : editingRoutine && (
+        {editingRoutine && (
           <CycleRoutineDialog
             routine={editingRoutine}
             error={routineError}

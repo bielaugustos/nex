@@ -1,14 +1,23 @@
 import React from 'react';
-import { CaretDown, CaretUp, Target } from '@phosphor-icons/react';
+import { CaretDown } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
-import { focusIconOptions, focusIcons } from './focusIcons';
+import FocusTextLoop from './FocusTextLoop.jsx';
+import { focusIconOptions } from './focusIcons';
 import { focusColors } from './focusColors';
 
 export default function NewFocusDialog({
   name, duration, color, icon, onNameChange, onDurationChange, onColorChange, onIconChange, onSave, onClose,
 }) {
-  const [personalizationOpen, setPersonalizationOpen] = React.useState(false);
-  const SelectedIcon = focusIcons[icon] || Target;
+  const createButton = (
+    <button
+      type="button"
+      className="primary start focus-settings-save"
+      disabled={!name.trim() || Number(duration) < 1}
+      onClick={onSave}
+    >
+      criar foco
+    </button>
+  );
 
   return (
     <>
@@ -43,80 +52,48 @@ export default function NewFocusDialog({
             onChange={onDurationChange}
           />
         </label>
-        <button
-          type="button"
-          className="focus-personalization-toggle"
-          aria-expanded={personalizationOpen}
-          aria-controls="focus-personalization"
-          onClick={() => setPersonalizationOpen((open) => !open)}
-        >
-          <strong className="focus-personalization-label">misc</strong>
-          <span className="focus-personalization-summary">
-            <i style={{ '--focus-color': color }} aria-hidden="true" />
-            <SelectedIcon size={21} aria-hidden="true" />
-          </span>
-        </button>
+        {createButton}
       </div>
-      <div className="new-focus-actions">
-        <span className="focus-personalization-caption">personalização</span>
-        <button
-          type="button"
-          className="focus-personalization-handle"
-          aria-label={personalizationOpen ? 'Fechar personalização' : 'Abrir personalização'}
-          aria-expanded={personalizationOpen}
-          aria-controls="focus-personalization"
-          onClick={() => setPersonalizationOpen((open) => !open)}
-        >
-          {personalizationOpen
-            ? <CaretUp size={18} aria-hidden="true" />
-            : <CaretDown size={18} aria-hidden="true" />}
-        </button>
-        <button
-          className="primary start focus-settings-save"
-          disabled={!name.trim() || Number(duration) < 1}
-          onClick={onSave}
-        >
-          criar foco
-        </button>
-      </div>
-      <div className={`focus-personalization-panel${personalizationOpen ? ' is-open' : ''}`}>
-        {personalizationOpen && (
-          <div id="focus-personalization">
-            <fieldset className="focus-colors">
-              <legend>cores</legend>
-              <div className="focus-color-options">
-                {focusColors.map((item) => (
-                  <button
-                    key={item.name}
-                    type="button"
-                    className={`focus-color-option ${color === item.value ? 'selected' : ''}`}
-                    style={{ '--focus-color': item.value }}
-                    aria-label={item.name}
-                    title={item.name}
-                    onClick={() => onColorChange(item.value)}
-                  />
-                ))}
-              </div>
-            </fieldset>
-            <fieldset className="focus-colors">
-              <legend>ícones</legend>
-              <div className="focus-icon-options">
-                {focusIconOptions.map(({ name: iconName, label, Icon }) => (
-                  <button
-                    key={iconName}
-                    type="button"
-                    className={`focus-icon-option ${icon === iconName ? 'selected' : ''}`}
-                    aria-label={label}
-                    title={label}
-                    onClick={() => onIconChange(iconName)}
-                  >
-                    <Icon size={18} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        )}
+      <FocusTextLoop className="new-focus-text-loop" />
+      <div className="focus-personalization-panel is-open">
+        <div id="focus-personalization">
+          <fieldset className="focus-colors">
+            <legend>cores</legend>
+            <div className="focus-color-options">
+              {focusColors.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  className={`focus-color-option ${color === item.value ? 'selected' : ''}`}
+                  style={{ '--focus-color': item.value }}
+                  aria-label={item.name}
+                  aria-pressed={color === item.value}
+                  title={item.name}
+                  onClick={() => onColorChange(item.value)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="focus-colors">
+            <legend>ícones</legend>
+            <div className="focus-icon-options">
+              {focusIconOptions.map(({ name: iconName, label, Icon }) => (
+                <button
+                  key={iconName}
+                  type="button"
+                  className={`focus-icon-option ${icon === iconName ? 'selected' : ''}`}
+                  style={{ '--focus-color': color }}
+                  aria-label={label}
+                  aria-pressed={icon === iconName}
+                  title={label}
+                  onClick={() => onIconChange(iconName)}
+                >
+                  <Icon size={18} />
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
       </div>
     </>
   );

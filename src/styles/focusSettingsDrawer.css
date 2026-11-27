@@ -60,7 +60,6 @@
 .focus-settings-modal.dialog-drawer .focus-settings-icon-options button.selected{background:var(--color-accent);color:var(--bg-deep)}
 .focus-settings-modal.dialog-drawer .focus-settings-actions{margin:0;padding-top:0;gap: var(--sp-3)}
 .focus-settings-modal.dialog-drawer .focus-settings-actions button{width:34px;min-width:34px;height:34px;padding:0;border-radius:4px}
-.focus-settings-modal.dialog-drawer .focus-settings-item>.focus-settings-divider{grid-column:1 / -1;width:100%;height:1px;margin-top: var(--sp-2);background:#28282b}
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0}
 @media (max-width:320px){
   .focus-settings-modal.dialog-drawer .focus-settings-fields .duration-stepper-value{width:84px}
@@ -71,6 +70,34 @@
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-save:hover{color:var(--bg-deep)}
 .focus-settings-modal.dialog-drawer>.focus-settings-save{margin:20px 0 20px auto;color:var(--bg-deep)}
 .focus-settings-modal.dialog-drawer>.focus-settings-save:hover{color:var(--bg-deep)}
+
+.focus-settings-list.has-text-loop{gap:0}
+.focus-settings-modal.dialog-drawer .focus-settings-list.has-text-loop{gap:0}
+.focus-settings-modal.dialog-drawer .focus-settings-list.has-text-loop .focus-settings-item{padding-bottom:0}
+.focus-settings-text-loop{position:relative;width:100%;height:44px;overflow:hidden;pointer-events:none}
+.focus-settings-text-loop .text-loop{position:absolute;top:50%;left:0;transform:translateY(-50%)}
+.focus-settings-modal:not(.dialog-drawer) .focus-settings-text-loop{width:calc(100% + 56px);margin-left:-28px}
+.focus-settings-modal.dialog-drawer .focus-settings-text-loop{width:100vw;margin:0 calc(50% - 50vw)}
+
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors,
+.focus-settings-modal .goal-settings-fields .focus-settings-colors,
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:7px;margin:0;padding:0}
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors button,
+.focus-settings-modal .goal-settings-fields .focus-settings-colors button,
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button{width:28px;height:28px;flex:0 0 28px;padding:0;border:2px solid transparent;border-radius:4px;box-shadow:none;transition:transform .12s ease,box-shadow .12s ease}
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button{background:#2b2b2b;color:var(--color-text-secondary)}
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors button.selected{border-color:color-mix(in srgb,var(--focus-color) 78%,#fff);outline:none}
+.focus-settings-modal .goal-settings-fields .focus-settings-colors button.selected{border-color:color-mix(in srgb,var(--focus-color) 78%,#fff);outline:none}
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button.selected{border-color:var(--focus-color);background:var(--focus-color);color:var(--bg-deep)}
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors button:hover,
+.focus-settings-modal .goal-settings-fields .focus-settings-colors button:hover,
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button:hover{box-shadow:-2px 2px 0 var(--bg-deep);transform:translate(-1px,1px)}
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors button:active,
+.focus-settings-modal .goal-settings-fields .focus-settings-colors button:active,
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button:active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px) scale(.96)}
+.focus-settings-modal .focus-settings-personalization .focus-settings-colors button:focus-visible,
+.focus-settings-modal .goal-settings-fields .focus-settings-colors button:focus-visible,
+.focus-settings-modal .focus-settings-personalization .focus-settings-icon-options button:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 
 .focus-settings-modal:not(.dialog-drawer){background:var(--surface-1)}
 .focus-settings-modal .focus-presentation-settings button{margin-block:4px;box-shadow:-2px 2px 0 var(--bg-deep)}
@@ -151,9 +178,48 @@
 .focus-settings-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
 .new-focus-dialog .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
 .goal-create-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
+.goal-create-modal:not(.dialog-drawer){background:var(--surface-1)}
+.goal-create-modal .focus-color-options{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:7px;margin:4px 0;padding:3px;overflow-x:auto}
+.goal-create-modal .focus-color-option{width:28px;height:28px;flex:0 0 28px;transition:transform .12s ease,box-shadow .12s ease}
+.goal-create-modal .focus-color-option.selected{border-color:color-mix(in srgb,var(--focus-color) 78%,#fff);outline:none}
+.goal-create-modal .focus-color-option:hover{box-shadow:-2px 2px 0 var(--bg-deep);transform:translate(-1px,1px)}
+.goal-create-modal .focus-color-option:active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px) scale(.96)}
+.goal-create-modal .focus-color-option:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .new-focus-dialog.new-focus-dialog-modal:not(.is-created){transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
 .new-focus-dialog.new-focus-dialog-modal{background:#1E1E1E}
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible{background:#2C2C2E!important;color:#8A8A8E!important}
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input{box-sizing:border-box;height:auto;min-height:0;padding:12px;border-radius:12px;font-size:12px!important;font-weight:400}
 .new-focus-dialog .focus-create-intro + label{color:var(--color-text-secondary)}
+.new-focus-dialog.new-focus-dialog-drawer .nexo-welcome-neobrutalist-input:focus,
+.new-focus-dialog.new-focus-dialog-drawer .nexo-welcome-neobrutalist-input:focus-visible{outline:0!important;outline-offset:0!important}
+.new-focus-dialog-drawer .focus-create-intro + label .nexo-welcome-neobrutalist-input{border-radius:8px}
+.new-focus-dialog-drawer .new-focus-text-loop{width:100vw;margin:-72px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none}
+.new-focus-dialog.new-focus-dialog-drawer .focus-setup-row{grid-template-columns:minmax(0,1fr) max-content;align-items:end}
+.new-focus-dialog.new-focus-dialog-drawer .focus-setup-row .focus-settings-save{margin:0 0 15px;align-self:end}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization{gap:24px;margin:0;padding:0;border-radius:0;background:transparent;animation:none}
+.new-focus-dialog.new-focus-dialog-drawer .focus-personalization-panel{min-height:0;margin-top:-52px}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-colors:first-child{margin-top:0}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-colors legend{display:none}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-color-options{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:7px;margin:4px 0;overflow-x:auto}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-color-option{width:28px;height:28px;flex:0 0 28px;justify-self:auto}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-color-option.selected{border-color:color-mix(in srgb,var(--focus-color) 78%,#fff);outline:none}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-icon-options{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:0;overflow:visible}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-icon-option{width:28px;height:28px;flex:0 0 28px}
+.new-focus-dialog #focus-personalization .focus-color-option{transition:transform .12s ease,box-shadow .12s ease}
+.new-focus-dialog #focus-personalization .focus-color-option:hover{box-shadow:-2px 2px 0 var(--bg-deep);transform:translate(-1px,1px)}
+.new-focus-dialog #focus-personalization .focus-color-option:active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px) scale(.96)}
+.new-focus-dialog #focus-personalization .focus-color-options{padding:3px}
+.new-focus-dialog.new-focus-dialog-drawer #focus-personalization .focus-color-option:focus-visible,
+.new-focus-dialog.new-focus-dialog-modal #focus-personalization .focus-color-option:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+.new-focus-dialog #focus-personalization .focus-icon-option.selected{background:var(--focus-color);border-color:var(--focus-color)}
+.new-focus-dialog #focus-personalization .focus-icon-option{transition:transform .12s ease,box-shadow .12s ease}
+.new-focus-dialog #focus-personalization .focus-icon-option:hover{box-shadow:-2px 2px 0 var(--bg-deep);transform:translate(-1px,1px)}
+.new-focus-dialog #focus-personalization .focus-icon-option:active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px) scale(.96)}
+.new-focus-dialog #focus-personalization .focus-icon-option:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+
+.new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop{position:relative;z-index:2;width:calc(100% + 48px);height:44px;margin:0 -24px -12px;overflow:hidden;pointer-events:none}
+.new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop .text-loop{position:absolute;top:50%;left:0;transform:translateY(-50%)}
+.new-focus-dialog.new-focus-dialog-modal #focus-personalization{background:#1e1e1e}
+.new-focus-dialog-modal .focus-setup-row{grid-template-columns:minmax(0,1fr) max-content;align-items:end}
+.new-focus-dialog-modal .focus-setup-row .focus-settings-save{margin:0 0 15px;align-self:end}

@@ -426,7 +426,7 @@ export default function FocusHomeMetrics({
         title={goalRequired ? 'defina sua meta de hoje' : 'meta diária'}
         onClose={() => setEditing(false)}
         dismissible={!goalRequired}
-        variant={presentation === 'drawer' && !goalRequired ? 'drawer' : 'default'}
+        variant={presentation === 'drawer' ? 'drawer' : 'default'}
         className={`focus-home-goal-modal${goalRequired ? ' focus-home-goal-modal--required' : ''}`}
         closeIcon="caret"
       >

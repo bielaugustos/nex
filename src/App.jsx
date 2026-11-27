@@ -49,11 +49,6 @@ export default function App() {
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
   const [focusOrganizationView, setFocusOrganizationView] = useState('');
-  const [newFocusPresentation, setNewFocusPresentation] = useStored('new-focus-presentation', 'modal');
-  useEffect(() => {
-    setNewFocusPresentation('modal');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const [diaryCalendarView, setDiaryCalendarView] = useStored('diary-calendar-view', 'month');
   const [flashcardDeckOpen, setFlashcardDeckOpen] = useState(false);
   const [flashcardDeckBackRequest, setFlashcardDeckBackRequest] = useState(null);
@@ -285,7 +280,6 @@ export default function App() {
           open={assistantOpen}
           title="Ajuda do Nexo"
           onClose={() => setAssistantOpen(false)}
-          variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
           closeIcon="caret"
           className="nex-assistant-modal"
         >

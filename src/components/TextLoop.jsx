@@ -395,7 +395,7 @@ const TextLoop = ({
     }
     if (boosting) window.addEventListener('scroll', onScroll, { capture: true, passive: true });
 
-    start();
+    if (base !== 0 || boosting || draggable) start();
 
     return () => {
       stop();

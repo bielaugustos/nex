@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { ArrowDown, PencilSimple } from '@phosphor-icons/react';
+import { ArrowDown, CaretDown, PencilSimple } from '@phosphor-icons/react';
 import { createPortal } from 'react-dom';
 import { planTimeMetrics } from '../models/plan.js';
+import { useStored } from '../hooks/useStored.js';
 
 function renderInlineMarkdown(text) {
   const parts = [];
@@ -78,6 +79,8 @@ export default function TaskDetailsDrawer({
   editTaskLabel = 'Editar tarefa',
 }) {
   const drawerRef = useRef(null);
+  const [presentation] = useStored('new-focus-presentation', 'modal');
+  const isDrawer = presentation === 'drawer';
 
   useEffect(() => {
     if (!item) return undefined;
@@ -106,19 +109,19 @@ export default function TaskDetailsDrawer({
 
   return createPortal((
     <div
-      className="overlay overlay-drawer"
+      className={`overlay${isDrawer ? ' overlay-drawer' : ''}`}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={drawerRef}
-        className="dialog dialog-drawer nexo-task-details-modal"
+        className={`dialog${isDrawer ? ' dialog-drawer' : ' is-box'} nexo-task-details-modal`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="nexo-task-details-title"
       >
-        <span className="drawer-handle" aria-hidden="true" />
+        {isDrawer && <span className="drawer-handle" aria-hidden="true" />}
         <button
           className="focus-create-close"
           type="button"
@@ -126,12 +129,14 @@ export default function TaskDetailsDrawer({
           title="Fechar"
           onClick={onClose}
         >
-          <ArrowDown size={18} weight="bold" aria-hidden="true" />
+          {isDrawer
+            ? <ArrowDown size={18} weight="bold" aria-hidden="true" />
+            : <CaretDown size={15} aria-hidden="true" />}
         </button>
         <div className="nexo-task-details">
           <div className="nexo-task-details-heading">
             <span className={`nexo-task-details-check${item.completed ? ' is-completed' : ' is-pending'}`}>
-              {item.completed ? 'Concluída' : 'Pendente'}
+              {item.completed ? 'concluída' : 'pendente'}
             </span>
             <h2 id="nexo-task-details-title">{item.title}</h2>
           </div>

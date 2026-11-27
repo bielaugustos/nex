@@ -1,7 +1,4 @@
 import React from 'react';
-import {
-  DownloadSimple, Trash, UploadSimple,
-} from '@phosphor-icons/react';
 import { buildBackup, clearNexoData, restoreBackup } from '../lib/backup.js';
 
 export default function DataManagement() {
@@ -57,23 +54,14 @@ export default function DataManagement() {
       <h3>privacidade e controle</h3>
       <p className="diary-data-description">tudo fica salvo neste navegador, faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
       <div className="session-actions">
-        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={exportData}>
-          exportar json
-          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-            <DownloadSimple size={13} aria-hidden="true" />
-          </span>
-        </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => fileRef.current?.click()}>
           importar json
-          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-            <UploadSimple size={13} aria-hidden="true" />
-          </span>
+        </button>
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={exportData}>
+          exportar json
         </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-delete" onClick={deleteAllData}>
           excluir dados pessoais
-          <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
-            <Trash size={13} aria-hidden="true" />
-          </span>
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
       </div>

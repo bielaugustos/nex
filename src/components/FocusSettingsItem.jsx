@@ -4,8 +4,8 @@ import DurationStepper from './DurationStepper.jsx';
 import { focusIconOptions, focusIcons } from './focusIcons';
 import { focusColors } from './focusColors';
 
-export default function FocusSettingsItem({ item, index, showDivider, update, move, remove }) {
-  const SelectedIcon = focusIcons[item.icon] || focusIcons.target;
+export default function FocusSettingsItem({ item, index, update, move, remove }) {
+  const SelectedIcon = item.icon ? (focusIcons[item.icon] || focusIcons.target) : null;
 
   return (
     <div className="focus-settings-item">
@@ -33,7 +33,7 @@ export default function FocusSettingsItem({ item, index, showDivider, update, mo
             <span>misc</span>
             <div className="focus-settings-misc-controls">
               <i style={{ '--focus-color': item.color }} aria-hidden="true" />
-              <SelectedIcon size={24} aria-hidden="true" />
+              {SelectedIcon && <SelectedIcon size={24} aria-hidden="true" />}
               <div className="focus-settings-actions">
                 <button type="button" onClick={() => move(index, -1)} aria-label="Mover para cima">
                   <ArrowUp size={15} />
@@ -64,6 +64,7 @@ export default function FocusSettingsItem({ item, index, showDivider, update, mo
                 className={item.color === value ? 'selected' : ''}
                 style={{ '--focus-color': value }}
                 aria-label={name}
+                aria-pressed={item.color === value}
                 title={name}
                 onClick={() => update(index, 'color', value)}
               />
@@ -75,7 +76,9 @@ export default function FocusSettingsItem({ item, index, showDivider, update, mo
                 type="button"
                 key={name}
                 className={item.icon === name ? 'selected' : ''}
+                style={{ '--focus-color': item.color }}
                 aria-label={`Ícone ${label}`}
+                aria-pressed={item.icon === name}
                 title={label}
                 onClick={() => update(index, 'icon', name)}
               >
@@ -85,7 +88,6 @@ export default function FocusSettingsItem({ item, index, showDivider, update, mo
           </div>
         </div>
       </div>
-      {showDivider && <span className="focus-settings-divider" aria-hidden="true" />}
     </div>
   );
 }

@@ -648,15 +648,17 @@ h3{font-size:var(--r-m);letter-spacing:.35px;color:var(--color-text-secondary);m
 .diary-data-management{position:relative;margin-top:32px;padding:24px 0 0;background:transparent;border:0;border-top:1px solid #454545;border-radius:0;overflow:visible;box-shadow:none}
 .diary-data-management h3{margin:0 0 34px;color:var(--color-text-secondary);font-size:var(--r-m);font-weight:700}
 .diary-data-management p.diary-data-description{margin-top:0;margin-bottom:32px;color:#b4b4b4;font-size:var(--r-m);line-height:1.7;max-width:62ch}
-.diary-data-management .session-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center;margin-top:0}
-.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;width:auto;min-height:30px;height:30px;justify-self:stretch;margin:0;padding:var(--r-xs) var(--r-s);border:1px solid var(--bg-deep);border-radius:5px;background:var(--surface-hover);color:var(--color-text);box-shadow:-2px 2px 0 var(--bg-deep);font-size:var(--r-s);font-weight:400;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+.diary-data-management .session-actions{display:grid;grid-template-columns:max-content;gap:16px;align-items:center;margin-top:0}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button{box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;overflow:hidden;width:auto;min-height:30px;height:30px;justify-self:start;margin:0;padding:var(--r-xs) var(--r-s);border:1px solid var(--bg-deep);border-radius:5px;background:var(--surface-hover);color:var(--color-text);box-shadow:-2px 2px 0 var(--bg-deep);font-size:var(--r-s);font-weight:400;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button::before{content:'';position:absolute;z-index:0;top:7px;left:8%;right:8%;height:28%;border-radius:var(--r-m);background:rgba(255,255,255,.16);pointer-events:none}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button>*{position:relative;z-index:1}
 .diary-data-management .diary-data-button .nexo-welcome-neobrutalist-icon-small{width:auto;height:auto;border-radius:0;background:transparent;color:currentColor}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:hover{border-color:var(--bg-deep);background:#333;color:var(--color-text);box-shadow:-1px 1px 0 var(--color-bg);transform:translate(-1px,1px)}
 .diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
-.diary-data-management .diary-data-delete{grid-column:1 / -1;justify-self:stretch;width:100%!important;max-width:none;white-space:nowrap;border-width:3px!important;background:#f0444b!important;border-color:#ff8b8f!important;color:var(--bg-deep)!important}
-.diary-data-management .session-actions .diary-data-delete:hover{border-width:3px!important;background:#f0444b!important;border-color:#ffb0b3!important;color:var(--bg-deep)!important}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button.diary-data-delete{grid-column:1;justify-self:start;width:fit-content;max-width:100%;min-height:38px;height:38px;padding:0 12px;border:2px solid #ff747a;border-radius:10px;background:#f0444b;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;font-size:11px;font-weight:400;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease,background-color .2s ease}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button.diary-data-delete::before{top:3px;left:8%;right:8%;height:10px;border-radius:6px;background:rgba(255,255,255,.2)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button.diary-data-delete:hover{border-color:#ff747a;background:#f0444b;color:#121212;box-shadow:-1px 1px 0 #1e1e1e;transform:translate(-1px,1px)}
+.diary-data-management .session-actions .diary-data-button.nexo-welcome-neobrutalist-button.diary-data-delete:active{border-color:#ff747a;background:#f0444b;color:#121212;box-shadow:0 0 0 #1e1e1e;transform:translate(-2px,2px)}
 
 .diary-data-management .diary-data-status{position:relative;z-index:1;margin:var(--r-l) 0 0;color:var(--color-accent)}
 
@@ -950,8 +952,11 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .new-focus-dialog #focus-personalization .focus-icon-options{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--r-m)}
 .new-focus-dialog-drawer #focus-personalization .focus-color-options,
 .new-focus-dialog-drawer #focus-personalization .focus-icon-options{justify-content:flex-start;column-gap:var(--r-xs)}
-.new-focus-dialog-modal #focus-personalization .focus-color-options{display:grid;grid-template-columns:repeat(5,28px);justify-content:flex-start;justify-items:start;column-gap:var(--r-m)}
-.new-focus-dialog-modal #focus-personalization .focus-icon-options{display:grid;grid-template-columns:repeat(5,34px);justify-content:flex-start;justify-items:start;column-gap:var(--r-m)}
+.new-focus-dialog-modal #focus-personalization .focus-color-options,
+.new-focus-dialog-modal #focus-personalization .focus-icon-options{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px;margin:4px 0}
+.new-focus-dialog-modal #focus-personalization .focus-color-option,
+.new-focus-dialog-modal #focus-personalization .focus-icon-option{width:28px;height:28px;flex:0 0 28px}
+.new-focus-dialog-modal #focus-personalization .focus-color-option.selected{border-color:color-mix(in srgb,var(--focus-color) 78%,#fff);outline:none}
 .new-focus-dialog-modal #focus-personalization .focus-colors legend{display:none}
 .focus-personalization-panel{position:relative;min-height:26px}
 .new-focus-actions{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:var(--r-m);margin-top:4px}
@@ -1073,35 +1078,7 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .dialog .rule-form-input,.dialog .rule-form-select{font-size:var(--r-m)!important;font-weight:400}
 .dialog .rule-form-input,.dialog .rule-form-field{border-color:var(--bg-deep)}
 .dialog .rule-form-select{height:45px;min-height:45px;box-sizing:border-box}
-.rule-form-toast-preview{display:grid;gap:var(--r-xs);margin:2px 0 4px;padding:var(--r-m) 16px;border:1px solid #505050;border-radius:16px;background:var(--surface-1);color:#fff}
-.rule-form-toast-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
-.rule-form-toast-title-row{display:flex;align-items:center;gap:var(--r-xs);min-width:0;flex-wrap:wrap}
-.rule-form-toast-context{display:inline-flex;align-items:center;gap:4px;color:#a1a1aa;font-size:var(--r-s);font-weight:500;letter-spacing:.02em}
-.rule-form-toast-context em{color:var(--color-accent);font-style:normal;font-weight:700}
-.rule-form-toast-title-arrow{flex:none;color:#a1a1aa}
-.rule-form-toast-preview strong{margin:0;color:#f4f4f5;font-size:var(--r-m);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-.rule-form-toast-preview p{margin:2px 0 0;color:#a1a1aa;font-size:var(--r-s);font-weight:400;line-height:1.45;overflow-wrap:anywhere}
-.rule-form-toast-meta{display:grid;gap:2px;margin-top:3px;color:#a1a1aa;font-size:var(--r-s);line-height:1.45}
-.rule-form-toast-actions{display:flex;align-items:center;justify-content:flex-end;gap:var(--r-xs);margin-top:4px}
-.rule-form-toast-primary-actions,.rule-form-toast-secondary-actions{display:flex;align-items:center;justify-content:flex-end;gap:var(--r-xs)}
-.rule-form-toast-secondary-actions{order:0;margin-right:auto}
-.rule-form-toast-context-icon{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:var(--r-s);background:#3b281d;color:#ffad78}
-.rule-form-toast-actions button{display:inline-flex;align-items:center;justify-content:center;gap:var(--r-xs);height:36px;min-height:36px;padding:0 var(--r-l);border:0;border-radius:var(--r-s);background:var(--surface-1);color:var(--color-text);font-family:var(--font-family);font-size:var(--r-s);font-weight:700;line-height:1;white-space:nowrap}
-.rule-form-toast-primary-actions>button{min-height:30px;padding:var(--r-xs) var(--r-s);border:3px solid var(--color-bg);border-radius:var(--r-xs);background:var(--surface-1);color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);font-family:var(--font-family);font-size:var(--r-s);font-weight:400}
-.rule-form-toast-primary-actions>button.rule-form-toast-open{position:relative;overflow:hidden;border:2px solid var(--accent-border);border-radius:var(--r-s);background:var(--accent);color:var(--bg-deep);box-shadow:-2px 2px 0 var(--surface-1)}
-.rule-form-toast-open::before{content:'';position:absolute;z-index:0;top:3px;left:var(--r-m);right:var(--r-m);height:var(--r-s);border-radius:var(--r-xs);background:rgba(255,255,255,.18);pointer-events:none}
-.rule-form-toast-open>svg,.rule-form-toast-open>span{position:relative;z-index:1}
-.rule-form-toast-primary-actions>button.rule-form-toast-open:hover{background:var(--accent);color:var(--bg-deep);box-shadow:-1px 1px 0 var(--surface-1);transform:translate(-1px,1px)}
-.rule-form-toast-primary-actions>button.rule-form-toast-open:active{box-shadow:0 0 0 var(--surface-1);transform:translate(-2px,2px)}
-.rule-form-toast-primary-actions>button.rule-form-toast-complete{min-height:30px;padding:var(--r-xs) var(--r-s);border:3px solid var(--color-bg);border-radius:var(--r-xs);background:var(--color-accent);color:#161616;font-size:var(--r-s);font-weight:400}
-.rule-form-toast-actions .rule-form-toast-icon-button{width:30px;min-width:30px;max-width:30px;height:30px;min-height:30px;flex:0 0 30px;padding:0;border:3px solid var(--color-bg);border-radius:var(--r-xs);background:var(--surface-1);color:var(--color-text);box-shadow:-4px 4px 0 var(--color-bg);box-sizing:border-box}
-.rule-form-toast-actions .rule-form-toast-close-button{border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);overflow:hidden;position:relative}
-.rule-form-toast-actions .rule-form-toast-close-button::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:var(--r-s);border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
-.rule-form-toast-actions .rule-form-toast-close-button svg{position:relative;z-index:1}
-.rule-form-toast-actions .rule-form-toast-icon-button.rule-form-toast-close-button:hover{background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-1px 1px 0 var(--bg-deep);transform:translate(-1px,1px)}
-.rule-form-toast-primary-actions>button:hover,.rule-form-toast-actions .rule-form-toast-icon-button:hover{background:var(--surface-1);color:var(--color-text);box-shadow:-2px 2px 0 var(--color-bg);transform:translate(-2px,2px)}
-.rule-form-toast-primary-actions>button.rule-form-toast-complete:hover{background:var(--color-accent);color:#161616}
-.rule-form-toast-primary-actions>button:active,.rule-form-toast-actions .rule-form-toast-icon-button:active{box-shadow:0 0 0 var(--color-bg);transform:translate(-4px,4px)}
+.rule-form-notice-meta{display:grid;gap:2px;margin-top:3px;color:#a1a1aa;font-size:var(--r-xs);line-height:1.4}
 
 .dialog textarea{min-height:95px;resize:vertical}
 

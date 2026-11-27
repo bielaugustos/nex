@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check } from '@phosphor-icons/react';
+import React, { useEffect, useRef } from 'react';
 import NewFocusDialog from './NewFocusDialog';
 
 const focusableSelector = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [href], [tabindex]:not([tabindex="-1"])';
-const SUCCESS_TRANSITION_DURATION = 3400;
 
 export default function NewFocusModal({
   open,
@@ -15,7 +13,6 @@ export default function NewFocusModal({
   const dialogRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const onCloseRef = useRef(onClose);
-  const [created, setCreated] = useState(false);
   onCloseRef.current = onClose;
 
   useEffect(() => {
@@ -53,51 +50,35 @@ export default function NewFocusModal({
     };
   }, [open]);
 
-  useEffect(() => {
-    if (!open) setCreated(false);
-  }, [open]);
-
-  useEffect(() => {
-    if (!created) return undefined;
-    const timeout = window.setTimeout(() => onCloseRef.current(), SUCCESS_TRANSITION_DURATION);
-    return () => window.clearTimeout(timeout);
-  }, [created]);
-
   if (!open) return null;
 
   const save = () => {
     onSave();
-    setCreated(true);
+    onClose();
   };
 
   return (
     <div
       className={`new-focus-overlay new-focus-overlay-${presentation}`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !created) onClose();
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={dialogRef}
-        className={`new-focus-dialog new-focus-dialog-${presentation}${created ? ' is-created' : ''}`}
+        className={`new-focus-dialog new-focus-dialog-${presentation}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={created ? undefined : 'new-focus-title'}
-        aria-label={created ? 'Foco criado' : undefined}
+        aria-labelledby="new-focus-title"
       >
-        {created ? (
-          <div className="new-focus-success focus-settings-success" role="status" aria-live="polite">
-            <span><Check size={30} weight="bold" aria-hidden="true" /></span>
-            <strong>foco criado</strong>
-          </div>
-        ) : (
-          <>
-            {presentation === 'drawer' && <span className="new-focus-drawer-handle" aria-hidden="true" />}
-            <div className="new-focus-content">
-              <NewFocusDialog {...dialogProps} onSave={save} onClose={onClose} />
-            </div>
-          </>
-        )}
+        {presentation === 'drawer' && <span className="new-focus-drawer-handle" aria-hidden="true" />}
+        <div className="new-focus-content">
+          <NewFocusDialog
+            {...dialogProps}
+            onSave={save}
+            onClose={onClose}
+          />
+        </div>
       </section>
     </div>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CaretDown, Check, Target } from '@phosphor-icons/react';
+import { Check } from '@phosphor-icons/react';
 
 const triggerLabels = {
   focus_start: 'Ao iniciar o foco',
@@ -99,47 +99,30 @@ export default function RuleFormDialog({
           placeholder="quando... então..."
         />
       </label>
-      <section className="rule-form-toast-preview" aria-live="polite" aria-label="Prévia do aviso da regra">
-        <div className="rule-form-toast-actions" aria-hidden="true">
-          <div className="rule-form-toast-secondary-actions">
-            <span className="rule-form-toast-context-icon">
-              <Target size={20} aria-hidden="true" />
-            </span>
-            <button
-              type="button"
-              className="rule-form-toast-icon-button rule-form-toast-close-button"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <CaretDown size={15} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="rule-form-toast-primary-actions">
-            <button type="button" className="rule-form-toast-open">
-              <ArrowRight size={14} aria-hidden="true" />
-              <span>abrir</span>
-            </button>
-            {action === 'checklist' && (
-              <button type="button" className="rule-form-toast-open">
-                <Check size={14} aria-hidden="true" />
-                Concluído
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="rule-form-toast-copy">
-          <div className="rule-form-toast-title-row">
-            <span className="rule-form-toast-context">
-              1 <span aria-hidden="true">·</span> <em>{(category || 'Todas').toLocaleLowerCase('pt-BR')}</em>
-            </span>
-            <ArrowRight className="rule-form-toast-title-arrow" size={18} aria-hidden="true" />
-            <strong>Regra: {name.trim() || 'Sua regra'}</strong>
-          </div>
+      <section
+        className="rule-prompt rule-event-prompt focus-home-reminder-prompt rule-form-notice-preview"
+        aria-live="polite"
+        aria-label="Prévia do aviso da regra"
+      >
+        <div className="rule-prompt-content">
+          <span className="rule-prompt-kicker">
+            aviso 1 de 1 · {(category || 'Todas').toLocaleLowerCase('pt-BR')}
+          </span>
+          <strong>Regra: {name.trim() || 'Sua regra'}</strong>
           <p>{description.trim() || 'A descrição da regra aparecerá aqui.'}</p>
-          <div className="rule-form-toast-meta">
+          <div className="rule-form-notice-meta">
             <span>Ação: {actionLabel}</span>
             <span>Gatilho: {triggerLabel}{triggerDetails ? ` · ${triggerDetails}` : ''}</span>
           </div>
+        </div>
+        <div className="rule-prompt-actions is-dismiss-only" aria-hidden="true">
+          <button
+            type="button"
+            className="primary start-play-button focus-play-button reminder-done-button"
+            tabIndex={-1}
+          >
+            <Check size={18} weight="bold" aria-hidden="true" />
+          </button>
         </div>
       </section>
       <button

@@ -225,6 +225,7 @@
   .input{min-width:0;overflow-wrap:anywhere;word-break:break-word}
   .toolbar{box-sizing:border-box;width:100%}
   .formatBar{justify-content:flex-start;gap:8px;padding:8px 24px 12px;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+  .formatBar .mobileToolbarButton:first-child{margin-left:8px}
   .formatBar .mobileToolbarButton{animation:toolbarBubbleIn 340ms cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:var(--toolbar-enter-delay,0ms)}
   .formatBar .mobileToolbarButton:nth-child(1){--toolbar-enter-delay:0ms;--toolbar-exit-delay:540ms}
   .formatBar .mobileToolbarButton:nth-child(2){--toolbar-enter-delay:70ms;--toolbar-exit-delay:480ms}

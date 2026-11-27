@@ -3098,7 +3098,8 @@
   animation: drawer-down .28s cubic-bezier(.22, 1, .36, 1);
 }
 
-.dialog.nexo-task-details-modal.dialog-drawer::before {
+.dialog.nexo-task-details-modal.dialog-drawer::before,
+.dialog.nexo-task-details-modal.is-box::before {
   position: absolute;
   z-index: 0;
   top: 0;
@@ -3118,7 +3119,8 @@
     linear-gradient(#fff 0 0) 40px 40px / 20px 20px no-repeat;
 }
 
-.dialog.nexo-task-details-modal.dialog-drawer > * {
+.dialog.nexo-task-details-modal.dialog-drawer > *,
+.dialog.nexo-task-details-modal.is-box > * {
   z-index: 1;
 }
 
@@ -3172,8 +3174,40 @@
   box-shadow: -1px 1px 0 #121212;
 }
 
-.overlay:has(.nexo-task-details-modal) {
+.overlay.overlay-drawer:has(.nexo-task-details-modal) {
   padding: 0;
+}
+
+.dialog.nexo-task-details-modal.is-box .focus-create-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  margin: 0;
+}
+
+.overlay:has(.nexo-task-details-modal.is-box) {
+  padding-top: calc(max(var(--r-s), env(safe-area-inset-top)) + 74px);
+}
+
+.dialog.nexo-task-details-modal.is-box {
+  box-sizing: border-box;
+  max-height: calc(100dvh - max(var(--r-s), env(safe-area-inset-top)) - 98px);
+  padding-top: 20px;
+  background: var(--surface-1);
+}
+
+body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
+  z-index: 21;
+}
+
+@media (max-width: 600px) {
+  .overlay:has(.nexo-task-details-modal.is-box) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .dialog.nexo-task-details-modal.is-box {
+    max-height: calc(100dvh - max(var(--r-s), env(safe-area-inset-top)) - 74px - 72px - env(safe-area-inset-bottom) - 16px);
+  }
 }
 
 .dialog.nexo-task-details-modal.dialog-drawer {
@@ -3212,6 +3246,13 @@
 .dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-grid dt,
 .dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-grid dd,
 .dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions button {
+  color: #8a8a8e;
+  text-transform: lowercase;
+}
+
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-grid dt,
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-grid dd,
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-actions button {
   color: #8a8a8e;
   text-transform: lowercase;
 }
@@ -3550,7 +3591,8 @@
   text-transform: lowercase;
 }
 
-.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start {
+.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start,
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-actions .start {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3570,14 +3612,16 @@
   font-weight: 400;
 }
 
-.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start:hover {
+.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start:hover,
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-actions .start:hover {
   background: #8b5cf2;
   color: #121212;
   box-shadow: -1px 1px 0 #1e1e1e;
   transform: translate(-1px, 1px);
 }
 
-.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start:active {
+.dialog.nexo-task-details-modal.dialog-drawer .nexo-task-details-actions .start:active,
+.dialog.nexo-task-details-modal.is-box .nexo-task-details-actions .start:active {
   box-shadow: 0 0 0 #1e1e1e;
   transform: translate(-2px, 2px);
 }
@@ -4071,8 +4115,13 @@
 .nexo-task-editor input.nexo-task-circular-check:not(.is-completed):hover{border-color:#22c55e!important}
 }
 
-.nexo-task-editor-overlay.is-box{align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-.nexo-task-editor-drawer.is-box{width:min(400px,100%);max-height:calc(100dvh - 32px);padding:28px 24px 24px;border-radius:25px;transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
+body:has(.nexo-task-editor-overlay.is-box) .top-nav-shell{z-index:1001}
+.nexo-task-editor-overlay.is-box{align-items:center;justify-content:center;padding:calc(max(var(--r-s),env(safe-area-inset-top)) + 74px) 16px 16px}
+.nexo-task-editor-drawer.is-box{width:min(400px,100%);max-height:calc(100dvh - max(var(--r-s),env(safe-area-inset-top)) - 106px);padding:20px 24px 24px;border-radius:25px;transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
+@media (max-width:600px){
+  .nexo-task-editor-overlay.is-box{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .nexo-task-editor-drawer.is-box{max-height:calc(100dvh - max(var(--r-s),env(safe-area-inset-top)) - 74px - 72px - env(safe-area-inset-bottom) - 16px)}
+}
 .nexo-task-editor-drawer.is-box .nexo-task-editor-drawer-handle{display:none}
 .nexo-task-editor-drawer.is-box .nexo-task-editor-drawer-close{top:16px;right:16px}
 .nexo-task-editor-drawer.is-box .nexo-task-editor-heading{padding-right:40px}

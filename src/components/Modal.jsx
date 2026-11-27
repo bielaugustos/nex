@@ -1,12 +1,12 @@
 import React from 'react';
 import { ArrowDown, CaretDown, X } from '@phosphor-icons/react';
+import { useStored } from '../hooks/useStored.js';
 
 export default function Modal({
   open,
   title,
   onClose,
   children,
-  variant = 'default',
   onboardingClose = false,
   closeIcon = 'x',
   showClose = true,
@@ -20,6 +20,8 @@ export default function Modal({
   const closeTimerRef = React.useRef(null);
   const isClosingRef = React.useRef(false);
   const onCloseRef = React.useRef(onClose);
+  const [presentation] = useStored('new-focus-presentation', 'modal');
+  const isDrawer = presentation === 'drawer';
   onCloseRef.current = onClose;
   const [isClosing, setIsClosing] = React.useState(false);
 
@@ -85,17 +87,17 @@ export default function Modal({
 
   if (!open) return null;
   return (
-    <div className={`overlay ${variant === 'drawer' ? 'overlay-drawer' : ''}`} onClick={requestClose}>
+    <div className={`overlay ${isDrawer ? 'overlay-drawer' : ''}`} onClick={requestClose}>
       <div
         ref={dialogRef}
-        className={`dialog ${variant === 'drawer' ? 'dialog-drawer' : ''} ${className} ${isClosing ? 'is-closing' : ''}`.trim()}
+        className={`dialog ${isDrawer ? 'dialog-drawer' : ''} ${className} ${isClosing ? 'is-closing' : ''}`.trim()}
         role="dialog"
         aria-modal="true"
         aria-label={title || 'Diálogo'}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        {variant === 'drawer' && <span className="drawer-handle" aria-hidden="true" />}
+        {isDrawer && <span className="drawer-handle" aria-hidden="true" />}
         {showClose && dismissible && (
           <button
             className={`close ${onboardingClose ? 'close-onboarding' : ''}`}
