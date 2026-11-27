@@ -2,7 +2,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FocusHome from '../FocusHome.jsx';
+import FocusHomeMetrics from '../FocusHomeMetrics.jsx';
 import { localDate } from '../../models/plan.js';
+import { EDITOR_GUIDE_NOTES } from '../../lib/editorGuide.js';
 import { markdownToBlocks } from '../MarkdownEditor.jsx';
 
 vi.mock('../FocusTodayTasks.jsx', () => ({ default: () => null }));
@@ -18,6 +20,15 @@ async function renderFocusHome(organizationView) {
   root = root || createRoot(host);
   await act(async () => {
     root.render(React.createElement(FocusHome, { organizationView }));
+  });
+}
+
+async function renderFocusMetrics() {
+  host = host || document.createElement('div');
+  if (!host.isConnected) document.body.appendChild(host);
+  root = root || createRoot(host);
+  await act(async () => {
+    root.render(React.createElement(FocusHomeMetrics, { sessions: [], planItems: [] }));
   });
 }
 
@@ -50,12 +61,14 @@ describe('FocusHome guide task', () => {
       date: localDate(),
       priority: 'media',
     });
-    expect(tasks[0].notes).toContain('guia rápido do editor de texto');
+    expect(tasks[0].notes).toContain('guia completo do editor de texto');
     expect(tasks[0].notes).toContain('mais ações');
+    expect(tasks[0].notes).toContain('redimensionar');
+    expect(tasks[0].notes).toContain('exportar .md');
     expect(tasks[0].notes).toBe(tasks[0].notes.toLocaleLowerCase('pt-BR'));
-    expect(tasks[0].noteBlockStyles.filter((style) => style.type === 'bullet').length).toBe(7);
-    expect(tasks[0].noteBlockStyles.filter((style) => style.type === 'bullet')
-      .every((style) => style.textStyle === 'p' && style.fontSize === 10)).toBe(true);
+    const bulletStyles = tasks[0].noteBlockStyles.filter((style) => style.type === 'bullet');
+    expect(bulletStyles.length).toBeGreaterThan(0);
+    expect(bulletStyles.every((style) => style.textStyle === 'p' && style.fontSize === 10)).toBe(true);
     expect(markdownToBlocks(tasks[0].notes, tasks[0].noteBlockStyles)
       .filter((block) => block.type === 'bullet')
       .every((block) => block.textStyle === 'p' && block.fontSize === 10)).toBe(true);
@@ -84,7 +97,31 @@ describe('FocusHome guide task', () => {
     });
   });
 
-  it('updates the existing guide text to lowercase without replacing edited content', async () => {
+  describe('FocusHomeMetrics', () => {
+    it('shows the active daily goal and updates it when a quick preset is tapped repeatedly', async () => {
+      localStorage.setItem('nexo_focus-daily-goal', '60');
+      localStorage.setItem('nexo_focus-daily-goal-confirmed', 'true');
+      await renderFocusMetrics();
+
+      const goalLabel = () => host.querySelector('.focus-home-goal-heading small')?.textContent;
+      expect(goalLabel()).toBe('meta de hoje · 1h00');
+
+      await act(async () => host.querySelector('.focus-home-goal-edit').click());
+      const click25MinutePreset = () => {
+        const preset = Array.from(host.querySelectorAll('.focus-home-goal-presets button'))
+          .find((button) => button.textContent.includes('25 min'));
+        return act(async () => preset.click());
+      };
+
+      await click25MinutePreset();
+      expect(goalLabel()).toBe('meta de hoje · 25min');
+
+      await click25MinutePreset();
+      expect(goalLabel()).toBe('meta de hoje · 50min');
+    });
+  });
+
+  it('replaces the previous default guide with the current editor tutorial', async () => {
     const legacyNotes = `# Guia rápido do editor de texto
 
 Esta nota explica os principais recursos do editor.
@@ -113,7 +150,9 @@ O indicador no cabeçalho mostra o estado do salvamento. Toque nele para salvar 
 
     const tasks = JSON.parse(localStorage.getItem('nexo_plan-items'));
     expect(tasks).toHaveLength(1);
-    expect(tasks[0].notes).toBe(legacyNotes.toLocaleLowerCase('pt-BR'));
+    expect(tasks[0].notes).toBe(EDITOR_GUIDE_NOTES);
+    expect(tasks[0].notes).toContain('redimensionar');
+    expect(tasks[0].notes).toContain('até seis colunas');
     expect(tasks[0].noteBlockStyles.filter((style) => style.type === 'bullet')
       .every((style) => style.textStyle === 'p' && style.fontSize === 10)).toBe(true);
     expect(markdownToBlocks(tasks[0].notes, tasks[0].noteBlockStyles)

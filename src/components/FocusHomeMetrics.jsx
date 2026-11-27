@@ -252,7 +252,7 @@ export default function FocusHomeMetrics({
                 >
                   <Gear size={16} weight="fill" aria-hidden="true" />
                 </button>
-                <small>meta de hoje</small>
+                <small aria-live="polite">meta de hoje · {formatFocusHours(goalHours)}</small>
               </span>
               {activeProgressView === 'duration' && durationBars.length > 0 && (
                 <div className="focus-home-linked-tasks" aria-label="Tarefas vinculadas com duração">

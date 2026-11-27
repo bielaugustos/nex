@@ -779,7 +779,7 @@ html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%
 .shell{padding-top:calc(max(var(--r-s),env(safe-area-inset-top)) + 62px)}
 .top-nav-shell{position:fixed;top:max(var(--r-s),env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),calc(var(--shell-max,430px) - 24px));margin:0;background:var(--color-surface);border:0;border-radius:18px;box-shadow:0 var(--r-s) 28px #0008;z-index:10;transition:background-color .45s ease,box-shadow .25s ease}
 .top-nav-safe-area{display:none}
-.top-nav-layout{position:relative;display:flex;align-items:stretch;width:100%;padding:2px var(--r-xs) var(--r-xs);background:var(--color-surface);border-radius:inherit;overflow:visible;transition:background-color .45s ease}
+.top-nav-layout{position:relative;display:flex;align-items:stretch;width:100%;padding:2px var(--r-xs) var(--r-xs);background:transparent;border-radius:inherit;overflow:visible;transition:background-color .45s ease}
 .top-nav-layout::before{content:none}
 .top-nav{position:relative;z-index:1;flex:1;min-width:0;display:flex;gap:0;padding:0 var(--r-s) 0 0;background:transparent;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scrollbar-width:none;transition:background-color .45s ease}
 .top-nav::-webkit-scrollbar{display:none}

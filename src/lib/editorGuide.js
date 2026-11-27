@@ -2,7 +2,36 @@ import { createPlanItem, localDate } from '../models/plan.js';
 
 export const EDITOR_GUIDE_TASK_ID = 'nexo-editor-guide-v1';
 export const EDITOR_GUIDE_TITLE = 'aprender a usar o editor de texto';
-export const EDITOR_GUIDE_NOTES = `# guia rápido do editor de texto
+export const EDITOR_GUIDE_NOTES = `# guia completo do editor de texto
+
+este guia acompanha os recursos atuais do editor.
+
+## título e salvamento
+- toque no título para editar o nome da tarefa ou da página.
+- use o botão ao lado do título para escolher um ícone e uma cor de cabeçalho; **sem cor** remove o fundo.
+- use **desfazer** e **refazer** no cabeçalho para revisar alterações recentes.
+- as alterações são salvas automaticamente após uma pausa; em tarefas, **salvar** também grava imediatamente.
+- em páginas, use **exportar .md** no cabeçalho para baixar a página ou a nota vinculada como markdown.
+
+## escrever e formatar
+- toque em um bloco para editar seu texto; use **+** para inserir um bloco logo depois dele.
+- selecione um trecho e use **negrito**, *itálico*, sublinhado ou tachado na barra de estilos.
+- abra **aa** para escolher título, cabeçalho, subtítulo, corpo ou estilo fixo.
+- ajuste tamanho e fonte; use alinhamento e recuo para organizar cada bloco.
+- escolha cores de texto e de fundo; o controle deslizante ajusta a opacidade do fundo.
+- use os seis pontos ao lado do bloco para abrir opções; **ocultar seis pontos** esconde esses controles.
+- na barra, use as setas para mover o bloco e **mais ações** para aplicar lista, checklist ou citação.
+- em **mais ações**, também é possível inserir tabela, abrir etiquetas e anexos, remover o estilo ou fechar a barra.
+
+## tabelas
+- insira uma tabela em **mais ações** e edite cada célula diretamente.
+- adicione ou remova linhas e colunas; cada tabela aceita até seis colunas.
+- arraste os separadores para ajustar a largura das colunas e a altura das linhas.
+- para redimensionar pelo teclado, foque um separador e use as setas: esquerda/direita nas colunas, cima/baixo nas linhas.
+- os controles de tamanho, fonte, alinhamento e cor em **aa** formatam todas as células da tabela.`;
+
+const LEGACY_GUIDE_TITLE = 'Aprender a usar o editor de texto';
+const LEGACY_EDITOR_GUIDE_NOTES = `# guia rápido do editor de texto
 
 esta nota explica os principais recursos do editor.
 
@@ -19,8 +48,6 @@ esta nota explica os principais recursos do editor.
 
 ## salvar
 o indicador no cabeçalho mostra o estado do salvamento. toque nele para salvar as alterações.`;
-
-const LEGACY_GUIDE_TITLE = 'Aprender a usar o editor de texto';
 const EDITOR_GUIDE_NOTE_BLOCK_STYLES = EDITOR_GUIDE_NOTES.split('\n').map((line) => {
   const trimmed = line.trim();
   const listItem = trimmed.match(/^[-*•]\s+(.*)$/);
@@ -44,18 +71,19 @@ export function createEditorGuideTask() {
 
 export function normalizeEditorGuideTask(task) {
   if (task?.id !== EDITOR_GUIDE_TASK_ID) return task;
-  const hasGuideNotes = typeof task.notes === 'string'
-    && task.notes.toLocaleLowerCase('pt-BR') === EDITOR_GUIDE_NOTES;
+  const normalizedNotes = typeof task.notes === 'string' ? task.notes.toLocaleLowerCase('pt-BR') : '';
+  const hasGuideNotes = normalizedNotes === EDITOR_GUIDE_NOTES;
+  const hasLegacyGuideNotes = normalizedNotes === LEGACY_EDITOR_GUIDE_NOTES;
   const updateTitle = task.title === LEGACY_GUIDE_TITLE;
-  const updateNotes = hasGuideNotes && task.notes !== EDITOR_GUIDE_NOTES;
+  const updateNotes = (hasGuideNotes || hasLegacyGuideNotes) && task.notes !== EDITOR_GUIDE_NOTES;
   const existingStyles = Array.isArray(task.noteBlockStyles) ? task.noteBlockStyles : [];
-  const updateListStyles = hasGuideNotes && EDITOR_GUIDE_NOTE_BLOCK_STYLES.some((style, index) => (
+  const updateListStyles = hasLegacyGuideNotes || (hasGuideNotes && EDITOR_GUIDE_NOTE_BLOCK_STYLES.some((style, index) => (
     style.type === 'bullet'
     && (existingStyles[index]?.type !== style.type
       || existingStyles[index]?.content !== style.content
       || existingStyles[index]?.textStyle !== 'p'
       || existingStyles[index]?.fontSize !== 10)
-  ));
+  )));
   if (!updateTitle && !updateNotes && !updateListStyles) return task;
 
   return {
@@ -63,7 +91,7 @@ export function normalizeEditorGuideTask(task) {
     ...(updateTitle ? { title: EDITOR_GUIDE_TITLE } : {}),
     ...(updateNotes ? { notes: EDITOR_GUIDE_NOTES } : {}),
     ...(updateListStyles ? {
-      noteBlockStyles: EDITOR_GUIDE_NOTE_BLOCK_STYLES.map((style, index) => {
+      noteBlockStyles: hasLegacyGuideNotes ? EDITOR_GUIDE_NOTE_BLOCK_STYLES : EDITOR_GUIDE_NOTE_BLOCK_STYLES.map((style, index) => {
         const currentStyle = existingStyles[index];
         if (style.type !== 'bullet') {
           return currentStyle?.type === style.type && currentStyle?.content === style.content
