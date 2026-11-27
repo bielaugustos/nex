@@ -17,6 +17,57 @@ describe('planejamento diário e semanal', () => {
     expect(createPlanItem(input)).toMatchObject(input);
   });
 
+  it('preserva níveis de recuo válidos nos estilos dos blocos da nota', () => {
+    const item = createPlanItem({
+      ...input,
+      notes: 'texto',
+      noteBlockStyles: [{ type: 'p', content: 'texto', indent: 2 }],
+    });
+    const invalidIndent = createPlanItem({
+      ...input,
+      notes: 'texto',
+      noteBlockStyles: [{ type: 'p', content: 'texto', indent: 9 }],
+    });
+
+    expect(item.noteBlockStyles[0]).toMatchObject({ type: 'p', content: 'texto', indent: 2 });
+    expect(invalidIndent).not.toHaveProperty('noteBlockStyles');
+  });
+
+  it('preserva opacidades de fundo dentro do intervalo permitido', () => {
+    const item = createPlanItem({
+      ...input,
+      notes: 'texto',
+      noteBlockStyles: [{
+        type: 'p', content: 'texto', backgroundColor: '#f97316', backgroundColorOpacity: 35,
+      }],
+    });
+    const invalidOpacity = createPlanItem({
+      ...input,
+      notes: 'texto',
+      noteBlockStyles: [{
+        type: 'p', content: 'texto', backgroundColor: '#f97316', backgroundColorOpacity: 101,
+      }],
+    });
+
+    expect(item.noteBlockStyles[0]).toMatchObject({ backgroundColor: '#f97316', backgroundColorOpacity: 35 });
+    expect(invalidOpacity.noteBlockStyles[0]).not.toHaveProperty('backgroundColorOpacity');
+  });
+
+  it('preserva preto como cor de texto e fundo nos estilos das notas', () => {
+    const item = createPlanItem({
+      ...input,
+      notes: 'texto',
+      noteBlockStyles: [{
+        type: 'p', content: 'texto', textColor: '#000000', backgroundColor: '#000000',
+      }],
+    });
+
+    expect(item.noteBlockStyles[0]).toMatchObject({
+      textColor: '#000000',
+      backgroundColor: '#000000',
+    });
+  });
+
   it('aceita duração zero como sem duração e rejeita datas inválidas', () => {
     expect(createPlanItem({ ...input, targetMinutes: 0 }).targetMinutes).toBeNull();
     expect(() => createPlanItem({ ...input, targetMinutes: -1 })).toThrow();

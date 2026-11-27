@@ -1,12 +1,8 @@
 import React from 'react';
 import { createPlanItem, toggleCompleted } from '../models/plan.js';
+import { planItemMeta } from '../lib/planItemMeta.js';
 import { useStored } from '../hooks/useStored.js';
 import MarkdownEditor, { blocksToMarkdown } from '../components/MarkdownEditor.jsx';
-
-const priorityLabel = (priority) => ({ alta: 'Alta', media: 'Média', baixa: 'Baixa' }[priority] || 'Média');
-const repeatLabel = (repeat) => ({ diaria: 'todo dia', semanal: 'toda semana', mensal: 'todo mês' }[repeat] || repeat);
-const formatDate = (date) => new Date(`${date}T12:00:00`)
-  .toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function NoteEditor({ taskId, onClose }) {
   const [planItems, setPlanItems] = useStored('plan-items', []);
@@ -17,6 +13,7 @@ export default function NoteEditor({ taskId, onClose }) {
     initial.current = {
       id: task.id,
       notes: task.notes || '',
+      noteBlockStyles: task.noteBlockStyles || [],
       headerColor: task.headerColor,
       titleIcon: task.titleIcon,
       title: task.title,
@@ -25,11 +22,11 @@ export default function NoteEditor({ taskId, onClose }) {
     };
   }
 
-  const handleSave = React.useCallback(({ title, blocks, headerColor, titleIcon, tags, attachments }) => {
+  const handleSave = React.useCallback(({ title, blocks, noteBlockStyles, headerColor, titleIcon, tags, attachments }) => {
     setPlanItems((current) => {
       const list = Array.isArray(current) ? current : [];
       return list.map((item) => (item.id === taskId
-        ? createPlanItem({ ...item, title, notes: blocksToMarkdown(blocks), headerColor, titleIcon, tags, attachments })
+        ? createPlanItem({ ...item, title, notes: blocksToMarkdown(blocks), noteBlockStyles, headerColor, titleIcon, tags, attachments })
         : item));
     });
   }, [setPlanItems, taskId]);
@@ -43,21 +40,13 @@ export default function NoteEditor({ taskId, onClose }) {
     );
   }
 
-  const meta = [
-    { label: task.completed ? 'concluída' : 'pendente', variant: task.completed ? 'purple' : 'orange' },
-    { label: priorityLabel(task.priority).toLocaleLowerCase('pt-BR'), variant: { alta: 'red', media: 'yellow', baixa: 'green' }[task.priority] || 'yellow' },
-    ...(task.targetMinutes ? [{ label: `${task.targetMinutes} min`, variant: 'zinc' }] : []),
-    ...(task.date ? [{ label: formatDate(task.date), variant: 'zinc', kind: 'date' }] : []),
-    ...(task.repeat ? [{ label: `↺ ${repeatLabel(task.repeat)}`, variant: 'blue' }] : []),
-    ...((task.tags || []).map((tag) => ({ label: `#${tag}`, variant: 'zinc', kind: 'tag' }))),
-  ];
-
   return (
     <MarkdownEditor
       key={task.id}
       taskTitle={initial.current.title}
-      taskMeta={meta}
+      taskMeta={planItemMeta(task)}
       initialNotes={initial.current.notes}
+      initialNoteBlockStyles={initial.current.noteBlockStyles}
       initialHeaderColor={initial.current.headerColor}
       initialTitleIcon={initial.current.titleIcon}
       initialTags={initial.current.tags}

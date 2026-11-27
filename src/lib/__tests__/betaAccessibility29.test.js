@@ -12,7 +12,7 @@ describe('Etapa 29 — acessibilidade básica', () => {
     expect(html).toContain('aria-label="Navegação principal"');
     expect(html).toContain('aria-current="page"');
     expect((html.match(/aria-current="page"/g) || [])).toHaveLength(1);
-    expect((html.match(/type="button"/g) || [])).toHaveLength(7);
+    expect((html.match(/type="button"/g) || [])).toHaveLength(8);
   });
 
   it('fornece botão acessível para fechar avisos', () => {

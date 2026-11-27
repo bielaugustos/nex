@@ -2,7 +2,9 @@ import React from 'react';
 import {
   appendRuleEvents, createRule, cycleRuleEntries, getPendingRuleEvents, matchingRules, updateRule,
 } from '../models/habit.js';
-import { settleTimer, pauseTimer, startTimer, normalizeDuration } from '../lib/focusClock';
+import {
+  hasPendingFocusCompletion, settleTimer, pauseTimer, startTimer, normalizeDuration,
+} from '../lib/focusClock';
 import {
   breakSeconds, canBeginPlannedBreak, normalizeRoutine, plannedBreakMinutes, ROUTINE_PRESETS,
   duplicateNamedRoutine, removeNamedRoutine, saveNamedRoutine,
@@ -232,7 +234,10 @@ export function NexoProvider({ children }) {
   }, [focusTimer.running, focusTimer.endAt]);
 
   const startFocusTimer = (selection, durationSeconds = null) => setFocusTimer((timer) => {
-    if (durationSeconds != null && (timer.running || timer.paused || timer.finished)) return timer;
+    if (
+      hasPendingFocusCompletion(timer)
+      || (durationSeconds != null && (timer.running || timer.paused || timer.finished))
+    ) return timer;
     const preparedTimer = durationSeconds == null
       ? timer
       : {
@@ -260,7 +265,7 @@ export function NexoProvider({ children }) {
 
   const setFocusTimerDuration = (seconds) => {
     setFocusTimer((timer) => (
-      timer.running || timer.paused || timer.finished
+      timer.running || timer.paused || hasPendingFocusCompletion(timer)
         ? timer
         : {
           ...timer,
@@ -272,10 +277,6 @@ export function NexoProvider({ children }) {
           totalDuration: normalizeDuration(seconds),
         }
     ));
-  };
-
-  const acknowledgeFocusTimerFinish = () => {
-    setFocusTimer((timer) => ({ ...timer, finished: false }));
   };
 
   const configureCycle = (changes) => setCycle((previous) => ({
@@ -585,7 +586,6 @@ export function NexoProvider({ children }) {
     pauseFocusTimer,
     resetFocusTimer,
     setFocusTimerDuration,
-    acknowledgeFocusTimerFinish,
     notice,
     setNotice,
   };

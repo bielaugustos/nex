@@ -5,6 +5,8 @@ export const isSafeUrl = (url) => SAFE_URL.test(String(url || '').trim());
 const RULES = [
   { type: 'code', re: /^`([^`\n]+)`/ },
   { type: 'link', re: /^\[([^\]\n]+)\]\(([^)\s]+)\)/ },
+  { type: 'lineBreak', re: /^<br\s*\/?>/i },
+  { type: 'boldItalic', re: /^\*\*\*(?=\S)(.+?)\*\*\*/ },
   { type: 'bold', re: /^\*\*(?=\S)(.+?)\*\*/ },
   { type: 'strike', re: /^~~(?=\S)(.+?)~~/ },
   { type: 'underline', re: /^<u>(.+?)<\/u>/ },
@@ -35,6 +37,7 @@ export function parseInline(text = '') {
         flush();
         if (rule.type === 'code') tokens.push({ type: 'code', text: match[1] });
         else if (rule.type === 'link') tokens.push({ type: 'link', href: match[2].trim(), children: parseInline(match[1]) });
+        else if (rule.type === 'lineBreak') tokens.push({ type: 'lineBreak' });
         else tokens.push({ type: rule.type, children: parseInline(match[1]) });
         i += match[0].length;
         matched = true;

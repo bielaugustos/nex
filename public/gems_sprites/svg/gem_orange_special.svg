@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64" height="64"
+     viewBox="0 0 64 64">
+  <title>Âmbar — special</title>
+  <defs>
+    <radialGradient id="grad_orange_special" cx="38%" cy="28%" r="60%">
+      <stop offset="0%"   stop-color="#ffa94d"/>
+      <stop offset="45%"  stop-color="#f76707"/>
+      <stop offset="80%"  stop-color="#d94f00"/>
+      <stop offset="100%" stop-color="#7a2a00"/>
+    </radialGradient>
+    <clipPath id="clip_orange_special">
+      <polygon points="56.39,17.92 56.39,46.08 32.00,60.16 7.61,46.08 7.61,17.92 32.00,3.84"/>
+    </clipPath>
+    <!-- sombra interna escura (profundidade) -->
+    <radialGradient id="inner_orange_special" cx="62%" cy="72%" r="55%">
+      <stop offset="0%"   stop-color="#7a2a00" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#7a2a00" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra projetada no chão -->
+  <ellipse cx="34" cy="57.344"
+    rx="19.712" ry="5.632000000000001"
+    fill="#f76707" opacity="0.32"/>
+
+  
+
+  <!-- corpo com clip -->
+  <g clip-path="url(#clip_orange_special)">
+
+    <!-- fill principal -->
+    <g fill="url(#grad_orange_special)"
+       stroke="#8b3a00"
+       stroke-width="1.79">
+      <polygon points="56.39,17.92 56.39,46.08 32.00,60.16 7.61,46.08 7.61,17.92 32.00,3.84"/>
+    </g>
+
+    <!-- sombra interna (volume) -->
+    <g fill="url(#inner_orange_special)" opacity=".6">
+      <polygon points="56.39,17.92 56.39,46.08 32.00,60.16 7.61,46.08 7.61,17.92 32.00,3.84"/>
+    </g>
+
+    <!-- reflexo principal (brilho) -->
+    <ellipse
+      cx="28.62" cy="22.99"
+      rx="7.88" ry="4.51"
+      fill="rgba(255,210,150,.75)"
+      opacity="0.82"
+      transform="rotate(-25 32 32)"/>
+
+    <!-- reflexo secundário (pequeno ponto) -->
+    <ellipse
+      cx="39.88" cy="30.59"
+      rx="2.82" ry="1.97"
+      fill="rgba(255,255,255,.5)"
+      transform="rotate(10 32 32)"/>
+
+    <!-- rim light inferior -->
+    <ellipse
+      cx="32.00" cy="51.71"
+      rx="12.67" ry="3.38"
+      fill="#ffa94d" opacity=".22"/>
+
+    <polygon points="32.00,22.99 34.79,29.21 41.01,32.00 34.79,34.79 32.00,41.01 29.21,34.79 22.99,32.00 29.21,29.21" fill="rgba(255,255,255,.85)" opacity=".9"/>
+  </g>
+
+  <!-- borda superior reflexiva -->
+  <g fill="none"
+     stroke="rgba(255,255,255,.18)"
+     stroke-width="1.15">
+    <polygon points="56.39,17.92 56.39,46.08 32.00,60.16 7.61,46.08 7.61,17.92 32.00,3.84"/>
+  </g>
+
+</svg>

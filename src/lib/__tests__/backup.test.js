@@ -298,6 +298,41 @@ describe('backup NEXO', () => {
       });
     });
 
+    it('preserva estilos laterais dos blocos ao exportar e restaurar atividades', () => {
+      const source = makeStore({
+        'nexo_plan-items': JSON.stringify([{
+          id: 'plan-1',
+          title: 'Notas coloridas',
+          notes: 'Texto',
+          noteBlockStyles: [{
+            type: 'p',
+            content: 'Texto',
+            textColor: '#ef4444',
+            backgroundColor: '#2d2443',
+            fontSize: 28,
+            fontFamily: 'dm-sans',
+          }],
+        }]),
+      });
+      const target = makeStore();
+
+      restoreBackup(buildBackup(source), target);
+
+      expect(JSON.parse(target.getItem('nexo_plan-items'))).toEqual([{
+        id: 'plan-1',
+        title: 'Notas coloridas',
+        notes: 'Texto',
+        noteBlockStyles: [{
+          type: 'p',
+          content: 'Texto',
+          textColor: '#ef4444',
+          backgroundColor: '#2d2443',
+          fontSize: 28,
+          fontFamily: 'dm-sans',
+        }],
+      }]);
+    });
+
     it('aceita entradas do Diário como lista', () => {
       expect(validateBackup({
         app: 'nexo',

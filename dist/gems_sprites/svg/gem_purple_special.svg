@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64" height="64"
+     viewBox="0 0 64 64">
+  <title>Ametista — special</title>
+  <defs>
+    <radialGradient id="grad_purple_special" cx="38%" cy="28%" r="60%">
+      <stop offset="0%"   stop-color="#cc5de8"/>
+      <stop offset="45%"  stop-color="#7950f2"/>
+      <stop offset="80%"  stop-color="#5a2ea6"/>
+      <stop offset="100%" stop-color="#2a1255"/>
+    </radialGradient>
+    <clipPath id="clip_purple_special">
+      <polygon points="32,2.4319999999999986 52.6976,32 32,61.568 11.302399999999999,32"/>
+    </clipPath>
+    <!-- sombra interna escura (profundidade) -->
+    <radialGradient id="inner_purple_special" cx="62%" cy="72%" r="55%">
+      <stop offset="0%"   stop-color="#2a1255" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#2a1255" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra projetada no chão -->
+  <ellipse cx="34" cy="57.344"
+    rx="19.712" ry="5.632000000000001"
+    fill="#7950f2" opacity="0.32"/>
+
+  
+
+  <!-- corpo com clip -->
+  <g clip-path="url(#clip_purple_special)">
+
+    <!-- fill principal -->
+    <g fill="url(#grad_purple_special)"
+       stroke="#2d1058"
+       stroke-width="1.79">
+      <polygon points="32,2.4319999999999986 52.6976,32 32,61.568 11.302399999999999,32"/>
+    </g>
+
+    <!-- sombra interna (volume) -->
+    <g fill="url(#inner_purple_special)" opacity=".6">
+      <polygon points="32,2.4319999999999986 52.6976,32 32,61.568 11.302399999999999,32"/>
+    </g>
+
+    <!-- reflexo principal (brilho) -->
+    <ellipse
+      cx="28.62" cy="22.99"
+      rx="7.88" ry="4.51"
+      fill="rgba(220,180,255,.65)"
+      opacity="0.82"
+      transform="rotate(-25 32 32)"/>
+
+    <!-- reflexo secundário (pequeno ponto) -->
+    <ellipse
+      cx="39.88" cy="30.59"
+      rx="2.82" ry="1.97"
+      fill="rgba(255,255,255,.5)"
+      transform="rotate(10 32 32)"/>
+
+    <!-- rim light inferior -->
+    <ellipse
+      cx="32.00" cy="51.71"
+      rx="12.67" ry="3.38"
+      fill="#cc5de8" opacity=".22"/>
+
+    <polygon points="32.00,22.99 34.79,29.21 41.01,32.00 34.79,34.79 32.00,41.01 29.21,34.79 22.99,32.00 29.21,29.21" fill="rgba(255,255,255,.85)" opacity=".9"/>
+  </g>
+
+  <!-- borda superior reflexiva -->
+  <g fill="none"
+     stroke="rgba(255,255,255,.18)"
+     stroke-width="1.15">
+    <polygon points="32,2.4319999999999986 52.6976,32 32,61.568 11.302399999999999,32"/>
+  </g>
+
+</svg>

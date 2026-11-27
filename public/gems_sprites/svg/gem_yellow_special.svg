@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64" height="64"
+     viewBox="0 0 64 64">
+  <title>Citrino — special</title>
+  <defs>
+    <radialGradient id="grad_yellow_special" cx="38%" cy="28%" r="60%">
+      <stop offset="0%"   stop-color="#ffe066"/>
+      <stop offset="45%"  stop-color="#fcc419"/>
+      <stop offset="80%"  stop-color="#e67700"/>
+      <stop offset="100%" stop-color="#7a4000"/>
+    </radialGradient>
+    <clipPath id="clip_yellow_special">
+      <circle cx="32" cy="32" r="28.16"/>
+    </clipPath>
+    <!-- sombra interna escura (profundidade) -->
+    <radialGradient id="inner_yellow_special" cx="62%" cy="72%" r="55%">
+      <stop offset="0%"   stop-color="#7a4000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#7a4000" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra projetada no chão -->
+  <ellipse cx="34" cy="57.344"
+    rx="19.712" ry="5.632000000000001"
+    fill="#fcc419" opacity="0.32"/>
+
+  
+
+  <!-- corpo com clip -->
+  <g clip-path="url(#clip_yellow_special)">
+
+    <!-- fill principal -->
+    <g fill="url(#grad_yellow_special)"
+       stroke="#7a5000"
+       stroke-width="1.79">
+      <circle cx="32" cy="32" r="28.16"/>
+    </g>
+
+    <!-- sombra interna (volume) -->
+    <g fill="url(#inner_yellow_special)" opacity=".6">
+      <circle cx="32" cy="32" r="28.16"/>
+    </g>
+
+    <!-- reflexo principal (brilho) -->
+    <ellipse
+      cx="28.62" cy="22.99"
+      rx="7.88" ry="4.51"
+      fill="rgba(255,245,170,.8)"
+      opacity="0.82"
+      transform="rotate(-25 32 32)"/>
+
+    <!-- reflexo secundário (pequeno ponto) -->
+    <ellipse
+      cx="39.88" cy="30.59"
+      rx="2.82" ry="1.97"
+      fill="rgba(255,255,255,.5)"
+      transform="rotate(10 32 32)"/>
+
+    <!-- rim light inferior -->
+    <ellipse
+      cx="32.00" cy="51.71"
+      rx="12.67" ry="3.38"
+      fill="#ffe066" opacity=".22"/>
+
+    <polygon points="32.00,22.99 34.79,29.21 41.01,32.00 34.79,34.79 32.00,41.01 29.21,34.79 22.99,32.00 29.21,29.21" fill="rgba(255,255,255,.85)" opacity=".9"/>
+  </g>
+
+  <!-- borda superior reflexiva -->
+  <g fill="none"
+     stroke="rgba(255,255,255,.18)"
+     stroke-width="1.15">
+    <circle cx="32" cy="32" r="28.16"/>
+  </g>
+
+</svg>

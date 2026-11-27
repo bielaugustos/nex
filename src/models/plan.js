@@ -31,6 +31,63 @@ export function normalizeAttachments(attachments) {
     .slice(0, 20);
 }
 
+const NOTE_BLOCK_TYPES = new Set(['p', 'h1', 'h2', 'h3', 'bullet', 'check', 'quote', 'code', 'table']);
+const NOTE_TEXT_STYLES = new Set(['p', 'h1', 'h2', 'h3', 'code']);
+const NOTE_TEXT_ALIGNMENTS = new Set(['left', 'center', 'right', 'justify']);
+export const NOTE_FONT_SIZES = [10, 14, 18, 20, 22, 28];
+export const NOTE_BLOCK_MAX_INDENT = 8;
+const NOTE_FONT_FAMILIES = new Set(['roboto', 'dm-sans', 'arial', 'fira-code', 'ios']);
+const BLOCK_STYLE_COLORS = new Set([
+  '#000000',
+  '#f97316', '#ef4444', '#8b5cf6', '#ec4899', '#eab308', '#06b6d4', '#22c55e', '#3b82f6', '#6366f1',
+  '#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a',
+  '#27272a', '#3f2a1e', '#2d2443', '#19312a', '#1d3040', '#3a2225', '#3a321b',
+]);
+
+export function normalizeNoteBlockStyles(styles) {
+  if (!Array.isArray(styles)) return [];
+  let remainingContent = 20000;
+  return styles.slice(0, 1000).map((style) => {
+    const rawContent = typeof style?.content === 'string' ? style.content : '';
+    const content = rawContent.slice(0, remainingContent);
+    remainingContent -= content.length;
+    const type = NOTE_BLOCK_TYPES.has(style?.type) ? style.type : '';
+    const textStyle = (type === 'bullet' || type === 'check') && NOTE_TEXT_STYLES.has(style?.textStyle)
+      ? style.textStyle
+      : null;
+    const textAlign = NOTE_TEXT_ALIGNMENTS.has(style?.textAlign) ? style.textAlign : null;
+    const indent = Number.isInteger(style?.indent) && style.indent >= 0 && style.indent <= NOTE_BLOCK_MAX_INDENT
+      ? style.indent
+      : null;
+    const textColor = type && BLOCK_STYLE_COLORS.has(style?.textColor) ? style.textColor : null;
+    const backgroundColor = type && BLOCK_STYLE_COLORS.has(style?.backgroundColor) ? style.backgroundColor : null;
+    const validBackgroundColorOpacity = backgroundColor
+      && Number.isInteger(style?.backgroundColorOpacity)
+      && style.backgroundColorOpacity >= 0
+      && style.backgroundColorOpacity <= 100;
+    const backgroundColorOpacity = validBackgroundColorOpacity ? style.backgroundColorOpacity : null;
+    const validFontSize = type && Number.isInteger(style?.fontSize) && style.fontSize >= 10 && style.fontSize <= 48;
+    const fontSize = validFontSize
+      ? NOTE_FONT_SIZES.reduce((closest, size) => (
+        Math.abs(size - style.fontSize) < Math.abs(closest - style.fontSize) ? size : closest
+      ))
+      : null;
+    const fontFamily = type && NOTE_FONT_FAMILIES.has(style?.fontFamily) ? style.fontFamily : null;
+    return {
+      type,
+      content,
+      ...(textColor ? { textColor } : {}),
+      ...(backgroundColor ? { backgroundColor } : {}),
+      ...(backgroundColorOpacity !== null ? { backgroundColorOpacity } : {}),
+      ...(textStyle ? { textStyle } : {}),
+      ...(textAlign ? { textAlign } : {}),
+      ...(indent ? { indent } : {}),
+      ...(fontSize ? { fontSize } : {}),
+      ...(fontFamily ? { fontFamily } : {}),
+    };
+  });
+}
+
 export function normalizeSubtasks(subtasks) {
   return (Array.isArray(subtasks) ? subtasks : [])
     .map((subtask) => ({
@@ -113,11 +170,13 @@ export function createPlanItem(input) {
   const deckId = input.deckId ? String(input.deckId) : null;
   const headerColor = typeof input.headerColor === 'string' ? input.headerColor : null;
   const titleIcon = typeof input.titleIcon === 'string' ? input.titleIcon : null;
+  const noteBlockStyles = normalizeNoteBlockStyles(input.noteBlockStyles);
 
   return {
     id: input.id || newId(),
     title,
     notes,
+    ...(noteBlockStyles.some((style) => style.textColor || style.backgroundColor || style.backgroundColorOpacity !== undefined || style.textStyle || style.textAlign || style.indent || style.fontSize || style.fontFamily) ? { noteBlockStyles } : {}),
     date,
     targetMinutes,
     priority: input.priority,

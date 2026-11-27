@@ -9,12 +9,14 @@ import NexAssistant from './components/NexAssistant.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 import { useStored } from './hooks/useStored.js';
 import { parseNoteRoute, closeNoteEditor } from './lib/noteRoute.js';
+import { closePagesEditor, parsePagesEditorRoute } from './lib/pagesRoute.js';
 const Focus = React.lazy(() => import('./pages/Focus.jsx'));
 const Habits = React.lazy(() => import('./pages/Habits.jsx'));
 const Diary = React.lazy(() => import('./pages/Diary.jsx'));
 const Jobs = React.lazy(() => import('./pages/Jobs.jsx'));
 const Links = React.lazy(() => import('./pages/Links.jsx'));
 const NoteEditor = React.lazy(() => import('./pages/NoteEditor.jsx'));
+const Pages = React.lazy(() => import('./pages/Pages.jsx'));
 const JobModeration = React.lazy(() => import('./pages/JobModeration.jsx'));
 // Adiciona o import lazy (junto com os outros)
 const Games = React.lazy(() => import('./pages/Games.jsx'));
@@ -65,11 +67,16 @@ export default function App() {
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const [noteEditorId, setNoteEditorId] = useState(() => parseNoteRoute());
+  const [pagesEditorRoute, setPagesEditorRoute] = useState(() => parsePagesEditorRoute());
   const contentRef = useRef(null);
   const mountedRef = useRef(false);
   const { notice, setNotice } = useNexo();
   const isModerationRoute = new URLSearchParams(window.location.search).get('nexoAdmin') === '1';
   const navigate = useCallback((nextTab, options = {}) => {
+    if (pagesEditorRoute) {
+      closePagesEditor({ replace: true });
+      setPagesEditorRoute(null);
+    }
     setAddRequest(null);
     setTab(nextTab);
     if (Object.prototype.hasOwnProperty.call(options, 'focusOrganizationView')) {
@@ -94,7 +101,7 @@ export default function App() {
     if (nextTab === 'Regras' && options.studyDeck) {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
-  }, []);
+  }, [pagesEditorRoute]);
   const addFromNavigation = useCallback((target) => {
     setAddRequest((request) => ({
       target,
@@ -107,7 +114,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const sync = () => setNoteEditorId(parseNoteRoute());
+    const sync = () => {
+      setNoteEditorId(parseNoteRoute());
+      setPagesEditorRoute(parsePagesEditorRoute());
+    };
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
     return () => {
@@ -119,6 +129,12 @@ export default function App() {
   useEffect(() => {
     if (noteEditorId) setTab('Notas');
   }, [noteEditorId]);
+
+  useEffect(() => {
+    if (pagesEditorRoute?.sourceTab && pagesEditorRoute.sourceTab !== tab) {
+      setTab(pagesEditorRoute.sourceTab);
+    }
+  }, [pagesEditorRoute, tab]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -222,6 +238,9 @@ export default function App() {
           onLinksInboxBack={() => setLinksInboxBackRequest((value) => value + 1)}
           linksCollectionOpen={linksCollectionOpen}
           onLinksCollectionBack={() => setLinksCollectionBackRequest((value) => value + 1)}
+          pagesEditorOpen={Boolean(pagesEditorRoute)}
+          pagesEditorSourceTab={pagesEditorRoute?.sourceTab}
+          onPagesEditorBack={() => closePagesEditor()}
         />
         <main
           ref={contentRef}
@@ -257,6 +276,11 @@ export default function App() {
             />
           </React.Suspense>
         </main>
+        {pagesEditorRoute && (
+          <React.Suspense fallback={<PageLoading />}>
+            <Pages routeMode />
+          </React.Suspense>
+        )}
         <Modal
           open={assistantOpen}
           title="Ajuda do Nexo"

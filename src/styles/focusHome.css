@@ -567,7 +567,7 @@
 .focus-home-quickstart-list li>span:last-child{display:grid;gap:2px;min-width:0}
 .focus-home-quickstart-list strong{font-size:var(--font-sm);font-weight:700;line-height:1.2}
 .focus-home-quickstart-list small{font-size:var(--font-xs);line-height:1.35;opacity:.7}
-.focus-home-book-cards.has-linked-book{grid-template-columns:repeat(2,38px);justify-content:start}
+.focus-home-book-cards.has-linked-book{grid-template-columns:minmax(0,1fr) 38px;justify-content:start}
 .focus-home-book-cards.has-linked-book > :first-child{grid-column:1/-1}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{font-size:11px!important}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{width:fit-content;min-width:0;padding:4px 16px}

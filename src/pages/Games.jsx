@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CaretDown, Lightbulb, Medal, Target, Trash, Triangle, Trophy, X } from '@phosphor-icons/react'
+import { CaretDown, Lightbulb, Medal, Target, Trash, Trophy, X } from '@phosphor-icons/react'
 import { useNexo } from '../store/NexoContext.jsx'
 import { useStored } from '../hooks/useStored.js'
 import { calcMatchXP, useXP } from './useXP.js'
@@ -18,21 +18,21 @@ const BOARD_PAD = 12
 const BOARD_RADIUS = 20
 const GEM_SIZE = CELL - 10
 const POWER_SIZE = GEM_SIZE
-const GEM_TYPES = [
-  'gem_amethyst',
-  'gem_cross',
-  'gem_diamond',
-  'gem_emerald',
-  'gem_ruby',
-  'gem_sapphire',
-  'gem_topaz',
-]
-const POWER_TYPES = ['lightning', 'red', 'ice']
-const POWER_ASSETS = {
-  lightning: 'power_lightning',
-  red: 'power_explosion',
-  ice: 'power_cross',
+const MAX_CASCADE_COUNT = 8
+const GEM_IDS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink']
+const GEM_TYPES = GEM_IDS.map((id) => `gem_${id}`)
+const GEM_STATES = ['idle', 'selected', 'special']
+const POWER_EFFECT_COLORS = { lightning: 'blue', red: 'red', ice: 'purple' }
+const gemTextureKey = (type, state = 'idle') => `${type}_${state}`
+const gemColor = (type) => {
+  if (!GEM_TYPES.includes(type)) throw new Error(`Unexpected gem type: ${type}`)
+  return type.slice(4)
 }
+const powerGemColor = (power, color) => GEM_IDS.includes(color) ? color : POWER_EFFECT_COLORS[power] || 'red'
+const powerTextureKey = (power, color) => `gem_${powerGemColor(power, color)}_special`
+const gemSpriteKey = (gem, state = 'idle') => gem.isPower
+  ? powerTextureKey(gem.gemType, gem.powerGemColor)
+  : gemTextureKey(gem.gemType, state)
 
 // Multiplicador por nível de combo (índice = comboCount-1)
 // combo 1 = x1, combo 2 = x1.5, combo 3 = x2, combo 4+ = x3
@@ -91,9 +91,13 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       preload() {
         this.load.on('progress', (value) => callbacks.onLoadProgress?.(value))
         this.load.once('complete', () => callbacks.onLoadProgress?.(1))
-        this.load.atlas('fx_lightning', '/data/powers/fx_lightning.png', '/data/powers/fx_lightning.json')
-        this.load.atlas('fx_cross', '/data/powers/fx_cross.png', '/data/powers/fx_cross.json')
-        this.load.atlas('fx_explosion', '/data/powers/fx_explosion.png', '/data/powers/fx_explosion.json')
+        GEM_IDS.forEach((id) => {
+          GEM_STATES.forEach((state) => {
+            const key = `gem_${id}_${state}`
+            this.load.svg(key, `/gems_sprites/svg/${key}.svg`, { width: 64, height: 64 })
+          })
+          this.load.svg(`spark_${id}`, `/gems_sprites/svg/spark_${id}.svg`, { width: 32, height: 32 })
+        })
       }
 
       // Tabuleiro em xadrez atrás das gems, com margem e cantos externos arredondados
@@ -118,104 +122,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         }
       }
 
-      createFlatGemTextures() {
-        this.gemStyle = callbacks.getGemStyle?.() || 'square'
-        const S = 256
-        const c = S / 2
-        const shade = (hex, f) => {
-          const ch = (v) => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))
-          return (ch((hex >> 16) & 255) << 16) | (ch((hex >> 8) & 255) << 8) | ch(hex & 255)
-        }
-        // Pirâmide inclinada, com a mesma geometria da logo: faces esquerda, frontal e base
-        const pyramid = (g, hex) => {
-          const pt = (x, y) => [(x - 105) * 0.1566 + 34, (y - 115) * 0.1566 + 18]
-          const apex = pt(1000, 115), left = pt(105, 1195), ridge = pt(490, 1085)
-          const right = pt(1300, 1405), bottom = pt(880, 1520)
-          g.fillStyle(shade(hex, -0.35)); g.fillPoints([left, ridge, right, bottom].map(([x, y]) => ({ x, y })), true)
-          g.fillStyle(hex); g.fillTriangle(...apex, ...left, ...ridge)
-          g.fillStyle(shade(hex, 0.3)); g.fillTriangle(...apex, ...ridge, ...right)
-        }
-        // Variante "selecionada": mais saturada e um pouco mais clara
-        const col = (hex) => {
-          if (!this.drawVivid) return hex
-          const rgb = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255]
-          const gray = rgb.reduce((a, b) => a + b, 0) / 3
-          const [r, g2, b] = rgb.map((v) => Math.max(0, Math.min(255, gray + (v - gray) * 1.5)))
-          return shade((r << 16) | (g2 << 8) | b, 0.3)
-        }
-        const gemBody = (g, hex) => {
-          hex = col(hex)
-          if (this.gemStyle === 'square') { g.fillStyle(hex); g.fillRoundedRect(22, 22, S - 44, S - 44, 56)
-            g.fillStyle(0xffffff, 0.22); g.fillRoundedRect(58, 58, S - 116, c - 58, 24) }
-          else pyramid(g, hex)
-        }
-        const shapes = {
-          gem_amethyst: (g) => gemBody(g, 0x9b5de5),
-          gem_cross: (g) => gemBody(g, 0xec4899),
-          gem_diamond: (g) => gemBody(g, 0x22d3ee),
-          gem_emerald: (g) => gemBody(g, 0x10b981),
-          gem_ruby: (g) => gemBody(g, 0xef4444),
-          gem_sapphire: (g) => gemBody(g, 0x1d4ed8),
-          gem_topaz: (g) => gemBody(g, 0xf59e0b),
-        }
-        const star = (g, points, outer, inner, rot = -Math.PI / 2) => {
-          g.beginPath()
-          for (let i = 0; i < points * 2; i++) {
-            const a = rot + (i / (points * 2)) * Math.PI * 2
-            const r = i % 2 ? inner : outer
-            const px = c + Math.cos(a) * r, py = c + Math.sin(a) * r
-            if (i === 0) g.moveTo(px, py); else g.lineTo(px, py)
-          }
-          g.closePath(); g.fillPath()
-        }
-        Object.assign(shapes, {
-          lightning: (g) => {
-            g.fillStyle(col(0xfacc15)); g.fillRoundedRect(22, 22, S - 44, S - 44, 56)
-            g.fillStyle(0xffffff)
-            g.fillPoints([{ x: 148, y: 44 }, { x: 78, y: 140 }, { x: 118, y: 140 }, { x: 100, y: 212 }, { x: 180, y: 112 }, { x: 138, y: 112 }], true)
-          },
-          red: (g) => {
-            g.fillStyle(col(0xef4444)); g.fillRoundedRect(22, 22, S - 44, S - 44, 56)
-            g.fillStyle(0xffffff); star(g, 8, 88, 52)
-            g.fillStyle(col(0xef4444)); g.fillCircle(c, c, 26)
-          },
-          ice: (g) => {
-            g.fillStyle(col(0x6366f1)); g.fillRoundedRect(22, 22, S - 44, S - 44, 56)
-            g.fillStyle(0xffffff)
-            g.fillRoundedRect(c - 14, 54, 28, S - 108, 14); g.fillRoundedRect(54, c - 14, S - 108, 28, 14)
-          },
-        })
-        const FLAT_KEYS = [...GEM_TYPES, ...POWER_TYPES]
-        this.flatShapes = shapes
-        this.drawFlatTextures(FLAT_KEYS)
-      }
-
-      drawFlatTextures(names) {
-        const S = 256
-        ;[false, true].forEach((vivid) => {
-          this.drawVivid = vivid
-          names.forEach((name) => {
-            const key = vivid ? `${name}_sel` : name
-            if (this.textures.exists(key)) {
-              this.textures.get(key).getSourceImage().getContext('2d').clearRect(0, 0, S, S)
-            }
-            const g = this.make.graphics({ x: 0, y: 0, add: false })
-            this.flatShapes[name](g)
-            g.generateTexture(key, S, S)
-            g.destroy()
-          })
-        })
-        this.drawVivid = false
-      }
-
-      setGemStyle(style) {
-        if (!this.flatShapes || this.gemStyle === style) return
-        this.gemStyle = style
-        this.drawFlatTextures(GEM_TYPES)
-      }
-
       create() {
-        this.createFlatGemTextures()
         const offsetX = (this.scale.width - COLS * CELL) / 2
         const offsetY = 56
         this.offsetX = offsetX
@@ -225,7 +132,8 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         this.createBoardBackground()
         const saved = savedBoard
         const canRestore = saved && callbacks.shouldSaveBoard?.() &&
-          saved.cells.length === ROWS && saved.cells.every((row) => row.length === COLS && row.every(({ type }) => this.textures.exists(type)))
+          saved.cells.length === ROWS && saved.cells.every((row) => row.length === COLS && row.every(({ type, power, powerColor }) =>
+            this.textures.exists(power ? powerTextureKey(type, powerColor) : gemTextureKey(type))))
         if (canRestore) {
           this.restoreBoard(saved)
           this.score = saved.score
@@ -569,105 +477,6 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         })
       }
 
-      // ─── EFEITOS DE SUPERPOWER ────────────────────────────────────────────
-
-      screenFlash(hexColor = 0xffffff, alpha = 0.45, duration = 180) {
-        const flash = this.add.rectangle(
-          this.scale.width / 2, this.scale.height / 2,
-          this.scale.width, this.scale.height,
-          hexColor, alpha,
-        )
-        flash.setDepth(50)
-        this.tweens.add({
-          targets: flash, alpha: 0, duration, ease: 'Quad.Out',
-          onComplete: () => flash.destroy(),
-        })
-      }
-
-      shockwave(x, y, hexColor = 0xffffff, maxRadius = CELL * 2.5) {
-        const glow = this.add.circle(x, y, 4, 0xffffff, 0.9)
-        glow.setDepth(25)
-        this.tweens.add({
-          targets: glow,
-          scaleX: maxRadius / 6, scaleY: maxRadius / 6,
-          alpha: 0, duration: 260, ease: 'Quad.Out',
-          onComplete: () => glow.destroy(),
-        })
-        const ring = this.add.circle(x, y, 4, hexColor, 0)
-        ring.setStrokeStyle(4, hexColor, 0.9)
-        ring.setDepth(25)
-        this.tweens.add({
-          targets: ring,
-          scaleX: maxRadius / 4, scaleY: maxRadius / 4,
-          alpha: 0, duration: 340, ease: 'Quad.Out',
-          onComplete: () => ring.destroy(),
-        })
-      }
-
-      spawnParticles() {}
-
-      lightningRowSweep(row) {
-        const y    = this.offsetY + row * CELL + CELL / 2
-        const beam = this.add.rectangle(this.offsetX + (COLS * CELL) / 2, y, COLS * CELL, CELL * 0.8, 0xffffff, 0.9)
-        beam.setDepth(24)
-        this.tweens.add({
-          targets: beam, alpha: 0, scaleY: 0.15, duration: 300, ease: 'Quad.Out',
-          onComplete: () => beam.destroy(),
-        })
-      }
-
-      iceColSweep(col) {
-        const x    = this.offsetX + col * CELL + CELL / 2
-        const beam = this.add.rectangle(x, this.offsetY + (ROWS * CELL) / 2, CELL * 0.8, ROWS * CELL, 0xffffff, 0.9)
-        beam.setDepth(24)
-        this.tweens.add({
-          targets: beam, alpha: 0, scaleX: 0.15, duration: 300, ease: 'Quad.Out',
-          onComplete: () => beam.destroy(),
-        })
-      }
-
-      explosionBurst() {}
-
-      showPowerEffect(power, row, col) {
-        const x = this.offsetX + col * CELL + CELL / 2
-        const y = this.offsetY + row * CELL + CELL / 2
-
-        const fade = (target, duration = 300) => {
-          this.tweens.add({
-            targets: target, alpha: 0, scaleX: 1.25, scaleY: 1.25,
-            duration, ease: 'Cubic.Out', onComplete: () => target.destroy(),
-          })
-        }
-
-        if (power === 'lightning') {
-          this.screenFlash(0xfacc15, 0.3, 160)
-          const flash = this.add.image(x, y, 'fx_lightning', 'fx_lightning.png')
-          flash.setDisplaySize(CELL * 2.2, CELL * 2.2).setDepth(20)
-          fade(flash, 320)
-          this.lightningRowSweep(row)
-          this.spawnParticles(x, y, 0xfacc15, 10, CELL * 1.2)
-          this.cameras.main.shake(200, 0.004)
-        } else if (power === 'red') {
-          this.screenFlash(0xff3b30, 0.4, 200)
-          const burst = this.add.image(x, y, 'fx_explosion', 'fx_explosion.png')
-          burst.setDisplaySize(CELL * 2.2, CELL * 2.2).setDepth(20)
-          fade(burst, 400)
-          this.explosionBurst(x, y)
-          this.shockwave(x, y, 0xff6b30, CELL * 2.8)
-          this.cameras.main.shake(280, 0.007)
-        } else if (power === 'ice') {
-          this.screenFlash(0xa78bfa, 0.3, 200)
-          const cross = this.add.image(x, y, 'fx_cross', 'fx_cross.png')
-          cross.setDisplaySize(CELL * 2.2, CELL * 2.2).setDepth(20)
-          fade(cross, 360)
-          this.lightningRowSweep(row)
-          this.iceColSweep(col)
-          this.shockwave(x, y, 0xa78bfa, CELL * 2)
-          this.spawnParticles(x, y, 0xa78bfa, 12, CELL * 1.4)
-          this.cameras.main.shake(240, 0.005)
-        }
-      }
-
       // ─── FLASH DE MATCH ───────────────────────────────────────────────────
 
       flashMatchedGems(keys, callback) {
@@ -720,7 +529,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         const targetY = this.offsetY + row * CELL + CELL / 2
         const startY  = instant ? targetY : this.offsetY - CELL
 
-        const gem = this.add.image(x, startY, type)
+        const gem = this.add.image(x, startY, gemTextureKey(type))
         gem.setDisplaySize(GEM_SIZE, GEM_SIZE)
         gem.setInteractive()
         gem.gemRow   = row
@@ -728,6 +537,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         gem.gemType  = type
         gem.matchType = type
         gem.isPower  = false
+        gem.powerGemColor = null
 
         if (!instant) {
           gem.setAlpha(0)
@@ -739,7 +549,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       setGemSelected(gem, selected) {
         if (!gem) return
         this.tweens.killTweensOf(gem)
-        gem.setTexture(selected ? `${gem.gemType}_sel` : gem.gemType)
+        gem.setTexture(gemSpriteKey(gem, selected ? 'selected' : 'idle'))
         const size = selected
           ? GEM_SIZE + 6
           : GEM_SIZE
@@ -774,7 +584,7 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
       // Ao segurar, a gem cresce e uma camada vívida vai ganhando opacidade
       startHold(gem) {
         this.endHold()
-        const overlay = this.add.image(gem.x, gem.y, `${gem.gemType}_sel`)
+        const overlay = this.add.image(gem.x, gem.y, gemSpriteKey(gem, 'selected'))
         overlay.setDisplaySize(GEM_SIZE, GEM_SIZE).setAlpha(0).setDepth(gem.depth + 1)
         const state = { gem, overlay, t: 0, tween: null }
         state.tween = this.tweens.add({
@@ -934,10 +744,11 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
 
             const component = []
             const queue     = [{ row: startRow, col: startCol }]
+            let head = 0
             visited.add(startKey)
 
-            while (queue.length > 0) {
-              const { row, col } = queue.shift()
+            while (head < queue.length) {
+              const { row, col } = queue[head++]
               component.push({ row, col })
               directions.forEach(([dr, dc]) => {
                 const nr = row + dr, nc = col + dc
@@ -997,12 +808,12 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         const endX = gem.scaleX, endY = gem.scaleY
         gem.setScale(endX * 0.3, endY * 0.3)
         this.tweens.add({ targets: gem, scaleX: endX, scaleY: endY, duration: 380, ease: 'Back.Out' })
-        const ring = this.add.circle(x, y, CELL * 0.4, 0xffffff, 0)
-        ring.setStrokeStyle(3, 0xffffff, 1).setDepth(25)
+        const color = GEM_IDS.includes(gem.powerGemColor) ? gem.powerGemColor : 'red'
+        const spark = this.add.image(x, y, `spark_${color}`).setScale(0.5).setDepth(25)
         this.tweens.add({
-          targets: ring, scaleX: 1.9, scaleY: 1.9, alpha: 0,
+          targets: spark, scaleX: 1.5, scaleY: 1.5, alpha: 0,
           duration: 450, ease: 'Quad.Out',
-          onComplete: () => ring.destroy(),
+          onComplete: () => spark.destroy(),
         })
       }
 
@@ -1021,9 +832,10 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           const type = this.grid[start.row]?.[start.col]?.matchType
           const group = []
           const queue = [start]
+          let head = 0
           seen.add(startKey)
-          while (queue.length > 0) {
-            const cell = queue.shift()
+          while (head < queue.length) {
+            const cell = queue[head++]
             group.push(cell)
             ;[[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
               const key = `${cell.row + dr},${cell.col + dc}`
@@ -1147,10 +959,11 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
             const gem = this.grid[cell.row][cell.col]
             if (!gem) return
             gem.falling = false
+            gem.powerGemColor = gemColor(gem.gemType)
             gem.gemType  = power
             gem.matchType = null
             gem.isPower  = true
-            gem.setTexture(power)
+            gem.setTexture(powerTextureKey(power, gem.powerGemColor))
             gem.setDisplaySize(POWER_SIZE, POWER_SIZE)
             gem.setAlpha(1)
             this.animatePower(gem)
@@ -1199,9 +1012,15 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           if (this.playerSwapping) { this.time.delayedCall(50, settleCheck); return }
           this.inputWindow = false
           const next = this.findMatches()
-          if (next.length > 0) {
+          if (next.length > 0 && this.comboCount < MAX_CASCADE_COUNT) {
             // Cascata — combo continua!
             this.resolveMatches(next, undefined, true)
+          } else if (next.length > 0) {
+            this.comboCount = 0
+            this.cascading = false
+            this.updateComboBar(0)
+            this.shuffleUntilPlayable()
+            this.time.delayedCall(900, () => this.releaseBoard())
           } else {
             this.comboCount = 0
             this.cascading = false
@@ -1281,12 +1100,12 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
               this.grid[r][c] = gem
               gem.gemRow = r; gem.gemCol = c
               if (gem.isPower) {
-                gem.setTexture(gem.gemType)
+                gem.setTexture(powerTextureKey(gem.gemType, gem.powerGemColor))
                 gem.setDisplaySize(POWER_SIZE, POWER_SIZE)
               } else {
                 const type = GEM_TYPES[Phaser.Math.Between(0, GEM_TYPES.length - 1)]
                 gem.gemType = type; gem.matchType = type
-                gem.setTexture(type).setDisplaySize(GEM_SIZE, GEM_SIZE).setAngle(0)
+                gem.setTexture(gemTextureKey(type)).setDisplaySize(GEM_SIZE, GEM_SIZE).setAngle(0)
               }
               gem.x = this.offsetX + c * CELL + CELL / 2
               gem.y = this.offsetY + r * CELL + CELL / 2
@@ -1301,7 +1120,8 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
               this.grid[r][c].gemType  = type
               this.grid[r][c].matchType = type
               this.grid[r][c].isPower  = false
-              this.grid[r][c].setTexture(type).setDisplaySize(GEM_SIZE, GEM_SIZE)
+              this.grid[r][c].powerGemColor = null
+              this.grid[r][c].setTexture(gemTextureKey(type)).setDisplaySize(GEM_SIZE, GEM_SIZE)
             }
           }
         }
@@ -1351,7 +1171,11 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
         }
         savedBoard = {
           score: this.score,
-          cells: this.grid.map((row) => row.map((gem) => ({ type: gem.gemType, power: gem.isPower }))),
+          cells: this.grid.map((row) => row.map((gem) => ({
+            type: gem.gemType,
+            power: gem.isPower,
+            powerColor: gem.isPower ? gem.powerGemColor : null,
+          }))),
         }
       }
 
@@ -1360,9 +1184,10 @@ function createGame(container, onGemsEarned, onXPEarned, callbacks = {}) {
           this.grid[r] = []
           for (let c = 0; c < COLS; c++) {
             const gem = this.spawnGem(r, c, true)
-            const { type, power } = saved.cells[r][c]
+            const { type, power, powerColor } = saved.cells[r][c]
             gem.gemType = type
-            gem.setTexture(type)
+            gem.powerGemColor = power ? powerGemColor(type, powerColor) : null
+            gem.setTexture(power ? powerTextureKey(type, gem.powerGemColor) : gemTextureKey(type))
             if (power) {
               gem.matchType = null
               gem.isPower = true
@@ -1687,10 +1512,6 @@ export default function GemsPage() {
   const { addGems, resetGems } = useNexo()
   const [storedLevelState, setStoredLevelState] = useStored("gems-levels-v1", EMPTY_LEVEL_STATE)
   const levelState = normalizeLevelState(storedLevelState)
-  const [storedGemStyle, setStoredGemStyle] = useStored("gems-gem-style-v2", 'square')
-  const gemStyle = storedGemStyle === 'triangle' ? 'triangle' : 'square'
-  const gemStyleRef = useRef(gemStyle)
-  gemStyleRef.current = gemStyle
   const { xpIntoLevel, xpNeeded, level, levelName, isCapped, addXP, resetXP } = useXP()
   const { missions, allDone, bonusClaimed, dispatchGameEvent: dispatchMission, claimBonus, resetDay } = useMissions()
   const { achievements, dispatchGameEvent: dispatchAchievement, resetAchievements } = useAchievements()
@@ -1732,9 +1553,6 @@ export default function GemsPage() {
   const [shuffleUses, setShuffleUses] = useState(3)
   const [gameProgress, setGameProgress] = useState(0)
   const [gameReady, setGameReady] = useState(false)
-  useEffect(() => {
-    gameRef.current?.scene.getScene('GemsScene')?.setGemStyle?.(gemStyle)
-  }, [gemStyle, gameReady])
   const [showModePicker, setShowModePicker] = useState(true)
   const [modeResult, setModeResult] = useState(null)
   const [showLevelPicker, setShowLevelPicker] = useState(false)
@@ -1882,7 +1700,6 @@ export default function GemsPage() {
         onLoadProgress: (progress) => {
           if (!disposed) setGameProgress(Math.round(progress * 100))
         },
-        getGemStyle: () => gemStyleRef.current,
         awardsXP: () => !!activeLevelRef.current,
         shouldSaveBoard: () => modeRef.current === 'zen' && !activeLevelRef.current,
         onReady: () => {
@@ -1994,16 +1811,6 @@ export default function GemsPage() {
             ★
             <span className={styles.panelBtnCount}>{levelState.unlocked}/20</span>
           </button>
-        <button
-          type="button"
-          className={`${styles.panelBtn} ${gemStyle === 'triangle' ? styles.panelBtnSelected : ''}`}
-          onClick={() => setStoredGemStyle(gemStyle === 'triangle' ? 'square' : 'triangle')}
-          aria-label={gemStyle === 'triangle' ? 'usar gems quadradas' : 'usar gems em triângulo'}
-          aria-pressed={gemStyle === 'triangle'}
-          title="formato das gems"
-        >
-          <Triangle size={18} weight={gemStyle === 'triangle' ? 'fill' : 'regular'} aria-hidden="true" />
-        </button>
       </div>
       {showLevelPicker && <LevelPicker levelState={levelState} currentLevel={activeLevelId} onSelect={startLevel} onClose={() => setShowLevelPicker(false)} />}
       {panel === 'missions' && (

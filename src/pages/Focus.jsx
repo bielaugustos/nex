@@ -22,6 +22,7 @@ import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { localDate } from '../models/plan.js';
 import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
+import { hasPendingFocusCompletion } from '../lib/focusClock.js';
 import {
   nextCycleAfterFocus, normalizeNamedRoutine, plannedBreakMinutes, ROUTINE_PRESETS,
 } from '../lib/focusCycle.js';
@@ -98,7 +99,6 @@ export default function Focus({
     pauseFocusTimer,
     resetFocusTimer,
     setFocusTimerDuration,
-    acknowledgeFocusTimerFinish,
     pendingRules,
     dispatchRuleEvent,
     acknowledgeRule,
@@ -206,6 +206,7 @@ export default function Focus({
       : colors[activeMode] || lastFocusSelection?.focusColor || '#ff7015');
 
   const isSessionActive = focusTimer.running || focusTimer.paused || focusTimer.elapsed > 0;
+  const hasPendingCompletion = hasPendingFocusCompletion(focusTimer);
   const cycleSelectionLocked = cycle.enabled && (isSessionActive || (cycle.completedFocus || 0) > 0);
   const cycleIsCollapsed = false;
   const sessionGoalColor = allGoals.find((item) => item.name === activeGoal)?.color || '#ff7015';
@@ -294,7 +295,7 @@ export default function Focus({
   }, [isBreak]);
 
   useEffect(() => {
-    if (focusTimer.finished && !completionHandled.current) {
+    if (hasPendingCompletion && !completionHandled.current) {
       completionHandled.current = true;
       if (isBreak) {
         endBreak('completed');
@@ -316,10 +317,9 @@ export default function Focus({
         focusIcon: selection?.focusIcon,
         goalColor: selection?.goalColor,
       });
-      acknowledgeFocusTimerFinish();
     }
-    if (!focusTimer.finished && focusTimer.elapsed === 0) completionHandled.current = false;
-  }, [focusTimer.finished, acknowledgeFocusTimerFinish, endBreak, isBreak, onNotice, dispatchRuleEvent, goal]);
+    if (!hasPendingCompletion && focusTimer.elapsed === 0) completionHandled.current = false;
+  }, [hasPendingCompletion, focusTimer.sessionId, focusTimer.selection, focusTimer.endAt, focusTimer.totalDuration, focusTimer.elapsed, endBreak, isBreak, onNotice, dispatchRuleEvent, goal]);
 
   const handleModeChange = (m) => {
     if (focusTimer.running || focusTimer.paused || focusTimer.finished || focusTimer.elapsed > 0) return;
@@ -363,6 +363,10 @@ export default function Focus({
     if (isBreak) {
       if (focusTimer.running) pauseFocusTimer();
       else startFocusTimer();
+      return;
+    }
+    if (hasPendingCompletion) {
+      setModal('finish');
       return;
     }
     if (focusTimer.running) {
@@ -429,6 +433,10 @@ export default function Focus({
   const restart = () => {
     if (isBreak) {
       endBreak();
+      return;
+    }
+    if (hasPendingCompletion) {
+      setModal('finish');
       return;
     }
     resetFocusTimer(durations[mode] || 1500);
@@ -710,7 +718,7 @@ export default function Focus({
                   {welcome?.name || focusTimer.selection?.focusName || welcomeName}
                 </strong>
                 <div className="nexo-welcome-controls">
-                  {focusTimer.finished ? (
+                  {hasPendingCompletion ? (
                     <button className="primary" type="button" onClick={() => setModal('finish')}>Avaliar minha primeira sessão</button>
                   ) : (
                     <>
@@ -1191,6 +1199,8 @@ export default function Focus({
         open={modal === 'finish'}
         title="Registrar sessão"
         onClose={() => setModal('')}
+        dismissible={!hasPendingCompletion}
+        showClose={!hasPendingCompletion}
         variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
         closeIcon="caret"
         className="finish-session-drawer"

@@ -9,6 +9,7 @@ import { useStored } from '../../hooks/useStored.js';
 import DateStepper from '../../components/DateStepper.jsx';
 import TaskDetailsDrawer from '../../components/TaskDetailsDrawer.jsx';
 import { openNoteEditor } from '../../lib/noteRoute.js';
+import { openPagesEditor } from '../../lib/pagesRoute.js';
 import DiaryTimelineGrid from './DiaryTimelineGrid.jsx';
 import DayView from './DayView.jsx';
 import {
@@ -982,10 +983,15 @@ export default function DiaryCalendar({
         formatCreatedAt={formatTaskCreatedAt}
         formatDuration={formatTaskDuration}
         onClose={() => setTaskDetailsId(null)}
-        onEdit={(item) => {
+        onEdit={() => {
+          setTaskDetailsId(null);
+          openPagesEditor('Notas');
+        }}
+        onEditTask={(item) => {
           setTaskDetailsId(null);
           if (item?.id) openNoteEditor(item.id);
         }}
+        editTaskLabel="Editar notas da tarefa"
       />
     </section>
   );

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="89.6" height="89.6"
+     viewBox="0 0 89.6 89.6">
+  <title>Rubi — selected</title>
+  <defs>
+    <radialGradient id="grad_red_selected" cx="38%" cy="28%" r="60%">
+      <stop offset="0%"   stop-color="#ff6b6b"/>
+      <stop offset="45%"  stop-color="#e53e3e"/>
+      <stop offset="80%"  stop-color="#c0392b"/>
+      <stop offset="100%" stop-color="#7b1a1a"/>
+    </radialGradient>
+    <clipPath id="clip_red_selected">
+      <polygon points="44.8,15.231999999999996 65.4976,44.8 44.8,74.368 24.102399999999996,44.8"/>
+    </clipPath>
+    <!-- sombra interna escura (profundidade) -->
+    <radialGradient id="inner_red_selected" cx="62%" cy="72%" r="55%">
+      <stop offset="0%"   stop-color="#7b1a1a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#7b1a1a" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra projetada no chão -->
+  <ellipse cx="46.8" cy="70.144"
+    rx="19.712" ry="5.632000000000001"
+    fill="#e53e3e" opacity="0.5"/>
+
+  
+  <!-- selected ring -->
+  <circle cx="44.8" cy="44.8" r="38.016000000000005" fill="none"
+    stroke="#ff6b6b" stroke-width="4.928" stroke-dasharray="4 3" opacity=".9"/>
+  <circle cx="44.8" cy="44.8" r="42.24" fill="none"
+    stroke="rgba(255,255,255,.25)" stroke-width="2.2399999999999998"/>
+
+  <!-- corpo com clip -->
+  <g clip-path="url(#clip_red_selected)">
+
+    <!-- fill principal -->
+    <g fill="url(#grad_red_selected)"
+       stroke="#8b1a1a"
+       stroke-width="2.51">
+      <polygon points="44.8,15.231999999999996 65.4976,44.8 44.8,74.368 24.102399999999996,44.8"/>
+    </g>
+
+    <!-- sombra interna (volume) -->
+    <g fill="url(#inner_red_selected)" opacity=".6">
+      <polygon points="44.8,15.231999999999996 65.4976,44.8 44.8,74.368 24.102399999999996,44.8"/>
+    </g>
+
+    <!-- reflexo principal (brilho) -->
+    <ellipse
+      cx="41.42" cy="35.79"
+      rx="7.88" ry="4.51"
+      fill="rgba(255,180,180,.7)"
+      opacity="0.95"
+      transform="rotate(-25 44.8 44.8)"/>
+
+    <!-- reflexo secundário (pequeno ponto) -->
+    <ellipse
+      cx="52.68" cy="43.39"
+      rx="2.82" ry="1.97"
+      fill="rgba(255,255,255,.5)"
+      transform="rotate(10 44.8 44.8)"/>
+
+    <!-- rim light inferior -->
+    <ellipse
+      cx="44.80" cy="64.51"
+      rx="12.67" ry="3.38"
+      fill="#ff6b6b" opacity=".22"/>
+
+    
+  </g>
+
+  <!-- borda superior reflexiva -->
+  <g fill="none"
+     stroke="rgba(255,255,255,.32)"
+     stroke-width="1.61">
+    <polygon points="44.8,15.231999999999996 65.4976,44.8 44.8,74.368 24.102399999999996,44.8"/>
+  </g>
+
+</svg>

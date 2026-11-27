@@ -74,6 +74,8 @@ export default function TaskDetailsDrawer({
   formatDuration,
   onClose,
   onEdit,
+  onEditTask,
+  editTaskLabel = 'Editar tarefa',
 }) {
   const drawerRef = useRef(null);
 
@@ -160,11 +162,12 @@ export default function TaskDetailsDrawer({
                   <PencilSimple size={15} />
                 </span>
               </button>
-              <span className="nexo-task-details-editor-preview">
-                prévia de um editor markdown.
-                <br />
-                em desenvolvimento...
-              </span>
+              {onEditTask && (
+                <button type="button" className="nexo-task-details-edit-task" onClick={() => onEditTask(item)}>
+                  {editTaskLabel}
+                </button>
+              )}
+              <span className="nexo-task-details-editor-preview">Editor de páginas compartilhado entre Foco e Notas; notas da tarefa permanecem separadas.</span>
             </div>
           )}
         </div>

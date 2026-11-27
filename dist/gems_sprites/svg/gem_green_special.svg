@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64" height="64"
+     viewBox="0 0 64 64">
+  <title>Esmeralda — special</title>
+  <defs>
+    <radialGradient id="grad_green_special" cx="38%" cy="28%" r="60%">
+      <stop offset="0%"   stop-color="#69db7c"/>
+      <stop offset="45%"  stop-color="#2f9e44"/>
+      <stop offset="80%"  stop-color="#1e6e30"/>
+      <stop offset="100%" stop-color="#0a3015"/>
+    </radialGradient>
+    <clipPath id="clip_green_special">
+      <rect x="8.908800000000003" y="8.908800000000003" width="46.182399999999994" height="46.182399999999994" rx="4.156415999999999"/>
+    </clipPath>
+    <!-- sombra interna escura (profundidade) -->
+    <radialGradient id="inner_green_special" cx="62%" cy="72%" r="55%">
+      <stop offset="0%"   stop-color="#0a3015" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0a3015" stop-opacity=".55"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra projetada no chão -->
+  <ellipse cx="34" cy="57.344"
+    rx="19.712" ry="5.632000000000001"
+    fill="#2f9e44" opacity="0.32"/>
+
+  
+
+  <!-- corpo com clip -->
+  <g clip-path="url(#clip_green_special)">
+
+    <!-- fill principal -->
+    <g fill="url(#grad_green_special)"
+       stroke="#135522"
+       stroke-width="1.79">
+      <rect x="8.908800000000003" y="8.908800000000003" width="46.182399999999994" height="46.182399999999994" rx="4.156415999999999"/>
+    </g>
+
+    <!-- sombra interna (volume) -->
+    <g fill="url(#inner_green_special)" opacity=".6">
+      <rect x="8.908800000000003" y="8.908800000000003" width="46.182399999999994" height="46.182399999999994" rx="4.156415999999999"/>
+    </g>
+
+    <!-- reflexo principal (brilho) -->
+    <ellipse
+      cx="28.62" cy="22.99"
+      rx="7.88" ry="4.51"
+      fill="rgba(180,255,180,.65)"
+      opacity="0.82"
+      transform="rotate(-25 32 32)"/>
+
+    <!-- reflexo secundário (pequeno ponto) -->
+    <ellipse
+      cx="39.88" cy="30.59"
+      rx="2.82" ry="1.97"
+      fill="rgba(255,255,255,.5)"
+      transform="rotate(10 32 32)"/>
+
+    <!-- rim light inferior -->
+    <ellipse
+      cx="32.00" cy="51.71"
+      rx="12.67" ry="3.38"
+      fill="#69db7c" opacity=".22"/>
+
+    <polygon points="32.00,22.99 34.79,29.21 41.01,32.00 34.79,34.79 32.00,41.01 29.21,34.79 22.99,32.00 29.21,29.21" fill="rgba(255,255,255,.85)" opacity=".9"/>
+  </g>
+
+  <!-- borda superior reflexiva -->
+  <g fill="none"
+     stroke="rgba(255,255,255,.18)"
+     stroke-width="1.15">
+    <rect x="8.908800000000003" y="8.908800000000003" width="46.182399999999994" height="46.182399999999994" rx="4.156415999999999"/>
+  </g>
+
+</svg>

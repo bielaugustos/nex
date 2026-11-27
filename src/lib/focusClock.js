@@ -27,6 +27,15 @@ export function settleTimer(timer, now = Date.now()) {
   return { ...timer, seconds: remaining, elapsed, finished: false };
 }
 
+export function hasPendingFocusCompletion(timer) {
+  const elapsed = Number(timer?.elapsed);
+  return Boolean(timer?.finished || (
+    Number(timer?.seconds) <= 0
+    && elapsed > 0
+    && elapsed >= Number(timer?.totalDuration)
+  ));
+}
+
 export function pauseTimer(timer, now = Date.now()) {
   if (!timer.running) return timer;
   const current = settleTimer(timer, now);

@@ -10,6 +10,7 @@ import { useStored } from '../hooks/useStored';
 import {
   firstName, greetingForHour,
 } from '../lib/focusHome.js';
+import { ensureEditorGuideTask } from '../lib/editorGuide.js';
 
 export default function FocusHome({
   active = false,
@@ -93,6 +94,11 @@ export default function FocusHome({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [currentOrganizationView]);
+
+  React.useEffect(() => {
+    if (active || currentOrganizationView !== 'today') return;
+    setPlanItems((previous) => ensureEditorGuideTask(previous));
+  }, [active, currentOrganizationView, setPlanItems]);
 
   const selectMode = (item) => {
     if (item === mode) {

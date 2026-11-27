@@ -14,6 +14,7 @@ afterEach(async () => {
   host?.remove();
   root = null;
   host = null;
+
 });
 
 function mount(element) {
@@ -29,7 +30,7 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
     await mount(React.createElement(BottomNav, { tab: 'Foco', setTab: onChange }));
     const buttons = [...host.querySelectorAll('nav button')];
 
-    expect(buttons).toHaveLength(5);
+    expect(buttons).toHaveLength(6);
     expect(host.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
     await act(async () => buttons[2].click());
     expect(onChange).toHaveBeenCalledWith('Notas');
@@ -50,9 +51,9 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
     buttons[1].dispatchEvent(new KeyboardEvent('keydown', {
       key: 'End', bubbles: true, cancelable: true,
     }));
-    expect(document.activeElement).toBe(buttons[4]);
+    expect(document.activeElement).toBe(buttons[buttons.length - 1]);
 
-    buttons[4].dispatchEvent(new KeyboardEvent('keydown', {
+    buttons[buttons.length - 1].dispatchEvent(new KeyboardEvent('keydown', {
       key: 'Home', bubbles: true, cancelable: true,
     }));
     expect(document.activeElement).toBe(buttons[0]);
@@ -67,10 +68,27 @@ describe('Etapa 29.2 — navegação integrada por teclado', () => {
       onFocusBack: onBack,
     }));
 
-    const backButton = host.querySelector('.top-nav-plus');
+    const backButton = host.querySelector('.top-nav-back');
     expect(backButton.getAttribute('aria-label')).toBe('Voltar para foco');
     expect(backButton.querySelector('svg')).not.toBeNull();
     await act(async () => backButton.click());
     expect(onBack).toHaveBeenCalledOnce();
   });
+  it('mantém a aba de origem ativa enquanto o editor abre como rota', async () => {
+    const onBack = vi.fn();
+    await mount(React.createElement(BottomNav, {
+      tab: 'Notas',
+      setTab: vi.fn(),
+      pagesEditorOpen: true,
+      pagesEditorSourceTab: 'Notas',
+      onPagesEditorBack: onBack,
+    }));
+
+    expect(host.querySelector('[aria-current="page"] .nav-label').textContent).toBe('Notas');
+    const back = host.querySelector('.top-nav-back');
+    expect(back.getAttribute('aria-label')).toBe('Voltar para notas');
+    await act(async () => back.click());
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
 });

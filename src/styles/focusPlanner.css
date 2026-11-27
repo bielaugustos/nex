@@ -3505,8 +3505,24 @@
   color: var(--planner-muted);
 }
 
+.nexo-task-details-actions {
+  flex-wrap: wrap;
+}
+
+.nexo-task-details-actions .nexo-task-details-edit-task {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px;
+  background: #242426;
+  color: #e4e4e7;
+  font-size: 11px;
+}
+
 .nexo-task-details-editor-preview {
-  max-width: 180px;
+  flex-basis: 100%;
+  max-width: none;
+  text-align: center;
   color: #8a8a8e;
   font-size: 10px;
   font-weight: 400;

@@ -7,6 +7,7 @@ import Modal from './Modal.jsx';
 import PlannerMonthPicker from './PlannerMonthPicker.jsx';
 import TaskEditorDrawer from './TaskEditorDrawer.jsx';
 import TaskDetailsDrawer from './TaskDetailsDrawer.jsx';
+import { openPagesEditor } from '../lib/pagesRoute.js';
 import {
   applyFilters, createPlanItem, dayLoad, filterAndSortPlan, isOverdue, localDate, monthGrid,
   moveToDate, normalizeCapacity, parseQuickTask, planTimeMetrics, removeSubtask, shiftDate, subtaskProgress,
@@ -254,7 +255,11 @@ export default function FocusPlanner({
     try {
       const current = items.find((item) => item.id === editingId);
       if (!current) throw new Error('Atividade não encontrada');
-      const next = createPlanItem({ ...current, ...editorPayload(draft) });
+      const payload = editorPayload(draft);
+      const next = createPlanItem({
+        ...current, ...payload,
+        ...(payload.notes !== current.notes ? { noteBlockStyles: [] } : {}),
+      });
       setItems((previous) => previous.map((item) => (
         item.id === editingId ? next : item
       )));
@@ -1568,7 +1573,11 @@ export default function FocusPlanner({
         formatCreatedAt={formatCreatedAt}
         formatDuration={formatDuration}
         onClose={() => setDetailsId(null)}
-        onEdit={edit}
+        onEdit={() => {
+          setDetailsId(null);
+          openPagesEditor('Foco');
+        }}
+        onEditTask={edit}
       />
     </section>
   );

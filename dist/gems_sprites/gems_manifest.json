@@ -1,0 +1,302 @@
+{
+  "frames": {
+    "gem_red_idle": {
+      "filename": "gem_red_idle.svg",
+      "label": "Rubi",
+      "state": "idle",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#e53e3e",
+        "highlight": "#ff6b6b",
+        "dark": "#7b1a1a"
+      }
+    },
+    "gem_red_selected": {
+      "filename": "gem_red_selected.svg",
+      "label": "Rubi",
+      "state": "selected",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#e53e3e",
+        "highlight": "#ff6b6b",
+        "dark": "#7b1a1a"
+      }
+    },
+    "gem_red_special": {
+      "filename": "gem_red_special.svg",
+      "label": "Rubi",
+      "state": "special",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#e53e3e",
+        "highlight": "#ff6b6b",
+        "dark": "#7b1a1a"
+      }
+    },
+    "gem_orange_idle": {
+      "filename": "gem_orange_idle.svg",
+      "label": "Âmbar",
+      "state": "idle",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#f76707",
+        "highlight": "#ffa94d",
+        "dark": "#7a2a00"
+      }
+    },
+    "gem_orange_selected": {
+      "filename": "gem_orange_selected.svg",
+      "label": "Âmbar",
+      "state": "selected",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#f76707",
+        "highlight": "#ffa94d",
+        "dark": "#7a2a00"
+      }
+    },
+    "gem_orange_special": {
+      "filename": "gem_orange_special.svg",
+      "label": "Âmbar",
+      "state": "special",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#f76707",
+        "highlight": "#ffa94d",
+        "dark": "#7a2a00"
+      }
+    },
+    "gem_yellow_idle": {
+      "filename": "gem_yellow_idle.svg",
+      "label": "Citrino",
+      "state": "idle",
+      "shape": "circle",
+      "size": 64,
+      "colors": {
+        "primary": "#fcc419",
+        "highlight": "#ffe066",
+        "dark": "#7a4000"
+      }
+    },
+    "gem_yellow_selected": {
+      "filename": "gem_yellow_selected.svg",
+      "label": "Citrino",
+      "state": "selected",
+      "shape": "circle",
+      "size": 64,
+      "colors": {
+        "primary": "#fcc419",
+        "highlight": "#ffe066",
+        "dark": "#7a4000"
+      }
+    },
+    "gem_yellow_special": {
+      "filename": "gem_yellow_special.svg",
+      "label": "Citrino",
+      "state": "special",
+      "shape": "circle",
+      "size": 64,
+      "colors": {
+        "primary": "#fcc419",
+        "highlight": "#ffe066",
+        "dark": "#7a4000"
+      }
+    },
+    "gem_green_idle": {
+      "filename": "gem_green_idle.svg",
+      "label": "Esmeralda",
+      "state": "idle",
+      "shape": "square",
+      "size": 64,
+      "colors": {
+        "primary": "#2f9e44",
+        "highlight": "#69db7c",
+        "dark": "#0a3015"
+      }
+    },
+    "gem_green_selected": {
+      "filename": "gem_green_selected.svg",
+      "label": "Esmeralda",
+      "state": "selected",
+      "shape": "square",
+      "size": 64,
+      "colors": {
+        "primary": "#2f9e44",
+        "highlight": "#69db7c",
+        "dark": "#0a3015"
+      }
+    },
+    "gem_green_special": {
+      "filename": "gem_green_special.svg",
+      "label": "Esmeralda",
+      "state": "special",
+      "shape": "square",
+      "size": 64,
+      "colors": {
+        "primary": "#2f9e44",
+        "highlight": "#69db7c",
+        "dark": "#0a3015"
+      }
+    },
+    "gem_blue_idle": {
+      "filename": "gem_blue_idle.svg",
+      "label": "Safira",
+      "state": "idle",
+      "shape": "triangle",
+      "size": 64,
+      "colors": {
+        "primary": "#1971c2",
+        "highlight": "#74c0fc",
+        "dark": "#082f5a"
+      }
+    },
+    "gem_blue_selected": {
+      "filename": "gem_blue_selected.svg",
+      "label": "Safira",
+      "state": "selected",
+      "shape": "triangle",
+      "size": 64,
+      "colors": {
+        "primary": "#1971c2",
+        "highlight": "#74c0fc",
+        "dark": "#082f5a"
+      }
+    },
+    "gem_blue_special": {
+      "filename": "gem_blue_special.svg",
+      "label": "Safira",
+      "state": "special",
+      "shape": "triangle",
+      "size": 64,
+      "colors": {
+        "primary": "#1971c2",
+        "highlight": "#74c0fc",
+        "dark": "#082f5a"
+      }
+    },
+    "gem_purple_idle": {
+      "filename": "gem_purple_idle.svg",
+      "label": "Ametista",
+      "state": "idle",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#7950f2",
+        "highlight": "#cc5de8",
+        "dark": "#2a1255"
+      }
+    },
+    "gem_purple_selected": {
+      "filename": "gem_purple_selected.svg",
+      "label": "Ametista",
+      "state": "selected",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#7950f2",
+        "highlight": "#cc5de8",
+        "dark": "#2a1255"
+      }
+    },
+    "gem_purple_special": {
+      "filename": "gem_purple_special.svg",
+      "label": "Ametista",
+      "state": "special",
+      "shape": "diamond",
+      "size": 64,
+      "colors": {
+        "primary": "#7950f2",
+        "highlight": "#cc5de8",
+        "dark": "#2a1255"
+      }
+    },
+    "gem_pink_idle": {
+      "filename": "gem_pink_idle.svg",
+      "label": "Rosa",
+      "state": "idle",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#e64980",
+        "highlight": "#f783ac",
+        "dark": "#4a0a28"
+      }
+    },
+    "gem_pink_selected": {
+      "filename": "gem_pink_selected.svg",
+      "label": "Rosa",
+      "state": "selected",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#e64980",
+        "highlight": "#f783ac",
+        "dark": "#4a0a28"
+      }
+    },
+    "gem_pink_special": {
+      "filename": "gem_pink_special.svg",
+      "label": "Rosa",
+      "state": "special",
+      "shape": "hexagon",
+      "size": 64,
+      "colors": {
+        "primary": "#e64980",
+        "highlight": "#f783ac",
+        "dark": "#4a0a28"
+      }
+    },
+    "spark_red": {
+      "filename": "spark_red.svg",
+      "label": "Rubi",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_orange": {
+      "filename": "spark_orange.svg",
+      "label": "Âmbar",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_yellow": {
+      "filename": "spark_yellow.svg",
+      "label": "Citrino",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_green": {
+      "filename": "spark_green.svg",
+      "label": "Esmeralda",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_blue": {
+      "filename": "spark_blue.svg",
+      "label": "Safira",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_purple": {
+      "filename": "spark_purple.svg",
+      "label": "Ametista",
+      "state": "spark",
+      "size": 32
+    },
+    "spark_pink": {
+      "filename": "spark_pink.svg",
+      "label": "Rosa",
+      "state": "spark",
+      "size": 32
+    }
+  },
+  "meta": {
+    "app": "gem-sprites",
+    "scale": 1
+  }
+}

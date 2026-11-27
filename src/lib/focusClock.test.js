@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { startTimer, pauseTimer, settleTimer } from './focusClock';
+import {
+  hasPendingFocusCompletion, startTimer, pauseTimer, settleTimer,
+} from './focusClock';
 
 const idle = {
   seconds: 60,
@@ -25,7 +27,18 @@ describe('focus clock', () => {
     const finished = settleTimer(startTimer(idle, 100000), 160001);
     expect(finished.finished).toBe(true);
     expect(finished.seconds).toBe(0);
+    expect(hasPendingFocusCompletion(finished)).toBe(true);
     expect(startTimer(finished, 200000)).toEqual(finished);
+  });
+
+  it('recognizes completed sessions saved before the pending-finish marker existed', () => {
+    expect(hasPendingFocusCompletion({
+      ...idle,
+      seconds: 0,
+      elapsed: 60,
+      finished: false,
+    })).toBe(true);
+    expect(hasPendingFocusCompletion(idle)).toBe(false);
   });
 
   it('reconciles a running session after a reload', () => {

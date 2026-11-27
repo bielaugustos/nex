@@ -29,7 +29,7 @@ export default defineConfig({
     VitePWA({
       // Não recarrega a aplicação automaticamente quando uma nova versão do SW aparece.
       registerType: 'prompt',
-      includeAssets: ['nex-logo.png', 'logo.png', 'logo.svg', 'logo-192.png', 'logo-512.png', 'apple-touch-icon.png', 'background-logo-raw.png', 'nexo-push-worker.js'],
+      includeAssets: ['nex-logo.png', 'logo.png', 'logo.svg', 'logo-192.png', 'logo-512.png', 'apple-touch-icon.png', 'background-logo-raw.png', 'nexo-push-worker.js', 'fonts/fonts.css', 'fonts/dm-sans-latin.woff2', 'fonts/dm-sans-italic-latin.woff2', 'fonts/roboto-latin.woff2', 'fonts/roboto-italic-latin.woff2', 'fonts/fira-code-latin.woff2'],
       workbox: { importScripts: ['nexo-push-worker.js'] },
       manifest: {
         name: 'Nexo • Foco, hábitos e oportunidades',
