@@ -16,6 +16,7 @@ describe('NEXO 30.3 — eventos reais', () => {
     expect(notice.accentColor).toBe('#3b82f6');
     expect(notice.focusName).toBeNull();
     expect(notice.goal).toBe('Estudos');
+    expect(notice.requiresConfirmation).toBe(true);
     expect(addNotification(addNotification([], notice), notice)).toHaveLength(1);
   });
 

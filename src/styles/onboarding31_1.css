@@ -46,7 +46,7 @@
 .nexo-welcome-form .start{width:220px;height:38px;min-height:38px;margin:24px auto 0;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;text-transform:lowercase}
 .nexo-welcome-form .start:hover{background:#FF701F;color:#121212}
 .nexo-welcome-form .nexo-welcome-start-button{font-size:12px}
-.nexo-welcome-form label[for="nexo-welcome-minutes"]{margin-top:0}
+.nexo-welcome-form label[for="nexo-welcome-seconds"]{margin-top:0}
 .nexo-welcome-controls .primary{padding:14px;border-radius:14px;margin-top:10px}
 .nexo-welcome-controls .nexo-welcome-start-button{background:var(--color-accent);color:#161616;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:400;margin-top:10px}
 .nexo-welcome-controls .start{width:220px;height:38px;min-height:38px;margin:0;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;text-transform:lowercase}

@@ -132,7 +132,7 @@ export default function FinishSessionDialog({
           value={rating ?? 0}
           count={5}
           shape="star"
-          labels={['Ruim', 'Regular', 'Boa', 'Ótima', 'Excelente']}
+          labels={['1 estrela', '2 estrelas', '3 estrelas', '4 estrelas', '5 estrelas']}
           activeColor="#f5b400"
           idleColor="#52525b"
           tipColor="#27272a"

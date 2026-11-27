@@ -52,4 +52,14 @@ describe('focus clock', () => {
     expect(started.totalDuration).toBe(60);
     expect(settleTimer(started, 110000).elapsed).toBe(10);
   });
+
+  it('finishes a short onboarding session measured in seconds', () => {
+    const shortSession = { ...idle, seconds: 3, totalDuration: 3 };
+    const started = startTimer(shortSession, 100000);
+    const finished = settleTimer(started, 103000);
+
+    expect(finished.finished).toBe(true);
+    expect(finished.totalDuration).toBe(3);
+    expect(finished.elapsed).toBe(3);
+  });
 });

@@ -137,7 +137,7 @@
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input{display:block;width:100%;box-sizing:border-box;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-surface-alt);box-shadow:-4px 4px 0 var(--color-bg);color:var(--color-text-primary);padding:10px 12px;font-size:12px!important;font-weight:400;resize:vertical}
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus,
-.finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px;box-shadow:-4px 4px 0 var(--color-bg)}
+.finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{outline:0;outline-offset:0;box-shadow:-4px 4px 0 var(--color-bg)}
 .dialog.finish-session-drawer button.close:not(.close-onboarding){position:absolute;width:30px;height:30px;top:16px;right:16px;margin:0;padding:0;display:grid;place-items:center;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
 .dialog.finish-session-drawer button.close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:10px;border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .dialog.finish-session-drawer button.close:not(.close-onboarding) svg{position:relative;z-index:1}
@@ -147,7 +147,7 @@
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus,
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{border:0;border-radius:var(--r-xs);background:var(--surface-dark);box-shadow:none;color:var(--color-text-secondary);padding:var(--r-s) var(--r-m);font-size:var(--r-m)!important}
 .finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input::placeholder{font-size:var(--r-m)!important}
-.finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.finish-session-drawer textarea.nexo-welcome-neobrutalist-input.finish-session-notes-input:focus-visible{outline:0;outline-offset:0}
 .focus-settings-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
 .new-focus-dialog .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}
 .goal-create-modal .focus-settings-save{font-family:var(--font-family)!important;font-size:11px!important;font-weight:400!important;letter-spacing:.1px;text-transform:lowercase}

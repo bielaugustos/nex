@@ -25,6 +25,10 @@ import {
 
 const TARGETS = { focus: 'Foco', habits: 'Regras', journal: 'Notas', career: 'Vagas' };
 const LABELS = { focus: 'FOCO', habits: 'HÁBITOS', journal: 'NOTAS', career: 'VAGAS' };
+const isFocusCompletionToast = (item) => (
+  item?.category === 'focus'
+  && (item.requiresConfirmation === true || item.title === 'Sessão de foco concluída')
+);
 
 const formatNotificationTime = (stamp) => {
   const minutes = Math.max(0, Math.floor((Date.now() - stamp) / 60000));
@@ -57,11 +61,10 @@ export default function NexoNotifications({ navigate, currentTab }) {
   const [expandedToastId, setExpandedToastId] = React.useState(null);
   const [completedToastIds, setCompletedToastIds] = React.useState(() => new Set());
 
-  // Toasts are transient while the notification inbox remains persistent.
-  // Expanding a toast pauses its dismissal so actions are accessible.
+  // Focus completion notices stay visible until confirmed or dismissed.
   React.useEffect(() => {
     if (toasts.length === 0) return undefined;
-    const pending = toasts.filter((item) => item.id !== expandedToastId);
+    const pending = toasts.filter((item) => !isFocusCompletionToast(item) && item.id !== expandedToastId);
     if (pending.length === 0) return undefined;
     const timer = window.setTimeout(() => {
       const ids = new Set(pending.map((item) => item.id));
@@ -110,6 +113,16 @@ export default function NexoNotifications({ navigate, currentTab }) {
     setExpandedToastId((current) => (current === id ? null : current));
   };
 
+  const confirmFocusToast = (item) => {
+    setStored((old) => updateNotification(old, item.id, { read: true, dismissed: false }));
+    removeToast(item.id);
+  };
+
+  const dismissFocusToast = (item) => {
+    setStored((old) => updateNotification(old, item.id, { read: true, dismissed: true }));
+    removeToast(item.id);
+  };
+
   const confirmToast = (item) => {
     if (item.category !== 'habits' || item.action !== 'checklist' || !item.ruleEventId) return;
     acknowledgeRule(item.ruleEventId, true);
@@ -118,16 +131,6 @@ export default function NexoNotifications({ navigate, currentTab }) {
       read: true,
       dismissed: false,
     }));
-  };
-
-  const toggleFocusCompletion = (item) => {
-    if (item.category !== 'focus') return;
-    setCompletedToastIds((current) => {
-      const next = new Set(current);
-      if (next.has(item.id)) next.delete(item.id);
-      else next.add(item.id);
-      return next;
-    });
   };
 
   const dismissToastAfterDelay = (id) => {
@@ -164,6 +167,12 @@ export default function NexoNotifications({ navigate, currentTab }) {
     const currentIds = new Set(items.map((item) => item.id));
     if (seenNativeIds.current === null) {
       seenNativeIds.current = currentIds;
+      const pendingFocusCompletions = items.filter((item) => (
+        isFocusCompletionToast(item) && !item.read && !item.dismissed
+      ));
+      if (pendingFocusCompletions.length) {
+        setToasts((current) => selectVisibleToasts([...current, ...pendingFocusCompletions], 3));
+      }
       return;
     }
     const newItems = items.filter((item) => (
@@ -202,96 +211,133 @@ export default function NexoNotifications({ navigate, currentTab }) {
     <div className={`nexo-notifications-root${open ? ' is-open' : ''}`}>
       {visibleToasts.length > 0 && (
         <div className="nexo-event-toasts" aria-live="polite">
-          {visibleToasts.map((toast) => (
-            <div className="nexo-event-toast" role="status" key={toast.id}>
-              <div className="nexo-event-toast-copy">
-                {(toast.focusName || toast.goal) && (
-                  <div className="nexo-event-toast-title-row">
-                    <span className="nexo-event-toast-context">
-                    {toast.focusName && (
-                      <span
-                        className="nexo-event-toast-focus"
-                        style={toast.accentColor ? { color: toast.accentColor } : undefined}
-                      >
-                        {toast.focusName}
-                      </span>
-                    )}
-                    {toast.focusName && toast.goal && <span aria-hidden="true"> · </span>}
-                    {toast.goal && (
-                      <span
-                        className="nexo-event-toast-goal"
-                        style={toast.goalColor ? { color: toast.goalColor } : undefined}
-                      >
-                        {toast.goal}
-                      </span>
-                    )}
+          {visibleToasts.map((toast) => {
+            const isFocusCompletion = isFocusCompletionToast(toast);
+            return (
+              <div
+                className={`nexo-event-toast${isFocusCompletion ? ' nexo-event-toast-focus-completion rule-prompt rule-event-prompt focus-home-reminder-prompt' : ''}`}
+                role="status"
+                key={toast.id}
+              >
+                {isFocusCompletion ? (
+                  <div className="nexo-event-toast-copy rule-prompt-content">
+                    <span className="rule-prompt-kicker">
+                      aviso de foco{toast.goal ? ` · ${toast.goal}` : ''}
                     </span>
-                    <ArrowRight className="nexo-event-toast-title-arrow" size={14} aria-hidden="true" />
                     <strong>{toast.title}</strong>
+                    <p>{toast.message}</p>
                   </div>
-                )}
-                {!toast.focusName && !toast.goal && <strong>{toast.title}</strong>}
-                <span>{toast.message}</span>
-              </div>
-              <div className="nexo-event-toast-actions">
-                {expandedToastId === toast.id && (
-                  <div className="nexo-event-toast-primary-actions">
-                    <button type="button" onClick={() => goTo(toast)}>
-                      <ArrowRight size={14} aria-hidden="true" />
-                      Abrir
-                    </button>
-                    {(toast.category === 'focus' || (toast.category === 'habits' && toast.action === 'checklist')) && (
-                      <button
-                        className={`nexo-event-toast-complete${completedToastIds.has(toast.id) ? ' is-on' : ''}`}
-                        type="button"
-                        aria-pressed={completedToastIds.has(toast.id)}
-                        style={toast.goalColor ? { '--toast-goal-color': toast.goalColor } : undefined}
-                        onClick={() => {
-                          if (toast.category === 'focus') toggleFocusCompletion(toast);
-                          else confirmToast(toast);
-                          dismissToastAfterDelay(toast.id);
-                        }}
-                      >
-                        <Check size={14} aria-hidden="true" />
-                        Concluído
-                      </button>
+                ) : (
+                  <div className="nexo-event-toast-copy">
+                    {(toast.focusName || toast.goal) && (
+                      <div className="nexo-event-toast-title-row">
+                        <span className="nexo-event-toast-context">
+                          {toast.focusName && (
+                            <span
+                              className="nexo-event-toast-focus"
+                              style={toast.accentColor ? { color: toast.accentColor } : undefined}
+                            >
+                              {toast.focusName}
+                            </span>
+                          )}
+                          {toast.focusName && toast.goal && <span aria-hidden="true"> · </span>}
+                          {toast.goal && (
+                            <span
+                              className="nexo-event-toast-goal"
+                              style={toast.goalColor ? { color: toast.goalColor } : undefined}
+                            >
+                              {toast.goal}
+                            </span>
+                          )}
+                        </span>
+                        <ArrowRight className="nexo-event-toast-title-arrow" size={14} aria-hidden="true" />
+                        <strong>{toast.title}</strong>
+                      </div>
                     )}
+                    {!toast.focusName && !toast.goal && <strong>{toast.title}</strong>}
+                    <span>{toast.message}</span>
                   </div>
                 )}
-                <div className="nexo-event-toast-secondary-actions">
-                  {toast.focusIcon && focusIcons[toast.focusIcon] && (() => {
-                    const FocusIcon = focusIcons[toast.focusIcon];
-                    return <FocusIcon className="nexo-event-toast-action-focus-icon" size={20} aria-hidden="true" />;
-                  })()}
-                  <button
-                    className="nexo-event-toast-details-toggle"
-                    type="button"
-                    aria-label={expandedToastId === toast.id ? 'Recolher detalhes' : 'Expandir detalhes'}
-                    aria-expanded={expandedToastId === toast.id}
-                    title={expandedToastId === toast.id ? 'Recolher detalhes' : 'Expandir detalhes'}
-                    onClick={() => setExpandedToastId((current) => (
-                      current === toast.id ? null : toast.id
-                    ))}
-                  >
-                    {expandedToastId === toast.id
-                      ? <CaretUp size={16} weight="bold" aria-hidden="true" />
-                      : <CaretDown size={16} weight="bold" aria-hidden="true" />}
-                  </button>
-                  <button
-                    className="nexo-event-toast-close"
-                    type="button"
-                    aria-label={`Fechar: ${toast.title}`}
-                    onClick={() => {
-                      setToasts((current) => current.filter((item) => item.id !== toast.id));
-                      setExpandedToastId((current) => (current === toast.id ? null : current));
-                    }}
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </div>
+                {isFocusCompletion ? (
+                  <div className="nexo-event-toast-actions rule-prompt-actions is-dismiss-only">
+                    <button
+                      type="button"
+                      className="primary start-play-button focus-play-button reminder-done-button is-confirmation"
+                      style={{ '--rule-action-color': toast.goalColor || toast.accentColor || '#f97316' }}
+                      aria-label="Confirmar conclusão da sessão de foco"
+                      title="Confirmar"
+                      onClick={() => confirmFocusToast(toast)}
+                    >
+                      <Check size={18} weight="bold" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="primary start-play-button focus-play-button reminder-done-button"
+                      aria-label="Dispensar aviso de sessão de foco"
+                      title="Dispensar"
+                      onClick={() => dismissFocusToast(toast)}
+                    >
+                      <CaretDown size={16} weight="bold" aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="nexo-event-toast-actions">
+                    {expandedToastId === toast.id && (
+                      <div className="nexo-event-toast-primary-actions">
+                        <button type="button" onClick={() => goTo(toast)}>
+                          <ArrowRight size={14} aria-hidden="true" />
+                          Abrir
+                        </button>
+                        {toast.category === 'habits' && toast.action === 'checklist' && (
+                          <button
+                            className={`nexo-event-toast-complete${completedToastIds.has(toast.id) ? ' is-on' : ''}`}
+                            type="button"
+                            aria-pressed={completedToastIds.has(toast.id)}
+                            style={toast.goalColor ? { '--toast-goal-color': toast.goalColor } : undefined}
+                            onClick={() => {
+                              confirmToast(toast);
+                              dismissToastAfterDelay(toast.id);
+                            }}
+                          >
+                            <Check size={14} aria-hidden="true" />
+                            Concluído
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    <div className="nexo-event-toast-secondary-actions">
+                      {toast.focusIcon && focusIcons[toast.focusIcon] && (() => {
+                        const FocusIcon = focusIcons[toast.focusIcon];
+                        return <FocusIcon className="nexo-event-toast-action-focus-icon" size={20} aria-hidden="true" />;
+                      })()}
+                      <button
+                        className="nexo-event-toast-details-toggle"
+                        type="button"
+                        aria-label={expandedToastId === toast.id ? 'Recolher detalhes' : 'Expandir detalhes'}
+                        aria-expanded={expandedToastId === toast.id}
+                        title={expandedToastId === toast.id ? 'Recolher detalhes' : 'Expandir detalhes'}
+                        onClick={() => setExpandedToastId((current) => (
+                          current === toast.id ? null : toast.id
+                        ))}
+                      >
+                        {expandedToastId === toast.id
+                          ? <CaretUp size={16} weight="bold" aria-hidden="true" />
+                          : <CaretDown size={16} weight="bold" aria-hidden="true" />}
+                      </button>
+                      <button
+                        className="nexo-event-toast-close"
+                        type="button"
+                        aria-label={`Fechar: ${toast.title}`}
+                        onClick={() => removeToast(toast.id)}
+                      >
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
       {open && (
@@ -404,10 +450,13 @@ export default function NexoNotifications({ navigate, currentTab }) {
                     <button
                       type="button"
                       aria-label={`Dispensar: ${item.title}`}
-                      onClick={() => setStored((old) => updateNotification(old, item.id, {
-                        dismissed: true,
-                        read: true,
-                      }))}
+                      onClick={() => {
+                        setStored((old) => updateNotification(old, item.id, {
+                          dismissed: true,
+                          read: true,
+                        }));
+                        removeToast(item.id);
+                      }}
                     >
                       <Check size={16} aria-hidden="true" /> Dispensar
                     </button>

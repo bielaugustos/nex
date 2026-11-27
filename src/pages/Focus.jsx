@@ -39,6 +39,11 @@ const modeColors = {
   Estudo: '#3b82f6',
 };
 
+const welcomeDurationOptions = [
+  { seconds: 30, label: '30 segundos · experimentar' },
+  { seconds: 10, label: '10 segundos · começar com calma' },
+  { seconds: 3, label: '3 segundos · testar rapidamente' },
+];
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
 const cyclePresetKeys = ['classic', 'extended', 'regular'];
 const formatRoutineSummary = (routine) => (
@@ -136,10 +141,26 @@ export default function Focus({
   const [focusSettingsSaved, setFocusSettingsSaved] = useState(false);
   const [goalSettingsSaved, setGoalSettingsSaved] = useState(false);
   const [welcome, setWelcome] = useStored('nexo-focus-onboarding-v1', { status: 'new' });
+  const [dailyGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
   const [welcomeName, setWelcomeName] = useState('');
-  const [welcomeMinutes, setWelcomeMinutes] = useState(1);
+  const [welcomeSeconds, setWelcomeSeconds] = useState(30);
+  const welcomeFinished = welcome?.status === 'done' || welcome?.status === 'skipped';
+  const [focusContentRevealed, setFocusContentRevealed] = useState(
+    dailyGoalConfirmed === true && welcomeFinished && welcome?.homeRevealed !== false,
+  );
+  const [focusContentAnimating, setFocusContentAnimating] = useState(false);
   const onboardingActive = welcome?.status !== 'done' && welcome?.status !== 'skipped';
   useEffect(() => { onOnboardingChange?.(onboardingActive); }, [onboardingActive, onOnboardingChange]);
+  useEffect(() => {
+    if (!focusContentAnimating) return undefined;
+    const timer = window.setTimeout(() => setFocusContentAnimating(false), 1000);
+    return () => window.clearTimeout(timer);
+  }, [focusContentAnimating]);
+  const revealFocusContent = () => {
+    setFocusContentRevealed(true);
+    setFocusContentAnimating(true);
+    setWelcome((current) => ({ ...current, homeRevealed: true }));
+  };
   const welcomeSelection = focusTimer.selection?.onboarding === true;
   const [sessionTitle, setSessionTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -528,8 +549,8 @@ export default function Focus({
 
   const beginWelcome = () => {
     const trimmed = welcomeName.trim();
-    const mins = Number(welcomeMinutes);
-    if (!trimmed || !Number.isInteger(mins) || mins < 1 || mins > 60) return;
+    const seconds = Number(welcomeSeconds);
+    if (!trimmed || !welcomeDurationOptions.some((option) => option.seconds === seconds)) return;
     if (focusTimer.finished || cycle.phase === 'break') return;
     startFocusTimer({
       onboarding: true,
@@ -538,7 +559,7 @@ export default function Focus({
       category: goal || 'Fundação',
       goalColor: sessionGoalColor,
       sessionId: globalThis.crypto?.randomUUID?.() || `welcome-${Date.now()}`,
-    }, mins * 60);
+    }, seconds);
     setSessionTitle(trimmed.toLocaleLowerCase('pt-BR'));
     setWelcome({ status: 'running' });
     dispatchRuleEvent({
@@ -553,7 +574,7 @@ export default function Focus({
 
   const skipWelcome = () => {
     if (welcome?.status === 'running') return;
-    setWelcome({ status: 'skipped' });
+    setWelcome({ status: 'skipped', homeRevealed: false });
   };
 
   const complete = () => {
@@ -611,7 +632,7 @@ export default function Focus({
     }
     if (selection?.planItemId && actualSeconds > 0) setAskCompleteId(selection.planItemId);
     if (onboardingActive && welcomeSelection) {
-      setWelcome({ status: 'done' });
+      setWelcome({ status: 'done', homeRevealed: false });
       setNewFocusPresentation('drawer');
     }
     setLastFocusSelection({
@@ -628,7 +649,9 @@ export default function Focus({
     setNotes('');
     setSessionTitle('');
     setRating(null);
-    onNotice({ variant: 'reminder', title: 'registro salvo em notas' });
+    if (!(onboardingActive && welcomeSelection)) {
+      onNotice({ variant: 'reminder', title: 'registro salvo em notas' });
+    }
   };
 
   const discard = () => {
@@ -649,7 +672,7 @@ export default function Focus({
               <p role="status">Preparando sua primeira sessão…</p>
             ) : welcome?.status !== 'running' ? (
               <>
-                <h1>Um minuto pode ser o começo.</h1>
+                <h1>Um instante pode ser o começo.</h1>
                 <p>O app conecta suas sessões, regras, notas e oportunidades.</p>
                 <p>Comece com uma atividade real, depois você verá seu progresso no painel.</p>
                 <form className="nexo-welcome-form" onSubmit={(event) => { event.preventDefault(); beginWelcome(); }}>
@@ -672,17 +695,17 @@ export default function Focus({
                       <p>Seu registro fica salvo no aplicativo para acompanhar seu progresso depois.</p>
                     </div>
                   </details>
-                  <label htmlFor="nexo-welcome-minutes">Duração da primeira sessão</label>
+                  <label htmlFor="nexo-welcome-seconds">Duração da primeira sessão</label>
                   <div className="nexo-welcome-native-select-wrap">
                     <select
-                      id="nexo-welcome-minutes"
+                      id="nexo-welcome-seconds"
                       className="nexo-welcome-native-select"
-                      value={welcomeMinutes}
-                      onChange={(event) => setWelcomeMinutes(Number(event.target.value))}
+                      value={welcomeSeconds}
+                      onChange={(event) => setWelcomeSeconds(Number(event.target.value))}
                     >
-                      <option value="1">1 minuto · experimentar</option>
-                      <option value="5">5 minutos · começar com calma</option>
-                      <option value="25">25 minutos · concentração completa</option>
+                      {welcomeDurationOptions.map(({ seconds, label }) => (
+                        <option key={seconds} value={seconds}>{label}</option>
+                      ))}
                     </select>
                   </div>
                   <button
@@ -692,9 +715,6 @@ export default function Focus({
                     aria-label="Iniciar primeira sessão"
                   >
                     Iniciar primeira sessão
-                    <span className="start-icon">
-                      <Play size={11} aria-hidden="true" />
-                    </span>
                   </button>
                 </form>
                 <button type="button" className="nexo-welcome-skip" onClick={skipWelcome}>pular introdução e abrir o aplicativo</button>
@@ -735,7 +755,14 @@ export default function Focus({
           </section>
         </div>
       )}
-      {!onboardingActive && <>
+      {!onboardingActive && (
+      <div
+        className={[
+          'focus-page-onboarding-content',
+          !focusContentRevealed && 'is-hidden',
+          focusContentAnimating && 'is-revealing',
+        ].filter(Boolean).join(' ')}
+      >
       {!isBreak && <FocusLinks activeGoal={activeGoal} navigate={navigate} />}
       {modal !== 'finish' && !isBreak && (
         <PendingRulePrompt
@@ -816,6 +843,8 @@ export default function Focus({
         askCompleteId={askCompleteId}
         onResolveAsk={() => setAskCompleteId(null)}
         presentation={newFocusPresentation}
+        onQuickstartContinue={revealFocusContent}
+        quickstartRequired={welcome?.homeRevealed === false}
         goals={allGoals}
         activeGoal={activeGoal}
         onSelectGoal={(nextGoal) => {
@@ -1193,7 +1222,8 @@ export default function Focus({
         )}
       </div>
 
-      </>}
+      </div>
+      )}
 
       <Modal
         open={modal === 'finish'}

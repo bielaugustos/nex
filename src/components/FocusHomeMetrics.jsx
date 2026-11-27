@@ -42,14 +42,36 @@ function formatLinkedTaskDate(date) {
   return date === localDate() ? `${formatted} · hoje` : formatted;
 }
 
+function DailyFocusSummary({ goalMinutes, dedicatedMinutes, role }) {
+  return (
+    <article
+      className="focus-home-metric focus-home-metric-week focus-home-metric-time"
+      role={role}
+      aria-label={`Tempo de foco: ${dedicatedMinutes} de ${goalMinutes} minutos`}
+    >
+      <Timer size={28} weight="fill" aria-hidden="true" />
+      <div className="focus-home-metric-time-stat">
+        <small>meta</small>
+        <strong>{formatFocusHours(goalMinutes / 60)}</strong>
+      </div>
+      <div className="focus-home-metric-time-divider" aria-hidden="true" />
+      <div className="focus-home-metric-time-stat">
+        <small>foco dedicado</small>
+        <strong>{dedicatedMinutes} min</strong>
+      </div>
+    </article>
+  );
+}
+
 export default function FocusHomeMetrics({
   sessions = [], planItems = [], setPlanItems, selectedPlanIds = [],
-  setSelectedPlanIds, presentation = 'modal',
+  setSelectedPlanIds, presentation = 'modal', onQuickstartContinue, quickstartRequired = false,
 }) {
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
   const [goalConfirmed, setGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
   const [goalTouched, setGoalTouched] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideRequired, setGuideRequired] = useState(quickstartRequired);
   const [presetMultiplier, setPresetMultiplier] = useState({ minutes: 0, count: 1 });
   const [progressView, setProgressView] = useStored('focus-progress-view', 'tasks');
   const [editing, setEditing] = useState(false);
@@ -153,6 +175,11 @@ export default function FocusHomeMetrics({
   useEffect(() => {
     if (goalRequired) setEditing(true);
   }, [goalRequired]);
+  useEffect(() => {
+    if (!quickstartRequired || goalConfirmed !== true) return;
+    setGuideRequired(true);
+    setGuideOpen(true);
+  }, [quickstartRequired, goalConfirmed]);
   const changeGoal = (delta) => {
     setGoalTouched(true);
     setPresetMultiplier({ minutes: 0, count: 1 });
@@ -166,7 +193,10 @@ export default function FocusHomeMetrics({
     setStoredGoal(normalizeDailyGoalMinutes(minutes * nextCount));
   };
   const finishGoal = () => {
-    if (goalRequired) setGuideOpen(true);
+    if (goalRequired) {
+      setGuideRequired(true);
+      setGuideOpen(true);
+    }
     setGoalConfirmed(true);
     setEditing(false);
   };
@@ -364,18 +394,11 @@ export default function FocusHomeMetrics({
             </div>
           </div>
         </div>
-        <article className="focus-home-metric focus-home-metric-week focus-home-metric-time" role="listitem" aria-label={`Tempo de foco: ${totalGoalActualMinutes} de ${goalMinutes} minutos`}>
-          <Timer size={28} weight="fill" aria-hidden="true" />
-          <div className="focus-home-metric-time-stat">
-            <small>meta</small>
-            <strong>{formatFocusHours(goalHours)}</strong>
-          </div>
-          <div className="focus-home-metric-time-divider" aria-hidden="true" />
-          <div className="focus-home-metric-time-stat">
-            <small>foco dedicado</small>
-            <strong>{totalGoalActualMinutes} min</strong>
-          </div>
-        </article>
+        <DailyFocusSummary
+          goalMinutes={goalMinutes}
+          dedicatedMinutes={totalGoalActualMinutes}
+          role="listitem"
+        />
         <div className="focus-home-goal-remaining-slot" role="listitem" aria-label={remainingMinutes > 0 ? `Faltam ${remainingMinutes} minutos para concluir a meta` : 'Meta concluída'}>
           {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
         </div>
@@ -411,6 +434,7 @@ export default function FocusHomeMetrics({
           <p className="focus-home-goal-subtitle">
             {goalRequired ? 'defina quantos minutos de foco você quer fazer hoje para continuar' : 'mínimo recomendado para manter o hábito'}
           </p>
+          <DailyFocusSummary goalMinutes={goalMinutes} dedicatedMinutes={totalGoalActualMinutes} />
           <div className="focus-home-goal-presets" aria-label="Metas rápidas">
             {GOAL_PRESETS.map((minutes) => {
               const count = presetMultiplier.minutes === minutes && goalMinutes === minutes * presetMultiplier.count ? presetMultiplier.count : 1;
@@ -463,6 +487,7 @@ export default function FocusHomeMetrics({
         open={guideOpen}
         title="primeiros passos"
         onClose={() => setGuideOpen(false)}
+        dismissible={!guideRequired}
         className="focus-home-goal-modal focus-home-quickstart-modal"
         closeIcon="caret"
       >
@@ -479,7 +504,11 @@ export default function FocusHomeMetrics({
           <button
             type="button"
             className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button"
-            onClick={() => setGuideOpen(false)}
+            onClick={() => {
+              setGuideOpen(false);
+              setGuideRequired(false);
+              onQuickstartContinue?.();
+            }}
           >
             começar
           </button>

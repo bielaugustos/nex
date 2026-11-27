@@ -47,6 +47,8 @@ export default function FocusHome({
   setSelectedPlanIds,
   askCompleteId = null,
   onResolveAsk,
+  onQuickstartContinue,
+  quickstartRequired = false,
   children,
   presentation = 'modal',
 }) {
@@ -242,6 +244,8 @@ export default function FocusHome({
           selectedPlanIds={selectedPlanIds}
           setSelectedPlanIds={setSelectedPlanIds}
           presentation={presentation}
+          onQuickstartContinue={onQuickstartContinue}
+          quickstartRequired={quickstartRequired}
         />
       )}
       {!active && (

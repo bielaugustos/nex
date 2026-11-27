@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BellRinging, CheckCircle, Play, Timer } from '@phosphor-icons/react';
+import { BellRinging, CheckCircle, Timer } from '@phosphor-icons/react';
 import { useStored } from '../../hooks/useStored';
 import RadialFocusTimer from '../../components/RadialFocusTimer';
 import '../../styles/rulesOnboarding31_3.css';
@@ -75,9 +75,6 @@ export default function RulesOnboarding({ onFinish }) {
             onClick={begin}
           >
             iniciar demonstração
-            <span className="start-icon">
-              <Play size={11} aria-hidden="true" />
-            </span>
           </button>
           <button type="button" className="secondary rules-onboarding-secondary rules-onboarding-skip" onClick={finish}>pular apresentação</button>
         </>

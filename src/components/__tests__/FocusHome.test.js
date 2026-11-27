@@ -23,12 +23,12 @@ async function renderFocusHome(organizationView) {
   });
 }
 
-async function renderFocusMetrics() {
+async function renderFocusMetrics(sessions = [], props = {}) {
   host = host || document.createElement('div');
   if (!host.isConnected) document.body.appendChild(host);
   root = root || createRoot(host);
   await act(async () => {
-    root.render(React.createElement(FocusHomeMetrics, { sessions: [], planItems: [] }));
+    root.render(React.createElement(FocusHomeMetrics, { sessions, planItems: [], ...props }));
   });
 }
 
@@ -101,12 +101,16 @@ describe('FocusHome guide task', () => {
     it('shows the active daily goal and updates it when a quick preset is tapped repeatedly', async () => {
       localStorage.setItem('nexo_focus-daily-goal', '60');
       localStorage.setItem('nexo_focus-daily-goal-confirmed', 'true');
-      await renderFocusMetrics();
+      await renderFocusMetrics([{ timestamp: Date.now(), actualSeconds: 780 }]);
 
       const goalLabel = () => host.querySelector('.focus-home-goal-heading small')?.textContent;
       expect(goalLabel()).toBe('meta de hoje · 1h00');
 
       await act(async () => host.querySelector('.focus-home-goal-edit').click());
+      const summary = () => host.querySelector('.focus-home-goal-modal .focus-home-metric-time');
+      expect(summary().textContent).toContain('1h00');
+      expect(summary().textContent).toContain('13 min');
+
       const click25MinutePreset = () => {
         const preset = Array.from(host.querySelectorAll('.focus-home-goal-presets button'))
           .find((button) => button.textContent.includes('25 min'));
@@ -115,9 +119,44 @@ describe('FocusHome guide task', () => {
 
       await click25MinutePreset();
       expect(goalLabel()).toBe('meta de hoje · 25min');
+      expect(summary().textContent).toContain('25min');
 
       await click25MinutePreset();
       expect(goalLabel()).toBe('meta de hoje · 50min');
+      expect(summary().textContent).toContain('50min');
+    });
+
+    it('reveals the focus page only from the quickstart start button', async () => {
+      localStorage.setItem('nexo_focus-daily-goal', '60');
+      const onQuickstartContinue = vi.fn();
+      await renderFocusMetrics([], { onQuickstartContinue });
+
+      const clickPreset = async () => {
+        const preset = Array.from(host.querySelectorAll('.focus-home-goal-presets button'))
+          .find((button) => button.textContent.includes('25 min'));
+        await act(async () => preset.click());
+      };
+      await clickPreset();
+
+      const setGoalButton = Array.from(host.querySelectorAll('.focus-home-goal-modal button'))
+        .find((button) => button.textContent.includes('definir meta'));
+      await act(async () => setGoalButton.click());
+      expect(host.querySelector('.focus-home-quickstart-modal')).not.toBeNull();
+      expect(onQuickstartContinue).not.toHaveBeenCalled();
+
+      const startButton = Array.from(host.querySelectorAll('.focus-home-quickstart-modal button'))
+        .find((button) => button.textContent.trim() === 'começar');
+      await act(async () => startButton.click());
+
+      expect(onQuickstartContinue).toHaveBeenCalledOnce();
+    });
+
+    it('reopens the required quickstart when the first reveal is still pending', async () => {
+      localStorage.setItem('nexo_focus-daily-goal-confirmed', 'true');
+      await renderFocusMetrics([], { quickstartRequired: true });
+
+      expect(host.querySelector('.focus-home-quickstart-modal')).not.toBeNull();
+      expect(host.querySelector('.focus-home-quickstart-modal .close')).toBeNull();
     });
   });
 

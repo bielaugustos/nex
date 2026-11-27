@@ -210,3 +210,42 @@
   .nexo-event-toast-primary-actions,.nexo-event-toast-secondary-actions{width:100%}
   .nexo-event-toast-primary-actions>button{flex:1}
 }
+
+.nexo-event-toast-focus-completion{
+  min-height:76px;
+  margin:0;
+  padding:16px 76px 16px 16px;
+  border:0;
+  border-radius:16px;
+  background:#1a1a1c;
+  box-shadow:none;
+  text-transform:lowercase;
+}
+.nexo-event-toast-focus-completion .nexo-event-toast-copy.rule-prompt-content{
+  display:grid;
+  grid-column:1;
+  grid-row:auto;
+  gap:3px;
+  padding-right:54px;
+}
+.nexo-event-toast-focus-completion .rule-prompt-content strong{
+  margin:0;
+  color:#f4f4f5;
+  font-size:var(--font-base);
+  font-weight:600;
+  line-height:1.35;
+}
+.nexo-event-toast-focus-completion .rule-prompt-content p{
+  margin:0;
+  color:#a1a1aa;
+  font-size:var(--font-xs);
+  line-height:1.45;
+}
+.nexo-event-toast-focus-completion .nexo-event-toast-actions.rule-prompt-actions.is-dismiss-only{
+  position:absolute;
+  top:16px;
+  right:12px;
+  width:auto;
+  margin:0;
+  gap:5px;
+}

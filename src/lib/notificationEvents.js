@@ -17,6 +17,7 @@ export function focusFinishedNotice(timer, now = Date.now()) {
     goalColor: timer.selection?.goalColor || null,
     title: 'Sessão de foco concluída',
     message: `${minutes > 0 ? `${minutes} min de foco` : 'Seu foco'} em ${String(activity).slice(0, 80)}. Registre seu progresso ou escolha o próximo passo.`,
+    requiresConfirmation: true,
     createdAt: now,
     read: false,
     dismissed: false,
