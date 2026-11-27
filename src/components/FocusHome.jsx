@@ -8,7 +8,7 @@ import SessionHistorySummary from './SessionHistorySummary.jsx';
 import TextLoop from './TextLoop.jsx';
 import { useStored } from '../hooks/useStored';
 import {
-  firstName, greetingForHour,
+  firstName, greetingForHour, summarizeActivities,
 } from '../lib/focusHome.js';
 import { ensureEditorGuideTask } from '../lib/editorGuide.js';
 
@@ -65,6 +65,10 @@ export default function FocusHome({
   // dados salvos corrompidos (null, itens não-objeto) não podem derrubar a Home
   const sessions = React.useMemo(() => (Array.isArray(sessionsProp)
     ? sessionsProp.filter((item) => item && typeof item === 'object') : []), [sessionsProp]);
+  const hasActivities = React.useMemo(
+    () => summarizeActivities(sessions, goals).length > 0,
+    [sessions, goals],
+  );
   const modes = Array.isArray(modesProp) ? modesProp.filter((item) => typeof item === 'string') : [];
   const safeMode = typeof mode === 'string' ? mode : '';
   const name = firstName(profile);
@@ -395,7 +399,7 @@ export default function FocusHome({
           onViewAll={onReview}
         />
       )}
-      {!active && sessions.length === 0 && (
+      {!active && sessions.length === 0 && !hasActivities && (
         <section className="focus-home-empty" aria-label="Primeiro foco">
           <strong>seu primeiro foco começa aqui</strong>
           <p>escolha um modo, escreva o que vai fazer e toque em play.<br />seu progresso aparece aqui depois.</p>

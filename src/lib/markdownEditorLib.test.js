@@ -45,6 +45,22 @@ describe('tabelas markdown', () => {
     expect(blocksToMarkdown(reopened)).toBe(markdown);
     expect(reopened[0].id).not.toBe(blocks[0].id);
   });
+  it('persiste dimensões de linhas e colunas da tabela', () => {
+    const markdown = '| A | B |\n| --- | --- |\n| C | D |';
+    const blocks = markdownToBlocks(markdown);
+    blocks[0] = { ...blocks[0], columnWidths: [70, 30], rowHeights: [72, 300] };
+    const saved = createPlanItem({
+      title: 'Plano', date: '', targetMinutes: null, priority: 'media',
+      notes: blocksToMarkdown(blocks), noteBlockStyles: blocksToNoteBlockStyles(blocks),
+    });
+
+    const reopened = markdownToBlocks(saved.notes, saved.noteBlockStyles);
+    expect(reopened[0]).toMatchObject({
+      type: 'table',
+      columnWidths: [70, 30],
+      rowHeights: [72, 240],
+    });
+  });
 
   it('persiste estilos de texto em checklists e listas sem remover seus marcadores', () => {
     const blocks = markdownToBlocks('[ ] Tarefa\n- Item');

@@ -159,7 +159,11 @@ export default function FocusPlanner({
       key: 'completed', label: 'concluídos', date: null,
       items: allPeriod.filter((item) => (
         item.completed
-        && (filters.status === 'todas' || item.date === filters.date || !item.date)
+        && (filters.status === 'todas'
+          || item.date === filters.date
+          || !item.date
+          || (Number.isFinite(Number(item.completedAt))
+            && localDate(Number(item.completedAt)) === filters.date))
       )),
     },
     {

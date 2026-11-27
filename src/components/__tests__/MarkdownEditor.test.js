@@ -27,6 +27,12 @@ function selectText(element, start, end) {
   selection.addRange(range);
 }
 
+function pointerEvent(type, properties) {
+  const event = new Event(type, { bubbles: true });
+  Object.entries(properties).forEach(([key, value]) => Object.defineProperty(event, key, { value }));
+  return event;
+}
+
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
   host?.remove();
@@ -707,6 +713,101 @@ describe("MarkdownEditor block visual styles", () => {
 
     expect(saved.noteBlockStyles[0]).toMatchObject({
       type: 'p', content: 'texto selecionado', fontSize: 28, fontFamily: 'roboto',
+    });
+  });
+
+  it("applies typography and alignment settings to every table cell", async () => {
+    let saved;
+    await renderEditor({
+      initialNotes: '| A | B |\n| --- | --- |\n| C | D |',
+      onSave: (value) => { saved = value; },
+    });
+    const cells = [...host.querySelectorAll("input[aria-label^='Linha']")];
+    expect(cells).toHaveLength(4);
+
+    await act(async () => host.querySelector("button[aria-label^='Estilizar bloco']").click());
+    const size = host.querySelector("select[aria-label='Tamanho do texto']");
+    const font = host.querySelector("select[aria-label='Fonte do texto']");
+    expect(size.value).toBe("18");
+
+    await act(async () => {
+      size.value = "28";
+      size.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await act(async () => {
+      font.value = "roboto";
+      font.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await act(async () => host.querySelector("button[aria-label='Alinhar à direita']").click());
+
+    expect(host.querySelector("[data-block-type='table']")).not.toBeNull();
+    expect(host.querySelectorAll("button[data-block-type]")).toHaveLength(0);
+    for (const cell of cells) {
+      expect(cell.style.fontSize).toBe("28px");
+      expect(cell.style.fontFamily).toBe("Roboto, Arial, sans-serif");
+      expect(cell.style.textAlign).toBe("right");
+    }
+
+    await act(async () => host.querySelector("button[aria-label='Salvar alterações']").click());
+    expect(saved.noteBlockStyles[0]).toMatchObject({
+      type: 'table',
+      fontSize: 28,
+      fontFamily: 'roboto',
+      textAlign: 'right',
+    });
+  });
+
+  it("stops adding columns once a table reaches six", async () => {
+    const row = (cells) => `| ${cells.join(' | ')} |`;
+    const notes = [
+      row(['A', 'B', 'C', 'D', 'E']),
+      row(['---', '---', '---', '---', '---']),
+      row(['1', '2', '3', '4', '5']),
+    ].join('\n');
+    await renderEditor({ initialNotes: notes });
+
+    const addColumn = host.querySelector("button[aria-label='Adicionar coluna']");
+    await act(async () => addColumn.click());
+    expect(host.querySelectorAll("input[aria-label^='Linha 1, coluna']")).toHaveLength(6);
+    expect(addColumn.disabled).toBe(true);
+
+    await act(async () => addColumn.click());
+    expect(host.querySelectorAll("input[aria-label^='Linha 1, coluna']")).toHaveLength(6);
+  });
+
+  it("resizes table columns and rows by dragging their separators", async () => {
+    let saved;
+    await renderEditor({
+      initialNotes: '| A | B |\n| --- | --- |\n| C | D |',
+      onSave: (value) => { saved = value; },
+    });
+    const table = host.querySelector("table");
+    Object.defineProperty(table, "getBoundingClientRect", { value: () => ({ width: 400 }) });
+
+    const columnHandle = host.querySelector("[aria-label='Ajustar largura entre colunas 1 e 2']");
+    Object.defineProperty(columnHandle, "setPointerCapture", { value: () => {} });
+    await act(async () => {
+      columnHandle.dispatchEvent(pointerEvent("pointerdown", { pointerId: 1, clientX: 100, clientY: 0 }));
+      columnHandle.dispatchEvent(pointerEvent("pointermove", { pointerId: 1, clientX: 140, clientY: 0 }));
+      columnHandle.dispatchEvent(pointerEvent("pointerup", { pointerId: 1, clientX: 140, clientY: 0 }));
+    });
+    expect([...table.querySelectorAll("col")].map((column) => column.style.width)).toEqual(["60%", "40%"]);
+
+    const firstRow = table.querySelector("tbody tr");
+    Object.defineProperty(firstRow, "getBoundingClientRect", { value: () => ({ height: 48 }) });
+    const rowHandle = host.querySelector("[aria-label='Ajustar altura da linha 1']");
+    Object.defineProperty(rowHandle, "setPointerCapture", { value: () => {} });
+    await act(async () => {
+      rowHandle.dispatchEvent(pointerEvent("pointerdown", { pointerId: 2, clientX: 0, clientY: 100 }));
+      rowHandle.dispatchEvent(pointerEvent("pointermove", { pointerId: 2, clientX: 0, clientY: 130 }));
+      rowHandle.dispatchEvent(pointerEvent("pointerup", { pointerId: 2, clientX: 0, clientY: 130 }));
+    });
+    expect(firstRow.style.height).toBe("78px");
+
+    await act(async () => host.querySelector("button[aria-label='Salvar alterações']").click());
+    expect(saved.noteBlockStyles[0]).toMatchObject({
+      columnWidths: [60, 40],
+      rowHeights: [78, 48],
     });
   });
 });

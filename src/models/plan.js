@@ -36,6 +36,10 @@ const NOTE_TEXT_STYLES = new Set(['p', 'h1', 'h2', 'h3', 'code']);
 const NOTE_TEXT_ALIGNMENTS = new Set(['left', 'center', 'right', 'justify']);
 export const NOTE_FONT_SIZES = [10, 14, 18, 20, 22, 28];
 export const NOTE_BLOCK_MAX_INDENT = 8;
+export const NOTE_TABLE_MAX_COLUMNS = 6;
+export const NOTE_TABLE_MIN_COLUMN_WIDTH = 8;
+export const NOTE_TABLE_MIN_ROW_HEIGHT = 48;
+export const NOTE_TABLE_MAX_ROW_HEIGHT = 240;
 const NOTE_FONT_FAMILIES = new Set(['roboto', 'dm-sans', 'arial', 'fira-code', 'ios']);
 const BLOCK_STYLE_COLORS = new Set([
   '#000000',
@@ -43,6 +47,23 @@ const BLOCK_STYLE_COLORS = new Set([
   '#f4f4f5', '#d4d4d8', '#a1a1aa', '#71717a',
   '#27272a', '#3f2a1e', '#2d2443', '#19312a', '#1d3040', '#3a2225', '#3a321b',
 ]);
+
+const normalizeTableColumnWidths = (widths) => {
+  if (!Array.isArray(widths) || widths.length < 1 || widths.length > NOTE_TABLE_MAX_COLUMNS) return null;
+  const values = widths.map(Number);
+  if (values.some((width) => !Number.isFinite(width) || width <= 0)) return null;
+  const total = values.reduce((sum, width) => sum + width, 0);
+  return values.map((width) => (width / total) * 100);
+};
+
+const normalizeTableRowHeights = (heights) => {
+  if (!Array.isArray(heights) || heights.length < 1) return null;
+  return heights.slice(0, 1000).map((height) => (
+    Number.isFinite(height)
+      ? Math.min(NOTE_TABLE_MAX_ROW_HEIGHT, Math.max(NOTE_TABLE_MIN_ROW_HEIGHT, Math.round(height)))
+      : NOTE_TABLE_MIN_ROW_HEIGHT
+  ));
+};
 
 export function normalizeNoteBlockStyles(styles) {
   if (!Array.isArray(styles)) return [];
@@ -73,6 +94,8 @@ export function normalizeNoteBlockStyles(styles) {
       ))
       : null;
     const fontFamily = type && NOTE_FONT_FAMILIES.has(style?.fontFamily) ? style.fontFamily : null;
+    const columnWidths = type === 'table' ? normalizeTableColumnWidths(style?.columnWidths) : null;
+    const rowHeights = type === 'table' ? normalizeTableRowHeights(style?.rowHeights) : null;
     return {
       type,
       content,
@@ -84,6 +107,8 @@ export function normalizeNoteBlockStyles(styles) {
       ...(indent ? { indent } : {}),
       ...(fontSize ? { fontSize } : {}),
       ...(fontFamily ? { fontFamily } : {}),
+      ...(columnWidths ? { columnWidths } : {}),
+      ...(rowHeights ? { rowHeights } : {}),
     };
   });
 }
@@ -176,7 +201,7 @@ export function createPlanItem(input) {
     id: input.id || newId(),
     title,
     notes,
-    ...(noteBlockStyles.some((style) => style.textColor || style.backgroundColor || style.backgroundColorOpacity !== undefined || style.textStyle || style.textAlign || style.indent || style.fontSize || style.fontFamily) ? { noteBlockStyles } : {}),
+    ...(noteBlockStyles.some((style) => style.textColor || style.backgroundColor || style.backgroundColorOpacity !== undefined || style.textStyle || style.textAlign || style.indent || style.fontSize || style.fontFamily || style.columnWidths?.length || style.rowHeights?.length) ? { noteBlockStyles } : {}),
     date,
     targetMinutes,
     priority: input.priority,

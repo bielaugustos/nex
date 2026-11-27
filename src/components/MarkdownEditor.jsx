@@ -10,7 +10,9 @@ import { focusIconOptions } from './focusIcons.js';
 import { parseInline, isSafeUrl } from '../lib/inlineMarkdown.js';
 import { emptyTable, isTableBlock, isTableLine, parseTable, serializeTable } from '../lib/markdownTable.js';
 import {
-  NOTE_BLOCK_MAX_INDENT, NOTE_FONT_SIZES, normalizeAttachments, normalizeNoteBlockStyles, normalizeTags,
+  NOTE_BLOCK_MAX_INDENT, NOTE_FONT_SIZES, NOTE_TABLE_MAX_COLUMNS, NOTE_TABLE_MAX_ROW_HEIGHT,
+  NOTE_TABLE_MIN_COLUMN_WIDTH, NOTE_TABLE_MIN_ROW_HEIGHT, normalizeAttachments, normalizeNoteBlockStyles,
+  normalizeTags,
 } from '../models/plan.js';
 
 const BLOCK_TYPES = [
@@ -32,6 +34,7 @@ const ALIGNMENT_OPTIONS = [
   { value: 'justify', label: 'Justificar', Icon: TextAlignJustify },
 ];
 const BLOCK_FONT_SIZES = { p: 10, h1: 28, h2: 22, h3: 20, bullet: 18, check: 18, quote: 18, code: 14, table: 18 };
+const MAX_TABLE_COLUMNS = NOTE_TABLE_MAX_COLUMNS;
 const BLOCK_FONT_FAMILIES = [
   { value: 'roboto', label: 'Roboto', css: 'Roboto, Arial, sans-serif' },
   { value: 'dm-sans', label: 'DM Sans', css: '"DM Sans", sans-serif' },
@@ -74,6 +77,17 @@ const META_COLORS = {
   green: '#22c55e',
   blue: '#3b82f6',
 };
+
+const HEADER_COLORS = [
+  { name: 'Dourado', value: '#8d6a1a' },
+  { name: 'Esmeralda', value: '#0e6148' },
+  { name: 'Rubi', value: '#7b1f37' },
+  { name: 'Topázio', value: '#96551b' },
+  { name: 'Safira', value: '#244879' },
+  { name: 'Ametista', value: '#5d3d86' },
+  { name: 'Turquesa', value: '#126b75' },
+  { name: 'Opala', value: '#536f78' },
+];
 
 const newId = () => `markdown-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const decodeLineBreaks = (value) => String(value).replace(/<br\s*\/?>/gi, '\n');
@@ -150,6 +164,8 @@ export function markdownToBlocks(markdown = '', savedStyles = []) {
       ...(style.indent ? { indent: style.indent } : {}),
       ...(style.fontSize ? { fontSize: style.fontSize } : {}),
       ...(style.fontFamily ? { fontFamily: style.fontFamily } : {}),
+      ...(style.columnWidths ? { columnWidths: style.columnWidths } : {}),
+      ...(style.rowHeights ? { rowHeights: style.rowHeights } : {}),
     };
   });
 }
@@ -189,6 +205,8 @@ export function blocksToNoteBlockStyles(blocks = []) {
       ...(source?.indent ? { indent: source.indent } : {}),
       ...(source?.fontSize ? { fontSize: source.fontSize } : {}),
       ...(source?.fontFamily ? { fontFamily: source.fontFamily } : {}),
+      ...(source?.columnWidths ? { columnWidths: source.columnWidths } : {}),
+      ...(source?.rowHeights ? { rowHeights: source.rowHeights } : {}),
     };
   });
 }
@@ -427,29 +445,203 @@ function insertEditableText(element, text) {
   selection.addRange(range);
 }
 
+function getTableColumnWidths(count, widths) {
+  const source = Array.isArray(widths)
+    && widths.length === count
+    && widths.every((value) => Number.isFinite(value) && value > 0)
+    ? widths
+    : Array(count).fill(1);
+  const result = Array(count).fill(null);
+  let pending = source.map((_, index) => index);
+  let remaining = 100;
+
+  while (pending.length) {
+    const total = pending.reduce((sum, index) => sum + source[index], 0);
+    const tooNarrow = pending.filter((index) => (source[index] / total) * remaining < NOTE_TABLE_MIN_COLUMN_WIDTH);
+    if (!tooNarrow.length) {
+      pending.forEach((index) => { result[index] = (source[index] / total) * remaining; });
+      break;
+    }
+    tooNarrow.forEach((index) => {
+      result[index] = NOTE_TABLE_MIN_COLUMN_WIDTH;
+      remaining -= NOTE_TABLE_MIN_COLUMN_WIDTH;
+    });
+    pending = pending.filter((index) => !tooNarrow.includes(index));
+  }
+  return result;
+}
+
+function getTableRowHeights(count, heights) {
+  return Array.from({ length: count }, (_, index) => {
+    const height = heights?.[index];
+    return Number.isFinite(height)
+      ? Math.min(NOTE_TABLE_MAX_ROW_HEIGHT, Math.max(NOTE_TABLE_MIN_ROW_HEIGHT, height))
+      : NOTE_TABLE_MIN_ROW_HEIGHT;
+  });
+}
+
 function TableBlock({ block, onFocus, onChange }) {
   const rows = useMemo(() => parseTable(block.content), [block.content]);
-  const update = (next) => onChange({ ...block, content: serializeTable(next) });
   const width = rows[0].length;
+  const tableRef = useRef(null);
+  const resizeStateRef = useRef(null);
+  const resizeDraftRef = useRef(null);
+  const [resizeDraft, setResizeDraft] = useState(null);
+  const columnWidths = getTableColumnWidths(width, block.columnWidths);
+  const rowHeights = getTableRowHeights(rows.length, block.rowHeights);
+  const visibleColumnWidths = resizeDraft?.type === 'column' ? resizeDraft.values : columnWidths;
+  const visibleRowHeights = resizeDraft?.type === 'row' ? resizeDraft.values : rowHeights;
+  const update = (next, styleChanges = {}) => onChange({ ...block, content: serializeTable(next), ...styleChanges });
+  const canAddColumn = width < MAX_TABLE_COLUMNS;
+  const cellStyle = {
+    fontSize: `${block.fontSize ?? BLOCK_FONT_SIZES.table}px`,
+    fontFamily: BLOCK_FONT_FAMILY_MAP[block.fontFamily || 'dm-sans'],
+    textAlign: block.textAlign || 'left',
+    ...(block.textColor ? { color: block.textColor } : {}),
+  };
+  const tableStyle = block.backgroundColor
+    ? { background: backgroundColorWithOpacity(block.backgroundColor, block.backgroundColorOpacity ?? 100) }
+    : undefined;
+  const beginResize = (event, type, index) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onFocus(block.id);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const isColumn = type === 'column';
+    const values = isColumn ? [...columnWidths] : [...rowHeights];
+    if (!isColumn) {
+      const currentHeight = event.currentTarget.closest('tr')?.getBoundingClientRect().height || NOTE_TABLE_MIN_ROW_HEIGHT;
+      values[index] = Math.min(NOTE_TABLE_MAX_ROW_HEIGHT, Math.max(values[index], currentHeight));
+    }
+    resizeStateRef.current = {
+      pointerId: event.pointerId,
+      type,
+      index,
+      startCoordinate: isColumn ? event.clientX : event.clientY,
+      startValues: values,
+      tableWidth: Math.max(1, tableRef.current?.getBoundingClientRect().width || 1),
+    };
+  };
+  const moveResize = (event) => {
+    const resize = resizeStateRef.current;
+    if (!resize || event.pointerId !== resize.pointerId) return;
+    const isColumn = resize.type === 'column';
+    const coordinate = isColumn ? event.clientX : event.clientY;
+    const delta = isColumn
+      ? ((coordinate - resize.startCoordinate) / resize.tableWidth) * 100
+      : coordinate - resize.startCoordinate;
+    const values = [...resize.startValues];
+    if (isColumn) {
+      const left = values[resize.index];
+      const right = values[resize.index + 1];
+      const adjusted = Math.max(
+        NOTE_TABLE_MIN_COLUMN_WIDTH - left,
+        Math.min(right - NOTE_TABLE_MIN_COLUMN_WIDTH, delta),
+      );
+      values[resize.index] = left + adjusted;
+      values[resize.index + 1] = right - adjusted;
+    } else {
+      values[resize.index] = Math.min(
+        NOTE_TABLE_MAX_ROW_HEIGHT,
+        Math.max(NOTE_TABLE_MIN_ROW_HEIGHT, values[resize.index] + delta),
+      );
+    }
+    const draft = { type: resize.type, values };
+    resizeDraftRef.current = draft;
+    setResizeDraft(draft);
+  };
+  const finishResize = (event) => {
+    const resize = resizeStateRef.current;
+    if (!resize || event.pointerId !== resize.pointerId) return;
+    const draft = resizeDraftRef.current;
+    if (draft?.type === resize.type) {
+      const styleKey = resize.type === 'column' ? 'columnWidths' : 'rowHeights';
+      onChange({ ...block, [styleKey]: draft.values });
+    }
+    resizeStateRef.current = null;
+    resizeDraftRef.current = null;
+    setResizeDraft(null);
+  };
+  const cancelResize = (event) => {
+    if (resizeStateRef.current?.pointerId !== event.pointerId) return;
+    resizeStateRef.current = null;
+    resizeDraftRef.current = null;
+    setResizeDraft(null);
+  };
+  const resizeWithKeyboard = (event, type, index) => {
+    const isColumn = type === 'column';
+    const delta = isColumn
+      ? (event.key === 'ArrowRight' ? 2 : event.key === 'ArrowLeft' ? -2 : 0)
+      : (event.key === 'ArrowDown' ? 8 : event.key === 'ArrowUp' ? -8 : 0);
+    if (!delta) return;
+    event.preventDefault();
+    if (isColumn) {
+      const values = [...columnWidths];
+      const left = values[index];
+      const right = values[index + 1];
+      const adjusted = Math.max(
+        NOTE_TABLE_MIN_COLUMN_WIDTH - left,
+        Math.min(right - NOTE_TABLE_MIN_COLUMN_WIDTH, delta),
+      );
+      values[index] = left + adjusted;
+      values[index + 1] = right - adjusted;
+      onChange({ ...block, columnWidths: values });
+    } else {
+      const values = [...rowHeights];
+      values[index] = Math.min(
+        NOTE_TABLE_MAX_ROW_HEIGHT,
+        Math.max(NOTE_TABLE_MIN_ROW_HEIGHT, values[index] + delta),
+      );
+      onChange({ ...block, rowHeights: values });
+    }
+  };
+  const resizeHandle = (type, index, value) => {
+    const isColumn = type === 'column';
+    return (
+      <div
+        className={isColumn ? s.columnResizeHandle : s.rowResizeHandle}
+        role="separator"
+        tabIndex={0}
+        aria-orientation={isColumn ? 'vertical' : 'horizontal'}
+        aria-label={isColumn ? `Ajustar largura entre colunas ${index + 1} e ${index + 2}` : `Ajustar altura da linha ${index + 1}`}
+        aria-valuemin={isColumn ? NOTE_TABLE_MIN_COLUMN_WIDTH : NOTE_TABLE_MIN_ROW_HEIGHT}
+        aria-valuemax={isColumn ? 100 : NOTE_TABLE_MAX_ROW_HEIGHT}
+        aria-valuenow={Math.round(value)}
+        aria-valuetext={isColumn ? `${Math.round(value)}%` : `${Math.round(value)}px`}
+        onPointerDown={(event) => beginResize(event, type, index)}
+        onPointerMove={moveResize}
+        onPointerUp={finishResize}
+        onPointerCancel={cancelResize}
+        onKeyDown={(event) => resizeWithKeyboard(event, type, index)}
+      />
+    );
+  };
   return (
-    <div className={s.tableWrap} data-block-id={block.id} onFocusCapture={() => onFocus(block.id)}>
+    <div className={s.tableWrap} data-block-id={block.id} style={tableStyle} onFocusCapture={() => onFocus(block.id)}>
       <div className={s.tableScroll}>
-        <table className={s.table}>
+        <table className={s.table} ref={tableRef}>
+          <colgroup>
+            {visibleColumnWidths.map((columnWidth, columnIndex) => (
+              <col key={columnIndex} style={{ width: `${columnWidth}%` }} />
+            ))}
+          </colgroup>
           <tbody>
             {rows.map((row, r) => (
-              <tr key={r}>
+              <tr key={r} style={{ height: `${visibleRowHeights[r]}px` }}>
                 {row.map((cell, c) => (
                   <td key={c}>
                     <input
                       className={`${s.cell}${r === 0 ? ` ${s.cellHead}` : ''}`}
                       value={cell}
                       spellCheck={false}
-                      style={block.textColor ? { color: block.textColor } : undefined}
+                      style={cellStyle}
                       aria-label={`Linha ${r + 1}, coluna ${c + 1}`}
                       onChange={(event) => update(rows.map((current, ri) => (ri === r
                         ? current.map((value, ci) => (ci === c ? event.target.value : value))
                         : current)))}
                     />
+                    {r === 0 && c < width - 1 && resizeHandle('column', c, visibleColumnWidths[c])}
+                    {c === width - 1 && resizeHandle('row', r, visibleRowHeights[r])}
                   </td>
                 ))}
               </tr>
@@ -458,10 +650,54 @@ function TableBlock({ block, onFocus, onChange }) {
         </table>
       </div>
       <div className={s.tableActions}>
-        <button type="button" onClick={() => update([...rows, Array(width).fill('')])}>+ linha</button>
-        <button type="button" onClick={() => update(rows.map((row) => [...row, '']))}>+ coluna</button>
-        <button type="button" disabled={rows.length <= 2} onClick={() => update(rows.slice(0, -1))}>− linha</button>
-        <button type="button" disabled={width <= 1} onClick={() => update(rows.map((row) => row.slice(0, -1)))}>− coluna</button>
+        <button
+          type="button"
+          aria-label="Adicionar linha"
+          onClick={() => update(
+            [...rows, Array(width).fill('')],
+            Array.isArray(block.rowHeights) ? { rowHeights: [...rowHeights, NOTE_TABLE_MIN_ROW_HEIGHT] } : {},
+          )}
+        >
+          <span className={s.moreActionIcon} aria-hidden="true"><span>+</span></span><span>linha</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Adicionar coluna"
+          disabled={!canAddColumn}
+          onClick={() => canAddColumn && update(
+            rows.map((row) => [...row, '']),
+            {
+              columnWidths: [
+                ...columnWidths.map((columnWidth) => columnWidth * (width / (width + 1))),
+                100 / (width + 1),
+              ],
+            },
+          )}
+        >
+          <span className={s.moreActionIcon} aria-hidden="true"><span>+</span></span><span>coluna</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Remover linha"
+          disabled={rows.length <= 2}
+          onClick={() => update(
+            rows.slice(0, -1),
+            Array.isArray(block.rowHeights) ? { rowHeights: rowHeights.slice(0, -1) } : {},
+          )}
+        >
+          <span className={s.moreActionIcon} aria-hidden="true"><span>−</span></span><span>linha</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Remover coluna"
+          disabled={width <= 1}
+          onClick={() => update(
+            rows.map((row) => row.slice(0, -1)),
+            { columnWidths: getTableColumnWidths(width - 1, columnWidths.slice(0, -1)) },
+          )}
+        >
+          <span className={s.moreActionIcon} aria-hidden="true"><span>−</span></span><span>coluna</span>
+        </button>
       </div>
     </div>
   );
@@ -502,7 +738,7 @@ function Block({ block, focused, styleMenuOpen, onFocus, onOpenType, onSelection
 
   return (
     <div
-      className={`${s.block} ${s[`block${block.type}`] || ''}${focused ? ` ${s.focused}` : ''}${block.type === 'check' && block.checked ? ` ${s.checked}` : ''}${block.content.includes('\n') ? ` ${s.multiline}` : ''}`}
+      className={`${s.block} ${s[`block${block.type}`] || ''}${focused ? ` ${s.focused}` : ''}${focused && hideHandle ? ` ${s.focusedWithoutHandle}` : ''}${block.type === 'check' && block.checked ? ` ${s.checked}` : ''}${block.content.includes('\n') ? ` ${s.multiline}` : ''}`}
       data-block-type={block.type}
       data-has-text-color={block.textColor ? 'true' : undefined}
       style={{
@@ -983,7 +1219,19 @@ export default function MarkdownEditor({
     updateBlock({ ...block, type, textStyle: undefined });
   }, [updateBlock]);
   const resetBlockStyle = useCallback((block) => {
-    updateBlock({ ...block, type: 'p', textStyle: undefined, textAlign: undefined, checked: false });
+    updateBlock(block.type === 'table'
+      ? {
+        ...block,
+        textColor: undefined,
+        backgroundColor: undefined,
+        backgroundColorOpacity: undefined,
+        textStyle: undefined,
+        textAlign: undefined,
+        indent: undefined,
+        fontSize: undefined,
+        fontFamily: undefined,
+      }
+      : { ...block, type: 'p', textStyle: undefined, textAlign: undefined, checked: false });
     setTypeOpen(false);
   }, [updateBlock]);
   const clearSelectedStyle = useCallback((block) => {
@@ -1151,101 +1399,99 @@ export default function MarkdownEditor({
   return (
     <div className={`${s.page}${documentMode ? ` ${s.embedded}` : ''}`} ref={pageRef}>
       <header className={s.topBar} style={{ '--header-color': headerColor }}>
-        <div className={`${s.titleRow} ${s.topTitleRow}`}>
-          <button
-            type="button"
-            className={s.titleIconButton}
-            onClick={() => setTitleMenuOpen((open) => !open)}
-            aria-label="Personalizar título"
-            aria-expanded={titleMenuOpen}
-          >
-            {SelectedTitleIcon ? <SelectedTitleIcon size={18} weight="regular" /> : titleIcon || '+'}
+        <div className={s.topBarMain}>
+          <div className={`${s.titleRow} ${s.topTitleRow}`}>
+            <button
+              type="button"
+              className={s.titleIconButton}
+              onClick={() => setTitleMenuOpen((open) => !open)}
+              aria-label="Personalizar título"
+              aria-expanded={titleMenuOpen}
+            >
+              {SelectedTitleIcon ? <SelectedTitleIcon size={18} weight="regular" /> : titleIcon || '+'}
+            </button>
+            <textarea
+              ref={titleRef}
+              className={`${s.title}${taskCompleted ? ` ${s.titleCompleted}` : ''}`}
+              rows={1}
+              spellCheck={false}
+              value={title}
+              style={{ color: '#f4f4f5' }}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="título da tarefa..."
+              aria-label={titleAriaLabel || (documentMode ? 'Título da página' : 'Título da tarefa')}
+            />
+          </div>
+          {!documentMode && (
+            <button
+              type="button"
+              className={s.save}
+              onClick={persist}
+              aria-label="Salvar alterações"
+            >
+              Salvar
+            </button>
+          )}
+          <div className={s.historyActions} role="group" aria-label="Histórico de edição">
+            <button type="button" className={s.historyAction} onClick={undo} disabled={!canUndo} aria-label="Desfazer">
+              <ArrowCounterClockwise size={18} />
+            </button>
+            <button type="button" className={s.historyAction} onClick={redo} disabled={!canRedo} aria-label="Refazer">
+              <ArrowClockwise size={18} />
+            </button>
+          </div>
+          <button type="button" className={s.close} onClick={handleBack} aria-label={documentMode ? 'Voltar para páginas' : 'Fechar editor'}>
+            <CaretDown size={17} weight="regular" />
           </button>
-          <textarea
-            ref={titleRef}
-            className={`${s.title}${taskCompleted ? ` ${s.titleCompleted}` : ''}`}
-            rows={1}
-            spellCheck={false}
-            value={title}
-            style={{ color: '#f4f4f5' }}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="título da tarefa..."
-            aria-label={titleAriaLabel || (documentMode ? 'Título da página' : 'Título da tarefa')}
-          />
         </div>
-        {!documentMode && (
-          <button
-            type="button"
-            className={s.save}
-            onClick={persist}
-            aria-label="Salvar alterações"
-          >
-            Salvar
-          </button>
-        )}
-        <div className={s.historyActions} role="group" aria-label="Histórico de edição">
-          <button type="button" className={s.historyAction} onClick={undo} disabled={!canUndo} aria-label="Desfazer">
-            <ArrowCounterClockwise size={18} />
-          </button>
-          <button type="button" className={s.historyAction} onClick={redo} disabled={!canRedo} aria-label="Refazer">
-            <ArrowClockwise size={18} />
-          </button>
-        </div>
-        <button type="button" className={s.close} onClick={handleBack} aria-label={documentMode ? 'Voltar para páginas' : 'Fechar editor'}>
-          <CaretDown size={17} weight="regular" />
-        </button>
-      </header>
 
-      <div
-        className={`${s.metaBar}${documentMode ? ` ${s.documentMetaBar}` : ''}`}
-        style={{ '--header-color': headerColor }}
-      >
-        {!documentMode && (
+        <div className={`${s.metaBar}${documentMode ? ` ${s.documentMetaBar}` : ''}`}>
+          {!documentMode && (
+            <button
+              type="button"
+              className={`${s.taskCheck}${taskCompleted ? ` ${s.taskCheckDone}` : ''}`}
+              onClick={onToggleCompleted}
+              aria-label={taskCompleted ? 'Reabrir tarefa' : 'Concluir tarefa'}
+              aria-pressed={taskCompleted}
+            >
+              {taskCompleted && <span className={s.taskCheckDot} aria-hidden="true" />}
+            </button>
+          )}
+          {taskMeta.map((meta) => (
+            <span
+              key={`${meta.label}-${meta.variant}`}
+              className={meta.kind === 'tag' ? s.tagMeta : s.meta}
+              style={{ '--goal-color': META_COLORS[meta.variant] || META_COLORS.zinc }}
+            >
+              {meta.kind !== 'tag' && <span className={s.metaDot} aria-hidden="true" />}
+              {meta.label}
+            </span>
+          ))}
           <button
             type="button"
-            className={`${s.taskCheck}${taskCompleted ? ` ${s.taskCheckDone}` : ''}`}
-            onClick={onToggleCompleted}
-            aria-label={taskCompleted ? 'Reabrir tarefa' : 'Concluir tarefa'}
-            aria-pressed={taskCompleted}
+            className={s.handleToggle}
+            onClick={() => setHideHandles((hidden) => !hidden)}
+            aria-label={hideHandles ? 'mostrar seis pontos' : 'ocultar seis pontos'}
+            aria-pressed={hideHandles}
           >
-            {taskCompleted && <span className={s.taskCheckDot} aria-hidden="true" />}
+            {hideHandles ? 'mostrar seis pontos' : 'ocultar seis pontos'}
           </button>
-        )}
-        {taskMeta.map((meta) => (
-          <span
-            key={`${meta.label}-${meta.variant}`}
-            className={meta.kind === 'tag' ? s.tagMeta : s.meta}
-            style={{ '--goal-color': META_COLORS[meta.variant] || META_COLORS.zinc }}
-          >
-            {meta.kind !== 'tag' && <span className={s.metaDot} aria-hidden="true" />}
-            {meta.label}
-          </span>
-        ))}
-        <button
-          type="button"
-          className={s.handleToggle}
-          onClick={() => setHideHandles((hidden) => !hidden)}
-          aria-label={hideHandles ? 'Mostrar seis pontos' : 'ocultar seis pontos'}
-          aria-pressed={hideHandles}
-        >
-          {hideHandles ? 'Mostrar seis pontos' : 'ocultar seis pontos'}
-        </button>
-      </div>
+        </div>
+      </header>
 
       {titleMenuOpen && (
         <div className={s.titleMenu} role="dialog" aria-label="Personalizar título">
-          <strong>cor</strong>
           <div className={s.colorOptions}>
             <button
               type="button"
-              className={`${s.colorOption} ${s.noColorOption}`}
+              className={`${s.iconOption}${headerColor === 'transparent' ? ` ${s.iconOptionSelected}` : ''}`}
               aria-label="Sem cor de cabeçalho"
               aria-pressed={headerColor === 'transparent'}
               onClick={() => setHeaderColor('transparent')}
             >
               ∅
             </button>
-            {focusColors.map(({ name, value: color }) => (
+            {HEADER_COLORS.map(({ name, value: color }) => (
               <button
                 type="button"
                 key={color}
@@ -1257,7 +1503,6 @@ export default function MarkdownEditor({
               />
             ))}
           </div>
-          <strong>ícone</strong>
           <div className={s.iconOptions}>
             <button
               type="button"
@@ -1454,34 +1699,36 @@ export default function MarkdownEditor({
         )}
           {typeOpen && (
             <div id="block-style-menu" className={s.typePopup} role="group" aria-label="Tipo e formatação do bloco">
-              <div className={s.typeTextRow}>
-                {[
-                  ['h1', 'título'],
-                  ['h2', 'cabeçalho'],
-                  ['h3', 'subtítulo'],
-                  ['p', 'corpo'],
-                  ['code', 'estilo fixo'],
-                ].map(([type, label]) => (
-                  <button
-                    type="button"
-                    key={type}
-                    className={`${s.typeTextButton}${currentTextType === type ? ` ${s.typeSelected}` : ''}`}
-                    data-block-type={type}
-                    aria-pressed={currentTextType === type}
-                    onClick={() => {
-                      if (!focusedBlock) return;
-                      if (MARKER_BLOCK_TYPES.has(focusedBlock.type)) {
-                        updateBlock({ ...focusedBlock, textStyle: type, fontSize: BLOCK_FONT_SIZES[type] });
-                      } else {
-                        updateBlock({ ...focusedBlock, type, textStyle: undefined });
-                      }
-                    }}
-                    onDoubleClick={() => focusedBlock && removeSelectedStyle(focusedBlock, type)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              {focusedBlock?.type !== 'table' && (
+                <div className={s.typeTextRow}>
+                  {[
+                    ['h1', 'título'],
+                    ['h2', 'cabeçalho'],
+                    ['h3', 'subtítulo'],
+                    ['p', 'corpo'],
+                    ['code', 'estilo fixo'],
+                  ].map(([type, label]) => (
+                    <button
+                      type="button"
+                      key={type}
+                      className={`${s.typeTextButton}${currentTextType === type ? ` ${s.typeSelected}` : ''}`}
+                      data-block-type={type}
+                      aria-pressed={currentTextType === type}
+                      onClick={() => {
+                        if (!focusedBlock) return;
+                        if (MARKER_BLOCK_TYPES.has(focusedBlock.type)) {
+                          updateBlock({ ...focusedBlock, textStyle: type, fontSize: BLOCK_FONT_SIZES[type] });
+                        } else {
+                          updateBlock({ ...focusedBlock, type, textStyle: undefined });
+                        }
+                      }}
+                      onDoubleClick={() => focusedBlock && removeSelectedStyle(focusedBlock, type)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
               {focusedBlock && <div className={s.blockTypographyControls}>
                 <label>
                   <span>tamanho</span>

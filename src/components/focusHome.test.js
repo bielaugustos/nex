@@ -13,6 +13,16 @@ describe('FocusHome', () => {
     expect(html).toContain('focus-home-carousel');
   });
 
+  it('oculta a dica de primeiro foco quando já existem atividades', () => {
+    const html = render({
+      sessions: [],
+      goals: [{ name: 'Estudo', color: '#ff7015' }],
+      modes: ['Leve'],
+      mode: 'Leve',
+    });
+    expect(html).not.toContain('focus-home-empty');
+  });
+
   it('mostra métricas com sessões registradas', () => {
     const html = render({ sessions: [session], modes: ['Leve'], mode: 'Leve', onReview: () => {} });
     expect(html).toContain('focus-home-carousel');
