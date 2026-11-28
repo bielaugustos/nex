@@ -36,7 +36,7 @@ export default function CommunityPosts34_13({ search = '', excludedIds = [] }) {
 
   return (
     <>
-      {status === 'loading' && <p role="status">Carregando vagas da comunidade...</p>}
+      {status === 'loading' && <p role="status">carregando vagas da comunidade...</p>}
       {status === 'error' && (
         <div role="alert" className="nexo-jobs-empty">
           Não foi possível carregar vagas públicas.
@@ -56,11 +56,11 @@ export default function CommunityPosts34_13({ search = '', excludedIds = [] }) {
           <div className="nexo-jobs-item-top">
             <div>
               <strong>{job.title}</strong>
-              <p>{job.company} · {job.location || 'Local não informado'}</p>
+              <p>{job.company} · {job.location || 'local não informado'}</p>
             </div>
-            <span className="nexo-jobs-tag">Comunidade</span>
+            <span className="nexo-jobs-tag">comunidade</span>
           </div>
-          <p className="nexo-jobs-shared-by">Compartilhada pela rede</p>
+          <p className="nexo-jobs-shared-by">compartilhada pela rede</p>
           {job.description && (
             <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
               {job.description}

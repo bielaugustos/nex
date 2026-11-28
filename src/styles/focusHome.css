@@ -184,6 +184,9 @@
 .focus-home-metric-time-stat{display:flex;flex-direction:column;gap:4px;min-width:0}
 .focus-home-metric-time-stat small{color:#999;font-size: var(--font-sm);line-height:1.1;white-space:nowrap}
 .focus-home-metric-time-stat strong{color:#e6e6ee;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;white-space:nowrap}
+.focus-home-metric-time-stat-button{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.focus-home-metric-time-stat-button small{display:flex;align-items:center;gap:4px}
+.focus-home-metric-time-stat-button:focus-visible{outline:0;background:var(--color-surface)}
 .focus-home-metric-time-divider{width:1px;height:38px;background:rgba(255,255,255,.07);flex-shrink:0}
 
 @media(max-width:520px){
@@ -194,17 +197,55 @@
 .focus-home-week-dots i{display:block;width: 12px;height: 12px;border-radius:2px;background:#303034}
 .focus-home-week-dots i.is-active{background:#ff4d55;box-shadow:inset 0 0 0 2px #ffb0b3}
 .focus-home-week-dots i.is-today{box-shadow:inset 0 0 0 2px #ff4d55}
+.focus-home-week-hint-trigger{display:grid;gap:var(--sp-2);width:100%;height:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.focus-home-week-hint-trigger small{display:flex;align-items:center;gap:4px}
+.focus-home-week-hint-trigger:focus-visible{outline:0;background:var(--color-surface)}
 .focus-home-metric-streak,.focus-home-metric-week{min-height:60px;height:60px}
 .focus-home-activities{margin:0 0 16px}
 .focus-home-today-list{margin:0 0 28px}
-.focus-home-book-cards{display:flex;align-items:center;gap:8px;margin-top:0;margin-bottom:8px}
+.focus-home-book-cards{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin-top:0;margin-bottom:8px}
 .focus-home-book-cards > :first-child{flex:1;min-width:0}
 .focus-home-book-cards.is-empty > :first-child{flex:0 0 38px}
-.focus-home-book-cards.has-linked-book{display:grid}
+.focus-home-book-cards.has-linked-book{display:grid;row-gap:12px}
 .focus-home-book-cards.has-linked-book .focus-home-library-button{justify-self:start}
 .focus-home-library-button{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border-color:#4A4A4A;background:#1E1E1E;color:#fff;box-shadow:-2px 2px 0 #4A4A4A}
 .focus-home-library-button:hover{background:#1E1E1E;color:#fff;box-shadow:-1px 1px 0 #4A4A4A}
 .focus-home-library-button:active{background:#1E1E1E;color:#fff;box-shadow:0 0 0 #4A4A4A}
+.focus-home-book-suggestions{margin:14px 0 18px;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08)}
+.focus-home-book-suggestions-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 2px}
+.focus-home-book-suggestions-heading>div{display:flex;min-width:0;flex-direction:column;gap:3px}
+.focus-home-book-suggestions-heading strong{color:#f5f5f5;font-size:12px;font-weight:800}
+.focus-home-book-suggestions-heading span{color:#8a8a8e;font-size:10px}
+.focus-home-book-suggestions-heading button{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;padding:0;border:2px solid var(--color-border-strong);border-radius:var(--r-s);background:var(--surface-1);color:#f5f5f5;box-shadow:-2px 2px 0 var(--surface-1);cursor:pointer;overflow:hidden;transition:transform .12s ease,box-shadow .12s ease}
+.focus-home-book-suggestions-heading button::before{position:absolute;top:4px;left:5px;width:20px;height:7px;border-radius:6px;background:rgba(255,255,255,.18);content:'';pointer-events:none}
+.focus-home-book-suggestions-heading button svg{position:relative;z-index:1}
+.focus-home-book-suggestions-heading button:hover{background:var(--surface-1);box-shadow:-1px 1px 0 var(--surface-1);transform:translate(-1px,1px)}
+.focus-home-book-suggestions-heading button:active{box-shadow:0 0 0 var(--surface-1);transform:translate(-2px,2px)}
+.focus-home-book-suggestions-track{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.focus-home-book-suggestions-track::-webkit-scrollbar{display:none}
+.focus-home-book-product{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;width:230px;min-width:230px;min-height:134px;padding:10px;border:0;border-radius:10px;background:#242426;box-shadow:0 4px 12px rgba(0,0,0,.18);scroll-snap-align:start}
+.focus-home-book-product-cover{display:flex;align-items:flex-end;width:58px;height:82px;padding:6px;border-radius:3px;background:#303034}
+.focus-home-book-product-cover span{display:block;width:34px;height:7px;border-radius:3px;background:#4a4a4e}
+.focus-home-book-product-body{display:flex;min-width:0;flex-direction:column;align-items:flex-start}
+.focus-home-book-product-category{max-width:100%;overflow:hidden;color:#f0a36f;font-size:8px;font-weight:700;text-transform:uppercase;text-overflow:ellipsis;white-space:nowrap}
+.focus-home-book-product-body strong{display:-webkit-box;max-width:100%;margin-top:3px;overflow:hidden;color:#f5f5f5;font-size:11px;font-weight:700;line-height:1.2;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.focus-home-book-product-body small{max-width:100%;margin-top:3px;overflow:hidden;color:#99999f;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.focus-home-book-product-note{margin-top:5px;color:#77777d;font-size:9px;line-height:1.25}
+.focus-home-book-product-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:auto}
+.focus-home-book-product-footer b{color:#99999f;font-size:10px;font-weight:700;white-space:nowrap}
+.focus-home-book-product-footer button{padding:4px 6px;border:1px solid #454549;border-radius:5px;background:#303034;color:#8a8a8e;font-size:9px;font-weight:700;white-space:nowrap}
+.focus-home-book-product-footer button:disabled{cursor:default;opacity:.8}
+.focus-home-book-product.is-placeholder{grid-template-columns:34px minmax(0,1fr);gap:8px;width:210px;min-width:210px;min-height:74px;padding:8px;border:1px solid #000;border-radius:10px;background:var(--bg-deep);box-shadow:none}
+.focus-home-book-product.is-placeholder .focus-home-book-product-cover{width:34px;height:48px;padding:4px;border-radius:3px;background:#2a2a2a;box-shadow:-1px 1px 0 #000}
+.focus-home-book-product.is-placeholder .focus-home-book-product-cover span{width:22px;height:5px}
+.focus-home-book-product.is-placeholder .focus-home-book-product-body{justify-content:center;gap:0}
+.focus-home-book-product.is-placeholder .focus-home-book-product-category{display:inline-flex;align-self:flex-start;margin:0 0 2px;padding:2px 5px;border-radius:2px;background:#2a2a2a;color:#8f8f95;font-size:7px;letter-spacing:.08em}
+.focus-home-book-product.is-placeholder .focus-home-book-product-body strong{margin:0;color:#e8e4de;font-size:10.5px;line-height:1.2;-webkit-line-clamp:1}
+.focus-home-book-product.is-placeholder .focus-home-book-product-body small{margin-top:2px;color:#8f8f95;font-size:8px}
+.focus-home-book-product.is-placeholder .focus-home-book-product-note{display:none}
+.focus-home-book-product.is-placeholder .focus-home-book-product-footer{gap:4px;margin-top:3px}
+.focus-home-book-product.is-placeholder .focus-home-book-product-footer b{font-size:8px;color:#77777d}
+.focus-home-book-product.is-placeholder .focus-home-book-product-footer button{padding:2px 5px;border:0;background:transparent;color:#77777d;font-size:8px}
 .vincular-livro-drawer.dialog-drawer{
   display:flex;
   flex-direction:column;
@@ -291,7 +332,13 @@
 .vincular-livro-drawer input.vincular-livro-search-input,
 .vincular-livro-drawer input.vincular-livro-search-input:focus,
 .vincular-livro-drawer input.vincular-livro-search-input:focus-visible{
+  height:66px;
+  min-height:66px!important;
+  margin-top:0;
+  padding:0 36px 0 38px;
   border:0!important;
+  border-radius:12px;
+  background:var(--surface-1);
   box-shadow:none!important;
   outline:0!important;
 }
@@ -394,6 +441,7 @@
 .focus-home-goal-modal{animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
 .focus-home-goal-modal.is-closing{animation:focus-home-goal-close .42s cubic-bezier(.22,1,.36,1) forwards}
 .dialog:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1) both!important}
+.focus-home-goal-modal:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both!important}
 @media (prefers-reduced-motion:reduce){.dialog:not(.dialog-drawer):not(.is-closing){animation:none!important}}
 .focus-home-goal-modal.dialog-drawer{width:100vw;max-width:none;max-height:100dvh;box-sizing:border-box;border-radius:0 0 26px 26px;padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--surface-1);animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
 .focus-home-goal-modal.dialog-drawer .focus-home-goal-editor{width:100%;padding-top:0}
@@ -570,8 +618,8 @@
 .focus-home-quickstart-list li>span:last-child{display:grid;gap:2px;min-width:0}
 .focus-home-quickstart-list strong{font-size:var(--font-sm);font-weight:700;line-height:1.2}
 .focus-home-quickstart-list small{font-size:var(--font-xs);line-height:1.35;opacity:.7}
-.focus-home-book-cards.has-linked-book{grid-template-columns:minmax(0,1fr) 38px;justify-content:start}
-.focus-home-book-cards.has-linked-book > :first-child{grid-column:1/-1}
+.focus-home-book-cards.has-linked-book{display:flex;flex-wrap:wrap;align-items:center;row-gap:12px}
+.focus-home-book-cards.has-linked-book > :first-child{flex:0 0 100%;width:100%;box-sizing:border-box}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{font-size:11px!important}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{width:fit-content;min-width:0;padding:4px 16px}
 .focus-home-goal-modal .focus-home-goal-editor>button.nexo-welcome-neobrutalist-button.start{height:38px;min-height:38px;padding:6px 12px;border:2px solid #FFA76E;border-radius:10px;background:#FF701F;color:#121212;box-shadow:-2px 2px 0 #1e1e1e;letter-spacing:.1px}
@@ -602,6 +650,24 @@
   58%{opacity:1;transform:translateY(-6px) scale(1.16)}
   78%{transform:translateY(2px) scale(.95)}
   100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@media (prefers-reduced-motion:reduce){.focus-home-goal-modal:not(.dialog-drawer):not(.is-closing){animation:none!important}}
+.focus-home-goal-modal:not(.dialog-drawer):not(.is-closing),
+.focus-settings-modal:not(.dialog-drawer):not(.is-closing),
+.goal-create-modal:not(.dialog-drawer):not(.is-closing),
+.cycle-routine-modal:not(.dialog-drawer):not(.is-closing),
+.finish-session-drawer:not(.dialog-drawer):not(.is-closing),
+.new-focus-dialog-modal:not(.new-focus-dialog-drawer):not(.is-created){
+  transform-origin:center;
+  animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both!important;
+}
+@media (prefers-reduced-motion:reduce){
+  .focus-home-goal-modal:not(.dialog-drawer):not(.is-closing),
+  .focus-settings-modal:not(.dialog-drawer):not(.is-closing),
+  .goal-create-modal:not(.dialog-drawer):not(.is-closing),
+  .cycle-routine-modal:not(.dialog-drawer):not(.is-closing),
+  .finish-session-drawer:not(.dialog-drawer):not(.is-closing),
+  .new-focus-dialog-modal:not(.new-focus-dialog-drawer):not(.is-created){animation:none!important}
 }
 @keyframes focus-home-onboarding-fade-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){

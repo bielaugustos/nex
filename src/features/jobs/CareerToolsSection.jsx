@@ -21,12 +21,9 @@ export default function CareerToolsSection({
           <strong>{title}</strong>
           {subtitle && <small>{subtitle}</small>}
         </span>
-        <CaretDown
-          className="nexo-career-tools-chevron"
-          size={18}
-          weight="bold"
-          aria-hidden="true"
-        />
+        <span className="nexo-career-tools-chevron" aria-hidden="true">
+          <CaretDown size={14} weight="bold" />
+        </span>
       </summary>
       <div className="nexo-career-tools-body">{children}</div>
     </details>

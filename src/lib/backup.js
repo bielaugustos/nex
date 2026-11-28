@@ -3,6 +3,7 @@ export const BACKUP_KEYS = [
   'notifications',
   'native-notification-settings',
   'notification-preferences',
+  'haptics-settings',
   'rules',
   'rule-events',
   'sessions',
@@ -109,7 +110,7 @@ export function validateBackup(backup) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'pages-v1') validateTextPages(value);
-    if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'job-reactions', 'job-community-tracking-34_99', 'links-settings', 'flashcard-score', 'native-notification-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection', 'career-plan-card', 'career-guide', 'nexo-focus-onboarding-v1', 'rules-onboarding-v1', 'gems-achiev-stats-v1', 'gems-missions-v1', 'gems-highscore-v1'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
+    if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'job-reactions', 'job-community-tracking-34_99', 'links-settings', 'flashcard-score', 'native-notification-settings', 'haptics-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection', 'career-plan-card', 'career-guide', 'nexo-focus-onboarding-v1', 'rules-onboarding-v1', 'gems-achiev-stats-v1', 'gems-missions-v1', 'gems-highscore-v1'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'feedback-360' && value !== null && (!value || typeof value !== 'object' || Array.isArray(value))) {

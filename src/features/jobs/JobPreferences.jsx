@@ -29,40 +29,40 @@ export default function JobPreferences({ value, onChange }) {
   );
 
   return (
-    <section className="nexo-preferences" aria-label="Preferências de oportunidades">
+    <section className="nexo-preferences" aria-label="preferências de oportunidades">
       <div className="nexo-preferences-heading">
-        <div><strong ref={headingRef} tabIndex={-1}>Minhas preferências</strong><p>Personalize a ordem das sugestões. Tudo fica neste dispositivo.</p></div>
+        <div><strong ref={headingRef} tabIndex={-1}>minhas preferências</strong><p>personalize a ordem das sugestões. tudo fica neste dispositivo.</p></div>
         {!editing && (
           <button
             type="button"
             className="nexo-jobs-edit-button"
             onClick={() => setEditing(true)}
           >
-            Editar preferências
+            editar preferências
           </button>
         )}
       </div>
       {editing ? (
-        <form aria-label="Editar preferências de oportunidades" onSubmit={(event) => {
+        <form aria-label="editar preferências de oportunidades" onSubmit={(event) => {
           event.preventDefault();
           onChange(normalizeJobPreferences(draft));
           setEditing(false);
         }}>
           <div className="nexo-preferences-grid">
-            {select('modality', 'Modalidade', MODALITY_PREFERENCES)}
-            {select('contract', 'Contrato', CONTRACT_PREFERENCES)}
-            {select('level', 'Nível', LEVEL_PREFERENCES)}
+            {select('modality', 'modalidade', MODALITY_PREFERENCES)}
+            {select('contract', 'contrato', CONTRACT_PREFERENCES)}
+            {select('level', 'nível', LEVEL_PREFERENCES)}
             <label className="nexo-preferences-field">
               Cidade ou região
               <input
                 value={draft.location}
                 maxLength={100}
                 onChange={(event) => field('location', event.target.value)}
-                placeholder="Opcional"
+                placeholder="opcional"
               />
             </label>
             <label className="nexo-preferences-field">
-              Remuneração mínima (R$)
+              remuneração mínima (R$)
               <input
                 type="number"
                 inputMode="numeric"
@@ -70,7 +70,7 @@ export default function JobPreferences({ value, onChange }) {
                 max="99999999"
                 value={draft.minimumSalary}
                 onChange={(event) => field('minimumSalary', event.target.value)}
-                placeholder="Opcional"
+                placeholder="opcional"
               />
             </label>
             <label className="nexo-preferences-interest-optin">
@@ -83,15 +83,15 @@ export default function JobPreferences({ value, onChange }) {
             </label>
           </div>
           <div className="nexo-preferences-actions">
-            <button type="submit" className="nexo-jobs-edit-button">Salvar preferências</button>
+            <button type="submit" className="nexo-jobs-edit-button">salvar preferências</button>
           </div>
         </form>
       ) : (
         <p className="nexo-preferences-summary">{[
           draft.modality, draft.contract, draft.level, draft.location,
           draft.minimumSalary ? `A partir de R$ ${Number(draft.minimumSalary).toLocaleString('pt-BR')}` : '',
-          draft.useSavedInterests ? 'Interesses salvos ativados' : '',
-        ].filter((item) => item && item !== 'Indiferente').join(' · ') || 'Nenhuma preferência definida.'}</p>
+          draft.useSavedInterests ? 'interesses salvos ativados' : '',
+        ].filter((item) => item && item !== 'indiferente').join(' · ') || 'nenhuma preferência definida.'}</p>
       )}
     </section>
   );

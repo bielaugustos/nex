@@ -31,14 +31,14 @@ const EMPTY = {
 };
 
 const FIELD_LABELS = {
-  title: 'Título da vaga',
-  company_name: 'Empresa',
-  location_label: 'Localização (opcional)',
-  area: 'Área (opcional)',
-  modality: 'Modalidade (opcional)',
-  contract_type: 'Modelo de contrato (opcional)',
-  salary: 'Valor salarial (opcional)',
-  application_url: 'Link HTTPS (opcional)',
+  title: 'título da vaga',
+  company_name: 'empresa',
+  location_label: 'localização (opcional)',
+  area: 'área (opcional)',
+  modality: 'modalidade (opcional)',
+  contract_type: 'modelo de contrato (opcional)',
+  salary: 'valor salarial (opcional)',
+  application_url: 'link https (opcional)',
 };
 
 const LIMITS = {
@@ -79,7 +79,7 @@ export default function OwnedPublicJobs33_18() {
   const refresh = React.useCallback(async () => {
     if (!supabase) {
       setItems([]);
-      setMessage('Configure o Supabase para gerenciar anúncios públicos.');
+      setMessage('configure o Supabase para gerenciar anúncios públicos.');
       return;
     }
     setLoading(true);
@@ -125,29 +125,29 @@ export default function OwnedPublicJobs33_18() {
       setMessage(validation.errors.join(' '));
       return;
     }
-    if (editing && !window.confirm('Editar o anúncio reinicia a revisão. Continuar?')) return;
+    if (editing && !window.confirm('editar o anúncio reinicia a revisão. continuar?')) return;
     setBusy(true);
     setMessage('');
     try {
       if (editing) {
         await editPost33_17(supabase, editing, form);
-        setMessage('Alteração salva; aguarde nova revisão.');
+        setMessage('alteração salva; aguarde nova revisão.');
       } else {
         await createDraft33_16(supabase, form);
-        setMessage('Rascunho enviado para revisão.');
+        setMessage('rascunho enviado para revisão.');
       }
       setForm(EMPTY);
       setEditing(null);
       await refresh();
     } catch (error) {
-      setMessage(error.message || 'Não foi possível salvar.');
+      setMessage(error.message || 'não foi possível salvar.');
     } finally {
       setBusy(false);
     }
   };
 
   const act = async (row, action) => {
-    if (!window.confirm(action === 'archive' ? 'Arquivar anúncio?' : 'Publicar anúncio aprovado?')) {
+    if (!window.confirm(action === 'archive' ? 'arquivar anúncio?' : 'publicar anúncio aprovado?')) {
       return;
     }
     setBusy(true);
@@ -155,10 +155,10 @@ export default function OwnedPublicJobs33_18() {
     try {
       if (action === 'archive') await archivePost33_17(supabase, row.id);
       else await publishApproved33_17(supabase, row.id);
-      setMessage('Anúncio atualizado.');
+      setMessage('anúncio atualizado.');
       await refresh();
     } catch (error) {
-      setMessage(error.message || 'Não foi possível atualizar.');
+      setMessage(error.message || 'não foi possível atualizar.');
     } finally {
       setBusy(false);
     }
@@ -168,8 +168,8 @@ export default function OwnedPublicJobs33_18() {
   const totals = countStatuses33_18(items);
 
   return (
-    <section aria-label="Meus anúncios públicos" style={{ margin: '24px 0' }}>
-      <h3>Meus anúncios</h3>
+    <section aria-label="meus anúncios públicos" style={{ margin: '24px 0' }}>
+      <h3>meus anúncios</h3>
       <p>
         Crie rascunhos, acompanhe a análise e publique somente após aprovação.
         Seus dados privados de candidaturas permanecem separados.
@@ -204,7 +204,7 @@ export default function OwnedPublicJobs33_18() {
         </label>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="submit" disabled={busy}>
-            {editing ? 'Salvar edição' : 'Criar rascunho'}
+            {editing ? 'salvar edição' : 'criar rascunho'}
           </button>
           {editing && (
             <button type="button" onClick={() => {
@@ -221,13 +221,13 @@ export default function OwnedPublicJobs33_18() {
         <label>
           Estado
           <select
-            aria-label="Filtrar anúncios por estado"
+            aria-label="filtrar anúncios por estado"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           >
             {FILTERS_33_18.map((key) => (
               <option key={key} value={key}>
-                {key === 'all' ? 'Todos' : LABELS_33_18[key]} ({totals[key]})
+                {key === 'all' ? 'todos' : LABELS_33_18[key]} ({totals[key]})
               </option>
             ))}
           </select>
@@ -235,24 +235,24 @@ export default function OwnedPublicJobs33_18() {
         <label>
           Buscar
           <input
-            aria-label="Buscar anúncios"
+            aria-label="buscar anúncios"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Título, empresa ou local"
+            placeholder="título, empresa ou local"
           />
         </label>
         <button type="button" disabled={loading || busy} onClick={refresh}>
-          {loading ? 'Atualizando...' : 'Atualizar'}
+          {loading ? 'atualizando...' : 'atualizar'}
         </button>
       </div>
       <p role="status">{visible.length} de {items.length} anúncio(s) exibido(s).</p>
-      {visible.length === 0 && <p>Nenhum anúncio corresponde aos filtros.</p>}
+      {visible.length === 0 && <p>nenhum anúncio corresponde aos filtros.</p>}
       {visible.map((row) => {
         const state = status33_18(row);
         return (
           <article key={row.id} style={{ borderBottom: '1px solid var(--border, #ddd)', padding: '12px 0' }}>
             <strong>{row.title}</strong>
-            <p>{row.company_name} · {row.location_label || 'Local não informado'}</p>
+            <p>{row.company_name} · {row.location_label || 'local não informado'}</p>
             <p>
               <strong>{LABELS_33_18[state]}</strong>
               {state === 'pending'

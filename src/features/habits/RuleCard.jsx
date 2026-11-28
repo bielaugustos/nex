@@ -12,7 +12,7 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
             type="button"
             onClick={() => onEdit(rule)}
             aria-label={`Editar ${rule.name}`}
-            title="Editar regra"
+            title="Editar aviso"
           >
             <PencilSimple size={15} aria-hidden="true" />
             <span>Editar</span>
@@ -22,7 +22,7 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
             type="button"
             onClick={() => onDelete(rule.id)}
             aria-label={`Excluir ${rule.name}`}
-            title="Excluir regra"
+            title="Excluir aviso"
           >
             <Trash size={15} aria-hidden="true" />
             <span>Excluir</span>
@@ -54,7 +54,7 @@ export default function RuleCard({ rule, onToggle, onEdit, onDelete }) {
                     ? 'Ao concluir um descanso'
                     : rule.trigger === 'manual'
                       ? 'Manual'
-                        : 'Regra antiga: sem gatilho'}</strong></span>
+                        : 'Aviso antigo: sem gatilho'}</strong></span>
         </span>
         <span className="rule-detail-line">
           <span className="rule-detail-icon rule-detail-icon-action">

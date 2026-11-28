@@ -11,7 +11,7 @@ describe('linha do tempo do Diário', () => {
     expect(months).toHaveLength(12);
     expect(months[0].days).toHaveLength(31);
     expect(months[1].days).toHaveLength(28);
-    expect(months[0].offset).toBe(new Date(2026, 0, 1).getDay());
+    expect(months[0].offset).toBe((new Date(2026, 0, 1).getDay() + 6) % 7);
   });
 
   it('usa a data local do calendário', () => {

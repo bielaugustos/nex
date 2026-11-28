@@ -32,7 +32,7 @@ export default function OwnedPublicJobs33_16_17() {
   const refresh = React.useCallback(async () => {
     if (!supabase) {
       setItems([]);
-      setMessage('Configure o Supabase para gerenciar anúncios públicos.');
+      setMessage('configure o Supabase para gerenciar anúncios públicos.');
       return;
     }
     setLoading(true);
@@ -82,12 +82,12 @@ export default function OwnedPublicJobs33_16_17() {
     setMessage('');
     try {
       if (editing) {
-        if (!window.confirm('Alterar os dados exige nova revisão da vaga. Continuar?')) return;
+        if (!window.confirm('alterar os dados exige nova revisão da vaga. continuar?')) return;
         await editPost33_17(supabase, editing, form);
-        setMessage('Alterações salvas. A moderação será reiniciada.');
+        setMessage('alterações salvas. a moderação será reiniciada.');
       } else {
         await createDraft33_16(supabase, form);
-        setMessage('Rascunho criado. A equipe de moderação poderá analisá-lo.');
+        setMessage('rascunho criado. A equipe de moderação poderá analisá-lo.');
       }
       setForm(EMPTY);
       setEditing(null);
@@ -101,14 +101,14 @@ export default function OwnedPublicJobs33_16_17() {
 
   const act = async (job, action) => {
     const question = action === 'archive'
-      ? 'Arquivar este anúncio?'
-      : 'Publicar este anúncio aprovado?';
+      ? 'arquivar este anúncio?'
+      : 'publicar este anúncio aprovado?';
     if (!window.confirm(question)) return;
     setBusy(true);
     try {
       if (action === 'archive') await archivePost33_17(supabase, job.id);
       else await publishApproved33_17(supabase, job.id);
-      setMessage('Operação concluída.');
+      setMessage('operação concluída.');
       await refresh();
     } catch (error) {
       setMessage(error.message);
@@ -118,19 +118,19 @@ export default function OwnedPublicJobs33_16_17() {
   };
 
   return (
-    <section aria-label="Meus anúncios públicos" style={{ margin: '24px 0' }}>
-      <h3>Meus anúncios</h3>
-      <p>Rascunhos ficam privados. Somente anúncios aprovados e publicados aparecem no feed.</p>
+    <section aria-label="meus anúncios públicos" style={{ margin: '24px 0' }}>
+      <h3>meus anúncios</h3>
+      <p>rascunhos ficam privados. somente anúncios aprovados e publicados aparecem no feed.</p>
       <form onSubmit={save} style={{ display: 'grid', gap: 10, maxWidth: 560 }}>
         {[
-          ['title', 'Título da vaga', 120],
-          ['company_name', 'Empresa', 120],
-          ['location_label', 'Localização (opcional)', 120],
-          ['area', 'Área (opcional)', 80],
-          ['modality', 'Modalidade (opcional)', 80],
-          ['contract_type', 'Modelo de contrato (opcional)', 80],
-          ['salary', 'Valor salarial (opcional)', 80],
-          ['application_url', 'Link HTTPS (opcional)', 1000],
+          ['title', 'título da vaga', 120],
+          ['company_name', 'empresa', 120],
+          ['location_label', 'localização (opcional)', 120],
+          ['area', 'área (opcional)', 80],
+          ['modality', 'modalidade (opcional)', 80],
+          ['contract_type', 'modelo de contrato (opcional)', 80],
+          ['salary', 'valor salarial (opcional)', 80],
+          ['application_url', 'link https (opcional)', 1000],
         ].map(([key, label, maxLength]) => (
           <label key={key}>
             {label}
@@ -154,7 +154,7 @@ export default function OwnedPublicJobs33_16_17() {
         </label>
         <div>
           <button disabled={busy} type="submit">
-            {editing ? 'Salvar alterações' : 'Criar rascunho'}
+            {editing ? 'salvar alterações' : 'criar rascunho'}
           </button>
           {editing && (
             <button type="button" onClick={() => { setEditing(null); setForm(EMPTY); }}>
@@ -165,7 +165,7 @@ export default function OwnedPublicJobs33_16_17() {
       </form>
       <div role="status" aria-live="polite">{message}</div>
       <button type="button" disabled={loading || busy} onClick={refresh}>
-        Atualizar meus anúncios
+        atualizar meus anúncios
       </button>
       {items.map((job) => (
         <article key={job.id} style={{ borderBottom: '1px solid var(--border, #ddd)', padding: '12px 0' }}>

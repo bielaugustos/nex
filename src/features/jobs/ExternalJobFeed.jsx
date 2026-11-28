@@ -25,7 +25,7 @@ export default function ExternalJobFeed({ jobs, setJobs, onNotice }) {
       const result = await fetchExternalFeed(url, { signal: next.signal });
       if (!next.signal.aborted) setPreview(result);
     } catch (cause) {
-      if (!next.signal.aborted) setError(cause.message || 'Não foi possível consultar o feed.');
+      if (!next.signal.aborted) setError(cause.message || 'não foi possível consultar o feed.');
     } finally {
       if (!next.signal.aborted) setLoading(false);
     }
@@ -54,13 +54,13 @@ export default function ExternalJobFeed({ jobs, setJobs, onNotice }) {
   };
 
   return (
-    <section className="nexo-external-feed" aria-label="Revisar anúncios externos">
-      <h3>Revisar anúncios externos</h3>
+    <section className="nexo-external-feed" aria-label="revisar anúncios externos">
+      <h3>revisar anúncios externos</h3>
       <p>
         Consulte novamente o mesmo feed HTTPS usado na importação. A ausência de uma vaga
         não encerra a candidatura automaticamente.
       </p>
-      <label htmlFor="nexo-feed-url">URL do feed JSON</label>
+      <label htmlFor="nexo-feed-url">url do feed json</label>
       <div className="nexo-external-feed-controls">
         <input
           id="nexo-feed-url"
@@ -73,7 +73,7 @@ export default function ExternalJobFeed({ jobs, setJobs, onNotice }) {
           placeholder="https://exemplo.org/vagas.json"
         />
         <button type="button" onClick={consult} disabled={loading || !url.trim()}>
-          {loading ? 'Consultando…' : 'Consultar'}
+          {loading ? 'consultando…' : 'consultar'}
         </button>
       </div>
       {error && <p role="alert" className="nexo-external-feed-error">{error}</p>}
@@ -93,16 +93,16 @@ export default function ExternalJobFeed({ jobs, setJobs, onNotice }) {
               Novas: {syncPreview.newJobs}.
             </p>
           )}
-          <p>O status, notas, histórico e preparação das candidaturas serão preservados.</p>
+          <p>o status, notas, histórico e preparação das candidaturas serão preservados.</p>
           <label className="nexo-external-sync-option">
             <input
               type="checkbox"
               checked={updateDetails}
               onChange={(event) => setUpdateDetails(event.target.checked)}
             />
-            Atualizar também os dados públicos das vagas existentes
+            atualizar também os dados públicos das vagas existentes
           </label>
-          <button type="button" onClick={importJobs}>Importar novas e verificar existentes</button>
+          <button type="button" onClick={importJobs}>importar novas e verificar existentes</button>
         </div>
       )}
     </section>

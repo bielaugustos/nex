@@ -45,6 +45,7 @@ export function PageLoading() {
 
 export default function App() {
   const [tab, setTab] = useState('Foco');
+  const [onboardingTabs, setOnboardingTabs] = useState({});
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
   const [addRequest, setAddRequest] = useState(null);
   const [studyRequest, setStudyRequest] = useState(null);
@@ -59,6 +60,9 @@ export default function App() {
   const [linksCollectionOpen, setLinksCollectionOpen] = useState(false);
   const [linksCollectionBackRequest, setLinksCollectionBackRequest] = useState(0);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const handleOnboardingChange = useCallback((active) => {
+    setOnboardingTabs((current) => (current[tab] === active ? current : { ...current, [tab]: active }));
+  }, [tab]);
   const [planStartRequest, setPlanStartRequest] = useState(null);
   const [shareDraft, setShareDraft] = useState('');
   const [noteEditorId, setNoteEditorId] = useState(() => parseNoteRoute());
@@ -223,6 +227,7 @@ export default function App() {
           setTab={navigate}
           onAdd={addFromNavigation}
           onAssistantOpen={() => setAssistantOpen(true)}
+          assistantMuted={onboardingTabs[tab] === true}
           focusOrganizationView={focusOrganizationView}
           onFocusBack={() => setFocusOrganizationView('')}
           flashcardDeckOpen={flashcardDeckOpen}
@@ -268,6 +273,7 @@ export default function App() {
               onShareConsumed={consumeShareDraft}
               calendarView={diaryCalendarView}
               onCalendarViewChange={setDiaryCalendarView}
+              onOnboardingChange={handleOnboardingChange}
             />
           </React.Suspense>
         </main>

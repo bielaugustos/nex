@@ -24,8 +24,9 @@ export function clamp(value, min = 0, max = 1) {
 }
 
 export function calculateRingProgress(elapsedSeconds, totalSeconds, index) {
-  const segmentDuration = totalSeconds / RING_COUNT;
-  return clamp((elapsedSeconds - index * segmentDuration) / segmentDuration);
+  const stagger = Math.min(totalSeconds / (RING_COUNT + 1), 0.12);
+  const fillDuration = Math.max(0.01, totalSeconds - (RING_COUNT - 1) * stagger);
+  return clamp((elapsedSeconds - index * stagger) / fillDuration);
 }
 
 function createWavePath(radius, index) {
@@ -119,7 +120,7 @@ export default function RadialFocusTimer({
 
   return (
     <div className="timer-wrap">
-      <div className="radial-focus-timer">
+      <div className={`radial-focus-timer${paused ? ' is-paused' : ''}${running ? ' is-running' : ''}`}>
         <svg
           className="radial-focus-timer-svg"
           viewBox="0 0 320 320"

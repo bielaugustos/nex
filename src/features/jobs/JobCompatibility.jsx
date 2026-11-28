@@ -7,14 +7,14 @@ export default function JobCompatibility({ profile, job }) {
   const result = compareProfileToJob(profile, job);
 
   return (
-    <section className="nexo-compatibility" aria-label={`Compatibilidade com ${job.title}`}>
+    <section className="nexo-compatibility" aria-label={`compatibilidade com ${job.title}`}>
       <div className="nexo-compatibility-head">
         <div className="nexo-compatibility-title">
           <span className="nexo-compatibility-icon"><Sparkle size={18} weight="fill" aria-hidden="true" /></span>
-          <span className="nexo-compatibility-eyebrow">ANÁLISE DO PERFIL</span>
+          <span className="nexo-compatibility-eyebrow">análise do perfil</span>
         </div>
-        <span className="nexo-compatibility-local">Banco da comunidade</span>
-        <h4>Compatibilidade com o perfil</h4>
+        <span className="nexo-compatibility-local">banco da comunidade</span>
+        <h4>compatibilidade com o perfil</h4>
       </div>
       {!result.available ? (
         <p>{result.reason}</p>
@@ -32,7 +32,7 @@ export default function JobCompatibility({ profile, job }) {
             aria-valuenow={result.percent}
             aria-valuemin="0"
             aria-valuemax="100"
-            aria-label="Requisitos identificados"
+            aria-label="requisitos identificados"
           >
             <span style={{ width: `${result.percent}%` }} />
           </div>

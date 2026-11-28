@@ -2,9 +2,9 @@ import React from 'react';
 import { useStored } from '../../hooks/useStored';
 
 const REACTIONS = [
-  { key: 'like', label: 'Vi esta vaga', angle: -72 },
-  { key: 'clap', label: 'Apoiar', angle: -43 },
-  { key: 'love', label: 'Amar', angle: -15 },
+  { key: 'like', label: 'vi esta vaga', angle: -72 },
+  { key: 'clap', label: 'apoiar', angle: -43 },
+  { key: 'love', label: 'amar', angle: -15 },
 ];
 
 const EMPTY_COUNTS = Object.fromEntries(REACTIONS.map(({ key }) => [key, 0]));
@@ -99,12 +99,12 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
   }
 
   return (
-    <div className={`nexo-job-reactions${open ? ' is-open' : ''}`} aria-label="Reações da oportunidade">
+    <div className={`nexo-job-reactions${open ? ' is-open' : ''}`} aria-label="reações da oportunidade">
       {open && (
         <button
           type="button"
           className="nexo-job-reaction-backdrop"
-          aria-label="Fechar reações"
+          aria-label="fechar reações"
           onClick={() => setOpen(false)}
         />
       )}
@@ -128,7 +128,7 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
             type="button"
             className={`nexo-job-reaction-trigger${selected ? ' is-reacted' : ''}`}
             aria-expanded={open}
-            aria-label={consent ? 'Reagir (toque ou pressione longamente)' : 'Consinta para reagir'}
+            aria-label={consent ? 'reagir (toque ou pressione longamente)' : 'consinta para reagir'}
             disabled={!consent || disabled}
             onPointerDown={startPress}
             onPointerUp={finishPress}
@@ -144,10 +144,10 @@ export default function JobReactions({ job, consent = false, onView, disabled = 
             <ReactionArtwork
               src={artwork[selected?.key || 'like']}
             />
-            <span>{selected?.label || 'Vi esta vaga'}</span>
+            <span>{selected?.label || 'vi esta vaga'}</span>
           </button>
         </div>
-        <span className="nexo-job-reactions-note">Toque ou segure</span>
+        <span className="nexo-job-reactions-note">toque ou segure</span>
       </div>
       {consent && total > 0 && (
         <div className="nexo-job-reaction-summary" aria-label={`${total} reação(ões)`}>

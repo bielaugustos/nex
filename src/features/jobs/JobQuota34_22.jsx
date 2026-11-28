@@ -3,9 +3,9 @@ import { fetchPublicationQuota34_19 } from '../../lib/jobQuota34_19.mjs';
 import { supabase } from '../../lib/supabaseClient.js';
 
 function formatRelease(nextAt) {
-  if (!nextAt) return 'A cota será liberada conforme os anúncios mais antigos expirarem.';
+  if (!nextAt) return 'a cota será liberada conforme os anúncios mais antigos expirarem.';
   const date = new Date(nextAt);
-  if (!Number.isFinite(date.getTime())) return 'A próxima liberação ainda não está disponível.';
+  if (!Number.isFinite(date.getTime())) return 'a próxima liberação ainda não está disponível.';
   return `Próxima liberação: ${date.toLocaleString('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -33,9 +33,9 @@ export default function JobQuota34_22() {
   if (!quota) return null;
 
   return (
-    <aside className="nexo-job-quota" aria-label="Cota de publicações">
+    <aside className="nexo-job-quota" aria-label="cota de publicações">
       <strong>{quota.used} de {quota.limit} anúncios usados nas últimas 24 horas</strong>
-      <span>{quota.remaining > 0 ? `Restam ${quota.remaining} publicações.` : 'A cota diária foi atingida.'}</span>
+      <span>{quota.remaining > 0 ? `restam ${quota.remaining} publicações.` : 'a cota diária foi atingida.'}</span>
       <small>{formatRelease(quota.nextAt)}</small>
     </aside>
   );

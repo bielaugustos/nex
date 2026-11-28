@@ -103,7 +103,7 @@ export function GlassLinksIcon() {
 // 2. Adiciona no array tabs (linha 82)
 export const tabs = [
   { name: 'Foco',   icon: Target,            glass: 'focus' },
-  { name: 'Regras', icon: SlidersHorizontal,  glass: 'rules' },
+  { name: 'Regras', label: 'Avisos', icon: SlidersHorizontal,  glass: 'rules' },
   { name: 'Notas',  icon: NotePencil,         glass: 'notes' },
   { name: 'Vagas',  icon: Briefcase,          glass: 'jobs'  },
   { name: 'Links',  icon: LinkSimple,         glass: 'links' },
@@ -114,7 +114,7 @@ export default function BottomNav({
   tab, setTab, onAdd, addDisabled = false, focusOrganizationView = '', onFocusBack,
   flashcardDeckOpen = false, onFlashcardDeckBack,
   linksSettingsOpen = false, onLinksSettingsBack, linksInboxOpen = false, onLinksInboxBack,
-  linksCollectionOpen = false, onLinksCollectionBack, onAssistantOpen,
+  linksCollectionOpen = false, onLinksCollectionBack, onAssistantOpen, assistantMuted = false,
   notesEditorOpen = false, onNotesEditorBack,
   pagesEditorOpen = false, pagesEditorSourceTab = 'Foco', onPagesEditorBack,
 }) {
@@ -165,10 +165,11 @@ export default function BottomNav({
           <button
             className={isFocusSubpage || isFlashcardDeck || isLinksSettings || isLinksInbox || isLinksCollection || isNotesEditor || isPagesEditor
               ? 'cycle-mode-page-next-button top-nav-back is-back'
-              : 'primary start-play-button focus-play-button top-nav-plus'}
+              : `primary start-play-button focus-play-button top-nav-plus${assistantMuted ? ' is-muted' : ''}`}
+            aria-disabled={assistantMuted && !isFocusSubpage ? 'true' : undefined}
             type="button"
-            aria-label={isPagesEditor ? `Voltar para ${pagesEditorSourceTab === 'Notas' ? 'notas' : 'foco'}` : isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Abrir ajuda do Nexo'}
-            title={isPagesEditor ? `Voltar para ${pagesEditorSourceTab === 'Notas' ? 'notas' : 'foco'}` : isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : 'Ajuda do Nexo'}
+            aria-label={isPagesEditor ? `Voltar para ${pagesEditorSourceTab === 'Notas' ? 'notas' : 'foco'}` : isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : assistantMuted ? 'Assistente indisponível durante a introdução' : 'Abrir ajuda do Nexo'}
+            title={isPagesEditor ? `Voltar para ${pagesEditorSourceTab === 'Notas' ? 'notas' : 'foco'}` : isNotesEditor ? 'Voltar para notas' : isFocusSubpage ? 'Voltar para foco' : isFlashcardDeck ? 'Voltar para decks' : isLinksSettings || isLinksInbox || isLinksCollection ? 'Voltar para links' : assistantMuted ? 'Disponível após a introdução' : 'Ajuda do Nexo'}
             onClick={() => {
               if (isPagesEditor) {
                 onPagesEditorBack?.();
@@ -198,6 +199,7 @@ export default function BottomNav({
                 onLinksCollectionBack?.();
                 return;
               }
+              if (assistantMuted) return;
               onAssistantOpen?.();
             }}
           >
@@ -218,7 +220,7 @@ export default function BottomNav({
           style={{ '--active-index': tabs.findIndex(({ name }) => name === tab) }}
           aria-label="Navegação principal"
         >
-          {tabs.map(({ name, icon: Icon, glass }) => (
+          {tabs.map(({ name, label = name, icon: Icon, glass }) => (
             <button
               key={name}
               className={`nav-item${tab === name ? ' current' : ''}${glass ? ` glass-${glass}-nav-item` : ''}`}
@@ -236,7 +238,7 @@ export default function BottomNav({
                     aria-hidden="true"
                   />
                 )}
-                <span className={`top-nav-label nav-label${glass ? ` glass-${glass}-nav-label` : ''}`}>{name}</span>
+                <span className={`top-nav-label nav-label${glass ? ` glass-${glass}-nav-label` : ''}`}>{label}</span>
               </span>
             </button>
           ))}

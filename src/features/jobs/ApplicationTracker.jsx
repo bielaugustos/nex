@@ -52,8 +52,8 @@ export default function ApplicationTracker({ job, onChange }) {
   };
 
   return (
-    <section className="nexo-application-tracker" aria-label="Acompanhamento da candidatura">
-      <h4>Acompanhamento</h4>
+    <section className="nexo-application-tracker" aria-label="acompanhamento da candidatura">
+      <h4>acompanhamento</h4>
       <form className="nexo-application-form" onSubmit={submit}>
         <div className={[
           isClosedStage ? 'nexo-application-stage-row is-closed' : '',
@@ -69,8 +69,8 @@ export default function ApplicationTracker({ job, onChange }) {
             <button
               type="button"
               className="nexo-application-completed"
-              aria-label="Candidatura conquistada"
-              title="Candidatura conquistada"
+              aria-label="candidatura conquistada"
+              title="candidatura conquistada"
               disabled
             >
               <CheckCircle size={22} weight="fill" aria-hidden="true" />
@@ -89,14 +89,14 @@ export default function ApplicationTracker({ job, onChange }) {
                 setError('');
               }}
               placeholder={stage === 'Interesse'
-                ? 'Ex.: Currículo enviado'
+                ? 'ex.: currículo enviado'
                 : stage === 'Candidatura preparada'
-                  ? 'Ex: Esperando resposta da empresa.'
+                  ? 'ex.: esperando resposta da empresa.'
                   : stage === 'Candidatura enviada'
-                    ? 'Agendamento de entrevista - HH:MM - DD/MM'
+                    ? 'agendamento de entrevista - hh:mm - dd/mm'
                     : stage === 'Entrevista'
-                      ? 'Entrevista realizada, descreva os detalhes ou encerre o acompanhamento.'
-                      : 'Ex.: enviei o currículo pelo portal da empresa'}
+                      ? 'entrevista realizada, descreva os detalhes ou encerre o acompanhamento.'
+                      : 'ex.: enviei o currículo pelo portal da empresa'}
             />
           </label>
         )}
@@ -119,7 +119,7 @@ export default function ApplicationTracker({ job, onChange }) {
                   <ArrowRight size={11} aria-hidden="true" />
                 </span>
               </>
-            ) : isClosingInterview ? 'Encerrar acompanhamento' : stage !== stageOf(job) ? 'Salvar acompanhamento' : (
+            ) : isClosingInterview ? 'encerrar acompanhamento' : stage !== stageOf(job) ? 'salvar acompanhamento' : (
               <>
                 Registrar observação
                 <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
@@ -131,15 +131,15 @@ export default function ApplicationTracker({ job, onChange }) {
         )}
       </form>
       <div className="nexo-application-history">
-        <strong>Histórico</strong>
+        <strong>histórico</strong>
         {events.length === 0 ? (
-          <p>Nenhuma movimentação registrada.</p>
+          <p>nenhuma movimentação registrada.</p>
         ) : (
           <ol>
             {events.map((event) => (
               <li key={event.id}>
                 {event.kind === 'note'
-                  ? `Observação em ${event.stage}`
+                  ? `observação em ${event.stage}`
                   : `${event.previous} → ${event.stage}`}
                 <time dateTime={new Date(event.at).toISOString()}>{formatDate(event.at)}</time>
                 {event.details && <p>{event.details}</p>}

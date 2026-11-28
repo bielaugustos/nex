@@ -22,6 +22,7 @@ import NexoNotificationPreferences from './NexoNotificationPreferences.jsx';
 import {
   canDisplayNativeNotice, NOTIFICATION_PREFERENCES_KEY,
 } from '../lib/notificationPreferences.js';
+import { normalizeNativeActionMessage } from '../lib/securityGuards.js';
 
 const TARGETS = { focus: 'Foco', habits: 'Regras', journal: 'Notas', career: 'Vagas' };
 const LABELS = { focus: 'FOCO', habits: 'HÁBITOS', journal: 'NOTAS', career: 'VAGAS' };
@@ -72,6 +73,24 @@ export default function NexoNotifications({ navigate, currentTab }) {
     }, 5000);
     return () => window.clearTimeout(timer);
   }, [toasts, expandedToastId]);
+
+  React.useEffect(() => {
+    const handleNativeAction = (event) => {
+      const message = normalizeNativeActionMessage(event.data);
+      if (!message) return;
+      const { payload } = message;
+      const item = {
+        id: `native-${Date.now()}`,
+        category: payload.category,
+        title: payload.title,
+        message: payload.message,
+        nativeAction: message.action,
+      };
+      setToasts((current) => selectVisibleToasts([...current, item], 3));
+    };
+    navigator.serviceWorker?.addEventListener('message', handleNativeAction);
+    return () => navigator.serviceWorker?.removeEventListener('message', handleNativeAction);
+  }, []);
 
   React.useEffect(() => {
     if (!open) return undefined;

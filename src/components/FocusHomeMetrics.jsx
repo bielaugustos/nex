@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  BookOpen, DotsSixVertical, Flame, Gear, LinkSimple, ListChecks, SlidersHorizontal, Target, Timer, Trash,
+  BookOpen, DotsSixVertical, Flame, Gear, Info, LinkSimple, ListChecks, SlidersHorizontal, Target, Timer, Trash,
 } from '@phosphor-icons/react';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
@@ -42,12 +42,19 @@ function formatLinkedTaskDate(date) {
   return date === localDate() ? `${formatted} · hoje` : formatted;
 }
 
-function DailyFocusSummary({ goalMinutes, dedicatedMinutes, role }) {
+function formatDedicatedTime(seconds) {
+  const totalSeconds = Math.max(0, Math.round(Number(seconds) || 0));
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainingSeconds = totalSeconds % 60;
+  return `${minutes} min ${String(remainingSeconds).padStart(2, '0')}s`;
+}
+
+function DailyFocusSummary({ goalMinutes, dedicatedSeconds, role, onDedicatedClick }) {
   return (
     <article
       className="focus-home-metric focus-home-metric-week focus-home-metric-time"
       role={role}
-      aria-label={`Tempo de foco: ${dedicatedMinutes} de ${goalMinutes} minutos`}
+      aria-label={`Tempo de foco: ${formatDedicatedTime(dedicatedSeconds)} de ${goalMinutes} minutos`}
     >
       <Timer size={28} weight="fill" aria-hidden="true" />
       <div className="focus-home-metric-time-stat">
@@ -55,10 +62,15 @@ function DailyFocusSummary({ goalMinutes, dedicatedMinutes, role }) {
         <strong>{formatFocusHours(goalMinutes / 60)}</strong>
       </div>
       <div className="focus-home-metric-time-divider" aria-hidden="true" />
-      <div className="focus-home-metric-time-stat">
-        <small>foco dedicado</small>
-        <strong>{dedicatedMinutes} min</strong>
-      </div>
+      <button
+        type="button"
+        className="focus-home-metric-time-stat focus-home-metric-time-stat-button"
+        aria-label="Entender o foco dedicado e a meta de hoje"
+        onClick={onDedicatedClick}
+      >
+        <small>foco dedicado <Info size={14} weight="bold" aria-hidden="true" /></small>
+        <strong>{formatDedicatedTime(dedicatedSeconds)}</strong>
+      </button>
     </article>
   );
 }
@@ -71,6 +83,8 @@ export default function FocusHomeMetrics({
   const [goalConfirmed, setGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
   const [goalTouched, setGoalTouched] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [dedicatedHintOpen, setDedicatedHintOpen] = useState(false);
+  const [weekHintOpen, setWeekHintOpen] = useState(false);
   const [guideRequired, setGuideRequired] = useState(quickstartRequired);
   const [presetMultiplier, setPresetMultiplier] = useState({ minutes: 0, count: 1 });
   const [progressView, setProgressView] = useStored('focus-progress-view', 'tasks');
@@ -161,7 +175,9 @@ export default function FocusHomeMetrics({
   ));
   const completedTasks = weeklyTasks.filter((item) => item.completed).length;
   const totalTasks = weeklyTasks.length;
-  const totalGoalActualMinutes = Math.max(0, Math.round(today * 60));
+  const totalGoalActualSeconds = Math.max(0, Math.round(today * 3600));
+  const totalGoalActualMinutes = Math.floor(totalGoalActualSeconds / 60);
+  const activeWeekDays = activity.filter(Boolean).length;
   const visibleBars = progressView === 'duration' ? durationBars : taskBars;
   const totalProgress = progressView === 'duration'
     ? (goalMinutes ? Math.min(100, Math.round((totalGoalActualMinutes / goalMinutes) * 100)) : 0)
@@ -396,8 +412,9 @@ export default function FocusHomeMetrics({
         </div>
         <DailyFocusSummary
           goalMinutes={goalMinutes}
-          dedicatedMinutes={totalGoalActualMinutes}
+          dedicatedSeconds={totalGoalActualSeconds}
           role="listitem"
+          onDedicatedClick={() => setDedicatedHintOpen(true)}
         />
         <div className="focus-home-goal-remaining-slot" role="listitem" aria-label={remainingMinutes > 0 ? `Faltam ${remainingMinutes} minutos para concluir a meta` : 'Meta concluída'}>
           {remainingMinutes > 0 ? `+ ${formatFocusHours(remainingMinutes / 60)} para concluir` : 'meta concluída'}
@@ -409,16 +426,23 @@ export default function FocusHomeMetrics({
             <strong>{streak}</strong>
           </span>
         </article>
-        <article className="focus-home-metric focus-home-metric-week" role="listitem" aria-label="Foco da semana">
-          <small>esta semana</small>
-          <div className="focus-home-week-dots" aria-hidden="true">
-            {bars.map((_, index) => (
-              <i
-                key={WEEK_LABELS[index]}
-                className={`${activity[index] ? 'is-active' : ''}${index === todayIndex ? ' is-today' : ''}`}
-              />
-            ))}
-          </div>
+        <article className="focus-home-metric focus-home-metric-week" role="listitem">
+          <button
+            type="button"
+            className="focus-home-week-hint-trigger"
+            aria-label="Entender como acompanhar o foco da semana"
+            onClick={() => setWeekHintOpen(true)}
+          >
+            <small>esta semana <Info size={14} weight="bold" aria-hidden="true" /></small>
+            <div className="focus-home-week-dots" aria-hidden="true">
+              {bars.map((_, index) => (
+                <i
+                  key={WEEK_LABELS[index]}
+                  className={`${activity[index] ? 'is-active' : ''}${index === todayIndex ? ' is-today' : ''}`}
+                />
+              ))}
+            </div>
+          </button>
         </article>
       </div>
       <Modal
@@ -434,7 +458,11 @@ export default function FocusHomeMetrics({
           <p className="focus-home-goal-subtitle">
             {goalRequired ? 'defina quantos minutos de foco você quer fazer hoje para continuar' : 'mínimo recomendado para manter o hábito'}
           </p>
-          <DailyFocusSummary goalMinutes={goalMinutes} dedicatedMinutes={totalGoalActualMinutes} />
+          <DailyFocusSummary
+            goalMinutes={goalMinutes}
+            dedicatedSeconds={totalGoalActualSeconds}
+            onDedicatedClick={() => setDedicatedHintOpen(true)}
+          />
           <div className="focus-home-goal-presets" aria-label="Metas rápidas">
             {GOAL_PRESETS.map((minutes) => {
               const count = presetMultiplier.minutes === minutes && goalMinutes === minutes * presetMultiplier.count ? presetMultiplier.count : 1;
@@ -484,6 +512,31 @@ export default function FocusHomeMetrics({
         </div>
       </Modal>
       <Modal
+        open={dedicatedHintOpen}
+        title="sobre o foco dedicado"
+        onClose={() => setDedicatedHintOpen(false)}
+        className="focus-home-goal-modal focus-home-quickstart-modal focus-home-hint-modal"
+        closeIcon="caret"
+      >
+        <div className="focus-home-goal-editor">
+          <p className="focus-home-goal-subtitle">como a meta de hoje é calculada</p>
+          <ol className="focus-home-quickstart-list">
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Timer size={18} weight="bold" /></span>
+              <span><strong>meta de hoje</strong><small>é o tempo diário que você definiu para manter seu ritmo de foco.</small></span>
+            </li>
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Info size={18} weight="bold" /></span>
+              <span><strong>foco dedicado</strong><small>soma o tempo real das sessões registradas hoje, usando também os segundos — não apenas a duração planejada.</small></span>
+            </li>
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Target size={18} weight="bold" /></span>
+              <span><strong>atividades vinculadas</strong><small>organizam o tempo por tarefa e alimentam a visão de duração. Vincular uma atividade não adiciona tempo por si só; o tempo entra quando uma sessão é realizada.</small></span>
+            </li>
+          </ol>
+        </div>
+      </Modal>
+      <Modal
         open={guideOpen}
         title="primeiros passos"
         onClose={() => setGuideOpen(false)}
@@ -512,6 +565,31 @@ export default function FocusHomeMetrics({
           >
             começar
           </button>
+        </div>
+      </Modal>
+      <Modal
+        open={weekHintOpen}
+        title="acompanhe sua semana"
+        onClose={() => setWeekHintOpen(false)}
+        className="focus-home-goal-modal focus-home-quickstart-modal focus-home-hint-modal"
+        closeIcon="caret"
+      >
+        <div className="focus-home-goal-editor">
+          <p className="focus-home-goal-subtitle">cada ponto mostra o ritmo dos seus focos</p>
+          <ol className="focus-home-quickstart-list">
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Info size={18} weight="bold" /></span>
+              <span><strong>como ler os pontos</strong><small>eles representam os dias de domingo a sábado. Um ponto vermelho indica que você registrou pelo menos uma sessão naquele dia.</small></span>
+            </li>
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Timer size={18} weight="bold" /></span>
+              <span><strong>o destaque de hoje</strong><small>o contorno vermelho mostra o dia atual — neste momento, {WEEK_LABELS[todayIndex]}. O preenchimento indica se já houve foco registrado.</small></span>
+            </li>
+            <li>
+              <span className="focus-home-quickstart-icon" aria-hidden="true"><Flame size={18} weight="bold" /></span>
+              <span><strong>como acompanhar</strong><small>busque manter um ponto ativo por dia e use “foco dedicado” para conferir quanto tempo real você acumulou hoje. Nesta semana, você já focou em {activeWeekDays} {activeWeekDays === 1 ? 'dia' : 'dias'}.</small></span>
+            </li>
+          </ol>
         </div>
       </Modal>
     </section>

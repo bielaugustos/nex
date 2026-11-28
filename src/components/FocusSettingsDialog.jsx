@@ -57,6 +57,7 @@ export default function FocusSettingsDialog({
               </span>
               <span>drawer</span>
             </button>
+            <span className="focus-presentation-more" aria-hidden="true">...</span>
           </div>
         </div>
       </div>

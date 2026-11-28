@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Books, Eye, EyeSlash } from '@phosphor-icons/react';
+import { BookOpen, Books, CaretRight, Eye, EyeSlash } from '@phosphor-icons/react';
 import FocusPlanner from './FocusPlanner.jsx';
 import BookTaskCard from '../features/booksnote/BookTaskCard.jsx';
 import VincularLivroSheet from '../features/booksnote/VincularLivroSheet.jsx';
@@ -7,6 +7,47 @@ import BookLibrarySheet from '../features/booksnote/BookLibrarySheet.jsx';
 import { useStored } from '../hooks/useStored.js';
 import { createPlanItem, localDate } from '../models/plan.js';
 import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
+
+const BOOK_SUGGESTION_PLACEHOLDERS = [
+  { id: 'one', title: 'livros selecionados para você', category: 'em breve' },
+  { id: 'two', title: 'sugestões por hábito de leitura', category: 'em breve' },
+  { id: 'three', title: 'novas leituras para descobrir', category: 'em breve' },
+];
+
+function BookSuggestions() {
+  return (
+    <section className="focus-home-book-suggestions" aria-label="Sugestões de livros">
+      <div className="focus-home-book-suggestions-heading">
+        <div>
+          <strong>sugestões para sua leitura</strong>
+          <span>com base nos seus hábitos</span>
+        </div>
+        <button type="button" aria-label="Ver mais sugestões" title="Ver mais sugestões">
+          <CaretRight size={17} weight="bold" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="focus-home-book-suggestions-track">
+        {BOOK_SUGGESTION_PLACEHOLDERS.map((book) => (
+          <article className="focus-home-book-product is-placeholder" key={book.id}>
+            <div className="focus-home-book-product-cover" aria-hidden="true">
+              <span />
+            </div>
+            <div className="focus-home-book-product-body">
+              <span className="focus-home-book-product-category">{book.category}</span>
+              <strong>{book.title}</strong>
+              <small>serão definidas pela sua leitura</small>
+              <span className="focus-home-book-product-note">integração com recomendações</span>
+              <div className="focus-home-book-product-footer">
+                <b>em desenvolvimento</b>
+                <button type="button" disabled>em breve</button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function FocusTodayTasks({
   planItems = [], setPlanItems, sessions = [], selectedIds = [], setSelectedIds, askCompleteId = null,
@@ -84,66 +125,69 @@ export default function FocusTodayTasks({
   };
 
   const bookCard = isTodayView ? (
-    <div className={`focus-home-book-cards${linkedBookItem ? ' has-linked-book' : ' is-empty'}`}>
-      <BookTaskCard
-        task={{
-          name: bookCardItem?.book?.title || bookCardItem?.title || 'atividade de leitura',
-          sub: bookCardItem?.notes || '',
-          time: bookCardItem?.startTime || '',
-          duration: bookCardItem?.targetMinutes || null,
-          done: Boolean(bookCardItem?.completed),
-          book: bookCardItem?.book || null,
-        }}
-        initialState={linkedBookItem ? 'collapsed' : 'empty'}
-        showTaskDone={!linkedBookItem}
-        onLinkBook={openBookLink}
-        onEdit={(bookPatch) => bookCardItem && setPlanItems((previous) => (
-          (Array.isArray(previous) ? previous : []).map((task) => (
-            task.id === bookCardItem.id
-              ? { ...task, title: bookPatch.title, book: { ...task.book, ...bookPatch } }
-              : task
-          ))
-        ))}
-        onDelete={() => {}}
-        onToggleDone={() => bookCardItem && setPlanItems((previous) => (
-          (Array.isArray(previous) ? previous : []).map((task) => (
-            task.id === bookCardItem.id
-              ? {
-                ...task,
-                completed: !task.completed,
-                book: task.book ? { ...task.book } : task.book,
-              }
-              : task
-          ))
-        ))}
-        onClearBook={bookCardItem ? () => setPlanItems((previous) => (
-          (Array.isArray(previous) ? previous : []).map((task) => (
-            task.id === bookCardItem.id
-              ? { ...task, title: 'atividade de leitura', book: undefined }
-              : task
-          ))
-        )) : undefined}
-      />
-      <button
-        type="button"
-        className="focus-home-library-button start-play-button"
-        onClick={() => setLibraryOpen(true)}
-        aria-label="Abrir leituras"
-        title="Abrir leituras"
-      >
-        <Books size={18} aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="focus-home-library-button start-play-button"
-        onClick={() => setSummaryHidden((value) => !value)}
-        aria-pressed={summaryHidden === true}
-        aria-label={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
-        title={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
-      >
-        {summaryHidden === true ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-      </button>
-    </div>
+    <>
+      <div className={`focus-home-book-cards${linkedBookItem ? ' has-linked-book' : ' is-empty'}`}>
+        <BookTaskCard
+          task={{
+            name: bookCardItem?.book?.title || bookCardItem?.title || 'atividade de leitura',
+            sub: bookCardItem?.notes || '',
+            time: bookCardItem?.startTime || '',
+            duration: bookCardItem?.targetMinutes || null,
+            done: Boolean(bookCardItem?.completed),
+            book: bookCardItem?.book || null,
+          }}
+          initialState={linkedBookItem ? 'collapsed' : 'empty'}
+          showTaskDone={!linkedBookItem}
+          onLinkBook={openBookLink}
+          onEdit={(bookPatch) => bookCardItem && setPlanItems((previous) => (
+            (Array.isArray(previous) ? previous : []).map((task) => (
+              task.id === bookCardItem.id
+                ? { ...task, title: bookPatch.title, book: { ...task.book, ...bookPatch } }
+                : task
+            ))
+          ))}
+          onDelete={() => {}}
+          onToggleDone={() => bookCardItem && setPlanItems((previous) => (
+            (Array.isArray(previous) ? previous : []).map((task) => (
+              task.id === bookCardItem.id
+                ? {
+                  ...task,
+                  completed: !task.completed,
+                  book: task.book ? { ...task.book } : task.book,
+                }
+                : task
+            ))
+          ))}
+          onClearBook={bookCardItem ? () => setPlanItems((previous) => (
+            (Array.isArray(previous) ? previous : []).map((task) => (
+              task.id === bookCardItem.id
+                ? { ...task, title: 'atividade de leitura', book: undefined }
+                : task
+            ))
+          )) : undefined}
+        />
+        <button
+          type="button"
+          className="focus-home-library-button start-play-button"
+          onClick={() => setLibraryOpen(true)}
+          aria-label="Abrir leituras"
+          title="Abrir leituras"
+        >
+          <Books size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="focus-home-library-button start-play-button"
+          onClick={() => setSummaryHidden((value) => !value)}
+          aria-pressed={summaryHidden === true}
+          aria-label={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
+          title={summaryHidden === true ? 'Mostrar barra de progresso' : 'Ocultar barra de progresso'}
+        >
+          {summaryHidden === true ? <EyeSlash size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+        </button>
+      </div>
+      {linkedBookItem?.book && <BookSuggestions />}
+    </>
   ) : null;
 
   return (

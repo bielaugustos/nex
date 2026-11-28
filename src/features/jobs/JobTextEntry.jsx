@@ -27,18 +27,18 @@ export default function JobTextEntry({ onCreateJob }) {
   };
 
   return (
-    <section className="nexo-job-text-entry" aria-label="Adicionar vaga por texto">
+    <section className="nexo-job-text-entry" aria-label="adicionar vaga por texto">
       <div className="nexo-job-text-entry-heading">
         <div>
-          <h3>Adicionar vaga por texto</h3>
-          <p>Use o motor local de organização para transformar um resumo em uma vaga revisável.</p>
+          <h3>adicionar vaga por texto</h3>
+          <p>use o motor local de organização para transformar um resumo em uma vaga revisável.</p>
         </div>
         <button
           type="button"
           className="nexo-job-text-entry-toggle"
           aria-expanded={expanded}
-          aria-label={expanded ? 'Recolher adição de vaga por texto' : 'Expandir adição de vaga por texto'}
-          title={expanded ? 'Recolher' : 'Expandir'}
+          aria-label={expanded ? 'recolher adição de vaga por texto' : 'expandir adição de vaga por texto'}
+          title={expanded ? 'recolher' : 'expandir'}
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded
@@ -52,7 +52,7 @@ export default function JobTextEntry({ onCreateJob }) {
             Cole o resumo de uma oportunidade. O aplicativo organiza os dados no dispositivo para você
             revisar antes de salvar. Nada é enviado para fora.
           </p>
-          <label htmlFor="nexo-job-text">Texto da vaga</label>
+          <label htmlFor="nexo-job-text">texto da vaga</label>
           <textarea
             id="nexo-job-text"
             value={text}
@@ -61,7 +61,7 @@ export default function JobTextEntry({ onCreateJob }) {
               setPreview(null);
               setError('');
             }}
-            placeholder={'Desenvolvedor Front-End\nEmpresa: Exemplo\nLocal: Remoto\nModalidade: Remoto\nSalário: R$ 4.500'}
+            placeholder={'desenvolvedor front-end\nempresa: exemplo\nlocal: remoto\nmodalidade: remoto\nsalário: R$ 4.500'}
             rows={5}
           />
           <button
@@ -70,21 +70,21 @@ export default function JobTextEntry({ onCreateJob }) {
             onClick={analyze}
             disabled={!text.trim()}
           >
-            Organizar informações
+            organizar informações
           </button>
           {error && <p role="alert" className="nexo-job-text-entry-error">{error}</p>}
           {preview && (
             <div className="nexo-job-text-entry-preview">
-              <strong>Prévia da vaga</strong>
+              <strong>prévia da vaga</strong>
               <dl>
-                <div><dt>Cargo</dt><dd>{preview.title}</dd></div>
-                <div><dt>Empresa</dt><dd>{preview.company}</dd></div>
-                <div><dt>Local</dt><dd>{preview.location || 'Não informado'}</dd></div>
-                <div><dt>Modalidade</dt><dd>{preview.modality}</dd></div>
-                <div><dt>Remuneração</dt><dd>{preview.salary || 'Não informada'}</dd></div>
+                <div><dt>cargo</dt><dd>{preview.title}</dd></div>
+                <div><dt>empresa</dt><dd>{preview.company}</dd></div>
+                <div><dt>local</dt><dd>{preview.location || 'não informado'}</dd></div>
+                <div><dt>modalidade</dt><dd>{preview.modality}</dd></div>
+                <div><dt>remuneração</dt><dd>{preview.salary || 'não informada'}</dd></div>
               </dl>
               <button type="button" className="nexo-jobs-edit-button" onClick={create}>
-                Revisar e editar vaga
+                revisar e editar vaga
               </button>
             </div>
           )}

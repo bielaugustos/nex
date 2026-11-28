@@ -7,6 +7,7 @@ import {
 export default function NexoNativeSettings() {
   const [saved, setSaved] = useStored(NATIVE_SETTINGS_KEY, { enabled: false });
   const [feedback, setFeedback] = React.useState('');
+  const [testing, setTesting] = React.useState(false);
   const settings = normalizeNativeSettings(saved);
   const support = nativeNotificationSupport();
 
@@ -30,12 +31,30 @@ export default function NexoNativeSettings() {
   }
 
   async function test() {
+    if (window.Notification?.permission !== 'granted') {
+      setSaved({ enabled: false });
+      setFeedback('Permissão de notificações revogada. Ative os avisos novamente.');
+      return;
+    }
+    setTesting(true);
     const sent = await notifyNativeOnDevice({
       id: `test-${Date.now()}`,
-      category: 'focus',
+      tag: 'settings-test',
+      category: 'journal',
       title: 'Teste de notificação',
       message: 'Os avisos nativos do NEXO estão funcionando.',
+      type: 'nexo-native-test',
+      payload: {
+        title: 'Teste de notificação',
+        message: 'Os avisos nativos do NEXO estão funcionando.',
+        category: 'journal',
+      },
+      actions: [
+        { action: 'confirm', title: 'Confirmar' },
+        { action: 'dismiss', title: 'Fechar' },
+      ],
     });
+    setTesting(false);
     setFeedback(sent
       ? 'Notificação de teste enviada ao sistema.'
       : 'O sistema não permitiu mostrar a notificação.');
@@ -56,17 +75,22 @@ export default function NexoNativeSettings() {
             <>
               <button
                 type="button"
+                className="nxa-btn"
                 onClick={() => {
                   setSaved({ enabled: false });
                   setFeedback('Avisos nativos desativados no NEXO.');
                 }}
               >
-                Desativar
+                <span>desativar</span>
               </button>
-              <button type="button" onClick={test}>Enviar teste</button>
+              <button type="button" className="nxa-btn is-primary" onClick={test} disabled={testing}>
+                <span>enviar teste</span>
+              </button>
             </>
           ) : (
-            <button type="button" onClick={enable}>Ativar avisos nativos</button>
+            <button type="button" className="nxa-btn is-primary" onClick={enable}>
+              <span>ativar avisos nativos</span>
+            </button>
           )}
         </div>
       )}

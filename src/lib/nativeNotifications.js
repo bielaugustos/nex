@@ -8,6 +8,7 @@ export function formatNativeNotificationTitle(value) {
 // Tags are stable per activity/rule, not per event ID: repeated triggers replace the old banner.
 // This only affects OS notifications; the NEXO inbox keeps every individual event.
 export function nativeNoticeTag(item, prefix = 'nexo-local-') {
+  if (typeof item?.tag === 'string' && item.tag) return `${prefix}${item.tag}`;
   const category = ['focus', 'habits', 'journal', 'career'].includes(item?.category)
     ? item.category : 'other';
   const identity = category === 'habits'
@@ -104,6 +105,13 @@ export function notifyNative(item, onOpen, environment = globalThis) {
   }
 }
 
+// `serviceWorker.ready` never settles when no worker is registered (e.g. dev server).
+function readyRegistration(environment, timeoutMs = 1500) {
+  const ready = environment.navigator?.serviceWorker?.ready;
+  if (!ready) return Promise.resolve(null);
+  return Promise.race([ready, new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs))]);
+}
+
 export async function notifyNativeOnDevice(item, onOpen, environment = globalThis) {
   const status = nativeNotificationSupport(environment);
   if (!status.supported || environment.Notification.permission !== 'granted') return false;
@@ -111,7 +119,7 @@ export async function notifyNativeOnDevice(item, onOpen, environment = globalThi
   if (!shouldPresentLocalNative(environment)) return false;
 
   try {
-    const registration = await environment.navigator?.serviceWorker?.ready;
+    const registration = await readyRegistration(environment);
     if (registration?.showNotification) {
       // Web Push may already have delivered the same focus completion.
       if (item.category === 'focus' && await hasRecentRemoteFocusNotice(registration)) return true;
@@ -123,7 +131,16 @@ export async function notifyNativeOnDevice(item, onOpen, environment = globalThi
           tag: nativeNoticeTag(item),
           renotify: true,
           silent: false,
-          data: { category: item.category },
+          ...(item.actions ? { actions: item.actions } : {}),
+          ...(item.type || item.payload
+            ? {
+              data: {
+                category: item.category,
+                ...(item.type ? { type: item.type } : {}),
+                ...(item.payload ? { payload: item.payload } : {}),
+              },
+            }
+            : { data: { category: item.category } }),
         },
       );
       await trimNativeNotices(registration, item.category);

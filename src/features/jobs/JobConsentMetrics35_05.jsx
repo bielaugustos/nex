@@ -42,7 +42,7 @@ export default function JobConsentMetrics35_05({ job }) {
       );
     } catch (error) {
       if (requestId === requestCounter.current) {
-        setFeedback('Não foi possível consultar seus registros. Os dados locais não foram alterados.');
+        setFeedback('não foi possível consultar seus registros. os dados locais não foram alterados.');
         console.warn('[NEXO] Consulta de recibos falhou:', error?.code || error?.message);
       }
     } finally {
@@ -86,7 +86,7 @@ export default function JobConsentMetrics35_05({ job }) {
       const { data: identity, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!identity?.user?.id || identity.user.id !== identityId) {
-        setFeedback('Verifique sua conta e atualize os registros antes de continuar.');
+        setFeedback('verifique sua conta e atualize os registros antes de continuar.');
         return false;
       }
 
@@ -101,25 +101,25 @@ export default function JobConsentMetrics35_05({ job }) {
       if (error) throw error;
 
       if (data !== true) {
-        setFeedback('A ação não foi confirmada pelo servidor. Confira a publicação e tente novamente.');
+        setFeedback('a ação não foi confirmada pelo servidor. confira a publicação e tente novamente.');
         return false;
       }
 
       if (action === 'view') {
         setViewRegistered(true);
-        setFeedback('Visualização registrada.');
+        setFeedback('visualização registrada.');
       } else if (action === 'submitted') {
         setPhase('submitted');
-        setFeedback('Candidatura enviada informada. Seu acompanhamento local permanece independente.');
+        setFeedback('candidatura enviada informada. seu acompanhamento local permanece independente.');
       } else {
         setPhase('closed');
-        setFeedback('Processo encerrado no registro agregado.');
+        setFeedback('processo encerrado no registro agregado.');
       }
 
       return true;
     } catch (error) {
       console.warn('[NEXO] Falha no registro agregado:', error?.code || error?.message || 'erro desconhecido');
-      setFeedback('Não foi possível concluir a operação. Seu acompanhamento local não foi alterado.');
+      setFeedback('não foi possível concluir a operação. seu acompanhamento local não foi alterado.');
       return false;
     } finally {
       setBusy(false);
@@ -129,16 +129,16 @@ export default function JobConsentMetrics35_05({ job }) {
   if (!postId || !isPublicJob || !supabase) return null;
 
   return (
-    <div className="nexo-job-metrics-consent" aria-label="Compartilhamento opcional de dados agregados">
+    <div className="nexo-job-metrics-consent" aria-label="compartilhamento opcional de dados agregados">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-        <span>Minhas confirmações</span>
+        <span>minhas confirmações</span>
         <button type="button" onClick={() => void refresh()} disabled={busy || checking}>
-          {checking ? 'Verificando…' : 'Atualizar registros'}
+          {checking ? 'verificando…' : 'atualizar registros'}
         </button>
       </div>
       <label className="nexo-job-metrics-consent-label">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        <span><b>Consinto com o registro agregado.</b><br />Minha identidade e minhas notas não serão compartilhadas.</span>
+        <span><b>consinto com o registro agregado.</b><br />minha identidade e minhas notas não serão compartilhadas.</span>
       </label>
       <div className="nexo-job-metrics-consent-actions">
         <JobReactions
@@ -148,14 +148,14 @@ export default function JobConsentMetrics35_05({ job }) {
           onView={() => submit('view')}
         />
         <button type="button" disabled={!consent || !identityId || busy || checking || phase !== 'idle'} onClick={() => submit('submitted')}>
-          <span><b>+1</b> {phase === 'idle' ? 'Candidatei-me' : 'Candidatura informada'}</span>
+          <span><b>+1</b> {phase === 'idle' ? 'candidatei-me' : 'candidatura informada'}</span>
         </button>
         <button type="button" disabled={!consent || !identityId || busy || checking || phase !== 'submitted'} onClick={() => submit('closed')}>
-          <span>{phase === 'closed' ? 'Processo encerrado' : 'Encerrar processo'}</span>
+          <span>{phase === 'closed' ? 'processo encerrado' : 'encerrar processo'}</span>
         </button>
       </div>
       {feedback && <p role="status" aria-live="polite">{feedback}</p>}
-      <p className="nexo-job-metrics-consent-note">Os registros são pessoais e recuperados do Supabase; o acompanhamento offline não é enviado automaticamente.</p>
+      <p className="nexo-job-metrics-consent-note">os registros são pessoais e recuperados do Supabase; o acompanhamento offline não é enviado automaticamente.</p>
     </div>
   );
 }

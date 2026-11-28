@@ -2883,8 +2883,16 @@
 .nexo-task-editor-actions .secondary {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 0;
+  width: fit-content;
+  min-width: 0;
+  gap: 10px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
 
 .nexo-task-editor-actions .primary {
@@ -2940,6 +2948,13 @@
 .nexo-task-editor-actions .secondary {
   font-size: 12px;
   font-weight: 400;
+}
+
+.nexo-task-editor-actions .secondary:hover {
+  background: transparent;
+  color: var(--color-accent);
+  box-shadow: none;
+  transform: none;
 }
 
 .nexo-task-editor .nexo-task-title-input,
@@ -3763,7 +3778,7 @@ body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
 .focus-home-today-list .nexo-filter-bar .nexo-filter-shortcuts{order:2;margin-bottom:14px}
 .focus-home-today-list .nexo-filter-bar .nexo-filter-period-row{order:3;margin-bottom:12px}
 .focus-home-today-list .nexo-filter-bar .nexo-filter-search{order:4;margin:0 0 16px}
-.focus-home-today-list .nexo-planner-top-content{order:5}
+.focus-home-today-list .nexo-planner-top-content{order:5;width:100%;margin-bottom:22px}
 .focus-home-today-list .nexo-planner-create{order:6}
 .focus-home-today-list .nexo-filter-bar .nexo-date-stepper-leading-action{display:grid;place-items:center;width:26px;height:36px}
 .focus-home-today-list .nexo-filter-bar .diary-calendar-navigation-toggle{width:26px;min-width:26px;height:26px;min-height:26px;padding:0;border:0;background:transparent;color:var(--color-text-secondary)}
@@ -4144,4 +4159,51 @@ body:has(.nexo-task-editor-overlay.is-box) .top-nav-shell{z-index:1001}
 @media (max-width:600px){
   .nexo-planner-strip{width:100%;margin:8px 0;padding-inline:0}
   .nexo-planner-strip .nexo-planner-inline-create{width:calc(100% - 24px);margin:16px auto 0;justify-self:center}
+}
+
+/* Datas e horários do editor: colunas estáveis sem ultrapassar o drawer no mobile. */
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-schedule-row {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.nexo-task-editor-drawer.is-box .nexo-task-date-field,
+.nexo-task-editor-drawer.is-box .nexo-task-undated {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nexo-task-editor-drawer.is-box .nexo-task-date-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-time-row {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 10px;
+}
+
+.nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-time-row > label {
+  min-width: 0;
+}
+
+.nexo-task-editor-drawer.is-box .nexo-task-time-row input[type='time'] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .nexo-task-editor-drawer.is-box .nexo-task-editor-row.nexo-task-time-row {
+    column-gap: 10px;
+  }
 }

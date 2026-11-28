@@ -13,14 +13,14 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
   const [error, setError] = React.useState(false);
 
   async function send() {
-    if (!window.confirm('Salvar uma cópia privada do perfil profissional nesta conta Supabase? Isso substituirá a cópia remota existente.')) return;
+    if (!window.confirm('salvar uma cópia privada do perfil profissional nesta conta Supabase? Isso substituirá a cópia remota existente.')) return;
     setBusy(true);
     setError(false);
     setMessage('');
     try {
       const normalized = validateProfessionalProfile(profile);
       await saveProfessionalProfile34_93(supabase, normalized);
-      setMessage('Perfil profissional salvo na conta. A cópia local foi preservada.');
+      setMessage('perfil profissional salvo na conta. A cópia local foi preservada.');
     } catch (cause) {
       setError(true);
       setMessage(`${cause.message}${cause.code ? ` (${cause.code})` : ''}`);
@@ -36,13 +36,13 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
     try {
       const remote = await loadProfessionalProfile34_93(supabase);
       if (!remote) {
-        setMessage('Nenhum perfil profissional salvo nesta conta.');
+        setMessage('nenhum perfil profissional salvo nesta conta.');
         return;
       }
       const normalized = validateProfessionalProfile(remote.profile);
-      if (!window.confirm('Substituir o perfil profissional deste navegador pela cópia desta conta? Faça backup local se necessário.')) return;
+      if (!window.confirm('substituir o perfil profissional deste navegador pela cópia desta conta? faça backup local se necessário.')) return;
       onRestore(normalized);
-      setMessage('Perfil restaurado neste navegador.');
+      setMessage('perfil restaurado neste navegador.');
     } catch (cause) {
       setError(true);
       setMessage(`${cause.message}${cause.code ? ` (${cause.code})` : ''}`);
@@ -53,7 +53,7 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
 
   return (
     <section
-      aria-label="Perfil profissional na nuvem"
+      aria-label="perfil profissional na nuvem"
       className="nexo-professional-profile nexo-cloud-profile-card"
     >
       <div className="nexo-cloud-profile-heading">
@@ -61,8 +61,8 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
           <CloudArrowUp size={22} weight="duotone" />
         </div>
         <div>
-          <span className="nexo-cloud-profile-eyebrow">CONTA E PRIVACIDADE</span>
-          <h3>Perfil profissional na nuvem</h3>
+          <span className="nexo-cloud-profile-eyebrow">conta e privacidade</span>
+          <h3>perfil profissional na nuvem</h3>
         </div>
       </div>
       <p className="nexo-cloud-profile-description">
@@ -88,7 +88,7 @@ export default function ProfessionalProfileCloud34_93({ profile, onRestore }) {
           <ArrowCounterClockwise size={15} weight="bold" aria-hidden="true" />
         </button>
       </div>
-      {!supabase && <p className="nexo-cloud-profile-hint">Conecte sua conta para ativar os recursos de nuvem.</p>}
+      {!supabase && <p className="nexo-cloud-profile-hint">conecte sua conta para ativar os recursos de nuvem.</p>}
       {message && (
         <p className={`nexo-cloud-profile-status${error ? ' is-error' : ''}`} role={error ? 'alert' : 'status'}>
           {message}

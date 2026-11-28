@@ -55,7 +55,7 @@ describe('focusHome', () => {
   it('normaliza a meta diária salva', () => {
     expect(normalizeDailyGoalMinutes(undefined)).toBe(240);
     expect(normalizeDailyGoalMinutes('abc')).toBe(240);
-    expect(normalizeDailyGoalMinutes(10)).toBe(30);
+    expect(normalizeDailyGoalMinutes(1)).toBe(5);
     expect(normalizeDailyGoalMinutes(5000)).toBe(720);
     expect(normalizeDailyGoalMinutes(90)).toBe(90);
   });

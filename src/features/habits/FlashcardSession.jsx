@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowCounterClockwise, Lightbulb } from '@phosphor-icons/react';
+import { vibrate } from '../../lib/haptics.js';
 import {
   applyAnswer, buildSessionRecord, checkTyped, claimAchievements, comboMultiplier, dayKey, dueCards,
   finishSession, gradeCard, hintsLeft, isNewCard, levelOf, levelTitle, newCardsPerDayForDeck, nextComboStep, normalizeCard, normalizeScore,
@@ -100,7 +101,7 @@ export default function FlashcardSession({
       ].slice(-200));
     }
     const leveledUp = levelOf(claimed.score.points) > data.startLevel;
-    if (leveledUp) globalThis.navigator?.vibrate?.(200);
+    if (leveledUp) vibrate(200);
     const learned = cardsRef.current.filter((card) => normalizeCard(card).box >= 4 && card.firstSeenAt && !data.learnedBefore.has(card.id)).length;
     const remaining = dueCards(cardsRef.current, {
       deckId: deck?.id ?? null,

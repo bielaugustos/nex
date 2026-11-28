@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { PaperPlaneTilt } from '@phosphor-icons/react';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js';
 import AccountLocalImport from './AccountLocalImport.jsx';
 import AccountCloudRestore from './AccountCloudRestore32_3_4.jsx';
@@ -261,7 +260,6 @@ export default function NexoAccount() {
                       : signIn}
                   disabled={busy}
                 >
-                  <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
                   {busy
                     ? 'Aguarde…'
                     : authMode === 'register'

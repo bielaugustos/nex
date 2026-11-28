@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Minus, Plus } from '@phosphor-icons/react';
+import { vibrate } from '../../lib/haptics.js';
 import {
   HOUR_PX, MIN_BLOCK_PX, clampZoom, detailLevel, formatClock, freeSlots, hideHourLabel,
   layoutColumns, minutesFromY, snapMinutes, visibleRange, yFromMinutes,
@@ -143,7 +144,7 @@ export default function DiaryTimelineGrid({
       x: event.clientX, y: event.clientY,
       timer: window.setTimeout(() => {
         pressRef.current = null;
-        navigator.vibrate?.(10);
+        vibrate(10);
         onCreate?.(Math.max(0, Math.min(1435, minute)));
       }, LONG_PRESS_MS),
     };

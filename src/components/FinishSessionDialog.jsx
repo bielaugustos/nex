@@ -53,7 +53,7 @@ export default function FinishSessionDialog({
       {showTitle && (
         <>
           <label>
-            título do trecho
+            {bookLinked ? 'título do trecho' : 'nome'}
             <input
               className="nexo-welcome-neobrutalist-input"
               value={normalizedTitle}

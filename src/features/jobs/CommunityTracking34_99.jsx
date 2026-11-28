@@ -29,7 +29,7 @@ export default function CommunityTracking34_99({ job, tracking, onChange }) {
   };
 
   return (
-    <section className="nexo-application-tracker" aria-label="Meu acompanhamento privado">
+    <section className="nexo-application-tracker" aria-label="meu acompanhamento privado">
       {!entry ? (
         <button
           type="button"
@@ -42,17 +42,17 @@ export default function CommunityTracking34_99({ job, tracking, onChange }) {
       ) : (
         <>
           <h4>Meu acompanhamento · {entry.stage}</h4>
-          <p className="hint">Pessoal e offline. Não modifica o anúncio público.</p>
+          <p className="hint">pessoal e offline. não modifica o anúncio público.</p>
           <div className="nexo-application-history">
-            <strong>Histórico de acompanhamento</strong>
+            <strong>histórico de acompanhamento</strong>
             {history.length === 0 ? (
-              <p>Nenhuma movimentação registrada.</p>
+              <p>nenhuma movimentação registrada.</p>
             ) : (
               <ol>
                 {history.map((event) => (
                   <li key={event.id}>
                     {event.kind === 'started'
-                      ? 'Interesse registrado'
+                      ? 'interesse registrado'
                       : `${event.previous} → ${event.stage}`}
                     <time dateTime={new Date(event.at).toISOString()}>
                       {formatDate(event.at)}
@@ -72,7 +72,7 @@ export default function CommunityTracking34_99({ job, tracking, onChange }) {
                   maxLength={500}
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
-                  placeholder="Anotação particular sobre esta etapa"
+                  placeholder="anotação particular sobre esta etapa"
                 />
               </label>
               <button
@@ -89,12 +89,12 @@ export default function CommunityTracking34_99({ job, tracking, onChange }) {
           )}
           {entry.stage === 'Encerrada' && (
             <>
-              <p className="hint">Acompanhamento encerrado. A vaga pública permanece independente.</p>
+              <p className="hint">acompanhamento encerrado. A vaga pública permanece independente.</p>
               <button
                 type="button"
                 className="nexo-jobs-delete"
                 onClick={() => {
-                  if (!window.confirm('Excluir este acompanhamento individual? A vaga pública da comunidade não será alterada.')) return;
+                  if (!window.confirm('excluir este acompanhamento individual? a vaga pública da comunidade não será alterada.')) return;
                   onChange((current) => removeTracking34_99(current, id));
                 }}
               >

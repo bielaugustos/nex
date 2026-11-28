@@ -55,10 +55,10 @@ export default function JobEditor({
   };
   const addCategory = () => {
     const category = newCategory.trim();
-    if (!category) return setError('Informe o nome da nova área.');
-    if (customCategories.length >= 3) return setError('Você pode criar no máximo 3 áreas novas.');
+    if (!category) return setError('informe o nome da nova área.');
+    if (customCategories.length >= 3) return setError('você pode criar no máximo 3 áreas novas.');
     if (categoryOptions.some((item) => item.toLocaleLowerCase('pt-BR') === category.toLocaleLowerCase('pt-BR'))) {
-      return setError('Essa área já existe.');
+      return setError('essa área já existe.');
     }
     onAddCategory(category);
     setDraft((previous) => ({ ...previous, category }));
@@ -67,11 +67,11 @@ export default function JobEditor({
   };
   const renameCategory = (category) => {
     const nextCategory = (categoryEdits[category] || '').trim();
-    if (!nextCategory) return setError('Informe o novo nome da área.');
+    if (!nextCategory) return setError('informe o novo nome da área.');
     if (nextCategory.toLocaleLowerCase('pt-BR') === category.toLocaleLowerCase('pt-BR')) return;
     if (categoryOptions.some((item) => item !== category
       && item.toLocaleLowerCase('pt-BR') === nextCategory.toLocaleLowerCase('pt-BR'))) {
-      return setError('Essa área já existe.');
+      return setError('essa área já existe.');
     }
     onRenameCategory(category, nextCategory);
     setDraft((previous) => (
@@ -96,41 +96,41 @@ export default function JobEditor({
   };
 
   return (
-    <form className="nexo-job-editor" onSubmit={submit} aria-label={job ? 'Editar oportunidade' : 'Cadastrar oportunidade'} noValidate={false}>
+    <form className="nexo-job-editor" onSubmit={submit} aria-label={job ? 'editar oportunidade' : 'cadastrar oportunidade'} noValidate={false}>
       <div className="nexo-job-editor-head">
-        <h2>{job ? 'Editar oportunidade' : 'Nova oportunidade'}</h2>
+        <h2>{job ? 'editar oportunidade' : 'nova oportunidade'}</h2>
       </div>
-      <label>Cargo *
-        <input required autoComplete="off" maxLength={120} value={draft.title} onChange={change('title')} placeholder="Ex.: Desenvolvedor Front-End Jr." />
+      <label>cargo *
+        <input required autoComplete="off" maxLength={120} value={draft.title} onChange={change('title')} placeholder="ex.: desenvolvedor front-end jr." />
       </label>
-      <label>Empresa *
-        <input required autoComplete="organization" maxLength={120} value={draft.company} onChange={change('company')} placeholder="Nome da empresa" />
+      <label>empresa *
+        <input required autoComplete="organization" maxLength={120} value={draft.company} onChange={change('company')} placeholder="nome da empresa" />
       </label>
-      <label>Localização
-        <input maxLength={120} value={draft.location} onChange={change('location')} placeholder="Cidade, estado ou remoto" />
+      <label>localização
+        <input maxLength={120} value={draft.location} onChange={change('location')} placeholder="cidade, estado ou remoto" />
       </label>
       <div className="nexo-job-editor-grid">
-        <label>Área
+        <label>área
           <select value={draft.category} onChange={changeCategory}>
             {categoryOptions.map((item) => <option key={item}>{item}</option>)}
-            <option value={MANAGE_CATEGORIES}>Gerenciar áreas...</option>
+            <option value={MANAGE_CATEGORIES}>gerenciar áreas...</option>
           </select>
         </label>
-        <label>Modalidade
+        <label>modalidade
           <select value={draft.modality} onChange={change('modality')}>
             {JOB_MODALITIES.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
       </div>
       {categoryManagementOpen && (
-        <section className="nexo-job-category-management" aria-label="Gerenciar áreas">
+        <section className="nexo-job-category-management" aria-label="gerenciar áreas">
           <div className="nexo-job-category-management-head">
-            <span>Gerenciar áreas</span>
-            <button type="button" onClick={() => setCategoryManagementOpen(false)}>Fechar</button>
+            <span>gerenciar áreas</span>
+            <button type="button" onClick={() => setCategoryManagementOpen(false)}>fechar</button>
           </div>
           <div className="nexo-job-category-add">
             <div className="nexo-job-category-field">
-              <label htmlFor="new-job-category">Adicionar área</label>
+              <label htmlFor="new-job-category">adicionar área</label>
               <input
                 id="new-job-category"
                 maxLength={80}
@@ -139,7 +139,7 @@ export default function JobEditor({
                   setNewCategory(event.target.value);
                   setError('');
                 }}
-                placeholder="Ex.: Marketing"
+                placeholder="ex.: marketing"
                 disabled={customCategories.length >= 3}
               />
             </div>
@@ -147,19 +147,19 @@ export default function JobEditor({
               type="button"
               onClick={addCategory}
               disabled={customCategories.length >= 3}
-              aria-label="Adicionar área"
-              title="Adicionar área"
+              aria-label="adicionar área"
+              title="adicionar área"
             >
               <Plus size={16} aria-hidden="true" />
             </button>
           </div>
           {customCategories.length > 0 && (
             <div className="nexo-job-category-edits">
-              <span>Editar áreas personalizadas</span>
+              <span>editar áreas personalizadas</span>
               {customCategories.map((category) => (
                 <div className="nexo-job-category-edit" key={category}>
                   <input
-                    aria-label={`Novo nome para ${category}`}
+                    aria-label={`novo nome para ${category}`}
                     maxLength={80}
                     value={categoryEdits[category] || ''}
                     onChange={(event) => {
@@ -171,8 +171,8 @@ export default function JobEditor({
                     type="button"
                     className="nexo-job-category-save"
                     onClick={() => renameCategory(category)}
-                    aria-label={`Salvar novo nome de ${category}`}
-                    title="Salvar nome da área"
+                    aria-label={`salvar novo nome de ${category}`}
+                    title="salvar nome da área"
                   >
                     <FloppyDisk size={16} aria-hidden="true" />
                   </button>
@@ -180,8 +180,8 @@ export default function JobEditor({
                     type="button"
                     className="nexo-job-category-delete"
                     onClick={() => deleteCategory(category)}
-                    aria-label={`Excluir área ${category}`}
-                    title="Excluir área"
+                    aria-label={`excluir área ${category}`}
+                    title="excluir área"
                   >
                     <Trash size={16} aria-hidden="true" />
                   </button>
@@ -192,20 +192,20 @@ export default function JobEditor({
         </section>
       )}
       <div className="nexo-job-editor-grid">
-        <label>Remuneração (opcional)
-          <input maxLength={80} value={draft.salary} onChange={change('salary')} placeholder="Ex.: R$ 3.000" />
+        <label>remuneração (opcional)
+          <input maxLength={80} value={draft.salary} onChange={change('salary')} placeholder="ex.: R$ 3.000" />
         </label>
-        <label>Tipo de contrato
-          <input autoComplete="new-password" maxLength={80} value={draft.type} onChange={change('type')} placeholder="CLT, PJ, estágio..." />
+        <label>tipo de contrato
+          <input autoComplete="new-password" maxLength={80} value={draft.type} onChange={change('type')} placeholder="clt, pj, estágio..." />
         </label>
       </div>
-      <label>Link da vaga
+      <label>link da vaga
         <input type="url" inputMode="url" autoComplete="url" value={draft.url} onChange={change('url')} placeholder="https://..." />
       </label>
-      <label>Descrição
-        <textarea rows={3} maxLength={3000} value={draft.description} onChange={change('description')} placeholder="Requisitos e responsabilidades" />
+      <label>descrição
+        <textarea rows={3} maxLength={3000} value={draft.description} onChange={change('description')} placeholder="requisitos e responsabilidades" />
       </label>
-      <label>Situação
+      <label>situação
         <select value={draft.status} onChange={change('status')}>
           {JOB_STATUSES.map((item) => <option key={item}>{item}</option>)}
         </select>
@@ -216,7 +216,7 @@ export default function JobEditor({
           type="submit"
           className={`primary focus-settings-save nexo-welcome-start-button nexo-welcome-neobrutalist-button${job ? ' nexo-job-editor-save-changes' : ''}`}
         >
-          {job ? 'Salvar alterações' : 'Salvar vaga'}
+          {job ? 'salvar alterações' : 'salvar vaga'}
           <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
             {job ? <Check size={11} aria-hidden="true" /> : <Plus size={11} aria-hidden="true" />}
           </span>

@@ -24,7 +24,7 @@ export default function RuleFormDialog({
 
   return (
     <>
-      <h2>{isEditing ? 'Editar regra' : 'Nova regra'}</h2>
+      <h2>{isEditing ? 'Editar aviso' : 'Novo aviso'}</h2>
       <label>
         Nome
         <input
@@ -60,7 +60,7 @@ export default function RuleFormDialog({
       </label>
       {(trigger === 'cycle_focus_count' || trigger === 'break_end') && (
         <p className="rule-trigger-hint">
-          disponível somente para modelos de rotina/ciclos ativos. A regra considera apenas eventos concluídos no histórico.
+          disponível somente para modelos de rotina/ciclos ativos. O aviso considera apenas eventos concluídos no histórico.
         </p>
       )}
       {trigger === 'focus_elapsed' && (
@@ -102,14 +102,14 @@ export default function RuleFormDialog({
       <section
         className="rule-prompt rule-event-prompt focus-home-reminder-prompt rule-form-notice-preview"
         aria-live="polite"
-        aria-label="Prévia do aviso da regra"
+        aria-label="Prévia do aviso"
       >
         <div className="rule-prompt-content">
           <span className="rule-prompt-kicker">
             aviso 1 de 1 · {(category || 'Todas').toLocaleLowerCase('pt-BR')}
           </span>
-          <strong>Regra: {name.trim() || 'Sua regra'}</strong>
-          <p>{description.trim() || 'A descrição da regra aparecerá aqui.'}</p>
+          <strong>Aviso: {name.trim() || 'Seu aviso'}</strong>
+          <p>{description.trim() || 'A descrição do aviso aparecerá aqui.'}</p>
           <div className="rule-form-notice-meta">
             <span>Ação: {actionLabel}</span>
             <span>Gatilho: {triggerLabel}{triggerDetails ? ` · ${triggerDetails}` : ''}</span>
@@ -135,7 +135,7 @@ export default function RuleFormDialog({
           onClose();
         }}
       >
-        {isEditing ? 'salvar alterações' : 'criar regra'}
+        {isEditing ? 'salvar alterações' : 'criar aviso'}
       </button>
     </>
   );

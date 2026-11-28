@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BellRinging, CheckCircle, Timer } from '@phosphor-icons/react';
 import { useStored } from '../../hooks/useStored';
 import RadialFocusTimer from '../../components/RadialFocusTimer';
+import { notifyNativeOnDevice } from '../../lib/nativeNotifications.js';
 import '../../styles/rulesOnboarding31_3.css';
 
 const STORAGE_KEY = 'rules-onboarding-v1';
@@ -32,16 +33,16 @@ export default function RulesOnboarding({ onFinish }) {
     if (!isReady || notified.current || status === 'finished') return;
     notified.current = true;
     setProgress({ status: 'done', endsAt });
-    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
-    navigator.serviceWorker.getRegistration().then((registration) => {
-      if (!registration?.active) return;
-      return registration.showNotification('NEXO · Bolo pronto!', {
-        body: 'O tempo demonstrativo terminou. Sua primeira regra está explicada.',
-        tag: 'nexo-rules-onboarding-cake',
-        renotify: false,
-      });
-    }).catch(() => {});
+    void notifyNativeOnDevice({
+      category: 'habits',
+      title: 'Bolo pronto!',
+      message: 'O tempo demonstrativo terminou. Seu primeiro aviso está explicado.',
+      tag: 'rules-onboarding-cake',
+    }).then((shown) => {
+      if (!shown) {
+        setNotificationMessage('A notificação nativa depende das permissões e do navegador.');
+      }
+    });
   }, [isReady, status, endsAt, setProgress]);
 
   const finish = () => {
@@ -57,7 +58,7 @@ export default function RulesOnboarding({ onFinish }) {
   };
 
   return (
-    <section className="rules-onboarding" aria-label="Conhecendo as Regras">
+    <section className="rules-onboarding" aria-label="Conhecendo os Avisos">
       {status === 'intro' ? (
         <>
           <h2>Uma ação. Um lembrete. Menos coisas para lembrar.</h2>
@@ -66,9 +67,9 @@ export default function RulesOnboarding({ onFinish }) {
           <div className="rules-onboarding-steps">
             <div><CheckCircle size={18} /> <span>1. Preparar e colocar o bolo no forno</span></div>
             <div><Timer size={18} /> <span>2. Iniciar um exemplo de 1 minuto</span></div>
-            <div><BellRinging size={18} /> <span>3. Receber o aviso e conhecer suas regras</span></div>
+            <div><BellRinging size={18} /> <span>3. Receber o aviso e conhecer seus avisos</span></div>
           </div>
-          <p className="rules-onboarding-caption">É uma demonstração. Nenhuma regra permanente será criada.</p>
+          <p className="rules-onboarding-caption">É uma demonstração. Nenhum aviso permanente será criado.</p>
           <button
             type="button"
             className="rules-onboarding-primary start nexo-welcome-start-button"
@@ -81,14 +82,14 @@ export default function RulesOnboarding({ onFinish }) {
       ) : isReady ? (
         <>
           <h2>Seu bolo está pronto! 🎂</h2>
-          <p>Esse é o princípio das Regras: combinar uma atividade, uma condição e a ação que deve acontecer.</p>
-          <p className="rules-onboarding-caption">A contagem demonstrativa acabou. Agora você pode criar regras reais usando os gatilhos disponíveis.</p>
+          <p>Esse é o princípio dos Avisos: combinar uma atividade, uma condição e a ação que deve acontecer.</p>
+          <p className="rules-onboarding-caption">A contagem demonstrativa acabou. Agora você pode criar avisos usando os gatilhos disponíveis.</p>
           <button
             type="button"
             className="rules-onboarding-primary start nexo-welcome-start-button"
             onClick={finish}
           >
-            explorar minhas regras
+            explorar meus avisos
             <span className="start-icon">
               <CheckCircle size={11} aria-hidden="true" />
             </span>

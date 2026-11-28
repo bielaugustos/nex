@@ -28,10 +28,10 @@ export default function JobReport33_12({ job }) {
     setMessage('');
     try {
       await submitJobReport33_12(supabase, postId, reason);
-      setMessage('Denúncia recebida para análise.');
+      setMessage('denúncia recebida para análise.');
       setOpen(false);
     } catch (error) {
-      setMessage(error.message || 'Não foi possível enviar a denúncia.');
+      setMessage(error.message || 'não foi possível enviar a denúncia.');
     } finally {
       setBusy(false);
     }
@@ -53,7 +53,7 @@ export default function JobReport33_12({ job }) {
       {open && (
         <form
           onSubmit={submit}
-          aria-label="Denunciar anúncio público"
+          aria-label="denunciar anúncio público"
           className="nexo-job-report-33-12-form"
         >
           <label>
@@ -71,13 +71,13 @@ export default function JobReport33_12({ job }) {
           </label>
           <div className="nexo-job-report-33-12-actions">
             <button type="submit" className="nexo-job-report-confirm primary nexo-welcome-neobrutalist-button" disabled={busy}>
-              {busy ? 'Enviando…' : 'Confirmar denúncia'}
+              {busy ? 'enviando…' : 'confirmar denúncia'}
             </button>
             <button type="button" className="nexo-job-report-cancel secondary" onClick={() => setOpen(false)} disabled={busy}>
               Cancelar
             </button>
           </div>
-          <small>Uma denúncia por anúncio e por conta. Nenhuma remoção é automática.</small>
+          <small>uma denúncia por anúncio e por conta. nenhuma remoção é automática.</small>
         </form>
       )}
       {message && <p role="status">{message}</p>}

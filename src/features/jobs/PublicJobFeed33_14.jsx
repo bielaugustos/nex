@@ -27,16 +27,16 @@ export default function PublicJobFeed33_14() {
   }, [refresh]);
 
   return (
-    <section aria-label="Anúncios públicos aprovados" style={{ margin: '20px 0' }}>
+    <section aria-label="anúncios públicos aprovados" style={{ margin: '20px 0' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-        <h3>Vagas publicadas</h3>
+        <h3>vagas publicadas</h3>
         <button type="button" onClick={() => setRefresh((value) => value + 1)}>
-          Atualizar
+          atualizar
         </button>
       </div>
-      {status === 'loading' && <p role="status">Carregando anúncios públicos…</p>}
-      {status === 'error' && <p role="alert">Não foi possível carregar os anúncios. Tente novamente.</p>}
-      {status === 'ready' && !items.length && <p>Nenhum anúncio público aprovado no momento.</p>}
+      {status === 'loading' && <p role="status">carregando anúncios públicos…</p>}
+      {status === 'error' && <p role="alert">não foi possível carregar os anúncios. tente novamente.</p>}
+      {status === 'ready' && !items.length && <p>nenhum anúncio público aprovado no momento.</p>}
       {status === 'ready' && items.map((job) => (
         <article
           key={job.publicPostId}

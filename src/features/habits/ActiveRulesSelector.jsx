@@ -2,10 +2,10 @@ import React from 'react';
 
 export default function ActiveRulesSelector({ rules, onToggle, onNewRule }) {
   return (
-    <section className="active-rules-selector" aria-label="Regras ativas">
+    <section className="active-rules-selector" aria-label="Avisos ativos">
       <div className="goal-title active-rules-title">
         <div className="goal-heading">
-          <h3>regras ativas</h3>
+          <h3>avisos ativos</h3>
         </div>
       </div>
       <div className="active-rules-chips">
@@ -25,7 +25,7 @@ export default function ActiveRulesSelector({ rules, onToggle, onNewRule }) {
           );
         })}
         <button type="button" className="chip goal-new" onClick={onNewRule}>
-          nova regra
+          novo aviso
         </button>
       </div>
     </section>

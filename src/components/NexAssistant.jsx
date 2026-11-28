@@ -31,6 +31,9 @@ import {
 } from '@phosphor-icons/react';
 import { GlassFocusIcon, GlassRulesIcon, GlassNotesIcon } from './BottomNav.jsx';
 import { supabase } from '../lib/supabaseClient.js';
+import { useStored } from '../hooks/useStored.js';
+import { HAPTICS_KEY } from '../lib/haptics.js';
+import Toggle from './Toggle.jsx';
 import {
   CATEGORY_LABELS,
   HELP_DOCS,
@@ -41,6 +44,7 @@ import '../styles/nexAssistant.css';
 
 const DataManagement = React.lazy(() => import('./DataManagement.jsx'));
 const NexoAccount = React.lazy(() => import('./NexoAccount.jsx'));
+const NexoNativeSettings = React.lazy(() => import('./NexoNativeSettings.jsx'));
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -303,30 +307,179 @@ function HelpHome({ onSelect, onCategory }) {
   );
 }
 
-const SETTINGS_SECTIONS = [
-  {
-    id: 'preferences',
-    title: 'preferências',
-    items: [
-      { label: 'tema escuro', description: 'aparência do app' },
-      { label: 'vibração ao concluir', description: 'feedback háptico' },
-      { label: 'notificações', description: 'alertas de fim de sessão' },
-    ],
-  },
-  {
-    id: 'account',
-    title: 'conta',
-    items: [{ label: 'alterar senha' }],
-  },
-  {
-    id: 'about',
-    title: 'sobre',
-    items: [
-      { label: 'versão do app', value: '2.4.1' },
-      { label: 'avaliar na App Store', preserveCase: true },
-    ],
-  },
-];
+const APP_VERSION = __APP_VERSION__;
+
+function SettingsRow({ label, description, value, control, preserveCase }) {
+  return (
+    <div className="nxa-settings-row">
+      <div className="nxa-settings-row-copy">
+        <strong className={preserveCase ? 'preserve-case' : ''}>{label}</strong>
+        {description && <span>{description}</span>}
+      </div>
+      {value && <span className="nxa-settings-row-value">{value}</span>}
+      {control}
+    </div>
+  );
+}
+
+function PreferencesSection() {
+  const [haptics, setHaptics] = useStored(HAPTICS_KEY, { enabled: true });
+  const enabled = haptics?.enabled !== false;
+
+  return (
+    <section className="nxa-settings-section">
+      <h2 className="nxa-settings-section-title">preferências</h2>
+      <div className="nxa-settings-list">
+        <SettingsRow
+          label="vibração"
+          description="feedback háptico em ações do app"
+          control={(
+            <Toggle
+              label="vibração"
+              checked={enabled}
+              onChange={(event) => setHaptics({ enabled: event.target.checked })}
+            />
+          )}
+        />
+      </div>
+    </section>
+  );
+}
+
+function PasswordSection() {
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  function close() {
+    setOpen(false);
+    setPassword('');
+    setConfirmation('');
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!supabase || saving) return;
+    if (password.length < 8) {
+      setNotice('A senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+    if (password !== confirmation) {
+      setNotice('As senhas não coincidem.');
+      return;
+    }
+
+    setSaving(true);
+    setNotice('');
+    try {
+      const { data: identity, error: identityError } = await supabase.auth.getUser();
+      if (identityError) throw identityError;
+      if (!identity?.user) throw new Error('Entre em uma conta para alterar a senha.');
+
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+
+      const { data: verified, error: verifyError } = await supabase.auth.getUser();
+      if (verifyError) throw verifyError;
+      if (!verified?.user || verified.user.id !== identity.user.id) {
+        throw new Error('A conta mudou durante a atualização. Verifique novamente.');
+      }
+      close();
+      setNotice('Senha alterada.');
+    } catch (error) {
+      setNotice(`Não foi possível alterar a senha: ${error.message}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="nxa-settings-section">
+      <h2 className="nxa-settings-section-title">conta</h2>
+      <div className="nxa-settings-list">
+        <SettingsRow
+          label="alterar senha"
+          description={supabase ? 'mínimo de 8 caracteres' : 'disponível ao conectar uma conta'}
+          control={!open && (
+            <button
+              type="button"
+              className="nxa-btn"
+              onClick={() => { setNotice(''); setOpen(true); }}
+              disabled={!supabase}
+            >
+              <span>alterar</span>
+            </button>
+          )}
+        />
+        {open && (
+          <form className="nxa-settings-profile-form nxa-settings-password" onSubmit={submit}>
+            <label className="nxa-settings-profile-field">
+              Nova senha
+              <input
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </label>
+            <label className="nxa-settings-profile-field">
+              Confirmar senha
+              <input
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                required
+              />
+            </label>
+            <div className="nxa-settings-profile-actions">
+              <button type="submit" className="nxa-btn is-primary" disabled={saving}>
+                <span>{saving ? 'salvando...' : 'salvar'}</span>
+              </button>
+              <button type="button" className="nxa-btn" onClick={close} disabled={saving}>
+                <span>cancelar</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+      {notice && <p className="nxa-settings-profile-notice" role="status">{notice}</p>}
+    </section>
+  );
+}
+
+function AboutSection() {
+  const [active, setActive] = useState(false);
+
+  return (
+    <section className="nxa-settings-section">
+      <h2 className="nxa-settings-section-title">sobre</h2>
+      <button
+        type="button"
+        className={`nxa-about-card${active ? ' is-active' : ''}`}
+        aria-pressed={active}
+        onClick={() => setActive((value) => !value)}
+      >
+        <span className="nxa-about-nav-icon" aria-hidden="true">
+          <img src="/logo.svg" alt="" />
+        </span>
+        <span className="nxa-about-copy">
+          <strong>nexo</strong>
+          <span>foco, clareza e movimento.</span>
+        </span>
+        <span className="nxa-about-version">
+          <small>versão</small>
+          {APP_VERSION}
+        </span>
+      </button>
+    </section>
+  );
+}
 
 function getAccountName(user) {
   const metadata = user?.user_metadata;
@@ -366,7 +519,7 @@ function TabAjustes() {
         setProfileNotice(user ? '' : 'Entre em uma conta para editar nome e e-mail.');
       } catch (error) {
         if (active) {
-          setProfileNotice(`Não foi possível carregar o perfil: ${error.message}`);
+          setProfileNotice('Parece que você ainda não entrou na sua conta. Entre para carregar seu perfil.');
         }
       } finally {
         if (active) setProfileLoading(false);
@@ -480,12 +633,12 @@ function TabAjustes() {
                 />
               </label>
               <div className="nxa-settings-profile-actions">
-                <button type="submit" className="nxa-settings-profile-save" disabled={profileSaving}>
-                  {profileSaving ? 'salvando...' : 'salvar'}
+                <button type="submit" className="nxa-btn is-primary" disabled={profileSaving}>
+                  <span>{profileSaving ? 'salvando...' : 'salvar'}</span>
                 </button>
                 <button
                   type="button"
-                  className="nxa-settings-profile-cancel"
+                  className="nxa-btn"
                   onClick={cancelProfileEdit}
                   disabled={profileSaving}
                 >
@@ -501,7 +654,7 @@ function TabAjustes() {
               </div>
               <button
                 type="button"
-                className="nxa-settings-edit"
+                className="nxa-btn"
                 onClick={startProfileEdit}
                 disabled={!profileUser || profileLoading || profileSaving}
               >
@@ -513,33 +666,16 @@ function TabAjustes() {
         {profileNotice && (
           <p className="nxa-settings-profile-notice" role="status">{profileNotice}</p>
         )}
-        <div className="nxa-settings-sections">
-          {SETTINGS_SECTIONS.map((section) => (
-            <section
-              key={section.id}
-              className={`nxa-settings-section${section.id === 'danger' ? ' is-danger' : ''}`}
-            >
-              <h2 className="nxa-settings-section-title">{section.title}</h2>
-              <div className="nxa-settings-list">
-                {section.items.map((item) => (
-                  <div className="nxa-settings-row" key={item.label}>
-                    <div className="nxa-settings-row-copy">
-                      <strong className={item.preserveCase ? 'preserve-case' : ''}>{item.label}</strong>
-                      {item.description && <span>{item.description}</span>}
-                    </div>
-                    {item.value && <span className="nxa-settings-row-value">{item.value}</span>}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <PreferencesSection />
+        <PasswordSection />
         <div className="nxa-settings-integrations">
           <React.Suspense fallback={<p className="nxa-settings-loading" role="status">carregando ajustes...</p>}>
             <NexoAccount />
+            <NexoNativeSettings />
             <DataManagement />
           </React.Suspense>
         </div>
+        <AboutSection />
       </div>
     </div>
   );
@@ -551,6 +687,25 @@ export function NexAssistant({ onClose }) {
   const [activeTab, setActiveTab] = useState('ajuda');
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [activeCategory, setActiveCategory] = useState(null);
+  const [accountName, setAccountName] = useState('visitante');
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadAccountName() {
+      if (!supabase) return;
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (active) setAccountName(getAccountName(data?.user));
+      } catch {
+        if (active) setAccountName('visitante');
+      }
+    }
+
+    void loadAccountName();
+    return () => { active = false; };
+  }, []);
 
   function handleSelectDoc(doc) {
     setSelectedDoc(doc);
@@ -574,7 +729,7 @@ export function NexAssistant({ onClose }) {
     <div className="nxa-root">
       <header className="nxa-brand-header">
         <div className="nxa-brand-copy">
-          <h1>assistente</h1>
+          <h1>{accountName}</h1>
         </div>
         {onClose && (
           <button type="button" className="nxa-close" onClick={onClose} aria-label="Fechar ajuda">

@@ -30,15 +30,15 @@ export default function JobSearch({
       {showActions && (
         <div className="nexo-job-search-actions">
           <button type="button" className="nexo-job-search-action" onClick={onRegisterJob}>
-            Cadastrar vaga
+            cadastrar vaga
           </button>
           <button type="button" className="nexo-job-search-action" onClick={onManageGoals}>
-            Vagas da comunidade
+            vagas da comunidade
           </button>
         </div>
       )}
       {topContent}
-      <div className="nexo-job-text-filters" role="search" aria-label="Pesquisar oportunidades">
+      <div className="nexo-job-text-filters" role="search" aria-label="pesquisar oportunidades">
         <label className="nexo-job-search-field">
           <span className={`nexo-job-search-icon${locationMode ? ' is-location' : ''}`} aria-hidden="true">
             <MagnifyingGlass size={16} />
@@ -60,15 +60,15 @@ export default function JobSearch({
                 });
               }}
               placeholder={searchPlaceholder}
-              aria-label="Buscar oportunidades por cargo, empresa, descrição, localização ou modalidade"
+              aria-label="buscar oportunidades por cargo, empresa, descrição, localização ou modalidade"
             />
             {search && (
               <button
                 type="button"
                 className="nexo-job-search-clear"
                 onClick={() => onSearchChange?.('')}
-                aria-label="Limpar busca"
-                title="Limpar busca"
+                aria-label="limpar busca"
+                title="limpar busca"
               >
                 <X size={15} weight="bold" aria-hidden="true" />
               </button>
@@ -79,8 +79,8 @@ export default function JobSearch({
       {children}
       <div className="job-filters">
         {showSourceFilters && (
-          <div className="nexo-job-filter-group" aria-label="Filtrar por origem">
-            <span className="nexo-job-filter-label">ORIGEM</span>
+          <div className="nexo-job-filter-group" aria-label="filtrar por origem">
+            <span className="nexo-job-filter-label">origem</span>
             <div className="chips">
               {sourceFilters.map((filter) => (
                 <button
@@ -95,8 +95,8 @@ export default function JobSearch({
             </div>
           </div>
         )}
-        <div className="nexo-job-filter-group" aria-label="Filtrar por área">
-          <span className="nexo-job-filter-label">ÁREA</span>
+        <div className="nexo-job-filter-group" aria-label="filtrar por área">
+          <span className="nexo-job-filter-label">área</span>
           <div className="chips">
             {categoryFilters.map((filter) => (
               <button

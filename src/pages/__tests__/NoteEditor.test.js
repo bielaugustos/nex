@@ -40,7 +40,7 @@ describe('NoteEditor block style persistence', () => {
     await renderNoteEditor(onClose);
 
     await act(async () => {
-      host.querySelector("button[aria-label^='Escolher estilo para']").click();
+      host.querySelector("button[aria-label^='Estilizar bloco']").click();
     });
     await act(async () => {
       host.querySelector("button[aria-label='Cor do texto Vermelho']").click();

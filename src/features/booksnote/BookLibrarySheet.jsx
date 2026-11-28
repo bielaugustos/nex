@@ -345,7 +345,7 @@ export default function BookLibrarySheet({ open, onClose }) {
                           aria-label={`Editar ${book.title}`}
                           title="Editar livro"
                         >
-                          <PencilSimple size={15} aria-hidden="true" />
+                          <PencilSimple size={18} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
@@ -354,7 +354,7 @@ export default function BookLibrarySheet({ open, onClose }) {
                           aria-label={`Excluir ${book.title}`}
                           title="Excluir livro"
                         >
-                          <Trash size={15} aria-hidden="true" />
+                          <Trash size={18} aria-hidden="true" />
                         </button>
                       </div>
                     </div>

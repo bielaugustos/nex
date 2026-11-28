@@ -699,7 +699,7 @@
   color: var(--color-text-secondary);
   padding: 2px var(--sp-2);
   background: var(--surface-1);
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--r-full);
 }
 
@@ -1062,9 +1062,9 @@
 }
 
 .nxa-help-body .nxa-section__label {
-  padding: 0 0 0 9px;
+  padding: 0;
   margin: 16px 18px 10px;
-  border-left: 3px solid var(--accent);
+  border-left: 0;
   color: var(--color-text);
   font-size: var(--font-xs);
   letter-spacing: 0.8px;
@@ -1294,22 +1294,6 @@
   text-overflow: ellipsis;
 }
 
-.nxa-settings-edit {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.nxa-settings-edit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .nxa-settings-profile-form {
   display: flex;
   flex: 1;
@@ -1350,31 +1334,83 @@
   gap: 8px;
 }
 
-.nxa-settings-profile-save,
-.nxa-settings-profile-cancel {
-  min-height: 30px;
-  padding: 0 10px;
-  border: 1px solid var(--bg-deep);
-  border-radius: var(--r-xs);
+.nxa-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 2px solid var(--bg-deep);
+  border-radius: 8px;
+  background: var(--surface-hover);
+  color: var(--color-text-secondary);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, color 0.12s ease;
   cursor: pointer;
 }
 
-.nxa-settings-profile-save {
+.nxa-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
+}
+
+.nxa-btn:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--bg-deep);
+  transform: translate(-2px, 2px);
+}
+
+.nxa-btn:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 2px;
+}
+
+.nxa-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nxa-btn.is-primary {
   background: var(--accent);
   color: var(--bg-deep);
 }
 
-.nxa-settings-profile-cancel {
-  background: transparent;
-  color: var(--color-text);
+.nxa-btn.is-primary:hover:not(:disabled) {
+  color: var(--bg-deep);
 }
 
-.nxa-settings-profile-save:disabled,
-.nxa-settings-profile-cancel:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.nxa-btn.is-primary::before {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  left: 50%;
+  width: 82%;
+  height: 10px;
+  border-radius: var(--r-full);
+  background: rgb(255 255 255 / 22%);
+  content: '';
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nxa-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nxa-settings-password {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .nxa-settings-profile-notice {
@@ -1384,10 +1420,17 @@
   line-height: 1.4;
 }
 
-.nxa-settings-sections {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.nxa-settings-section .nxa-settings-profile-notice {
+  margin: 0;
+}
+
+.nxa-settings-integrations .nexo-native-settings {
+  margin-top: 0;
+  padding-inline: 0;
+}
+
+.nxa-settings-row .ios-focus-toggle {
+  flex: 0 0 auto;
 }
 
 .nxa-settings-integrations {
@@ -1435,11 +1478,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.7px;
-  text-transform: uppercase;
-}
-
-.nxa-settings-section.is-danger .nxa-settings-section-title {
-  color: #f87171;
+  text-transform: lowercase;
 }
 
 .nxa-settings-list {
@@ -1473,6 +1512,171 @@
   color: var(--color-text-secondary);
   font-size: 11px;
   white-space: nowrap;
+}
+
+.nxa-about-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 92px;
+  padding: 14px 16px 14px 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-s);
+  background:
+    radial-gradient(circle at 16% 50%, rgb(255 112 31 / 16%), transparent 34%),
+    var(--surface-dark);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.nxa-about-nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--r-s);
+  background: var(--surface-1);
+  box-shadow: -2px 2px 0 var(--surface-1);
+  transition: transform .12s ease, box-shadow .12s ease, background-color .2s ease;
+}
+
+.nxa-about-nav-icon::before {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 22%;
+  height: 22%;
+  border-radius: var(--r-xs);
+  background: rgb(255 255 255 / 18%);
+  content: '';
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.nxa-about-nav-icon img {
+  position: relative;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  filter: none;
+  transition: transform .12s ease;
+}
+
+.nxa-about-card::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 24%, rgb(255 167 110 / 18%) 48%, transparent 72%);
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  content: '';
+  animation: nxa-about-glass-sweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.nxa-about-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nxa-about-card:hover,
+.nxa-about-card:focus-visible,
+.nxa-about-card.is-active {
+  border-color: var(--accent-border);
+  background:
+    radial-gradient(circle at 16% 50%, rgb(255 112 31 / 24%), transparent 38%),
+    var(--surface-hover);
+  transform: translateY(-1px);
+}
+
+.nxa-about-card:hover .nxa-about-nav-icon,
+.nxa-about-card:focus-visible .nxa-about-nav-icon {
+  box-shadow: -1px 1px 0 var(--surface-1);
+  transform: translate(-1px, 1px);
+}
+
+.nxa-about-card:active .nxa-about-nav-icon {
+  box-shadow: 0 0 0 var(--surface-1);
+  transform: translate(-2px, 2px) scale(.96);
+}
+
+.nxa-about-card:hover::before,
+.nxa-about-card:focus-visible::before,
+.nxa-about-card.is-active::before {
+  animation-duration: 3.2s;
+}
+
+.nxa-about-card:focus-visible {
+  outline: 2px solid var(--accent-border);
+  outline-offset: 3px;
+}
+
+.nxa-about-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nxa-about-copy strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.4px;
+}
+
+.nxa-about-copy span {
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.nxa-about-version {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.nxa-about-version small {
+  color: var(--color-text-tertiary, var(--color-text-secondary));
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nxa-about-card,
+  .nxa-about-nav-icon,
+  .nxa-about-nav-icon img {
+    transition: none;
+  }
+
+  .nxa-about-card::before {
+    animation: none;
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes nxa-about-glass-sweep {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .nxa-empty-msg {

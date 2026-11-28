@@ -56,3 +56,5 @@ export function safelyReplaceLocalJob34_97(rows, updated) {
     return { ...row, ...updated };
   });
 }
+
+export const safelyReplacelocalJob34_97 = safelyReplaceLocalJob34_97;

@@ -1,6 +1,6 @@
 /* Etapa 31.1 — introdução guiada, isolada da experiência já homologada */
-.nexo-welcome-shell{position:relative;left:50%;width:100vw;min-height:100dvh;margin:-30px 0 calc(-24px - env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;padding:0;background:var(--bg) url('/background-logo-raw.png') center / cover no-repeat}
-.nexo-welcome{width:100%;max-width:620px;margin:0 auto;padding:clamp(24px,5vw,44px);border:0;border-radius:24px;background:#000;backdrop-filter:blur(2px);display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;text-transform:lowercase}
+.nexo-welcome-shell{position:relative;left:50%;width:100vw;min-height:100dvh;margin:-30px 0 calc(-24px - env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg);overflow:hidden}
+.nexo-welcome-shell::before{position:absolute;inset:-8px;background:var(--bg) url('/background-logo-raw.png') center / cover no-repeat;content:'';filter:blur(3px);transform:scale(1.02)}.nexo-welcome-shell>*{position:relative;z-index:1}.nexo-welcome{box-sizing:border-box;width:100%;max-width:620px;margin:0 auto;padding:clamp(24px,5vw,44px);border:0;border-radius:24px;background:#000;backdrop-filter:blur(2px);display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;text-transform:lowercase}
 .nexo-welcome-animation{display:block;width:min(100%,150px);height:auto;max-height:130px;align-self:center;object-fit:contain;transform:rotate(-70deg)}
 .nexo-welcome h1{margin:0;font-size:clamp(24px,4vw,36px);line-height:1.14}
 .nexo-welcome p{margin:0;color:var(--color-text-secondary);font-size:14px;line-height:1.6}
@@ -15,15 +15,17 @@
 .nexo-welcome-form #nexo-welcome-app:focus-visible{outline:0}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input:focus-visible,.nexo-planner .nexo-welcome-neobrutalist-input:focus-visible{outline:3px solid var(--color-accent);outline-offset:3px}
 .nexo-welcome-form .nexo-welcome-neobrutalist-input::placeholder,.nexo-planner .nexo-welcome-neobrutalist-input::placeholder{color:var(--color-text-secondary);opacity:1;font-size:12px!important}
-.nexo-welcome-accordion{position:relative;border:2px solid #666;border-radius:8px;background:#232323;box-shadow:none;color:var(--color-text);overflow:hidden}
+.nexo-welcome-accordion{position:relative;border:2px solid var(--bg-deep);border-radius:8px;background:var(--surface-hover);box-shadow:-2px 2px 0 var(--bg-deep);color:var(--color-text);overflow:hidden;transition:transform .12s ease,box-shadow .12s ease}
 .nexo-welcome-accordion::before{content:none;display:none}
-.nexo-welcome-accordion:hover,.nexo-welcome-accordion:active{transform:none;box-shadow:none}
-.nexo-welcome-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;font-size:12px;font-weight:400;cursor:pointer;list-style:none}
-.nexo-welcome-accordion summary{color:#e8e4de}
+.nexo-welcome-accordion:hover{transform:translate(-1px,1px);box-shadow:-1px 1px 0 var(--bg-deep)}
+.nexo-welcome-accordion:active{transform:translate(-2px,2px);box-shadow:0 0 0 var(--bg-deep)}
+.nexo-welcome-accordion summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;min-height:38px;font-size:12px;font-weight:400;line-height:1;cursor:pointer;list-style:none;color:var(--color-text-secondary)}
+.nexo-welcome-accordion[open] summary{color:var(--color-text)}
 .nexo-welcome-accordion summary,.nexo-welcome-accordion-content{position:relative;z-index:1}
 .nexo-welcome-accordion summary::-webkit-details-marker{display:none}
-.nexo-welcome-accordion summary:focus,.nexo-welcome-accordion summary:focus-visible{outline:0!important;box-shadow:none!important}
-.nexo-welcome-accordion summary::after{content:'+';display:grid;width:24px;height:24px;place-items:center;font-size:24px;line-height:1;font-weight:400;color:#ffffff}
+.nexo-welcome-accordion summary:focus{outline:0}
+.nexo-welcome-accordion summary:focus-visible{outline:2px solid var(--color-text);outline-offset:-4px}
+.nexo-welcome-accordion summary::after{content:'+';display:grid;width:24px;height:24px;place-items:center;font-size:16px;line-height:.8;font-weight:400;color:var(--color-text-secondary)}
 .nexo-welcome-accordion[open] summary::after{content:'−'}
 .nexo-welcome-accordion-content{padding:0 12px 10px;border-top:1px solid color-mix(in srgb,var(--color-bg) 45%,transparent);font-size:11px;line-height:1.45}
 .nexo-welcome-accordion-content p{margin:8px 0 0;color:var(--color-text);font-size:11px;line-height:1.45}
@@ -83,7 +85,7 @@
 .nexo-welcome-native-select:focus-visible{outline:0}
 
 @media (max-width: 380px) {
-  .nexo-welcome-shell{min-height:100dvh;padding:0}
+  .nexo-welcome-shell{min-height:100dvh;padding:12px}
   .nexo-welcome{padding:20px 16px;border-radius:18px;gap:12px}
   .nexo-welcome h1{font-size:24px}
   .nexo-welcome p{font-size:12px;line-height:1.5}

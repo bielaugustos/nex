@@ -45,7 +45,7 @@ export default function ApplicationPreparation({
     if (!file) return;
     const extension = `.${file.name.split('.').pop()?.toLowerCase()}`;
     if (!['.pdf', '.txt', '.json'].includes(extension) || file.size > 5 * 1024 * 1024) {
-      setError('Anexe um arquivo PDF, TXT ou JSON de até 5 MB.');
+      setError('anexe um arquivo pdf, txt ou json de até 5 mb.');
       event.target.value = '';
       return;
     }
@@ -60,7 +60,7 @@ export default function ApplicationPreparation({
       });
       setError('');
     };
-    reader.onerror = () => setError('Não foi possível ler o arquivo anexado.');
+    reader.onerror = () => setError('não foi possível ler o arquivo anexado.');
     reader.readAsDataURL(file);
   };
 
@@ -85,7 +85,7 @@ export default function ApplicationPreparation({
     const text = profileResumeText(normalizeProfessionalProfile(professionalProfile));
     if (!text) return;
     if ((resume.trim() || resumeFile)
-      && !window.confirm('Substituir o currículo deste rascunho pelo perfil profissional?')) return;
+      && !window.confirm('substituir o currículo deste rascunho pelo perfil profissional?')) return;
     setResume(text);
     setResumeFile(null);
     setError('');
@@ -105,7 +105,7 @@ export default function ApplicationPreparation({
   const isUsingProfile = Boolean(profileResume && !resumeFile && resume === profileResume);
 
   const removePreparation = () => {
-    if (!window.confirm('Remover o currículo, a carta e os requisitos salvos para esta vaga?')) return;
+    if (!window.confirm('remover o currículo, a carta e os requisitos salvos para esta vaga?')) return;
     const cleared = clearPreparation(job);
     if (typeof onRemove === 'function') onRemove(cleared);
     else onChange(cleared);
@@ -113,7 +113,7 @@ export default function ApplicationPreparation({
   };
 
   return (
-    <section className="nexo-preparation" aria-label={`Preparação para ${job.title}`}>
+    <section className="nexo-preparation" aria-label={`preparação para ${job.title}`}>
       <div className="nexo-preparation-head">
         <button
           type="button"
@@ -121,9 +121,9 @@ export default function ApplicationPreparation({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
         >
-          Preparar candidatura
+          preparar candidatura
           <span className={hasPreparation ? 'is-prepared' : ''}>
-            {hasPreparation ? '✓ Preparada' : 'Rascunho'} {open ? '−' : '+'}
+            {hasPreparation ? '✓ Preparada' : 'rascunho'} {open ? '−' : '+'}
           </span>
         </button>
       </div>
@@ -142,47 +142,47 @@ export default function ApplicationPreparation({
                 disabled={!profileResume}
                 aria-pressed={isUsingProfile}
               >
-                {isUsingProfile ? 'Remover perfil do currículo' : 'Usar perfil no currículo'}
+                {isUsingProfile ? 'remover perfil do currículo' : 'usar perfil no currículo'}
               </button>
               {hasPreparation && (
                 <button
                   type="button"
                   className="nexo-preparation-remove entry-action-delete"
                   onClick={removePreparation}
-                  aria-label="Remover preparação"
-                  title="Remover preparação"
+                  aria-label="remover preparação"
+                  title="remover preparação"
                 >
                   <Trash size={17} aria-hidden="true" />
                 </button>
               )}
             </div>
             <label>
-              Currículo adaptado
+              currículo adaptado
               <span className="nexo-preparation-file-control">
                 <input
                   type="file"
                   accept=".pdf,.txt,.json,application/pdf,text/plain,application/json"
                   onChange={attachResume}
-                  aria-label="Anexar currículo em PDF, TXT ou JSON"
+                  aria-label="anexar currículo em pdf, txt ou json"
                 />
                 <Paperclip size={17} aria-hidden="true" />
-                <span>{resumeFile?.name || (resume ? 'Currículo em texto salvo' : 'Anexar PDF, TXT ou JSON')}</span>
+                <span>{resumeFile?.name || (resume ? 'currículo em texto salvo' : 'anexar pdf, txt ou json')}</span>
               </span>
             </label>
             <label>
-              Carta de apresentação
+              carta de apresentação
               <textarea
                 rows={5}
                 maxLength={10000}
                 value={coverLetter}
                 onChange={(event) => setCoverLetter(event.target.value)}
-                placeholder="Escreva sua apresentação para esta oportunidade"
+                placeholder="escreva sua apresentação para esta oportunidade"
               />
             </label>
             {showRequirements && (
               <fieldset>
                 <legend>
-                  Requisitos da vaga ({requirements.filter((item) => item.done).length}/{requirements.length})
+                  requisitos da vaga ({requirements.filter((item) => item.done).length}/{requirements.length})
                 </legend>
                 {requirements.map((item) => (
                   <div key={item.id} className="nexo-preparation-requirement">
@@ -192,7 +192,7 @@ export default function ApplicationPreparation({
                         className={`nexo-preparation-switch${item.done ? ' is-on' : ''}`}
                         role="switch"
                         aria-checked={item.done}
-                        aria-label={`${item.done ? 'Concluído' : 'Pendente'}: ${item.text}`}
+                        aria-label={`${item.done ? 'concluído' : 'pendente'}: ${item.text}`}
                         onClick={() => setRequirements((current) => current.map((entry) => (
                           entry.id === item.id ? { ...entry, done: !entry.done } : entry
                         )))}
@@ -206,7 +206,7 @@ export default function ApplicationPreparation({
                       onClick={() => setRequirements((current) => (
                         current.filter((entry) => entry.id !== item.id)
                       ))}
-                      aria-label={`Remover ${item.text}`}
+                      aria-label={`remover ${item.text}`}
                     >
                       ×
                     </button>
@@ -214,11 +214,11 @@ export default function ApplicationPreparation({
                 ))}
                 <div className="nexo-preparation-add">
                   <input
-                    aria-label="Novo requisito"
+                    aria-label="novo requisito"
                     maxLength={200}
                     value={newRequirement}
                     onChange={(event) => setNewRequirement(event.target.value)}
-                    placeholder="Ex.: React e JavaScript"
+                    placeholder="ex.: react e javascript"
                   />
                   <button
                     type="button"
@@ -236,7 +236,7 @@ export default function ApplicationPreparation({
               className="nexo-preparation-save nexo-welcome-start-button nexo-welcome-neobrutalist-button"
               disabled={!dirty}
             >
-              Salvar preparação
+              salvar preparação
               <span className="nexo-welcome-neobrutalist-icon nexo-welcome-neobrutalist-icon-small">
                 <FloppyDisk size={11} aria-hidden="true" />
               </span>

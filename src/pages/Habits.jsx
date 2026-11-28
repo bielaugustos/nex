@@ -19,7 +19,7 @@ const defaultCategories = ['Fundação', 'Escrita', 'Estudo', 'Programação'];
 
 export default function Habits({
   studyRequest = null, onStudyConsumed, navigate, onNotice, addRequest = null,
-  flashcardDeckOpen = false, flashcardDeckBackRequest = null, onFlashcardDeckOpenChange,
+  flashcardDeckOpen = false, flashcardDeckBackRequest = null, onFlashcardDeckOpenChange, onOnboardingChange,
 }) {
   const {
     rules, templates, toggleRule, deleteRule, addRule, editRule, setNotice, ruleEvents,
@@ -29,6 +29,8 @@ export default function Habits({
   const [customGoals] = useStored('focus-goals', []);
   const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
   const [rulesIntro, setRulesIntro] = useStored('rules-onboarding-v1', { status: 'intro', endsAt: null });
+  const rulesOnboardingActive = rulesIntro?.status !== 'finished';
+  useEffect(() => { onOnboardingChange?.(rulesOnboardingActive); }, [rulesOnboardingActive, onOnboardingChange]);
   const [flashcards, setFlashcards] = useStored('flashcards', []);
   const [flashcardDecks, setFlashcardDecks] = useStored('flashcard-decks', []);
   const [starterSeeded, setStarterSeeded] = useStored('flashcards-starter-seeded', false);
@@ -133,7 +135,7 @@ export default function Habits({
       editRule(editingRuleId, changes);
       setNotice({
         variant: 'reminder',
-        title: 'regra atualizada',
+        title: 'aviso atualizado',
       });
     } else {
       addRule(
@@ -147,7 +149,7 @@ export default function Habits({
       );
       setNotice({
         variant: 'reminder',
-        title: 'regra criada',
+        title: 'aviso criado',
       });
     }
   };
@@ -187,7 +189,7 @@ export default function Habits({
 
   const handleDeleteRule = (id) => {
     const rule = rules.find((item) => item.id === id);
-    if (!rule || !window.confirm(`Excluir a regra "${rule.name}"?`)) return;
+    if (!rule || !window.confirm(`Excluir o aviso "${rule.name}"?`)) return;
     deleteRule(id);
   };
 
@@ -304,7 +306,7 @@ export default function Habits({
             {rulesEnabled && rules.length === 0 && (
               <span className="active-rules-empty-hint">
                 <strong>avisos e notificações</strong>
-                <span>crie sua primeira regra para transformar intenções em ações automáticas diárias.</span>
+                <span>crie seu primeiro aviso para transformar intenções em ações automáticas diárias.</span>
               </span>
             )}
             {cycle.enabled && customRoutines.length === 0 && (
@@ -320,7 +322,7 @@ export default function Habits({
               </span>
             )}
             {[
-            { id: 'rules', label: 'regras', enabled: rulesEnabled },
+            { id: 'rules', label: 'avisos', enabled: rulesEnabled },
             { id: 'cycles', label: 'ciclos', enabled: cycle.enabled },
             { id: 'flashcards', label: 'flashcards', enabled: flashcardsEnabled },
             ].map((module) => (
@@ -482,7 +484,7 @@ export default function Habits({
               onChange={(event) => setAiPrompt(event.target.value)}
               placeholder="ex: me avise para respirar ao iniciar o foco"
             />
-            <button type="submit" className="cycle-new-button rules-ai-submit" aria-label="Enviar instrução para criar regra">
+            <button type="submit" className="cycle-new-button rules-ai-submit" aria-label="Enviar instrução para criar aviso">
               <PaperPlaneTilt size={16} weight="fill" aria-hidden="true" />
             </button>
           </div>
@@ -514,10 +516,10 @@ export default function Habits({
             />
           ))}
         </div>
-        <h3 className="models-title recent-rules-title">RECENTE</h3>
+        <h3 className="models-title recent-rules-title">AVISOS RECENTES</h3>
         <div className="rules recent-rules">
           {ruleEvents.length === 0 ? (
-            <p className="hint">nenhum lembrete disparado ainda.</p>
+            <p className="hint">nenhum aviso disparado ainda.</p>
           ) : ruleEvents.slice(0, 1).map((event) => (
             <article className="rule-prompt rule-event-prompt focus-home-reminder-prompt" key={event.id}>
               <div className="rule-prompt-content">
@@ -526,8 +528,8 @@ export default function Habits({
                   {' · '}
                   {event.category || 'Fundação'}
                 </span>
-                <strong>{String(event.ruleName || 'regra').toLocaleLowerCase('pt-BR')}</strong>
-                <p>{event.message || 'A regra foi disparada.'}</p>
+                <strong>{String(event.ruleName || 'aviso').toLocaleLowerCase('pt-BR')}</strong>
+                <p>{event.message || 'O aviso foi disparado.'}</p>
               </div>
               <div className="rule-prompt-actions is-dismiss-only">
                 <span className="recent-rule-status">

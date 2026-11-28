@@ -482,3 +482,16 @@
     transform: scale(1);
   }
 }
+
+/* Mantém a caixa de ajustes rolável no mesmo limite vertical da informação da tarefa. */
+.focus-settings-modal:not(.dialog-drawer) {
+  box-sizing: border-box;
+  max-height: calc(100dvh - max(var(--r-s), env(safe-area-inset-top)) - 98px);
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .focus-settings-modal:not(.dialog-drawer) {
+    max-height: calc(100dvh - max(var(--r-s), env(safe-area-inset-top)) - 74px - 72px - env(safe-area-inset-bottom) - 16px);
+  }
+}

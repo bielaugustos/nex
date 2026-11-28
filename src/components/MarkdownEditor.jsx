@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowClockwise, ArrowCounterClockwise, ArrowDown, ArrowUp, CaretDown, DotsSixVertical, DotsThree,
-  LinkSimple, ListChecks, Paperclip, Plus, Table, TextAa, TextAlignCenter, TextAlignJustify,
+  LinkSimple, ListChecks, Minus, Paperclip, Plus, Prohibit, Table, TextAa, TextAlignCenter, TextAlignJustify,
   TextAlignLeft, TextAlignRight, TextIndent, TextOutdent, Trash, X,
 } from '@phosphor-icons/react';
 import s from './MarkdownEditor.module.css';
@@ -33,7 +33,7 @@ const ALIGNMENT_OPTIONS = [
   { value: 'right', label: 'Direita', Icon: TextAlignRight },
   { value: 'justify', label: 'Justificar', Icon: TextAlignJustify },
 ];
-const BLOCK_FONT_SIZES = { p: 10, h1: 28, h2: 22, h3: 20, bullet: 18, check: 18, quote: 18, code: 14, table: 18 };
+const BLOCK_FONT_SIZES = { p: 10, h1: 28, h2: 22, h3: 20, bullet: 18, check: 18, quote: 10, code: 14, table: 18 };
 const MAX_TABLE_COLUMNS = NOTE_TABLE_MAX_COLUMNS;
 const BLOCK_FONT_FAMILIES = [
   { value: 'roboto', label: 'Roboto', css: 'Roboto, Arial, sans-serif' },
@@ -120,6 +120,10 @@ export function markdownToBlocks(markdown = '', savedStyles = []) {
     }
     if (codeLines) {
       codeLines.push(line);
+      continue;
+    }
+    if (/^(?:---+|___+|\*\*\*+)$/.test(trimmed)) {
+      blocks.push({ id: newId(), type: 'divider', content: '---', checked: false });
       continue;
     }
     if (/^[-*•](?:\s+.*)?$/.test(trimmed)) {
@@ -225,6 +229,7 @@ export function blocksToMarkdown(blocks = []) {
     if (block.type === 'quote') return `> ${content}`.trimEnd();
     if (block.type === 'code') return `\`\`\`\n${content}\n\`\`\``;
     if (block.type === 'table') return content;
+    if (block.type === 'divider') return '---';
     return content;
   }).join('\n');
 }
@@ -775,7 +780,9 @@ function Block({ block, focused, styleMenuOpen, onFocus, onOpenType, onSelection
           {block.checked && <span className="nexo-planner-check-dot" aria-hidden="true" />}
         </button>
       )}
-      {block.type === 'table' ? (
+      {block.type === 'divider' ? (
+        <div className={s.divider} role="separator" aria-label="Separador entre blocos" />
+      ) : block.type === 'table' ? (
         <TableBlock block={block} onFocus={onFocus} onChange={onChange} />
       ) : (
       <div className={s.field}>
@@ -1177,15 +1184,31 @@ export default function MarkdownEditor({
     if (!typeOpen) return undefined;
     const blockId = focusedId || selectionRef.current?.id;
     if (!blockId) return undefined;
+    let secondFrame = 0;
     const frame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
       const target = editorRef.current?.querySelector(`[data-block-id="${blockId}"]`);
       if (!(target instanceof HTMLElement)) return;
-      (target.closest(`.${s.block}`) || target).scrollIntoView({
-        block: 'start',
-        behavior: 'smooth',
+      const block = target.closest(`.${s.block}`) || target;
+      const topBar = pageRef.current?.querySelector(`.${s.topBar}`);
+      const page = pageRef.current;
+      if (!(page instanceof HTMLElement)) return;
+      const topInset = topBar instanceof HTMLElement
+        ? topBar.getBoundingClientRect().bottom + 16
+        : 88;
+      const distance = block.getBoundingClientRect().top - topInset;
+      if (Math.abs(distance) > 2) {
+        page.scrollTo({
+          top: page.scrollTop + distance,
+          behavior: 'smooth',
+        });
+      }
       });
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(secondFrame);
+    };
   }, [focusedId, typeOpen]);
 
   const addTag = () => {
@@ -1336,6 +1359,17 @@ export default function MarkdownEditor({
       const target = editorRef.current?.querySelector(`[data-block-id="${block.id}"]`);
       (target?.matches("[contenteditable='true']") ? target : target?.querySelector('input'))?.focus();
     }, 0);
+  }, [focusedId]);
+  const addDivider = useCallback(() => {
+    const divider = { id: newId(), type: 'divider', content: '---', checked: false };
+    setBlocks((current) => {
+      const selectedIndex = current.findIndex((item) => item.id === focusedId);
+      const next = [...current];
+      next.splice(selectedIndex < 0 ? next.length : selectedIndex + 1, 0, divider);
+      return next;
+    });
+    setMoreOpen(false);
+    setTypeOpen(false);
   }, [focusedId]);
 
   const moveBlock = useCallback((id, direction) => {
@@ -1590,7 +1624,7 @@ export default function MarkdownEditor({
         </section>
       )}
 
-      <main className={s.editor} ref={editorRef}>
+      <main className={`${s.editor}${typeOpen ? ` ${s.editorTypeOpen}` : ''}`} ref={editorRef}>
         {saveError && <p className={s.error} role="alert">{saveError}</p>}
         {blocks.map((block) => (
           <Block
@@ -1686,9 +1720,14 @@ export default function MarkdownEditor({
                 <span className={s.moreActionIcon}><Table size={18} aria-hidden="true" /></span><span>Tabela</span>
               </button>
             </div>
-            <button className={s.moreActionFullRow} type="button" onClick={() => { setDetailsOpen((open) => !open); setMoreOpen(false); }} aria-label="Etiquetas e anexos" aria-expanded={detailsOpen}>
-              <span className={s.moreActionIcon}><Paperclip size={18} aria-hidden="true" /></span><span>Etiquetas e anexos</span>
-            </button>
+            <div className={s.moreActionsRow}>
+              <button type="button" onClick={() => { setDetailsOpen((open) => !open); setMoreOpen(false); }} aria-label="Etiquetas e anexos" aria-expanded={detailsOpen}>
+                <span className={s.moreActionIcon}><Paperclip size={18} aria-hidden="true" /></span><span>Etiquetas e anexos</span>
+              </button>
+              <button type="button" onClick={addDivider} aria-label="Adicionar separador entre blocos">
+                <span className={s.moreActionIcon}><Minus size={18} aria-hidden="true" /></span><span>Separador</span>
+              </button>
+            </div>
             <button type="button" onClick={() => { if (focusedBlock) clearSelectedStyle(focusedBlock); setMoreOpen(false); }} aria-label="Remover estilo" disabled={!focusedBlock}>
               <span className={s.moreActionIcon}><X size={18} aria-hidden="true" /></span><span>Remover estilo</span>
             </button>
@@ -1775,6 +1814,20 @@ export default function MarkdownEditor({
                     </button>
                   ))}
                 </div>
+                <div className={s.mobileInlineFormatOptions} role="group" aria-label="Formatação do texto">
+                  <button type="button" onClick={() => applyFormatting('bold')} aria-label="Negrito" aria-pressed={inlineFormatState.bold}>
+                    <span className={s.moreActionIcon}><b>B</b></span>
+                  </button>
+                  <button type="button" onClick={() => applyFormatting('italic')} aria-label="Itálico" aria-pressed={inlineFormatState.italic}>
+                    <span className={s.moreActionIcon}><i>I</i></span>
+                  </button>
+                  <button type="button" onClick={() => applyFormatting('underline')} aria-label="Sublinhado" aria-pressed={inlineFormatState.underline}>
+                    <span className={s.moreActionIcon}><u>U</u></span>
+                  </button>
+                  <button type="button" onClick={() => applyFormatting('strikeThrough')} aria-label="Tachado" aria-pressed={inlineFormatState.strikeThrough}>
+                    <span className={s.moreActionIcon}><s>S</s></span>
+                  </button>
+                </div>
                 <div className={s.blockIndentOptions} role="group" aria-label="Recuo do bloco">
                   <button
                     type="button"
@@ -1796,13 +1849,13 @@ export default function MarkdownEditor({
               </div>}
               {focusedBlock && <div className={s.blockColorControls} aria-label="Cores do bloco">
                 <div className={s.blockColorGroup} role="group" aria-label="Cor do texto">
-                  <button type="button" className={s.defaultColor} aria-label="Cor do texto padrão" aria-pressed={!focusedBlock?.textColor} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, textColor: undefined })}>A</button>
+                  <button type="button" className={s.defaultColor} aria-label="Cor do texto padrão" aria-pressed={!focusedBlock?.textColor} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, textColor: undefined })}><Prohibit size={16} aria-hidden="true" /></button>
                   {BLOCK_TEXT_COLORS.map(({ name, value }) => (
                     <button type="button" key={value} className={s.blockColorOption} style={{ backgroundColor: value }} aria-label={`Cor do texto ${name}`} aria-pressed={focusedBlock?.textColor === value} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, textColor: value })} />
                   ))}
                 </div>
                 <div className={s.blockColorGroup} role="group" aria-label="Cor de fundo">
-                  <button type="button" className={s.defaultColor} aria-label="Cor de fundo padrão" aria-pressed={!focusedBlock?.backgroundColor} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, backgroundColor: undefined, backgroundColorOpacity: undefined })}>□</button>
+                  <button type="button" className={s.defaultColor} aria-label="Cor de fundo padrão" aria-pressed={!focusedBlock?.backgroundColor} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, backgroundColor: undefined, backgroundColorOpacity: undefined })}><Prohibit size={16} aria-hidden="true" /></button>
                   {BLOCK_BACKGROUND_COLORS.map(({ name, value }) => (
                     <button type="button" key={value} className={s.blockColorOption} style={{ backgroundColor: value }} aria-label={`Cor de fundo ${name}`} aria-pressed={focusedBlock?.backgroundColor === value} onClick={() => focusedBlock && updateBlock({ ...focusedBlock, backgroundColor: value })} />
                   ))}
@@ -1832,10 +1885,6 @@ export default function MarkdownEditor({
             <button className={s.mobileToolbarButton} type="button" onClick={() => { setTypeOpen((open) => !open); setMoreOpen(false); }} aria-label={`Estilo: ${selectedLabel}`} aria-expanded={typeOpen}>
               <TextAa size={27} weight="regular" />
             </button>
-            <button className={s.mobileToolbarButton} type="button" onClick={() => applyFormatting('bold')} aria-label="Negrito" aria-pressed={inlineFormatState.bold}><b>B</b></button>
-            <button className={s.mobileToolbarButton} type="button" onClick={() => applyFormatting('italic')} aria-label="Itálico" aria-pressed={inlineFormatState.italic}><i>I</i></button>
-            <button className={s.mobileToolbarButton} type="button" onClick={() => applyFormatting('underline')} aria-label="Sublinhado" aria-pressed={inlineFormatState.underline}><u>U</u></button>
-            <button className={s.mobileToolbarButton} type="button" onClick={() => applyFormatting('strikeThrough')} aria-label="Tachado" aria-pressed={inlineFormatState.strikeThrough}><s>S</s></button>
             <button className={s.mobileToolbarButton} type="button" onClick={() => focusedBlock && moveBlock(focusedBlock.id, -1)} disabled={!focusedBlock || focusedIndex <= 0} aria-label="Mover bloco para cima">
               <ArrowUp size={22} />
             </button>

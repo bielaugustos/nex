@@ -10,7 +10,7 @@ export default function MySharedJobs34_11() {
   const refresh = React.useCallback(async () => {
     if (!supabase) {
       setRows([]);
-      setMessage('Configure o Supabase para consultar publicações.');
+      setMessage('configure o Supabase para consultar publicações.');
       return;
     }
     try {
@@ -18,7 +18,7 @@ export default function MySharedJobs34_11() {
       setMessage('');
     } catch {
       setRows([]);
-      setMessage('Entre na sua conta para consultar publicações.');
+      setMessage('entre na sua conta para consultar publicações.');
     }
   }, []);
 
@@ -38,17 +38,17 @@ export default function MySharedJobs34_11() {
     try {
       await archivePost33_17(supabase, row.id);
       await refresh();
-      setMessage('Anúncio retirado do mural.');
+      setMessage('anúncio retirado do mural.');
     } catch {
-      setMessage('Não foi possível arquivar o anúncio.');
+      setMessage('não foi possível arquivar o anúncio.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section aria-label="Minhas publicações comunitárias" className="nexo-community-publish-list">
-      <h3>Minhas publicações</h3>
+    <section aria-label="minhas publicações comunitárias" className="nexo-community-publish-list">
+      <h3>minhas publicações</h3>
       <p>
         Para criar ou compartilhar uma oportunidade, use o cadastro de vagas existente.
         Não é necessário preencher outro formulário.
@@ -60,10 +60,10 @@ export default function MySharedJobs34_11() {
           <span>
             {' · '}
             {row.visibility === 'published'
-              ? 'No mural'
+              ? 'no mural'
               : row.visibility === 'archived'
-                ? 'Arquivado'
-                : 'Em revisão'}
+                ? 'arquivado'
+                : 'em revisão'}
           </span>
           {row.visibility === 'published' && (
             <button type="button" disabled={busy} onClick={() => archive(row)}>
@@ -73,7 +73,7 @@ export default function MySharedJobs34_11() {
         </article>
       ))}
       <button type="button" onClick={refresh} disabled={busy}>
-        Atualizar publicações
+        atualizar publicações
       </button>
     </section>
   );
