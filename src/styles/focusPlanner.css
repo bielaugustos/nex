@@ -1835,7 +1835,7 @@
   text-align: left;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
   .nexo-filter-sheet {
     transition: none;
     animation: none;
@@ -3152,8 +3152,8 @@
 
 .nexo-task-editor-drawer-close {
   position: absolute;
-  top: max(64px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
+  top: 32px;
+  right: max(90px, calc(env(safe-area-inset-right, 0px) + 82px), calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
   width: 30px;
   height: 30px;
   padding: 0;
@@ -3252,8 +3252,8 @@ body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
 
 .dialog.nexo-task-details-modal.dialog-drawer .focus-create-close {
   position: absolute;
-  top: max(64px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
+  top: 32px;
+  right: max(90px, calc(env(safe-area-inset-right, 0px) + 82px), calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
   margin: 0;
 }
 
@@ -3990,7 +3990,7 @@ body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
   }
 }
 @keyframes nexo-planner-stamp{0%{transform:scale(1.6)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.nexo-planner-check.is-completed{animation:none}.nexo-planner-section-head svg{transition:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.nexo-planner-check.is-completed{animation:none}.nexo-planner-section-head svg{transition:none}}
 .nexo-task-undated{display:flex!important;align-items:center;justify-self:start;width:max-content;gap:6px}
 .nexo-task-date-field.is-undated > span{text-decoration:line-through;text-decoration-thickness:1px}
 .nexo-task-undated input[type="checkbox"]{width:auto;min-width:0;margin:0;flex:0 0 auto}
@@ -4131,7 +4131,7 @@ body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
 .nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"]:checked::after{content:none;display:none}
 .nexo-planner-week-hint-modal:not(.is-closing){animation:focus-home-goal-bubble .7s cubic-bezier(.34,1.56,.64,1) both}
 .nexo-planner-week-hint-modal.dialog-drawer:not(.is-closing){transform-origin:top center;animation:focus-home-goal-bubble-drawer .7s cubic-bezier(.34,1.56,.64,1) both}
-@media (prefers-reduced-motion:reduce){.nexo-planner-week-hint-modal{animation:none!important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.nexo-planner-week-hint-modal{animation:none!important}}
 .nexo-planner-check,.nexo-planner-bulk-check,.nexo-planner .nexo-planner-subtasks-visible li label input[type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"][type="checkbox"],.nexo-task-editor input.nexo-task-circular-check{transition:border-color .15s ease,background-color .15s ease}
 @media (hover:hover){
 .nexo-planner-check:not(.is-completed):hover{border-color:#22c55e}

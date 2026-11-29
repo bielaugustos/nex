@@ -8,7 +8,7 @@
 @media (min-width:720px){.workspace{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}.editorPane{display:block}.sidebar{padding:20px 24px 12px}.workspace.editorOpen{grid-template-columns:minmax(0,1fr)}.workspace.editorOpen .sidebar{display:none}.workspace.editorOpen .editorPane{display:block}}
 @media (max-width:719px){.workspace.editorOpen .sidebar{display:none}.workspace.editorOpen .editorPane{display:block}.workspace:not(.editorOpen) .editorPane{display:none}.workspace:not(.editorOpen) .sidebar{display:flex}}
 @media (max-width:390px){.workspace{margin-inline:16px;border-radius:12px}.sidebar{padding-inline:24px}.sidebarHeader h1{font-size:20px}.newButton{min-height:36px;padding-inline:9px;font-size:11px}}
-@media (prefers-reduced-motion:reduce){.workspace *{scroll-behavior:auto!important;transition:none!important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.workspace *{scroll-behavior:auto!important;transition:none!important}}
 
 .routeOverlay{position:fixed;top:calc(72px + env(safe-area-inset-top));right:auto;bottom:16px;left:50%;z-index:9;width:calc(100vw - 32px);max-width:none;height:auto;min-height:0;margin:0;transform:translateX(-50%);border:0;border-radius:16px}
 .documentActions .exportButton{font-weight:400;text-transform:lowercase}

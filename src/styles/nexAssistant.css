@@ -40,7 +40,7 @@ body:has(.assistant-route-page) {
   border: 2px solid var(--color-bg);
   border-radius: var(--r-l);
   background: var(--surface-1);
-  box-shadow: -5px 5px 0 var(--bg-deep);
+  box-shadow: none;
 }
 
 .assistant-route-page > .nxa-root {
@@ -783,7 +783,7 @@ body:has(.assistant-route-page) {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
   .nex-assistant-modal:not(.dialog-drawer) {
     animation: none;
   }
@@ -1040,35 +1040,62 @@ body:has(.assistant-route-page) {
 }
 
 .nxa-filter-pill {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  height: 30px;
-  padding: 0 12px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 16px;
   border: 2px solid var(--bg-deep);
   border-radius: 8px;
   background: var(--surface-hover);
   color: var(--color-text);
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
-  box-shadow: -2px 2px 0 var(--color-bg);
+  box-shadow: -2px 2px 0 var(--bg-deep);
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.nxa-filter-pill::before {
+  position: absolute;
+  z-index: 0;
+  top: 6px;
+  left: 50%;
+  width: 82%;
+  height: 12px;
+  border-radius: var(--r-full);
+  background: rgb(255 255 255 / 22%);
+  content: '';
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.nxa-filter-pill:not(.is-active)::before {
+  display: none;
+}
+
+.nxa-filter-pill:hover {
+  background: var(--surface-hover);
+  color: var(--color-text);
+  box-shadow: -1px 1px 0 var(--bg-deep);
+  transform: translate(-1px, 1px);
 }
 
 .nxa-filter-pill.is-active {
   border-color: var(--bg-deep);
   background: var(--accent);
   color: var(--bg-deep);
-  box-shadow: -2px 2px 0 var(--accent-border);
-}
-
-.nxa-filter-pill:hover {
-  transform: translate(-1px, 1px);
+  box-shadow: -2px 2px 0 var(--bg-deep);
 }
 
 .nxa-filter-pill:active {
-  box-shadow: 0 0 0 var(--color-bg);
+  box-shadow: 0 0 0 var(--bg-deep);
   transform: translate(-2px, 2px);
 }
 
@@ -1681,7 +1708,7 @@ body:has(.assistant-route-page) {
   text-transform: uppercase;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
   .nxa-about-card,
   .nxa-about-nav-icon,
   .nxa-about-nav-icon img {

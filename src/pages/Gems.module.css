@@ -1317,7 +1317,7 @@
 .levelOverActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 14px; } .levelOverActions button { padding: 8px 10px; border: 1px solid #7c3aed; border-radius: 6px; background: #312e81; color: #fff; cursor: pointer; font: 11px monospace; } .levelOverActions button:hover { background: #4c1d95; }
 @keyframes levelOverlayIn { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 380px) { .levelGrid { gap: 5px; } .levelCell { min-height: 46px; } }
-@media (prefers-reduced-motion: reduce) { .levelSelectOverlay, .levelOverOverlay { animation: none; } .levelHudTrack span { transition: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) { .levelSelectOverlay, .levelOverOverlay { animation: none; } .levelHudTrack span { transition: none; } }
 
 /* Ajustes de integração com o cabeçalho e os painéis de Gems */
 .header {

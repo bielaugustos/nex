@@ -1,0 +1,22 @@
+- main [ref=f2e2]:
+  - generic [ref=f2e3]:
+    - heading "Nexo preview mobile local" [level=1] [ref=f2e4]:
+      - text: Nexo
+      - generic [ref=f2e5]: preview mobile local
+    - generic "Controles do preview" [ref=f2e6]:
+      - generic [ref=f2e7]:
+        - text: 390 × 844 px
+        - combobox "Modelo do iPhone" [ref=f2e8] [cursor=pointer]:
+          - option "iPhone 15 Pro" [selected]
+          - option "iPhone 15 Pro Max"
+      - button "paisagem" [ref=f2e9] [cursor=pointer]
+      - button "recarregar frame" [ref=f2e10] [cursor=pointer]
+  - region "Aplicação em mockup de iPhone" [ref=f2e11]:
+    - iframe [active] [ref=f2e14]:
+      - generic [ref=f3e2]:
+        - button "Abrir navegação" [ref=f3e3] [cursor=pointer]
+        - generic [ref=f3e7]:
+          - link "Pular para o conteúdo" [ref=f3e8] [cursor=pointer]:
+            - /url: "#nexo-content"
+          - 'main "Conteúdo: Foco" [active] [ref=f3e9]':
+            - status "Carregando tela" [ref=f3e10]

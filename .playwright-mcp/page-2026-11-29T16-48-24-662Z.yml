@@ -1,0 +1,146 @@
+- main [ref=f2e2]:
+  - generic [ref=f2e3]:
+    - heading "Nexo preview mobile local" [level=1] [ref=f2e4]:
+      - text: Nexo
+      - generic [ref=f2e5]: preview mobile local
+    - generic "Controles do preview" [ref=f2e6]:
+      - generic [ref=f2e7]:
+        - text: 390 × 844 px
+        - combobox "Modelo do iPhone" [ref=f2e8] [cursor=pointer]:
+          - option "iPhone 15 Pro" [selected]
+          - option "iPhone 15 Pro Max"
+      - button "paisagem" [ref=f2e9] [cursor=pointer]
+      - button "recarregar frame" [ref=f2e10] [cursor=pointer]
+  - region "Aplicação em mockup de iPhone" [ref=f2e11]:
+    - iframe [active] [ref=f2e14]:
+      - generic [ref=f3e2]:
+        - button "Abrir navegação" [ref=f3e3] [cursor=pointer]
+        - generic [ref=f3e7]:
+          - link "Pular para o conteúdo" [ref=f3e8] [cursor=pointer]:
+            - /url: "#nexo-content"
+          - 'main "Conteúdo: Foco" [active] [ref=f3e9]':
+            - generic [ref=f3e14]:
+              - generic [ref=f3e15]:
+                - heading "entardecer." [level=1] [ref=f3e16]
+                - paragraph [ref=f3e17]:
+                  - generic [ref=f3e18]: foco registrado
+                  - generic [aria-hidden] [ref=f3e19]: •
+                  - generic [ref=f3e20]: know
+                  - generic [aria-hidden] [ref=f3e21]: •
+                  - generic [ref=f3e22]: fundação
+                  - generic [ref=f3e23]: há 180h
+              - region "Métricas de hoje" [ref=f3e24]:
+                - list "Métricas de foco, role para o lado" [ref=f3e25]:
+                  - listitem [ref=f3e26]:
+                    - generic [ref=f3e28] [cursor=pointer]:
+                      - group "Visualização do progresso" [ref=f3e29]:
+                        - button "tarefas" [ref=f3e30]
+                        - button "duração" [pressed] [ref=f3e31]
+                      - img "Progresso por duração" [ref=f3e32]:
+                        - generic [ref=f3e33]:
+                          - generic [ref=f3e34]: total
+                          - generic [ref=f3e35]:
+                            - 'generic "total: 0 / 120 min"'
+                          - generic [ref=f3e36]: 0 / 120 min
+                      - generic [ref=f3e37]: vincule uma tarefa com duração para acompanhar o foco
+                      - generic [ref=f3e38]:
+                        - 'button "Meta do dia: 0% de 2h00. Ajustar meta" [ref=f3e39]'
+                        - generic [ref=f3e42]: meta de hoje · 2h00
+                  - 'listitem "Tempo de foco: 0 min 00s de 120 minutos" [ref=f3e43]':
+                    - generic [ref=f3e46]:
+                      - generic [ref=f3e47]: meta
+                      - strong [ref=f3e48]: 2h00
+                    - button "Entender o foco dedicado e a meta de hoje" [ref=f3e50] [cursor=pointer]:
+                      - generic [ref=f3e51]: foco dedicado
+                      - strong [ref=f3e54]: 0 min 00s
+                  - listitem "Faltam 120 minutos para concluir a meta" [ref=f3e55]: + 2h00 para concluir
+                  - listitem "Sequência de 0 dias" [ref=f3e56]:
+                    - generic [ref=f3e59]:
+                      - generic [ref=f3e60]: dias seguidos
+                      - strong [ref=f3e61]: "0"
+                  - listitem [ref=f3e62]:
+                    - button "Entender como acompanhar o foco da semana" [ref=f3e63] [cursor=pointer]:
+                      - generic [ref=f3e64]: esta semana
+              - region "organizar" [ref=f3e75]:
+                - generic [ref=f3e76]:
+                  - button "Selecionar cards para ocultar" [ref=f3e77] [cursor=pointer]
+                  - heading "organizar" [level=2] [ref=f3e80]
+                - generic [ref=f3e81]:
+                  - button "0 hoje tarefas do dia · planejamento" [ref=f3e82] [cursor=pointer]:
+                    - strong [ref=f3e86]: "0"
+                    - generic [ref=f3e87]:
+                      - generic [ref=f3e88]: hoje
+                      - generic [ref=f3e89]: tarefas do dia · planejamento
+                  - button "0 esta semana visão semanal" [ref=f3e90] [cursor=pointer]:
+                    - strong [ref=f3e94]: "0"
+                    - generic [ref=f3e95]:
+                      - generic [ref=f3e96]: esta semana
+                      - generic [ref=f3e97]: visão semanal
+                  - button "0 priorizados alta urgência" [ref=f3e98] [cursor=pointer]:
+                    - strong [ref=f3e102]: "0"
+                    - generic [ref=f3e103]:
+                      - generic [ref=f3e104]: priorizados
+                      - generic [ref=f3e105]: alta urgência
+                  - button "0 lembretes ↑ via regras" [ref=f3e106] [cursor=pointer]:
+                    - strong [ref=f3e110]: "0"
+                    - generic [ref=f3e111]:
+                      - generic [ref=f3e112]: lembretes
+                      - generic [ref=f3e113]: ↑ via regras
+                  - button "0 recorrentes sessões fixas" [ref=f3e114] [cursor=pointer]:
+                    - strong [ref=f3e118]: "0"
+                    - generic [ref=f3e119]:
+                      - generic [ref=f3e120]: recorrentes
+                      - generic [ref=f3e121]: sessões fixas
+                  - button "0 concluídos ↓ vai para notas" [ref=f3e122] [cursor=pointer]:
+                    - strong [ref=f3e126]: "0"
+                    - generic [ref=f3e127]:
+                      - generic [ref=f3e128]: concluídos
+                      - generic [ref=f3e129]: ↓ vai para notas
+              - region "Início rápido" [ref=f3e130]:
+                - generic [ref=f3e131]:
+                  - button "Ajustar modos de foco" [ref=f3e132] [cursor=pointer]
+                  - paragraph [ref=f3e135]: foco rápido
+                - group "Modo de foco" [ref=f3e136]:
+                  - button "foco profundo · 25min" [ref=f3e137] [cursor=pointer]
+                  - button "leve · 15min" [ref=f3e138] [cursor=pointer]
+                  - button "estudo · 50min" [ref=f3e139] [cursor=pointer]
+                  - button "+ novo" [ref=f3e140] [cursor=pointer]
+                - generic [ref=f3e141]:
+                  - generic [ref=f3e142]:
+                    - button "know. Minimizar atividade" [expanded] [ref=f3e143] [cursor=pointer]:
+                      - generic [ref=f3e144]: know
+                    - textbox "o que vai focar" [ref=f3e146]:
+                      - /placeholder: o que vai focar?
+                  - button "Iniciar foco" [ref=f3e147] [cursor=pointer]
+                - img [ref=f3e152]:
+                  - generic [ref=f3e153]:
+                    - generic [ref=f3e154]:
+                      - generic [aria-hidden] [ref=f3e156]: foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜
+                      - generic [aria-hidden] [ref=f3e157]: foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜
+                    - generic [ref=f3e162]:
+                      - generic [aria-hidden] [ref=f3e164]: foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜
+                      - generic [aria-hidden] [ref=f3e165]: foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜ foco ꩜
+              - region "Minhas atividades" [ref=f3e166]:
+                - generic [ref=f3e167]:
+                  - button "Ajustar objetivos" [ref=f3e168] [cursor=pointer]
+                  - heading "minhas atividades" [level=2] [ref=f3e171]
+                  - button "ver todas em notas" [ref=f3e172] [cursor=pointer]
+                - generic [ref=f3e173]:
+                  - button "fundação 1 sessão 0min última sessão registrada" [pressed] [ref=f3e175] [cursor=pointer]:
+                    - strong [ref=f3e176]: fundação
+                    - generic [ref=f3e177]: 1 sessão
+                    - generic [ref=f3e178]:
+                      - generic [ref=f3e179]: 0min
+                      - generic "última sessão registrada" [ref=f3e180]
+                  - button [ref=f3e181] [cursor=pointer]:
+                    - strong [ref=f3e184]: nova atividade
+                - region "Histórico recente" [ref=f3e185]:
+                  - generic [ref=f3e186]:
+                    - heading "histórico recente" [level=3] [ref=f3e187]
+                    - button "ver todas em notas" [ref=f3e188] [cursor=pointer]
+                  - list [ref=f3e189]:
+                    - listitem [ref=f3e190]:
+                      - generic [ref=f3e192]:
+                        - strong [ref=f3e193]: know
+                        - generic [ref=f3e194]: fundação • 0min
+                      - time [ref=f3e195]: 22 de nov

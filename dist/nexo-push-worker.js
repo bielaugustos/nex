@@ -1,5 +1,8 @@
 /* Web Push and local notification handling only: payloads never execute app actions. */
 const allowed = ['focus', 'habits', 'journal', 'career'];
+const boundedText = (value, limit) => (
+  typeof value === 'string' ? value.trim().slice(0, limit) : ''
+);
 
 // Keep one product prefix even when the backend already includes it.
 const notificationTitle = (value) => {
@@ -44,20 +47,36 @@ self.addEventListener('push', (event) => {
 
   if (!allowed.includes(payload.category)) return;
 
-  const title = notificationTitle(payload.title);
-  const body = String(payload.body || '').slice(0, 170);
+  const title = notificationTitle(boundedText(payload.title, 120));
+  const body = boundedText(payload.body, 170);
+  if (!body) return;
+  const isFocusCompletion = payload.category === 'focus'
+    && /conclu|finaliz|finished|complete/i.test(
+      `${payload.type || ''} ${payload.event || ''} ${payload.title || ''}`,
+    );
+  const displayTitle = isFocusCompletion ? '▶ NEXO · Foco concluído' : title;
   event.waitUntil((async () => {
     if (payload.id && String(payload.id).startsWith('focus-')) {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       if (windows.some((client) => client.focused)) return;
     }
-    await self.registration.showNotification(title, {
+    await self.registration.showNotification(displayTitle, {
     body,
-    icon: '/logo.svg',
-    tag: pushTag(payload),
+    icon: '/logo-192.png',
+    ...(isFocusCompletion ? {
+      badge: '/logo-192.png',
+      actions: [
+        { action: 'proximo', title: '▶ próximo bloco' },
+        { action: 'pausa', title: '◼ pausar' },
+      ],
+    } : {}),
+    tag: isFocusCompletion ? 'foco-end' : pushTag(payload),
     renotify: true,
     silent: false,
-    data: { category: payload.category },
+    data: {
+      category: payload.category,
+      url: isFocusCompletion ? '/foco' : '/',
+    },
     });
     await trimPushNotices(payload.category);
   })());
@@ -67,10 +86,37 @@ self.addEventListener('notificationclick', (event) => {
   const tag = event.notification.tag || '';
   if (!tag.startsWith('nexo-push-') && !tag.startsWith('nexo-local-')) return;
   event.notification.close();
+  const data = event.notification.data || {};
+  if (data.type === 'nexo-native-test') {
+    event.waitUntil((async () => {
+      const windows = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+      const client = windows.find((item) => {
+        try {
+          const url = new URL(item.url);
+          const scope = new URL(self.registration.scope);
+          return url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
+        } catch {
+          return false;
+        }
+      });
+      if (client) {
+        await client.focus();
+        client.postMessage({
+          type: 'NEXO_NATIVE_ACTION',
+          action: event.action || 'open',
+          payload: data.payload || null,
+        });
+      }
+    })());
+    return;
+  }
   const category = event.notification.data?.category;
   if (!allowed.includes(category)) return;
-  const target = new URL(self.registration.scope);
-  target.searchParams.set('nexoPushCategory', category);
+  const target = new URL(event.notification.data?.url || self.registration.scope, self.registration.scope);
+  if (!event.notification.data?.url) target.searchParams.set('nexoPushCategory', category);
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({

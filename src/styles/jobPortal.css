@@ -613,7 +613,7 @@
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-option{position:relative;left:auto;bottom:auto;flex:0 0 30px;width:30px;height:30px;margin:0;font-size:16px;transform:none!important}
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-option:hover,.nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-option.is-selected{transform:scale(1.08)!important}
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-trigger{display:none}
-@media(prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){
   .nexo-job-reaction-trigger{transition:none}
   .nexo-job-reactions .nexo-job-reaction-trigger.is-reacted{animation:none}
 }
@@ -743,7 +743,7 @@
 .nexo-jobs-portal .nexo-job-filter-label,.nexo-jobs-portal .nexo-career-eyebrow,.nexo-jobs-portal .nexo-jobs-header>span,.nexo-jobs-portal .nexo-job-observability-head>div>span,.nexo-jobs-portal .nexo-future-feature>span,.nexo-jobs-portal .nexo-job-pipeline h3{text-transform:lowercase}
 .nexo-jobs-portal .nexo-jobs-toggle-list,.nexo-jobs-portal .nexo-job-text-entry-toggle,.nexo-jobs-portal .nexo-jobs-maintenance-toggle,.nexo-jobs-portal .nexo-job-category-add button,.nexo-jobs-portal .nexo-job-category-edit button,.nexo-jobs-portal .nexo-job-search-clear{min-width:36px;width:36px;min-height:36px;height:36px;padding:0}
 .nexo-jobs-portal .nexo-jobs-delete,.nexo-jobs-portal .nexo-jobs-advanced-actions button,.nexo-jobs-portal .nexo-jobs-maintenance button{background:transparent;box-shadow:none;border:0;color:#fca5a5;transform:none}.nexo-jobs-portal .nexo-jobs-tag{background:var(--surface-dark);color:var(--accent-border);border-radius:var(--r-xs)}
-@media(prefers-reduced-motion:reduce){.nexo-jobs-portal button,.dialog.dialog-drawer:has(.nexo-job-editor) button{transition:none!important;animation:none!important}.nexo-jobs-portal .nexo-jobs-list>.nexo-jobs-item,.nexo-jobs-portal .nexo-jobs-list>.nexo-jobs-empty{animation:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.nexo-jobs-portal button,.dialog.dialog-drawer:has(.nexo-job-editor) button{transition:none!important;animation:none!important}.nexo-jobs-portal .nexo-jobs-list>.nexo-jobs-item,.nexo-jobs-portal .nexo-jobs-list>.nexo-jobs-empty{animation:none}}
 
 .nexo-jobs-portal .nexo-job-text-filters label,.nexo-jobs-portal .nexo-independent-plan>div>span{text-transform:lowercase}
 
@@ -1090,8 +1090,8 @@
 /* Botão de fechamento dos drawers de Vagas com a mesma presença de Foco. */
 .dialog.dialog-drawer:has(.nexo-job-editor) > .close,
 .dialog.dialog-drawer:has(.nexo-job-not-found) > .close {
-  top: max(16px, calc(env(safe-area-inset-top, 0px) + 16px));
-  right: max(16px, env(safe-area-inset-right, 0px));
+  top: 32px;
+  right: max(90px,calc(env(safe-area-inset-right,0px) + 82px),calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
   width: 32px;
   height: 32px;
   border: 2px solid var(--bg-deep);
@@ -1424,8 +1424,8 @@
   overflow:hidden;
 }
 .dialog.nexo-job-filters-modal.dialog-drawer .close:not(.close-onboarding){
-  top:max(64px,env(safe-area-inset-top));
-  right:max(24px,env(safe-area-inset-right));
+  top:32px;
+  right:max(90px,calc(env(safe-area-inset-right,0px) + 82px),calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
 }
 .dialog.nexo-job-filters-modal .close:not(.close-onboarding)::before{
   position:absolute;
@@ -1696,7 +1696,7 @@
   transform:translate(-4px,4px);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
   .nexo-jobs-portal .nexo-job-search-action,
   .dialog.dialog-drawer:has(.nexo-job-editor) > .close,
   .dialog.dialog-drawer:has(.nexo-job-not-found) > .close {

@@ -337,9 +337,14 @@
   background: var(--surface-1);
 }
 
-.goal-create-modal.dialog-drawer .close:not(.close-onboarding) {
-  top: max(64px, env(safe-area-inset-top));
-  right: max(24px, env(safe-area-inset-right));
+.goal-create-modal.dialog-drawer .close:not(.close-onboarding),
+.goal-settings-modal.dialog-drawer .close:not(.close-onboarding) {
+  top: 32px;
+  right: max(
+    90px,
+    calc(env(safe-area-inset-right) + 82px),
+    calc((100vw - var(--shell-max, 430px)) / 2 + 90px)
+  );
 }
 
 .new-focus-dialog-modal .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,

@@ -37,7 +37,7 @@
 .focus-home-tag{position:relative;flex:0 1 auto;width:max-content;max-width:45%;height:24px;min-width:24px;padding:0 8px;display:grid;place-items:center;overflow:hidden;border:0;border-radius:7px;background:var(--chip-color,var(--nx-orange));color:var(--bg-deep);font:inherit;font-size: var(--font-sm);font-weight:400;white-space:nowrap;cursor:pointer;transition:width .35s cubic-bezier(.22,1,.36,1),padding .35s cubic-bezier(.22,1,.36,1),border-radius .35s ease}
 .focus-home-tag::before{content:'';position:absolute;top:3px;left:8%;right:8%;height:25%;border-radius:998px;background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-tag.is-collapsed::before{--p:3px;--span:84%;--d:30%;--far:calc(100% - var(--d) - var(--p));right:auto;top:var(--p);left:var(--p);width:var(--span);height:var(--d);border-radius:var(--r-xs);will-change:top,left,width,height;animation:orbit 6s linear infinite}
-@media (prefers-reduced-motion: reduce){.focus-home-tag.is-collapsed::before{animation-duration:6s!important;animation-iteration-count:infinite!important;animation-play-state:running!important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.focus-home-tag.is-collapsed::before{animation-duration:6s!important;animation-iteration-count:infinite!important;animation-play-state:running!important}}
 .focus-home-tag-text{position:relative;max-width:100%;display:flex;min-width:0;overflow:hidden;transition:opacity .2s ease,max-width .35s cubic-bezier(.22,1,.36,1)}
 .focus-home-tag-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .focus-home-tag-duration{flex:0 0 auto;white-space:nowrap}
@@ -51,7 +51,7 @@
   94%{transform:scaleX(1.02)}
   100%{opacity:1;transform:scaleX(1)}
 }
-@media (prefers-reduced-motion: reduce){.focus-home-tag.is-revealing{animation:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.focus-home-tag.is-revealing{animation:none}}
 .focus-home-field .focus-home-input:not([type='checkbox']):not([type='radio']){background:transparent}
 .focus-home-input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:inherit;font-size: var(--font-base)!important;outline:0;-webkit-text-size-adjust:none}
 .focus-home-input:focus-visible{outline:0}
@@ -281,8 +281,8 @@
   position:absolute;
   width:30px;
   height:30px;
-  top:max(64px,env(safe-area-inset-top));
-  right:max(24px,env(safe-area-inset-right));
+  top:32px;
+  right:max(90px,calc(env(safe-area-inset-right,0px) + 82px),calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
   margin:0;
   padding:0;
   display:grid;
@@ -442,11 +442,11 @@
 .focus-home-goal-modal.is-closing{animation:focus-home-goal-close .42s cubic-bezier(.22,1,.36,1) forwards}
 .dialog:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1) both!important}
 .focus-home-goal-modal:not(.dialog-drawer):not(.is-closing){transform-origin:center;animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both!important}
-@media (prefers-reduced-motion:reduce){.dialog:not(.dialog-drawer):not(.is-closing){animation:none!important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.dialog:not(.dialog-drawer):not(.is-closing){animation:none!important}}
 .focus-home-goal-modal.dialog-drawer{width:100vw;max-width:none;max-height:100dvh;box-sizing:border-box;border-radius:0 0 26px 26px;padding:max(64px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--surface-1);animation:drawer-down .28s cubic-bezier(.22,1,.36,1)}
 .focus-home-goal-modal.dialog-drawer .focus-home-goal-editor{width:100%;padding-top:0}
 .focus-home-goal-modal.dialog-drawer .focus-home-metric-time{justify-content:center}
-.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding){width:30px;height:30px;top:max(64px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));padding:0;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
+.focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding){width:30px;height:30px;top:32px;right:max(90px,calc(env(safe-area-inset-right) + 82px),calc((100vw - var(--shell-max, 430px)) / 2 + 90px));padding:0;border:2px solid var(--bg-deep);border-radius:4px;background:var(--surface-1);color:var(--color-text-secondary);box-shadow:-2px 2px 0 var(--bg-deep);line-height:1;overflow:hidden}
 .focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding)::before{content:'';position:absolute;top:3px;left:50%;width:20px;height:10px;border-radius:var(--r-xs);transform:translateX(-50%);background:rgba(255,255,255,.18);pointer-events:none}
 .focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding) svg{position:relative;z-index:1}
 .focus-home-goal-modal.dialog-drawer .close:not(.close-onboarding):hover{box-shadow:-1px 1px 0 var(--bg-deep);transform:translate(-1px,1px)}
@@ -482,7 +482,7 @@
   75%{left:var(--p);top:var(--p);width:var(--d);height:var(--span);border-radius:var(--r-xs)}
   87.5%{left:var(--p);top:var(--p);width:var(--d);height:var(--d);border-radius:50%}
 }
-@media (prefers-reduced-motion: reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){
   .focus-home-play::before{animation-duration:6s!important;animation-iteration-count:infinite!important;animation-play-state:running!important}
 }
 .focus-home-empty{margin:0 0 16px;padding: var(--sp-4);display:grid;gap: 4px;border:2px dashed var(--nx-line);border-radius:var(--r-l)}
@@ -589,7 +589,7 @@
 .focus-home-goal-modal--required{animation:focus-home-goal-bubble .7s cubic-bezier(.34,1.56,.64,1) both}
 .focus-home-goal-modal--required.dialog-drawer{transform-origin:top center;animation:focus-home-goal-bubble-drawer .7s cubic-bezier(.34,1.56,.64,1) both}
 .focus-home-goal-modal--required .nexo-welcome-neobrutalist-button:disabled{opacity:.5}
-@media (prefers-reduced-motion:reduce){.focus-home-goal-modal--required,.focus-home-goal-modal--required.dialog-drawer{animation:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.focus-home-goal-modal--required,.focus-home-goal-modal--required.dialog-drawer{animation:none}}
 .focus-home-goal-modal .focus-home-goal-presets{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%}
 .focus-home-goal-modal .focus-home-goal-presets button{position:relative;overflow:hidden;width:auto;aspect-ratio:auto;height:44px;border:2px solid #121212;border-radius:6px;background:#2a2a2a;color:#f5f5f5;box-shadow:-2px 2px 0 #121212;font-size:var(--font-sm);font-weight:400;transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
 .focus-home-goal-modal .focus-home-goal-presets button::before{content:'';position:absolute;top:4px;left:18%;right:18%;height:10px;border-radius:6px;background:rgb(255 255 255 / 22%);pointer-events:none}
@@ -608,7 +608,7 @@
 .focus-home-goal-modal .focus-home-goal-presets button{overflow:visible}
 .focus-home-goal-modal .focus-home-goal-count{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:4px;background:#e5322d;color:#fff;border:2px solid #121212;font-size:11px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box;animation:focus-home-goal-count-pop .25s cubic-bezier(.34,1.56,.64,1)}
 @keyframes focus-home-goal-count-pop{from{transform:scale(.4)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.focus-home-goal-modal .focus-home-goal-count{animation:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.focus-home-goal-modal .focus-home-goal-count{animation:none}}
 .focus-home-goal-modal .focus-home-goal-presets button{isolation:isolate}
 .focus-home-goal-modal .focus-home-goal-count{z-index:-1}
 .focus-home-goal-modal .focus-home-goal-count{top:-4px;right:-4px;border-radius:8px}
@@ -651,7 +651,7 @@
   78%{transform:translateY(2px) scale(.95)}
   100%{opacity:1;transform:translateY(0) scale(1)}
 }
-@media (prefers-reduced-motion:reduce){.focus-home-goal-modal:not(.dialog-drawer):not(.is-closing){animation:none!important}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.focus-home-goal-modal:not(.dialog-drawer):not(.is-closing){animation:none!important}}
 .focus-home-goal-modal:not(.dialog-drawer):not(.is-closing),
 .focus-settings-modal:not(.dialog-drawer):not(.is-closing),
 .goal-create-modal:not(.dialog-drawer):not(.is-closing),
@@ -661,7 +661,7 @@
   transform-origin:center;
   animation:focus-settings-modal-open .38s cubic-bezier(.34,1.56,.64,1) both!important;
 }
-@media (prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){
   .focus-home-goal-modal:not(.dialog-drawer):not(.is-closing),
   .focus-settings-modal:not(.dialog-drawer):not(.is-closing),
   .goal-create-modal:not(.dialog-drawer):not(.is-closing),
@@ -670,6 +670,6 @@
   .new-focus-dialog-modal:not(.new-focus-dialog-drawer):not(.is-created){animation:none!important}
 }
 @keyframes focus-home-onboarding-fade-in{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){
   .focus-page-onboarding-content.is-revealing>*{animation:focus-home-onboarding-fade-in 100ms ease-out both;animation-delay:0ms!important}
 }

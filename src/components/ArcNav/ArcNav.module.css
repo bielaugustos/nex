@@ -1,11 +1,14 @@
 .root {
   position: fixed;
   top: 32px;
-  left: 50%;
+  right: max(
+    56px,
+    calc(env(safe-area-inset-right, 0px) + 48px),
+    calc((100vw - var(--shell-max, 430px)) / 2 + 56px)
+  );
   z-index: 1400;
   width: 0;
   height: 0;
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -166,7 +169,7 @@
 }
 
 .arcViewport {
-  position: absolute;
+  position: fixed;
   top: 66px;
   left: 50%;
   width: min(calc(100vw - 32px), 680px);
@@ -214,6 +217,7 @@
   width: 78px;
   height: 38px;
   min-height: 38px;
+  margin-top: 48px;
   padding: 0;
   border: 3px solid #4a4a4f;
   border-radius: 10px;
@@ -484,7 +488,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px) {
   .fab,
   .logoState,
   .dotsState,
@@ -501,13 +505,13 @@
   }
 }
 
-@media (max-width: 430px) {
+@media (max-width: 600px) {
   .menuHeader {
     margin-inline: 12px;
   }
 
-  .arcTrack {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .arcTrack:not(.listMode) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px 10px;
     padding: 12px;
   }

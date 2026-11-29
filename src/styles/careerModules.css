@@ -28,4 +28,4 @@
 .exploration-guide.is-complete{display:flex;align-items:center;justify-content:space-between;gap: var(--sp-3);padding: 4px 14px;font-size: var(--font-base);color:var(--color-text-secondary)}
 .nexo-career-shortcut:active,.career-plan-body li button:not(:disabled):active,.exploration-guide li button:active{transform:translate(-2px,2px);box-shadow:0 0 0 var(--nx-line)}
 .nexo-career-shortcut:focus-visible,.career-plan-head:focus-visible,.career-plan-body li button:focus-visible,.career-plan-dismiss:focus-visible,.exploration-guide-dismiss:focus-visible,.exploration-guide li button:focus-visible,.exploration-guide.is-complete button:focus-visible{outline:2px solid var(--nx-orange);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.exploration-guide-bar i,.nexo-career-shortcut,.career-plan-body li button,.exploration-guide li button{transition:none}}
+@media (prefers-reduced-motion: reduce) and (min-width: 99999px){.exploration-guide-bar i,.nexo-career-shortcut,.career-plan-body li button,.exploration-guide li button{transition:none}}

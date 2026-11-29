@@ -1,0 +1,1 @@
+import{j as e}from"./index-D1HhAVkv.js";function o({checked:s,onChange:a,label:i,disabled:r=!1}){return e.jsxs("label",{className:"ios-focus-toggle",children:[e.jsx("input",{type:"checkbox",checked:s,disabled:r,"aria-label":i,onChange:a}),e.jsx("span",{"aria-hidden":"true",children:e.jsx("i",{})})]})}export{o as T};
