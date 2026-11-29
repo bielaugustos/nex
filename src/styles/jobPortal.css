@@ -282,16 +282,26 @@
 .dialog.dialog-drawer .nexo-job-editor-actions .nexo-job-editor-save-changes:active{border-color:#121212;box-shadow:0 0 0 #1e1e1e}
 .nexo-career-summary{display:grid;gap:10px}
 .nexo-career-tags,.nexo-career-chips{display:flex;flex-wrap:wrap;gap:7px}
-.nexo-career-tags>span,.nexo-career-tags>button{font-size:11px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:99px;padding:7px 10px;color:var(--color-text)}
+.nexo-career-tags>span,.nexo-career-tags>button{font-size:11px;background:var(--color-surface-alt);border:1px solid var(--color-border);border-radius:6px;padding:7px 10px;color:var(--color-text)}
 .nexo-career-tags>button{border-color:var(--color-accent)}
+.nexo-career-optional-info{display:grid;gap:6px;color:var(--color-text-secondary);font-size:10px;line-height:1.45}
+.nexo-career-optional-info span{display:grid;gap:2px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nexo-career-optional-info strong{color:var(--color-text);font-size:9px;font-weight:700;text-transform:lowercase}
 .nexo-career-wizard{display:grid;gap:13px;border-top:1px solid var(--color-border);padding-top:14px}
 .nexo-career-save-note{text-align:left}
 .nexo-career-wizard h4{font-size:16px;margin:0}
 .nexo-career-progress-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-radius:12px;background:transparent}
 .nexo-career-progress-bar{min-width:0;height:28px;border-radius:999px;overflow:visible;background:#1e1e1e}
 .nexo-career-progress-fill{position:relative;height:100%;min-width:0;border-radius:inherit;background:#fa7321;transition:width .3s}
+.nexo-career-progress-fill::before{position:absolute;top:4px;right:10%;left:10%;height:10px;border-radius:6px;background:rgb(255 255 255 / 24%);content:'';pointer-events:none}
 .nexo-career-progress-pct{color:#fa7321;font-size:9px;font-weight:800;letter-spacing:.04em}
 .nexo-career-progress-label{color:var(--color-text-secondary);font-size:10px;font-weight:700}
+.nexo-career-gated-content{display:none}
+.nexo-career-gated-content.is-visible{display:grid;gap:12px;animation:nexo-career-content-reveal .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes nexo-career-content-reveal{
+  0%{opacity:0;transform:translateY(8px) scale(.98)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
 .nexo-career-choices{display:grid;gap:8px}
 .nexo-career-choices button,.nexo-career-chips button{border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text);border-radius:11px;padding:11px;text-align:left;font-size:12px}
 .nexo-career-chips button{padding:8px 10px}
@@ -299,8 +309,56 @@
 .nexo-career-chips button:disabled,.nexo-career-add button:disabled,.nexo-career-next:disabled{opacity:.4;cursor:not-allowed}
 .nexo-career-field{display:grid;gap:6px;color:var(--color-text-secondary);font-size:11px}
 .nexo-career-field input,.nexo-career-field textarea,.nexo-career-add input{width:100%;min-width:0;border:1px solid var(--color-border);border-radius:10px;background:var(--color-bg);color:var(--color-text);padding:10px;font:inherit;font-size:12px!important}
+.nexo-career-trajectory-field{gap:10px}
+.nexo-career-trajectory-field textarea{
+  max-width:100%;
+  resize:vertical!important;
+  overflow:auto!important;
+}
+.nexo-career-trajectory-field small{color:var(--color-text-secondary);font-size:10px;font-weight:400}
+.nexo-career-custom-role{
+  gap:10px;
+  color:#8a8a8e;
+  font-size:11px;
+  font-weight:700;
+  text-transform:lowercase;
+}
+.nexo-career-custom-role-input{
+  padding:6px 20px;
+  border:0!important;
+  border-radius:6px!important;
+  background:#2c2c2e!important;
+  box-shadow:none!important;
+  color:#8A8A8E!important;
+  font-size:12px!important;
+  font-weight:400!important;
+  text-transform:lowercase;
+}
+.nexo-career-custom-role-input:not(textarea){
+  height:32px!important;
+  min-height:32px!important;
+}
+.nexo-career-custom-role-input:where(textarea){
+  min-height:0!important;
+  resize:vertical!important;
+  overflow:auto!important;
+}
+.nexo-career-custom-role-input:focus,
+.nexo-career-custom-role-input:focus-visible{
+  border:0!important;
+  background:#2c2c2e!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.nexo-career-custom-role-input::placeholder{color:#8A8A8E!important;opacity:1}
+.nexo-career-trajectory-field textarea.nexo-career-custom-role-input{
+  min-height:96px!important;
+  max-height:none!important;
+  overflow:auto!important;
+  resize:vertical!important;
+}
 .nexo-career-fields{display:grid;gap:10px}
-.nexo-career-add{display:flex;gap:8px}
+.nexo-career-add{display:flex;align-items:center;gap:8px}
 .nexo-career-add input{flex:1}
 .nexo-career-add button.nexo-career-add-action{flex:0 0 auto;min-height:38px;margin-top:0;padding:7px 14px;border:3px solid var(--color-bg);border-radius:6px;background:var(--color-accent);color:#121212;box-shadow:-4px 4px 0 var(--color-bg);font-family:var(--font-family);font-size:12px;font-weight:400;line-height:1;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
 .nexo-career-add button.nexo-career-add-action:hover:not(:disabled){transform:translate(-2px,2px);box-shadow:-2px 2px 0 var(--color-bg);background:#ea6317}
@@ -430,15 +488,75 @@
 .nexo-jobs-item.is-completed-opportunity{border-color:#10b981}.nexo-jobs-item.is-completed-opportunity .nexo-jobs-tag{background:rgba(16,185,129,.16);color:#6ee7b7}.nexo-jobs-completed-label{display:inline-flex;align-items:center;width:max-content;margin-top:9px;padding:5px 8px;border:1px solid rgba(16,185,129,.45);border-radius:99px;color:#10b981;font-size:10px;font-weight:700;letter-spacing:.15px}
 .nexo-application-completed{width:38px;height:38px;padding:0;border:1px solid var(--color-border);background:var(--color-bg);color:#10b981;display:flex;align-items:center;justify-content:center}.nexo-application-completed:disabled{opacity:1;cursor:default}
 .nexo-exploration-journey{margin:18px 0;padding:12px;overflow:hidden;border-color:var(--color-border);background:var(--color-surface)}.nexo-exploration-journey h3{font-size:16px;margin:6px 0;color:var(--color-text)}.nexo-exploration-journey>p:first-of-type{font-size:11px;color:var(--color-text-secondary);line-height:1.55;margin:0}.nexo-exploration-journey .nexo-journey-objective{background:var(--color-surface-alt);border:1px solid var(--color-border);font-size:12px}.nexo-exploration-journey .nexo-journey-facts>div{background:var(--color-surface-alt);border-color:var(--color-border)}.nexo-exploration-journey .nexo-journey-facts strong{color:var(--color-text)}
-.nexo-employment-readiness{margin:18px 0}.nexo-employment-readiness h3{font-size:16px;margin:6px 0}.nexo-employment-readiness>p{font-size:11px;color:var(--color-text-secondary);line-height:1.55;margin:0}.nexo-employment-readiness ul{list-style:none;display:grid;gap:8px;margin:4px 0;padding:0}.nexo-employment-readiness li{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface-alt);font-size:12px}.nexo-employment-readiness li svg{flex:0 0 auto}.nexo-employment-readiness li.is-complete{border-color:var(--color-accent);color:var(--color-text)}.nexo-employment-readiness li.is-complete svg{color:var(--color-accent)}.nexo-employment-readiness li.is-pending svg{color:var(--color-text-secondary);opacity:.7}.nexo-employment-readiness .hint{padding-top:2px}
+.nexo-employment-readiness{margin:18px 0}.nexo-employment-readiness h3{font-size:16px;margin:6px 0}.nexo-employment-readiness>p{font-size:11px;color:var(--color-text-secondary);line-height:1.55;margin:0}.nexo-employment-readiness ul{list-style:none;display:grid;gap:8px;margin:4px 0;padding:0}.nexo-employment-readiness li{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--color-border);border-radius:6px;background:var(--color-surface-alt);font-size:12px}.nexo-employment-readiness li svg{flex:0 0 auto}.nexo-employment-readiness li.is-complete{border-color:var(--color-accent);color:var(--color-text)}.nexo-employment-readiness li.is-complete svg{color:var(--color-accent)}.nexo-employment-readiness li.is-pending svg{color:var(--color-text-secondary);opacity:.7}.nexo-employment-readiness .hint{padding-top:2px}
 .nexo-profile-start{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0;border:0;text-align:center}.nexo-profile-start-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 auto;border-radius:14px;background:var(--color-accent);color:#161616}.nexo-profile-start-glyph{display:block;transform-box:fill-box;transform-origin:50% 12%;animation:none;-webkit-animation:none}.nexo-profile-start h3{font-size:16px;margin:0 0 5px;color:#fff}.nexo-profile-start p{font-size:11px;color:var(--color-text-secondary);line-height:1.55;margin:0}@keyframes nexo-profile-start-pendulum{0%,100%{transform:translate3d(-2px,0,0) rotate(-8deg) scale(1)}25%{transform:translate3d(0,0,0) rotate(0deg) scale(1.04)}50%{transform:translate3d(2px,0,0) rotate(8deg) scale(1.08)}75%{transform:translate3d(0,0,0) rotate(0deg) scale(1.04)}}@-webkit-keyframes nexo-profile-start-pendulum{0%,100%{-webkit-transform:translate3d(-2px,0,0) rotate(-8deg) scale(1)}25%{-webkit-transform:translate3d(0,0,0) rotate(0deg) scale(1.04)}50%{-webkit-transform:translate3d(2px,0,0) rotate(8deg) scale(1.08)}75%{-webkit-transform:translate3d(0,0,0) rotate(0deg) scale(1.04)}}
-.nexo-jobs-first-visit{min-height:calc(100dvh - 118px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.nexo-jobs-first-visit>*{width:100%;max-width:620px}
+.nexo-jobs-first-visit{position:relative;left:50%;width:100vw;min-height:calc(100dvh - 118px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;transform:translateX(-50%);text-align:center;background:var(--bg);overflow:hidden}.nexo-jobs-first-visit::before{position:absolute;inset:0;background:var(--bg) url('/background-logo-raw.png') center / cover no-repeat;content:''}.nexo-jobs-first-visit>*{position:relative;z-index:1;width:100%;max-width:620px}.nexo-jobs-content-shell:not(.nexo-jobs-onboarding-card){display:contents}.nexo-jobs-onboarding-card{box-sizing:border-box;display:grid;gap:12px;padding:clamp(24px,5vw,44px);border-radius:22px;background:#000}
+.nexo-onboarding-start-button{justify-self:center}
+.nexo-jobs-portal .nexo-onboarding-start-button{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;height:38px;min-height:38px;padding:0 14px;border:2px solid var(--accent-border)!important;border-radius:9px;background:var(--accent)!important;color:var(--color-text-dark)!important;box-shadow:0 3px 0 var(--bg-deep)!important;font-size:12px;font-weight:500;text-transform:lowercase}
+.nexo-jobs-portal .nexo-onboarding-start-button::before{position:absolute;top:4px;right:14%;left:15%;height:12px;border-radius:6px;background:color-mix(in srgb,var(--color-text) 20%,transparent);content:'';pointer-events:none}
+.nexo-jobs-portal .nexo-onboarding-start-button:hover:not(:disabled){background:var(--accent)!important;color:var(--color-text-dark)!important;box-shadow:0 2px 0 var(--bg-deep)!important;transform:translateY(1px)}
+.nexo-jobs-portal .nexo-onboarding-start-button:active:not(:disabled){box-shadow:0 0 0 var(--bg-deep)!important;transform:translateY(3px)}
 .nexo-jobs-first-visit .nexo-jobs-header{text-align:left}
 .nexo-jobs-header h2{font-size:25px}
 .nexo-career-toggle{box-sizing:border-box;width:34px;height:20px;padding:2px;background:var(--color-border);transition:background .2s ease,border-color .2s ease,padding .2s ease}
 .nexo-career-toggle span{width:16px;height:16px;background:var(--color-text-secondary);transition:transform .2s ease,background .2s ease}
 .nexo-career-toggle-input:checked+.nexo-career-toggle{border:3px solid #b45309;padding:0;background:#b45309}
 .nexo-career-toggle-input:checked+.nexo-career-toggle span{transform:translateX(12px);background:#161616}
+.nexo-jobs-portal .nexo-career-toggle{
+  box-sizing:border-box;
+  width:34px;
+  height:20px;
+  border-radius:98px;
+  padding:2px;
+  background:var(--color-border);
+  transition:background .2s ease,border-color .2s ease,padding .2s ease;
+}
+.nexo-jobs-portal .nexo-career-toggle span{
+  width:16px;
+  height:16px;
+  background:var(--color-text-secondary);
+  transition:transform .2s ease,background .2s ease;
+}
+.nexo-jobs-portal .nexo-career-toggle-input:checked+.nexo-career-toggle{
+  border:3px solid #ffa76b;
+  padding:0;
+  background:#ffa76b;
+}
+.nexo-jobs-portal .nexo-career-toggle-input:checked+.nexo-career-toggle span{
+  transform:translate(12px,-1px);
+  background:#161616;
+}
+.nexo-jobs-portal .nexo-career-toggle{
+  width:64px;
+  height:28px;
+  padding:3px;
+  border:0;
+  border-radius:999px;
+  background:#2c2c30;
+  transition:background .25s ease,box-shadow .25s ease;
+}
+.nexo-jobs-portal .nexo-career-toggle span{
+  width:36px;
+  height:22px;
+  border-radius:11px;
+  background:#fff;
+  box-shadow:0 2px 6px #0003;
+  transition:transform .35s cubic-bezier(.22,1,.36,1),background .25s ease;
+}
+.nexo-jobs-portal .nexo-career-toggle-input:checked+.nexo-career-toggle{
+  border:0;
+  padding:3px;
+  background:#ff8c32;
+  box-shadow:inset 0 0 0 1px #ffffff18;
+}
+.nexo-jobs-portal .nexo-career-toggle-input:checked+.nexo-career-toggle span{
+  transform:translateX(18px);
+  background:#fff;
+}
+.nexo-jobs-portal .nexo-career-toggle-input:focus-visible+.nexo-career-toggle{
+  outline:2px solid var(--color-accent);
+  outline-offset:3px;
+}
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open{display:flex;align-items:center;justify-content:center;gap:7px;width:min(100%,350px);height:66px;padding:8px 10px;border:2px solid #ffa76b;border-radius:14px;background:#1e1e1e;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-option{position:relative;left:auto;bottom:auto;flex:0 0 40px;width:40px;height:40px;margin:0;font-size:23px;transform:none!important}
 .nexo-job-reactions.is-open .nexo-job-reaction-orbit.is-open .nexo-job-reaction-option{border-color:#ffa76b!important}
@@ -886,6 +1004,32 @@
   border-radius: var(--r-s, 10px);
   background: var(--surface-1);
 }
+
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--r-xs);
+  background: var(--color-surface-alt);
+  box-shadow: -4px 4px 0 var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: var(--r-m) !important;
+  font-weight: 400 !important;
+}
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+  font-size: var(--r-m) !important;
+}
 .nexo-jobs-portal .nexo-job-search-field {
   min-height: 42px;
   padding: 0 var(--sp-2, 8px);
@@ -896,6 +1040,18 @@
 .nexo-jobs-portal .nexo-job-search-field:focus-within {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+.nexo-jobs-portal .nexo-job-search-field {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nexo-jobs-portal .nexo-job-search-field:focus-within {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 /* Caixa de preferências: mesma hierarquia de superfície dos painéis de Foco. */
@@ -1574,7 +1730,9 @@
   box-shadow:0 1px 0 var(--bg-deep)!important;
   transform:translateY(1px)!important;
 }
-.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue{
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-save,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add-action{
   position:relative;
   display:inline-flex;
   flex:0 0 auto!important;
@@ -1595,7 +1753,9 @@
   font-weight:500!important;
   text-transform:lowercase;
 }
-.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue::before{
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue::before,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-save::before,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add-action::before{
   position:absolute;
   top:4px;
   right:14%;
@@ -1606,15 +1766,32 @@
   content:'';
   pointer-events:none;
 }
-.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue:hover:not(:disabled){
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-save:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add-action:hover:not(:disabled){
   background:var(--accent)!important;
   color:var(--color-text-dark)!important;
   box-shadow:0 2px 0 var(--bg-deep)!important;
   transform:translateY(1px)!important;
 }
-.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue:active:not(:disabled){
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-continue:active:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-next.nexo-career-save:active:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add-action:active:not(:disabled){
   box-shadow:0 0 0 var(--bg-deep)!important;
   transform:translateY(3px)!important;
+}
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add .nexo-career-add-action{
+  align-self:center;
+  height:38px!important;
+  min-height:38px!important;
+  padding:0 14px!important;
+}
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-add .nexo-career-add-action:disabled{
+  border-color:#4a4a4f!important;
+  background:var(--color-surface)!important;
+  color:#8A8A8E!important;
+  box-shadow:none!important;
+  opacity:1;
 }
 
 /* Vagas: sombra mais curta para manter os controles leves. */
@@ -1757,13 +1934,115 @@
 
 .dialog:not(.dialog-drawer):has(.nexo-job-editor),
 .dialog:not(.dialog-drawer):has(.nexo-job-not-found) {
-  width: min(620px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
   padding: 28px;
   border: 1px solid var(--color-border);
   border-radius: var(--r-s, 10px);
   background: var(--surface-1);
   box-shadow: -6px 6px 0 var(--bg-deep), 0 18px 48px rgba(0, 0, 0, .42);
+}
+
+.dialog.dialog-drawer:has(.nexo-job-editor) {
+  width: 100vw;
+  max-width: none;
+  height: calc(100dvh - max(16px, env(safe-area-inset-bottom, 0px)));
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-bottom, 0px)));
+  margin: 0 0 max(16px, env(safe-area-inset-bottom, 0px));
+  border-radius: 0 0 26px 26px;
+  background: var(--surface-1);
+  animation: new-focus-drawer-in .28s cubic-bezier(.22, 1, .36, 1);
+  padding: max(64px, env(safe-area-inset-top, 0px))
+    max(24px, env(safe-area-inset-right, 0px))
+    max(32px, env(safe-area-inset-bottom, 0px))
+    max(24px, env(safe-area-inset-left, 0px));
+}
+
+.dialog.nexo-job-editor-modal {
+  width: min(560px, calc(100vw - 32px));
+  max-width: 560px;
+  max-height: calc(100dvh - 32px);
+  margin: 0;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--surface-1);
+  box-shadow: -6px 6px 0 var(--bg-deep), 0 18px 48px rgba(0, 0, 0, .42);
+  animation: focus-home-goal-open .28s cubic-bezier(.22, 1, .36, 1);
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) > .close {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  top: 32px;
+  right: max(90px, calc(env(safe-area-inset-right, 0px) + 82px), calc((100vw - var(--shell-max, 430px)) / 2 + 90px));
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--bg-deep);
+  border-radius: 4px;
+  background: var(--surface-1);
+  color: var(--color-text-secondary);
+  box-shadow: -2px 2px 0 var(--bg-deep);
+  line-height: 1;
+  overflow: hidden;
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) > .close::before {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 20px;
+  height: 10px;
+  border-radius: var(--r-xs);
+  background: rgba(255,255,255,.18);
+  content: '';
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) > .close svg {
+  position: relative;
+  z-index: 1;
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) > .close:hover {
+  transform: translate(-1px, 1px);
+  box-shadow: -1px 1px 0 var(--bg-deep);
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor input,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor select,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor textarea {
+  min-height: 0;
+  padding: var(--r-s) var(--r-m);
+  border: 0 !important;
+  border-radius: var(--r-xs) !important;
+  background: #2C2C2E !important;
+  box-shadow: none !important;
+  color: var(--color-text-secondary) !important;
+  font-size: var(--r-m) !important;
+  font-weight: 400 !important;
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor input:focus,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor input:focus-visible,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor select:focus,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor select:focus-visible,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor textarea:focus,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor textarea:focus-visible {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor input::placeholder,
+.dialog.dialog-drawer:has(.nexo-job-editor) .nexo-job-editor textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+.nexo-jobs-portal .nexo-job-space-tabs button.is-active {
+  background: var(--color-accent);
+  color: #121212;
+}
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button.is-active {
+  background: #4fd1c5;
+  color: #121212;
 }
 .dialog:not(.dialog-drawer):has(.nexo-job-editor) .nexo-job-editor,
 .dialog:not(.dialog-drawer):has(.nexo-job-not-found) .nexo-job-not-found {
@@ -1812,6 +2091,12 @@
   border-radius:0;
   background:transparent;
 }
+.nexo-jobs-portal .nexo-job-space-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .nexo-jobs-portal .nexo-job-space-tabs button {
   min-height: 40px;
   border-radius: var(--r-xs, 6px);
@@ -1845,4 +2130,1354 @@
     margin-inline: -14px;
     padding-inline: 14px;
   }
+}
+
+/* Botão de início do perfil no mesmo acabamento de "salvar ajustes". */
+.nexo-jobs-portal .nexo-career-head>button.nexo-jobs-start-button{
+  position:relative;
+  width:220px;
+  max-width:100%;
+  height:38px;
+  min-height:38px;
+  margin:10px auto 0;
+  padding:6px 12px;
+  border:2px solid #ffa76e;
+  border-radius:10px;
+  background:#ff701f;
+  color:#121212;
+  box-shadow:-2px 2px 0 #1e1e1e;
+  font-family:var(--font-family);
+  font-size:12px;
+  font-weight:400;
+  line-height:1;
+  overflow:hidden;
+  text-transform:lowercase;
+}
+.nexo-jobs-portal .nexo-career-head>button.nexo-jobs-start-button::before{
+  position:absolute;
+  top:3px;
+  right:12px;
+  left:12px;
+  height:14px;
+  border-radius:6px;
+  background:rgba(255,255,255,.18);
+  content:'';
+  pointer-events:none;
+}
+.nexo-jobs-portal .nexo-career-head>button.nexo-jobs-start-button:hover:not(:disabled){
+  background:#ff701f;
+  color:#121212;
+  box-shadow:-1px 1px 0 #1e1e1e;
+  transform:translate(-1px,1px);
+}
+.nexo-jobs-portal .nexo-career-head>button.nexo-jobs-start-button:active:not(:disabled){
+  box-shadow:0 0 0 #1e1e1e;
+  transform:translate(-2px,2px);
+}
+
+
+/* Vagas — composição visual alinhada à Home de Foco (camada final) */
+.nexo-jobs-portal {
+  --jobs-shadow: -3px 3px 0 var(--bg-deep);
+  --jobs-card: var(--surface-1);
+  gap: var(--sp-4);
+}
+.nexo-jobs-header { padding: var(--sp-2) 0; }
+.nexo-jobs-header > span,
+.nexo-jobs-header > .nexo-jobs-title-row + p::before {
+  color: var(--color-accent);
+}
+.nexo-jobs-header > span { display:block; font-size: var(--font-xs, 10px); letter-spacing: .12em; text-transform: lowercase; }
+.nexo-jobs-header h2 { margin: var(--sp-2) 0; font-size: clamp(24px, 5vw, 32px); line-height: 1.12; letter-spacing: -.025em; }
+.nexo-jobs-header p { max-width: 560px; font-size: var(--font-base, 12px); line-height: 1.55; }
+.nexo-jobs-portal .nexo-job-quota,
+.nexo-jobs-portal .nexo-professional-profile,
+.nexo-jobs-portal .nexo-career-guide,
+.nexo-jobs-portal .nexo-exploration-journey,
+.nexo-jobs-portal .nexo-employment-readiness,
+.nexo-jobs-portal .nexo-job-observability,
+.nexo-jobs-portal .nexo-future-feature,
+.nexo-jobs-portal .nexo-job-pipeline {
+  border: 2px solid var(--bg-deep);
+  border-radius: var(--r-l);
+  background: var(--jobs-card);
+  box-shadow: var(--jobs-shadow);
+}
+.nexo-jobs-portal .nexo-profile-start { align-items: flex-start; margin: 0; padding: var(--sp-4); text-align: left; }
+.nexo-profile-start .nexo-profile-start-icon { flex: 0 0 auto; border-radius: var(--r-m); }
+.nexo-profile-start h3 { margin-top: 0; }
+.nexo-jobs-portal .nexo-career-shortcut { margin: 0; }
+.nexo-jobs-portal .nexo-job-space { gap: var(--sp-3); margin-top: 0; }
+.nexo-jobs-portal .nexo-job-space-tabs {
+  display: flex; flex-wrap: nowrap; gap: var(--sp-2); padding: var(--sp-1);
+  border: 2px solid var(--bg-deep); border-radius: var(--r-l);
+  background: var(--surface-dark); box-shadow: var(--jobs-shadow);
+  overflow-x: auto; scrollbar-width: none;
+}
+.nexo-job-space-tabs::-webkit-scrollbar { display:none; }
+.nexo-jobs-portal .nexo-job-space-tabs button {
+  flex: 1 0 auto; min-width: max-content; min-height: 44px; padding: var(--sp-2) var(--sp-3);
+  border: 0; border-radius: var(--r-m); background: transparent; box-shadow: none;
+  color: var(--color-text-secondary); font-size: var(--font-sm, 12px); font-weight: 700;
+}
+.nexo-jobs-portal .nexo-job-space-tabs button:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--surface-hover); }
+.nexo-jobs-portal .nexo-job-space-tabs button.is-active { background: var(--color-accent); color: var(--accent-ink); box-shadow: none; }
+.nexo-jobs-portal .nexo-job-space-context { min-height: 24px; }
+.nexo-jobs-portal .nexo-job-text-filters {
+  margin: 0; padding: var(--sp-3); gap: var(--sp-3);
+  border: 2px solid var(--bg-deep); border-radius: var(--r-l);
+  background: var(--surface-dark); box-shadow: var(--jobs-shadow);
+}
+.nexo-jobs-portal .nexo-job-search-field { border-color: var(--color-border-strong); background: var(--surface-1); }
+.nexo-jobs-portal .job-filters { padding: 0; gap: var(--sp-3); }
+.nexo-jobs-portal .nexo-job-filter-group { gap: var(--sp-2); margin: 0; }
+.nexo-jobs-portal .nexo-job-filter-label { color: var(--color-text-secondary); font-size: var(--font-xs, 10px); letter-spacing: .08em; }
+.nexo-jobs-portal .nexo-job-filter-group .chips { gap: var(--sp-2); padding: 0; }
+.nexo-jobs-portal .nexo-job-filter-group .chip { min-height: 36px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-m); }
+.nexo-jobs-portal .nexo-jobs-list { gap: var(--sp-4); }
+.nexo-jobs-portal .nexo-jobs-item,
+.nexo-jobs-portal .nexo-jobs-empty {
+  padding: var(--sp-4); border: 2px solid var(--bg-deep); border-radius: var(--r-l);
+  background: var(--jobs-card); box-shadow: var(--jobs-shadow);
+}
+.nexo-jobs-portal .nexo-jobs-item-top { gap: var(--sp-3); }
+.nexo-jobs-portal .nexo-jobs-item-top strong { display:block; font-size: var(--font-base, 12px); line-height: 1.3; }
+.nexo-jobs-portal .nexo-jobs-item-top p { margin-top: var(--sp-2); }
+.nexo-jobs-portal .nexo-jobs-tag { border: 1px solid var(--accent-border); border-radius: var(--r-full); background: var(--surface-dark); color: var(--accent-border); }
+.nexo-jobs-portal .nexo-jobs-meta { line-height: 1.45; }
+.nexo-jobs-portal .nexo-jobs-compatibility { border-radius: var(--r-full); }
+.nexo-jobs-portal .nexo-jobs-item-actions { margin-top: var(--sp-4); gap: var(--sp-3); }
+.nexo-jobs-portal .nexo-jobs-primary-actions { gap: var(--sp-2); }
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child { background: var(--color-accent); color: var(--accent-ink); border-color: var(--bg-deep); box-shadow: 0 4px 0 var(--bg-deep); }
+.nexo-jobs-portal .nexo-jobs-details { margin-top: var(--sp-4); padding-top: var(--sp-4); }
+.nexo-jobs-portal .nexo-jobs-empty { min-height: 72px; display:grid; place-items:center; text-align:center; }
+.nexo-jobs-portal .nexo-career-guide,
+.nexo-jobs-portal .nexo-exploration-journey,
+.nexo-jobs-portal .nexo-employment-readiness,
+.nexo-jobs-portal .nexo-job-observability { margin: 0; padding: var(--sp-4); }
+.nexo-jobs-portal .nexo-career-guide { box-shadow: var(--jobs-shadow); }
+.nexo-jobs-portal .nexo-job-pipeline-grid button { border: 2px solid var(--bg-deep); box-shadow: var(--jobs-shadow); }
+@media (min-width: 901px) {
+  .nexo-jobs-portal { gap: var(--sp-5); }
+  .nexo-jobs-portal .nexo-job-space-tabs button { flex: 1 1 0; }
+  .nexo-jobs-portal .nexo-job-text-filters { padding: var(--sp-4); }
+  .nexo-jobs-portal .nexo-jobs-item { padding: var(--sp-5); }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .nexo-jobs-portal .nexo-job-space-tabs button { flex: 1 1 0; }
+  .nexo-jobs-portal .nexo-jobs-item { padding: var(--sp-4); }
+}
+@media (max-width: 600px) {
+  .nexo-jobs-portal { gap: var(--sp-4); }
+  .nexo-jobs-portal .nexo-job-space-context { align-items: flex-start; flex-wrap: wrap; }
+  .nexo-jobs-portal .nexo-job-space-refresh { margin-left: 15px; }
+  .nexo-jobs-portal .nexo-jobs-item-top { flex-direction: column; }
+  .nexo-jobs-portal .nexo-jobs-tag { align-self: flex-start; }
+  .nexo-jobs-portal .nexo-jobs-item-actions { align-items: stretch; }
+  .nexo-jobs-portal .nexo-jobs-primary-actions { overflow-x: auto; flex-wrap: nowrap; padding-bottom: var(--sp-2); }
+}
+@media (max-width: 360px) {
+  .nexo-jobs-header h2 { font-size: 23px; }
+  .nexo-jobs-portal .nexo-jobs-item, .nexo-jobs-portal .nexo-jobs-empty { padding: var(--sp-3); }
+  .nexo-jobs-portal .nexo-job-space-tabs { margin-inline: -2px; }
+  .nexo-jobs-portal .nexo-job-space-tabs button { padding-inline: var(--sp-2); }
+  .nexo-jobs-portal .nexo-job-space-refresh { margin-left: 15px; width: 100%; justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexo-jobs-portal *, .nexo-jobs-portal *::before, .nexo-jobs-portal *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Cards da tab Vagas sem sombra; os botões mantêm seus estados de interação. */
+.nexo-jobs-portal {
+  --jobs-shadow: none;
+}
+.nexo-jobs-portal .nexo-cloud-profile-card,
+.nexo-jobs-portal .nexo-professional-profile,
+.nexo-jobs-portal .nexo-career-guide,
+.nexo-jobs-portal .nexo-exploration-journey,
+.nexo-jobs-portal .nexo-employment-readiness,
+.nexo-jobs-portal .nexo-job-observability,
+.nexo-jobs-portal .nexo-future-feature,
+.nexo-jobs-portal .nexo-job-pipeline,
+.nexo-jobs-portal .nexo-jobs-item,
+.nexo-jobs-portal .nexo-jobs-empty,
+.nexo-jobs-portal .nexo-job-text-filters,
+.nexo-jobs-portal .nexo-job-space-tabs {
+  box-shadow: none;
+}
+.nexo-jobs-portal .nexo-job-search-field,
+.nexo-jobs-portal .nexo-job-search-field:focus-within {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus-visible {
+  min-height: 0;
+  padding: var(--r-s) var(--r-m);
+  border: 0 !important;
+  border-radius: var(--r-s) !important;
+  background: var(--surface-dark) !important;
+  box-shadow: none !important;
+  color: var(--color-text-secondary) !important;
+  outline: 0 !important;
+}
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+/* A comunidade mantém o fundo turquesa quando está selecionada. */
+.nexo-jobs-portal.nexo-job-space-community .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled) {
+  background: #4fd1c5 !important;
+  background-color: #4fd1c5 !important;
+  color: #121212 !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled) {
+  background: var(--color-accent) !important;
+  background-color: var(--color-accent) !important;
+  color: #121212 !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button {
+  width: 100%;
+  height: 32px;
+  min-height: 32px;
+  min-width: 0;
+  padding: 4px 12px;
+  border: 0 !important;
+  width: 100%;
+  border-radius: 2px !important;
+  background: #232325 !important;
+  color: #8a8a8e !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+  box-sizing: border-box;
+  overflow: visible;
+  position: static;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button:last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: fit-content;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button:hover:not(:disabled) {
+  transform: translate(-1px, 1px);
+  background: #2a2a2a !important;
+  color: var(--color-text, #f5f5f5) !important;
+  box-shadow: -2px 2px 0 var(--color-bg, #121212) !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button:focus-visible {
+  outline: 2px solid var(--color-accent, #f97316);
+  outline-offset: 2px;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button::before {
+  display: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button.is-active {
+  transform: none;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-community .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled) {
+  background: #4fd1c5 !important;
+  background-color: #4fd1c5 !important;
+  color: #121212 !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-tracking .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:focus-visible,
+.nexo-jobs-portal .nexo-job-space-mine .nexo-job-space-tabs button[aria-pressed="true"]:active:not(:disabled) {
+  background: #ff701f !important;
+  background-color: #ff701f !important;
+  color: #121212 !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 3px solid transparent !important;
+  border-radius: 2px !important;
+  background: #232325 !important;
+  color: #8a8a8e !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.1;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button:hover:not(:disabled) {
+  transform: translate(-1px, 1px) !important;
+  border-color: var(--bg-deep, #121212) !important;
+  background: #2a2a2a !important;
+  color: var(--color-text, #f5f5f5) !important;
+  box-shadow: 0 1px 0 var(--color-bg, #121212) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button:focus-visible,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button:focus-visible,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button:focus-visible {
+  outline: 2px solid var(--color-accent, #f97316);
+  outline-offset: 2px;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button[aria-pressed="true"] {
+  border-color: var(--bg-deep, #121212) !important;
+  background: #ff701f !important;
+  background-color: #ff701f !important;
+  color: #121212 !important;
+  box-shadow: 0 1px 0 var(--color-bg, #121212) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button {
+  min-height:32px;
+  padding:4px 12px;
+  border:0 !important;
+  border-radius:6px !important;
+  background: #ff701f !important;
+  background-color: #ff701f !important;
+  color: #121212 !important;
+  box-shadow:none !important;
+  text-transform:lowercase;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button:hover:not(:disabled) {
+  border-color: transparent !important;
+  background: #ff701f !important;
+  background-color: #ff701f !important;
+  color: #f5f5f5 !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-1px, 1px) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button:not([aria-pressed="true"]):hover:not(:disabled) {
+  border-color: transparent !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button:not([aria-pressed="true"]):active:not(:disabled) {
+  border-color: transparent !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  transform: translateY(1px) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-suggest {
+  position:relative;
+  min-height:38px;
+  margin-top:0;
+  padding:7px 14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  overflow:hidden;
+  border:2px solid #FFA76E !important;
+  border-radius:10px !important;
+  background:#FA7321 !important;
+  color:#121212 !important;
+  box-shadow:-2px 2px 0 #1e1e1e !important;
+  font-size:12px !important;
+  font-weight:400 !important;
+  line-height:1;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-suggest > * {
+  position:relative;
+  z-index:1;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-suggest::before {
+  position:absolute;
+  top:5px;
+  right:8%;
+  left:8%;
+  height:35%;
+  border-radius:8px;
+  background:rgba(255,255,255,.18);
+  content:'';
+  pointer-events:none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-suggest:hover:not(:disabled) {
+  background:#FA7321 !important;
+  color:#121212 !important;
+  box-shadow:-1px 1px 0 #1e1e1e !important;
+  transform:translate(-1.5px,1.5px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-suggest:active:not(:disabled) {
+  box-shadow:0 0 0 #1e1e1e !important;
+  transform:translate(-3px,3px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #121212 !important;
+  border-radius: 2px !important;
+  background: var(--color-surface) !important;
+  color: #8a8a8e !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  font-size: 0;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back::before {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  left: 5px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .2);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back svg {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back:hover:not(:disabled) {
+  border-color: #121212 !important;
+  background: var(--color-surface) !important;
+  color: #f5f5f5 !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1.5px, 1.5px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back:active:not(:disabled) {
+  box-shadow: 0 0 0 #121212 !important;
+  transform: translate(-3px, 3px) scale(.86) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back:focus,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-back:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0;
+  border-color: #121212 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button {
+  position: relative;
+  display: grid !important;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  margin-top: 2px;
+  padding: 0 !important;
+  border: 2px solid #121212 !important;
+  border-radius: 4px !important;
+  background: var(--color-surface) !important;
+  color: #8a8a8e !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  font-size: 0 !important;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button::before {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  left: 5px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .2);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button svg {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button:hover:not(:disabled) {
+  border-color: #121212 !important;
+  background: var(--color-surface) !important;
+  color: #f5f5f5 !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1.5px, 1.5px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button:active:not(:disabled) {
+  box-shadow: 0 0 0 #121212 !important;
+  transform: translate(-3px, 3px) scale(.86) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button:focus,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-close-button:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0;
+  border-color: #121212 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-head > .nexo-career-close-button {
+  align-self: flex-start;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button {
+  position: relative;
+  display: grid !important;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  margin-top: 2px;
+  padding: 0 !important;
+  border: 2px solid #121212 !important;
+  border-radius: 4px !important;
+  background: var(--color-surface) !important;
+  color: #8a8a8e !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  font-size: 0 !important;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button::before {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  left: 5px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .2);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button svg {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button:hover:not(:disabled) {
+  border-color: #121212 !important;
+  background: var(--color-surface) !important;
+  color: #f5f5f5 !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1.5px, 1.5px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button:active:not(:disabled) {
+  box-shadow: 0 0 0 #121212 !important;
+  transform: translate(-3px, 3px) scale(.86) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button:focus,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-edit-button:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0;
+  border-color: #121212 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nexo-jobs-portal .nexo-employment-readiness .nexo-career-readiness-skip {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 6px 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  box-shadow: none !important;
+  font-size: 11px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.nexo-jobs-portal .nexo-employment-readiness .nexo-career-readiness-skip:hover:not(:disabled),
+.nexo-jobs-portal .nexo-employment-readiness .nexo-career-readiness-skip:focus-visible {
+  background: transparent !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-employment-readiness h3 {
+  color: #fff;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  padding: 0 !important;
+  border: 2px solid #121212 !important;
+  border-radius: 6px !important;
+  background: var(--color-surface) !important;
+  color: #8a8a8e !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  font-size: 0 !important;
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button::before {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  left: 5px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .2);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button svg {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button:hover:not(:disabled) {
+  background: var(--color-surface) !important;
+  color: #f5f5f5 !important;
+  box-shadow: -1px 1px 0 #121212 !important;
+  transform: translate(-1.5px, 1.5px);
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button:active:not(:disabled) {
+  box-shadow: 0 0 0 #121212 !important;
+  transform: translate(-3px, 3px) scale(.86) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button:focus,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-collapse-button:focus-visible {
+  outline: 0 !important;
+  outline-offset: 0;
+  border-color: #121212 !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:has(.nexo-jobs-portal) {
+  scrollbar-width: none;
+}
+
+html:has(.nexo-jobs-portal)::-webkit-scrollbar {
+  display: none;
+}
+
+.nexo-jobs-portal .nexo-job-space-context {
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+.nexo-jobs-portal .nexo-job-space-context > span {
+  margin-top: 4px;
+}
+
+.nexo-jobs-portal .nexo-job-search-field,
+.nexo-jobs-portal .nexo-job-search-field:focus-within {
+  height: 14px !important;
+  min-height: 14px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: #8a8a8e !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-search-field input,
+.nexo-jobs-portal .nexo-job-search-field input:focus,
+.nexo-jobs-portal .nexo-job-search-field input:focus-visible {
+  height: 14px !important;
+  min-height: 14px !important;
+  background: transparent !important;
+  color: #8a8a8e !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-search-field input::placeholder {
+  color: #8a8a8e !important;
+  opacity: 1;
+}
+
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input:focus-visible {
+  height: 14px !important;
+  min-height: 14px !important;
+  padding: 8px 20px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field input::placeholder {
+  color: #8a8a8e !important;
+  opacity: 1 !important;
+}
+
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field,
+.nexo-jobs-portal .nexo-job-text-filters .nexo-job-search-field:focus-within {
+  height: 14px !important;
+  min-height: 14px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-text-filters {
+  border: 0 !important;
+  border-radius: 4px !important;
+}
+
+.nexo-jobs-portal .nexo-profile-start {
+  padding-block: 10px !important;
+}
+
+.nexo-cloud-profile-actions .nexo-cloud-profile-action{
+  display:grid!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  flex:0 0 30px;
+  place-items:center;
+  margin:0;
+  padding:0!important;
+  border:2px solid #121212!important;
+  border-radius:6px!important;
+  background:var(--color-surface)!important;
+  color:#8a8a8e!important;
+  box-shadow:-2px 2px 0 #121212!important;
+  font-size:0!important;
+  transition:transform .15s ease,box-shadow .15s ease,color .15s ease;
+}
+
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:hover:not(:disabled){
+  border-color:#121212!important;
+  background:var(--color-surface)!important;
+  color:#f5f5f5!important;
+  box-shadow:-1px 1px 0 #121212!important;
+  transform:translate(-1.5px,1.5px);
+}
+
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:active:not(:disabled){
+  box-shadow:0 0 0 #121212!important;
+  transform:translate(-3px,3px) scale(.86)!important;
+}
+
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:focus,
+.nexo-cloud-profile-actions .nexo-cloud-profile-action:focus-visible{
+  outline:0!important;
+  border-color:#121212!important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-actions {
+  align-items: center;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-wizard {
+  border-top: 0;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-actions.is-first-step {
+  justify-content: flex-end;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-moment-choices button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-moment-choices button svg {
+  flex: 0 0 auto;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-moment-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 4px solid #121212 !important;
+  border-radius: 12px !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button:hover:not(:disabled) {
+  border-color: #121212 !important;
+  background: #2a2a2c !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: #121212 !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 400;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button:hover:not(:disabled) {
+  border: 0 !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips {
+  gap: 8px;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 3px solid #121212 !important;
+  border-radius: 8px !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
+  font-size: 12px !important;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button:hover:not(:disabled) {
+  background: #2a2a2c !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-1px, 1px) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: #121212 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-share-switch > button {
+  box-sizing: border-box;
+  width: 36px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 2px !important;
+  border: 2px solid var(--bg-deep) !important;
+  border-radius: 99px !important;
+  background: var(--surface-1) !important;
+  box-shadow: -2px 2px 0 var(--bg-deep) !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-share-switch > button span {
+  width: 14px;
+  height: 14px;
+  background: var(--color-text-secondary);
+}
+
+.nexo-jobs-portal .nexo-jobs-share-switch > button[aria-checked="true"] {
+  border: 2px solid var(--accent-border) !important;
+  background: var(--accent) !important;
+  box-shadow: -2px 2px 0 var(--bg-deep) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-share-switch > button[aria-checked="true"] span {
+  transform: translate(12px, -1px);
+  background: var(--bg-deep);
+}
+
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child,
+.nexo-jobs-portal .nexo-jobs-edit-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  overflow: hidden;
+  border: 2px solid var(--accent-border) !important;
+  border-radius: 9px !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: 0 3px 0 var(--bg-deep) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: lowercase;
+}
+
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child::before,
+.nexo-jobs-portal .nexo-jobs-edit-button::before {
+  position: absolute;
+  top: 4px;
+  right: 14%;
+  left: 15%;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-text) 20%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child > *,
+.nexo-jobs-portal .nexo-jobs-edit-button > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child:hover:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-edit-button:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: 0 2px 0 var(--bg-deep) !important;
+  transform: translateY(1px) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-primary-actions > button:first-child:active:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-edit-button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--bg-deep) !important;
+  transform: translateY(3px) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button,
+.nexo-jobs-portal .nexo-jobs-report-button {
+  box-sizing: border-box;
+  width: auto;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 7px 14px !important;
+  border: 3px solid var(--color-bg) !important;
+  border-radius: 6px !important;
+  background: var(--color-accent) !important;
+  color: #121212 !important;
+  box-shadow: -4px 4px 0 var(--color-bg) !important;
+  font-family: var(--font-family);
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button:hover:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-report-button:hover:not(:disabled) {
+  background: var(--color-accent) !important;
+  color: #121212 !important;
+  box-shadow: -2px 2px 0 var(--color-bg) !important;
+  transform: translate(-2px, 2px) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button:active:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-report-button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--color-bg) !important;
+  transform: translate(-4px, 4px) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button,
+.nexo-jobs-portal .nexo-jobs-report-button {
+  position: relative;
+  display: inline-flex;
+  width: fit-content !important;
+  min-width: 0 !important;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border: 2px solid var(--accent-border) !important;
+  border-radius: 9px !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: 0 3px 0 var(--bg-deep) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: lowercase;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button::before,
+.nexo-jobs-portal .nexo-jobs-report-button::before {
+  position: absolute;
+  top: 4px;
+  right: 14%;
+  left: 15%;
+  height: 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-text) 20%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button:hover:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-report-button:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: 0 2px 0 var(--bg-deep) !important;
+  transform: translateY(1px) !important;
+}
+
+.nexo-jobs-portal .nexo-jobs-create-button:active:not(:disabled),
+.nexo-jobs-portal .nexo-jobs-report-button:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--bg-deep) !important;
+  transform: translateY(3px) !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip {
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 8px 14px !important;
+  border: 3px solid #121212 !important;
+  border-radius: 8px !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip:hover:not(:disabled) {
+  background: #2a2a2c !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-1px, 1px) !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip.selected,
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip.selected:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: #121212 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
+}
+
+.nexo-jobs-portal .job-filters {
+  gap: 4px !important;
+  margin-top: -4px !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] > .nexo-job-filter-label {
+  display: none;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 6px 10px !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  border: 2px solid #121212 !important;
+  border-radius: 6px !important;
+  background: #2a2a2a !important;
+  color: #f5f5f5 !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip:hover:not(:disabled) {
+  background: #333 !important;
+  color: #f5f5f5 !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-2px, 2px) !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip.selected:hover:not(:disabled) {
+  background: #333 !important;
+  color: #f5f5f5 !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-2px, 2px) !important;
+}
+
+.nexo-jobs-portal .nexo-job-filter-group[aria-label="filtrar por área"] .chip:active:not(:disabled) {
+  box-shadow: 0 0 0 #121212 !important;
+  transform: translate(-4px, 2px) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-role-chips button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 400;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-role-chips button:hover:not(:disabled) {
+  border: 0 !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-role-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-role-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button,
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 400;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button:hover:not(:disabled) {
+  border: 0 !important;
+  background: #232325 !important;
+  color: var(--color-text) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-choices button[aria-pressed="true"]:hover:not(:disabled),
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0 !important;
+  background: var(--accent) !important;
+  color: var(--color-text-dark) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-moment-choices button {
+  min-height: 44px;
+  padding-block: 8px;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button {
+  position: relative;
+  overflow: hidden;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button::before {
+  position: absolute;
+  top: 4px;
+  right: 10%;
+  left: 10%;
+  height: 10px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 24%);
+  content: '';
+  pointer-events: none;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-tags > button > span {
+  position: relative;
+  z-index: 1;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button {
+  width: fit-content;
+  flex: 0 0 auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button:hover:not(:disabled) {
+  border: 0 !important;
+  background: #2a2a2c !important;
+  color: #f5f5f5 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nexo-jobs-portal .nexo-job-space-tabs button.is-active,
+.nexo-jobs-portal .nexo-job-space-tabs button.is-active:hover:not(:disabled) {
+  border: 0 !important;
+  border-color: #121212 !important;
+  box-shadow: none !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips {
+  gap: 8px !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button {
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 8px 14px !important;
+  border: 3px solid #121212 !important;
+  border-radius: 8px !important;
+  background: #232325 !important;
+  color: #f5f5f5 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button:hover:not(:disabled) {
+  background: #2a2a2c !important;
+  box-shadow: -2px 2px 0 #121212 !important;
+  transform: translate(-1px, 1px) !important;
+}
+
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"],
+.nexo-jobs-portal .nexo-professional-profile .nexo-career-area-chips button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: #121212 !important;
+  box-shadow: -3px 3px 0 #121212 !important;
 }

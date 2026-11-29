@@ -95,6 +95,8 @@ describe('cadastro de oportunidades', () => {
       { ...createJob({ ...data, source: 'community' }, 4, 'closed-community-1'), status: 'Encerrada' },
     ];
     expect(filterJobs(jobs, { source: 'manual' }).map((job) => job.id)).toEqual(['manual-1', 'shared-manual-1']);
+    expect(filterJobs(jobs, { source: 'manual', category: 'todas', status: 'todas' }))
+      .toEqual([jobs[0], jobs[2]]);
     expect(filterJobs(jobs, { source: 'community' }).map((job) => job.id)).toEqual(['community-1', 'shared-manual-1']);
     expect(filterJobs(jobs, { source: 'Todas' })).toHaveLength(4);
     expect(filterJobs(jobs, { source: 'community', category: 'Tecnologia' })).toHaveLength(2);

@@ -9,6 +9,7 @@ export default function Modal({
   children,
   onboardingClose = false,
   closeIcon = 'x',
+  variant = 'default',
   showClose = true,
   dismissible = true,
   className = '',
@@ -21,7 +22,7 @@ export default function Modal({
   const isClosingRef = React.useRef(false);
   const onCloseRef = React.useRef(onClose);
   const [presentation] = useStored('new-focus-presentation', 'modal');
-  const isDrawer = presentation === 'drawer';
+  const isDrawer = variant === 'drawer' || (variant !== 'modal' && presentation === 'drawer');
   onCloseRef.current = onClose;
   const [isClosing, setIsClosing] = React.useState(false);
 

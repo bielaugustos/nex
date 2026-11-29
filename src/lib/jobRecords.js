@@ -252,14 +252,14 @@ export function careerJourney(value) {
 export function resumeRequirements(value) {
   const profile = normalizeProfessionalProfile(value);
   return [
-    { key: 'name', label: 'Nome', complete: Boolean(profile.name.trim()) },
-    { key: 'contact', label: 'E-mail ou telefone', complete: Boolean(profile.email.trim() || profile.phone.trim()) },
-    { key: 'area', label: 'Área de atuação', complete: Boolean(profile.onboarding.area.trim()) },
-    { key: 'role', label: 'Cargo desejado', complete: Boolean(profile.onboarding.role.trim()) },
-    { key: 'summary', label: 'Resumo profissional', complete: Boolean(profile.summary.trim()) },
-    { key: 'experience', label: 'Experiência ou projetos', complete: Boolean(profile.experience.trim()) },
-    { key: 'education', label: 'Formação', complete: Boolean(profile.education.trim()) },
-    { key: 'skills', label: 'Até três habilidades principais', complete: profile.featuredSkills.length > 0 },
+    { key: 'name', label: 'nome', complete: Boolean(profile.name.trim()) },
+    { key: 'contact', label: 'e-mail ou telefone', complete: Boolean(profile.email.trim() || profile.phone.trim()) },
+    { key: 'area', label: 'área de atuação', complete: Boolean(profile.onboarding.area.trim()) },
+    { key: 'role', label: 'cargo desejado', complete: Boolean(profile.onboarding.role.trim()) },
+    { key: 'summary', label: 'resumo profissional', complete: Boolean(profile.summary.trim()) },
+    { key: 'experience', label: 'experiência ou projetos', complete: Boolean(profile.experience.trim()) },
+    { key: 'education', label: 'formação', complete: Boolean(profile.education.trim()) },
+    { key: 'skills', label: 'até três habilidades principais', complete: profile.featuredSkills.length > 0 },
   ];
 }
 
@@ -547,23 +547,29 @@ export function filterJobs(
   const q = clean(query).toLocaleLowerCase('pt-BR');
   const l = clean(location).toLocaleLowerCase('pt-BR');
   const s = clean(search).toLocaleLowerCase('pt-BR');
+  const normalizedCategory = clean(category).toLocaleLowerCase('pt-BR');
+  const normalizedSource = clean(source).toLocaleLowerCase('pt-BR');
+  const normalizedStatus = clean(status).toLocaleLowerCase('pt-BR');
   return (Array.isArray(jobs) ? jobs : []).filter((job) => {
-    if (status === 'Arquivadas' && job?.archived !== true) return false;
-    if (status !== 'Arquivadas' && job?.archived === true) return false;
+    if (normalizedStatus === 'arquivadas' && job?.archived !== true) return false;
+    if (normalizedStatus !== 'arquivadas' && job?.archived === true) return false;
     const text = [job.title, job.company, job.description, job.location, job.modality]
       .join(' ')
       .toLocaleLowerCase('pt-BR');
     const place = [job.location, job.modality].join(' ').toLocaleLowerCase('pt-BR');
     return (s ? text.includes(s) : text.includes(q))
       && place.includes(l)
-      && (!source || source === 'Todas'
-        || (source === 'manual' ? isManualJob(normalizeJobSource(job)) : (
+      && (!normalizedSource || normalizedSource === 'todas'
+        || (normalizedSource === 'manual' ? isManualJob(normalizeJobSource(job)) : (
           isCommunityVisible(job)
-          && (status === 'Arquivadas' || job.status !== 'Encerrada')
+          && (normalizedStatus === 'arquivadas'
+            || String(job.status || '').toLocaleLowerCase('pt-BR') !== 'encerrada')
         )))
-      && (!category || category === 'Todas' || job.category === category)
-      && (status === 'Todas'
-        || status === 'Arquivadas'
-        || (isApplicationRecord(job) && (job.status || 'Interesse') === status));
+      && (!normalizedCategory || normalizedCategory === 'todas'
+        || String(job.category || '').toLocaleLowerCase('pt-BR') === normalizedCategory)
+      && (normalizedStatus === 'todas'
+        || normalizedStatus === 'arquivadas'
+        || (isApplicationRecord(job)
+          && String(job.status || 'Interesse').toLocaleLowerCase('pt-BR') === normalizedStatus));
   });
 }
