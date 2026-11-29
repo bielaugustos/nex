@@ -45,6 +45,11 @@ const welcomeDurationOptions = [
   { seconds: 3, label: '3 segundos · testar rapidamente' },
 ];
 const modeDurations = { 'Foco profundo': 1500, Leve: 900, Estudo: 3000 };
+const defaultFocusModes = [
+  { id: 'default-deep', name: 'Foco profundo', duration: modeDurations['Foco profundo'], color: '#f97316', icon: 'target', builtIn: true },
+  { id: 'default-light', name: 'Leve', duration: modeDurations.Leve, color: '#22c55e', icon: 'coffee', builtIn: true },
+  { id: 'default-study', name: 'Estudo', duration: modeDurations.Estudo, color: '#3b82f6', icon: 'book', builtIn: true },
+];
 const cyclePresetKeys = ['classic', 'extended', 'regular'];
 const formatRoutineSummary = (routine) => (
   `${routine.focusMinutes}min foco · ${routine.shortBreakMinutes}min pausa curta · ${
@@ -181,6 +186,12 @@ export default function Focus({
   const [cyclePortalTarget, setCyclePortalTarget] = useState(null);
   const [cycleModePage, setCycleModePage] = useState(0);
   const routine = cycle.routine || ROUTINE_PRESETS.classic;
+  const focusModes = [
+    ...defaultFocusModes.map((defaultMode) => (
+      customModes.find((item) => item.id === defaultMode.id) || defaultMode
+    )),
+    ...customModes.filter((item) => !defaultFocusModes.some((defaultMode) => defaultMode.id === item.id)),
+  ];
 
   useEffect(() => {
     if (!planStartRequest || planStartRequest.nonce <= handledPlanStart.current) return;
@@ -193,7 +204,7 @@ export default function Focus({
     setPendingPlanStart(item.id);
   }, [planStartRequest, planItems, focusTimer.running, focusTimer.paused, isBreak, setFocusTimerDuration]);
 
-  const allModes = [...modes.slice(0, -1), ...customModes.map((item) => item.name), 'Novo'];
+  const allModes = [...focusModes.map((item) => item.name), 'Novo'];
   useEffect(() => {
     if (goalsMigrationRef.current) return;
     goalsMigrationRef.current = true;
@@ -203,17 +214,17 @@ export default function Focus({
     }
   }, [customGoals, setCustomGoals]);
   const allGoals = goalsMigrationReady ? customGoals : (customGoals.length ? customGoals : defaultGoals);
-  const durations = { ...modeDurations, ...Object.fromEntries(customModes.map((item) => [item.name, item.duration])) };
+  const durations = Object.fromEntries(focusModes.map((item) => [item.name, item.duration]));
   const colors = {
     ...modeColors,
-    ...Object.fromEntries(customModes.map((item) => [item.name, item.color])),
+    ...Object.fromEntries(focusModes.map((item) => [item.name, item.color])),
   };
-  const icons = Object.fromEntries(customModes.map((item) => [item.name, item.icon]));
+  const icons = Object.fromEntries(focusModes.map((item) => [item.name, item.icon]));
   const sessionSelection = focusTimer.selection;
   const activeMode = sessionSelection?.focusName || mode;
   const activeGoal = sessionSelection?.category || goal;
-  const customModeColor = customModes.find((item) => item.name === activeMode)?.color;
-  const customModeIcon = customModes.find((item) => item.name === activeMode)?.icon;
+  const customModeColor = focusModes.find((item) => item.name === activeMode)?.color;
+  const customModeIcon = focusModes.find((item) => item.name === activeMode)?.icon;
   const focusActionColor = sessionSelection?.focusColor
     || customModeColor
     || (activeMode === 'Leve'
@@ -354,7 +365,7 @@ export default function Focus({
     }
     setMode(m);
     if (m) {
-      const selectedCustomMode = customModes.find((item) => item.name === m);
+      const selectedCustomMode = focusModes.find((item) => item.name === m);
       setLastFocusSelection((current) => ({
         ...current,
         mode: m,
@@ -396,15 +407,15 @@ export default function Focus({
           category: targetGoal,
           focusName: mode,
           focusColor: focusActionColor,
-          focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
+          focusIcon: focusModes.find((item) => item.name === mode)?.icon || null,
           goalColor: targetGoalColor,
         });
       }
       startFocusTimer({
         focusName: mode,
-        focusId: customModes.find((item) => item.name === mode)?.id ?? null,
+        focusId: focusModes.find((item) => item.name === mode)?.id ?? null,
         focusColor: focusActionColor,
-        focusIcon: customModes.find((item) => item.name === mode)?.icon || null,
+        focusIcon: focusModes.find((item) => item.name === mode)?.icon || null,
         category: targetGoal || 'Fundação',
         goalColor: targetGoalColor,
         planItemId: selectedPlanIds.find((id) => (
@@ -1281,11 +1292,11 @@ export default function Focus({
         className="focus-settings-modal"
       >
         <FocusSettingsDialog
-          modes={customModes}
+          modes={focusModes}
           newFocusPresentation={newFocusPresentation === 'drawer' ? 'drawer' : 'modal'}
           onNewFocusPresentationChange={setNewFocusPresentation}
           onSave={(updatedModes) => {
-            const previousMode = customModes.find((item) => item.name === mode);
+            const previousMode = focusModes.find((item) => item.name === mode);
             setCustomModes(updatedModes);
             const renamedMode = previousMode && updatedModes.find((item) => item.id === previousMode.id);
             if (renamedMode && renamedMode.name !== mode) {

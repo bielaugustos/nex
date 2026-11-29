@@ -1,7 +1,6 @@
 import React from 'react';
 import { CaretLineDown, Square } from '@phosphor-icons/react';
 import FocusSettingsItem from './FocusSettingsItem.jsx';
-import FocusTextLoop from './FocusTextLoop.jsx';
 
 export default function FocusSettingsDialog({
   modes, onSave, onClose, newFocusPresentation, onNewFocusPresentationChange,
@@ -61,31 +60,25 @@ export default function FocusSettingsDialog({
           </div>
         </div>
       </div>
+      <button
+        className="primary start focus-settings-save"
+        onClick={() => {
+          onSave(draft);
+          onClose();
+        }}
+      >
+        salvar ajustes
+      </button>
       {draft.length === 0 ? (
         <div className="focus-settings-empty-state">
-          <p className="focus-settings-empty">crie um foco personalizado para editá-lo aqui.</p>
-          <button
-            className="primary start focus-settings-save"
-            onClick={() => {
-              onSave(draft);
-              onClose();
-            }}
-          >
-            salvar ajustes
-          </button>
+          <div className="focus-settings-empty-content">
+            <strong>nenhum foco personalizado</strong>
+            <p className="focus-settings-empty">crie um foco para editar seus ajustes aqui.</p>
+          </div>
         </div>
       ) : (
         <>
-          <button
-            className="primary start focus-settings-save"
-            onClick={() => {
-              onSave(draft);
-              onClose();
-            }}
-          >
-            salvar ajustes
-          </button>
-          <div className="focus-settings-list has-text-loop">
+          <div className="focus-settings-list focus-settings-separated-list">
             {draft.map((item, index) => (
               <React.Fragment key={item.id ?? `focus-${index}`}>
                 <FocusSettingsItem
@@ -96,7 +89,7 @@ export default function FocusSettingsDialog({
                   remove={() => setDraft((items) => items.filter((_, itemIndex) => itemIndex !== index))}
                 />
                 {index < draft.length - 1 && (
-                  <FocusTextLoop className="focus-settings-text-loop" />
+                  <span className="focus-settings-divider" aria-hidden="true" />
                 )}
               </React.Fragment>
             ))}

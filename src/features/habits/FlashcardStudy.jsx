@@ -66,6 +66,7 @@ export default function FlashcardStudy({
 
   const score = normalizeScore(storedScore);
   const setScore = (next) => setStoredScore(typeof next === 'function' ? next(score) : next);
+  const setDailyGoalFromStepper = (dailyGoal) => setScore({ ...score, dailyGoal, newPerDay: dailyGoal });
   const safeCards = Array.isArray(cards) ? cards : [];
   const today = new Date().toLocaleDateString('sv-SE');
   const deck = decks.find((item) => item.id === view);
@@ -334,6 +335,7 @@ export default function FlashcardStudy({
       {draft && (
         <form className="fc-sheet" onSubmit={submitDraft}>
           <h2>novo cartão</h2>
+          <button type="submit" className="fc-primary fc-sheet-save"><span>salvar</span></button>
           <label>
             deck
             <select className="fc-dictionary-select" value={draft.deckId} onChange={(event) => patchDraft({ deckId: event.target.value })}>
@@ -354,7 +356,7 @@ export default function FlashcardStudy({
             <>
               <label>
                 frente
-                <input value={draft.front} placeholder="ex: casa" onChange={(event) => patchDraft({ front: event.target.value })} autoFocus />
+                <input className="fc-card-input" value={draft.front} placeholder="ex: casa" onChange={(event) => patchDraft({ front: event.target.value })} autoFocus />
               </label>
               <button type="button" className="fc-secondary" disabled={translating || !draft.front.trim()} onClick={translateDraft}>
                 <Translate size={16} aria-hidden="true" />
@@ -362,16 +364,16 @@ export default function FlashcardStudy({
               </button>
               <label>
                 verso
-                <input value={draft.back} placeholder="ex: house" onChange={(event) => patchDraft({ back: event.target.value, translateLater: false })} />
+                <input className="fc-card-input" value={draft.back} placeholder="ex: house" onChange={(event) => patchDraft({ back: event.target.value, translateLater: false })} />
               </label>
               {draft.translateLater && <p className="fc-hint">marcado para traduzir depois</p>}
               <label>
                 exemplo (opcional)
-                <input value={draft.example} placeholder="ex: minha casa é grande" onChange={(event) => patchDraft({ example: event.target.value })} />
+                <input className="fc-card-input" value={draft.example} placeholder="ex: minha casa é grande" onChange={(event) => patchDraft({ example: event.target.value })} />
               </label>
               <label>
                 etiquetas
-                <input value={draft.tags} placeholder="#adjetivo" onChange={(event) => patchDraft({ tags: event.target.value })} />
+                <input className="fc-card-input" value={draft.tags} placeholder="#adjetivo" onChange={(event) => patchDraft({ tags: event.target.value })} />
               </label>
             </>
           )}
@@ -379,7 +381,6 @@ export default function FlashcardStudy({
             <input type="checkbox" checked={keepOpen} onChange={(event) => setKeepOpen(event.target.checked)} />
             manter aberto para adicionar vários
           </label>
-          <button type="submit" className="fc-primary">salvar</button>
         </form>
       )}
     </Modal>
@@ -671,14 +672,14 @@ export default function FlashcardStudy({
         <div className="fc-settings">
           <label>
             meta diária (cartões)
-            <span className="fc-daily-goal-options" role="group" aria-label="Meta diária de cartões">
+            <span className="fc-daily-goal-options" role="group" aria-label="Exemplos rápidos de meta diária">
               {[...new Set([...DAILY_GOALS, score.dailyGoal])].sort((a, b) => a - b).map((goal) => (
                 <button
                   key={goal}
                   type="button"
                   className={score.dailyGoal === goal ? 'is-selected' : ''}
                   aria-pressed={score.dailyGoal === goal}
-                  onClick={() => setScore({ ...score, dailyGoal: goal })}
+                  onClick={() => setDailyGoalFromStepper(goal)}
                 >
                   {goal}
                 </button>
@@ -692,6 +693,31 @@ export default function FlashcardStudy({
               <span>cartões</span>
             </span>
           </label>
+          <div className="fc-daily-goal-stepper" role="group" aria-label="Quantidade de cartões">
+            <span className="fc-daily-goal-stepper-controls">
+              <button
+                type="button"
+                aria-label="Diminuir quantidade de cartões"
+                disabled={score.dailyGoal <= 5}
+                onClick={() => setDailyGoalFromStepper(Math.max(5, score.dailyGoal - 5))}
+              >
+                −
+              </button>
+              <span className="fc-daily-goal-value" aria-live="polite">{score.dailyGoal}</span>
+              <button
+                type="button"
+                aria-label="Aumentar quantidade de cartões"
+                disabled={score.dailyGoal >= 100}
+                onClick={() => setDailyGoalFromStepper(Math.min(100, score.dailyGoal + 5))}
+              >
+                +
+              </button>
+            </span>
+            <span className="fc-daily-goal-label">quantidade de cartões</span>
+          </div>
+          <button type="button" className="primary start fc-settings-done" onClick={() => setSettings(false)}>
+            <span>pronto</span>
+          </button>
         </div>
       </Modal>
       <button type="button" className="fc-study-now" disabled={disabled || stats.due === 0} onClick={() => startStudy(null)}>

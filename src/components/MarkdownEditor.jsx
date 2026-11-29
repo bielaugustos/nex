@@ -1392,7 +1392,7 @@ export default function MarkdownEditor({
       : null;
     const fromToolbar = active instanceof Element && active.closest(`.${s.toolbar}`);
     const remembered = fromToolbar ? selectionRef.current : null;
-    const blockId = editable ? focusedId : remembered?.id;
+    const blockId = editable ? focusedId : remembered?.id || focusedId;
     const block = blocks.find((item) => item.id === blockId);
     const target = editable || editorRef.current?.querySelector(`[data-block-id="${blockId}"]`);
     if (!block || !(target instanceof HTMLElement) || target.getAttribute('contenteditable') !== 'true') return;
@@ -1404,8 +1404,8 @@ export default function MarkdownEditor({
         || rememberedSelection.start === rememberedSelection.end)
       ? currentSelection
       : rememberedSelection;
-    if (!selection) return;
-    const formatSelection = selection.start === selection.end && block.content
+    if (!selection && !block.content) return;
+    const formatSelection = !selection || (selection.start === selection.end && block.content)
       ? { start: 0, end: markdownTextLength(block.content) }
       : selection;
     target.focus();

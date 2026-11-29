@@ -70,14 +70,12 @@
 .focus-settings-modal.dialog-drawer .focus-settings-empty-state .focus-settings-save:hover{color:var(--bg-deep)}
 .focus-settings-modal.dialog-drawer>.focus-settings-save{margin:20px 0 20px auto;color:var(--bg-deep)}
 .focus-settings-modal.dialog-drawer>.focus-settings-save:hover{color:var(--bg-deep)}
+.focus-settings-modal .duration-ios-field input{height:32px!important;min-height:32px!important;background:var(--surface-dark)!important;color:var(--color-text-secondary)!important;line-height:normal!important}
+.focus-settings-modal .duration-ios-stepper,.new-focus-dialog .duration-ios-stepper{background:var(--surface-dark)!important}
 
-.focus-settings-list.has-text-loop{gap:0}
-.focus-settings-modal.dialog-drawer .focus-settings-list.has-text-loop{gap:0}
-.focus-settings-modal.dialog-drawer .focus-settings-list.has-text-loop .focus-settings-item{padding-bottom:0}
-.focus-settings-text-loop{position:relative;width:100%;height:44px;overflow:hidden;pointer-events:none}
-.focus-settings-text-loop .text-loop{position:absolute;top:50%;left:0;transform:translateY(-50%)}
-.focus-settings-modal:not(.dialog-drawer) .focus-settings-text-loop{width:calc(100% + 56px);margin-left:-28px}
-.focus-settings-modal.dialog-drawer .focus-settings-text-loop{width:100vw;margin:0 calc(50% - 50vw)}
+.focus-settings-separated-list{gap:0}
+.focus-settings-modal.dialog-drawer .focus-settings-separated-list .focus-settings-item{padding-bottom:0}
+.focus-settings-divider{display:block;width:56px;height:3px;margin:18px auto;border-radius:999px;background:var(--color-accent,#f97316)}
 
 .focus-settings-modal .focus-settings-personalization .focus-settings-colors,
 .focus-settings-modal .goal-settings-fields .focus-settings-colors,
@@ -271,6 +269,10 @@
 .cycle-routine-modal.dialog-drawer .cycle-routine-description{margin:0 0 18px;color:var(--color-text-secondary);font-size: var(--font-xs);line-height:1.5}
 .cycle-routine-modal.dialog-drawer .cycle-routine-name-input{height:auto;min-height:0;border:0;border-radius:var(--r-xs);background:#2C2C2E;box-shadow:none;color:var(--color-text-secondary);padding:var(--r-s) var(--r-m)}
 .cycle-routine-modal.dialog-drawer .cycle-routine-name-input::placeholder{color:var(--color-text-secondary)}
+.cycle-routine-modal .cycle-routine-name-input,
+.cycle-routine-modal:not(.dialog-drawer) .cycle-routine-name-input{height:32px!important;min-height:32px!important;background:#2B2B2B!important;color:var(--color-text-secondary)!important;line-height:normal!important}
+.cycle-routine-modal .duration-ios-field input{height:32px!important;min-height:32px!important;background:var(--surface-dark)!important;color:var(--color-text-secondary)!important;line-height:normal!important}
+.cycle-routine-modal .duration-ios-stepper{background:var(--surface-dark)!important}
 .cycle-routine-modal.dialog-drawer .cycle-routine-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 .cycle-routine-modal.dialog-drawer .cycle-routine-form>label:nth-of-type(1),
 .cycle-routine-modal.dialog-drawer .cycle-routine-form-actions,
@@ -332,14 +334,14 @@
 .goal-create-modal .focus-color-option:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 .new-focus-dialog.new-focus-dialog-modal:not(.is-created){transform-origin:center;animation:focus-home-goal-open .38s cubic-bezier(.34,1.56,.64,1)}
 .new-focus-dialog.new-focus-dialog-modal{background:#1E1E1E}
-.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible{background:#2C2C2E!important;color:#8A8A8E!important}
+.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible{border:0!important;border-radius:var(--r-xs)!important;background:var(--surface-dark)!important;box-shadow:none!important;color:var(--color-text-secondary)!important}
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input::placeholder{color:#8A8A8E}
-.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input{box-sizing:border-box;height:auto;min-height:0;padding:12px;border-radius:12px;font-size:12px!important;font-weight:400}
+.new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input{box-sizing:border-box;height:auto;min-height:0;padding:var(--r-s) var(--r-m);font-size:var(--r-m)!important;font-weight:400}
 .new-focus-dialog .focus-create-intro + label{color:var(--color-text-secondary)}
+.new-focus-dialog .duration-ios-field input{height:32px!important;min-height:32px!important;border:0!important;border-radius:var(--r-xs)!important;background:var(--surface-dark)!important;box-shadow:none!important;color:var(--color-text-secondary)!important;padding:var(--r-s) var(--r-m)!important;line-height:normal!important}
 .new-focus-dialog.new-focus-dialog-drawer .nexo-welcome-neobrutalist-input:focus,
 .new-focus-dialog.new-focus-dialog-drawer .nexo-welcome-neobrutalist-input:focus-visible{outline:0!important;outline-offset:0!important}
 .new-focus-dialog-drawer .focus-create-intro + label .nexo-welcome-neobrutalist-input{border-radius:8px}
-.new-focus-dialog-drawer .new-focus-text-loop{width:100vw;margin:-72px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none}
 .new-focus-dialog.new-focus-dialog-drawer .focus-setup-row{grid-template-columns:minmax(0,1fr) max-content;align-items:end}
 .new-focus-dialog.new-focus-dialog-drawer .focus-setup-row .focus-settings-save{margin:0 0 15px;align-self:end}
 .new-focus-dialog.new-focus-dialog-drawer #focus-personalization{gap:24px;margin:0;padding:0;border-radius:0;background:transparent;animation:none}
@@ -363,75 +365,56 @@
 .new-focus-dialog #focus-personalization .focus-icon-option:active{box-shadow:0 0 0 var(--bg-deep);transform:translate(-2px,2px) scale(.96)}
 .new-focus-dialog #focus-personalization .focus-icon-option:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
 
-.new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop{position:relative;z-index:2;width:calc(100% + 48px);height:44px;margin:0 -24px -12px;overflow:hidden;pointer-events:none}
-.new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop .text-loop{position:absolute;top:50%;left:0;transform:translateY(-50%)}
 .new-focus-dialog.new-focus-dialog-modal #focus-personalization{background:#1e1e1e}
 .new-focus-dialog-modal .focus-setup-row{grid-template-columns:minmax(0,1fr) max-content;align-items:end}
 .new-focus-dialog-modal .focus-setup-row .focus-settings-save{margin:0 0 15px;align-self:end}
 
-/* Mantém a faixa de estrelas centrada no card em telas estreitas e no drawer. */
-.new-focus-text-loop {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.new-focus-text-loop .text-loop {
-  width: 100%;
-  max-width: 100%;
-  margin-inline: auto;
-}
-
-@media (max-width: 480px) {
-  .focus-settings-modal.dialog-drawer .focus-settings-text-loop,
-  .focus-settings-modal:not(.dialog-drawer) .focus-settings-text-loop {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(100% + 32px);
-    height: 44px;
-    margin-inline: -16px;
-    overflow: hidden;
-  }
-
-  .focus-settings-modal .focus-settings-text-loop .text-loop {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    transform: none;
-  }
-
-  .focus-settings-modal .focus-settings-text-loop .text-loop-svg {
-    height: 44px;
-  }
-
-  .new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop,
-  .new-focus-dialog.new-focus-dialog-drawer .new-focus-text-loop {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .new-focus-dialog.new-focus-dialog-modal .new-focus-text-loop .text-loop,
-  .new-focus-dialog.new-focus-dialog-drawer .new-focus-text-loop .text-loop {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 100%;
-    margin-inline: auto;
-    transform: none;
-  }
-
-  .new-focus-dialog .new-focus-text-loop .text-loop-svg {
-    height: 44px;
-  }
-}
+/* Divisor visual entre os dados e a personalização do foco. */
 
 /* O campo de atividade do novo foco não usa anel visual de foco. */
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus,
 .new-focus-dialog .focus-create-intro + label .nexo-welcome-neobrutalist-input:focus-visible {
   outline: none !important;
   box-shadow: none !important;
+}
+
+.focus-settings-modal .focus-settings-empty-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  min-height: 132px;
+  box-sizing: border-box;
+  margin: 24px 0 28px;
+  padding: 24px 16px;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: 14px;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.focus-settings-modal.dialog-drawer .focus-settings-empty-state {
+  display: grid;
+}
+
+.focus-settings-empty-content {
+  display: grid;
+  gap: 6px;
+}
+
+.focus-settings-empty-content strong {
+  color: var(--color-text-secondary);
+  font-size: var(--font-sm);
+  font-weight: 700;
+}
+
+.focus-settings-empty-content .focus-settings-empty {
+  margin: 0;
+  font-size: var(--font-xs);
+  line-height: 1.5;
+}
+
+.focus-settings-modal .focus-settings-name-field .nexo-welcome-neobrutalist-input,
+.focus-settings-modal .goal-settings-name-field .nexo-welcome-neobrutalist-input {
+  text-transform: lowercase;
 }

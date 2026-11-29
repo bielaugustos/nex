@@ -1,7 +1,6 @@
 import React from 'react';
 import { CaretDown } from '@phosphor-icons/react';
 import DurationStepper from './DurationStepper.jsx';
-import FocusTextLoop from './FocusTextLoop.jsx';
 import { focusIconOptions } from './focusIcons';
 import { focusColors } from './focusColors';
 
@@ -54,7 +53,7 @@ export default function NewFocusDialog({
         </label>
         {createButton}
       </div>
-      <FocusTextLoop className="new-focus-text-loop" />
+      <span className="focus-settings-divider" aria-hidden="true" />
       <div className="focus-personalization-panel is-open">
         <div id="focus-personalization">
           <fieldset className="focus-colors">

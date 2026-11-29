@@ -1,6 +1,5 @@
 import React from 'react';
 import { Trash } from '@phosphor-icons/react';
-import FocusTextLoop from './FocusTextLoop.jsx';
 import { focusColors } from './focusColors';
 
 export default function GoalSettingsDialog({ goals, onSave, onClose }) {
@@ -20,10 +19,24 @@ export default function GoalSettingsDialog({ goals, onSave, onClose }) {
           <p>edite suas atividades personalizadas.</p>
         </div>
       </div>
+      <button
+        className="primary start focus-settings-save"
+        onClick={() => {
+          onSave(draft);
+          onClose();
+        }}
+      >
+        salvar ajustes
+      </button>
       {draft.length === 0 ? (
-        <p className="focus-settings-empty">crie uma atividade personalizada para editar aqui.</p>
+        <div className="focus-settings-empty-state">
+          <div className="focus-settings-empty-content">
+            <strong>nenhuma atividade personalizada</strong>
+            <p className="focus-settings-empty">crie uma atividade para editar seus ajustes aqui.</p>
+          </div>
+        </div>
       ) : (
-        <div className="focus-settings-list has-text-loop">
+        <div className="focus-settings-list focus-settings-separated-list">
           {draft.map((item, index) => (
             <React.Fragment key={`${item.id}-${index}`}>
               <div className="focus-settings-item">
@@ -49,38 +62,31 @@ export default function GoalSettingsDialog({ goals, onSave, onClose }) {
                         onClick={() => update(index, 'color', value)}
                       />
                     ))}
-                    <div className="focus-settings-actions">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm(`Excluir a atividade "${item.name}"?`)) {
-                            setDraft((items) => items.filter((_, itemIndex) => itemIndex !== index));
-                          }
-                        }}
-                        aria-label="Excluir objetivo"
-                      >
-                        <Trash size={15} />
-                      </button>
-                    </div>
+                    {index > 0 && (
+                      <div className="focus-settings-actions">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Excluir a atividade "${item.name}"?`)) {
+                              setDraft((items) => items.filter((_, itemIndex) => itemIndex !== index));
+                            }
+                          }}
+                          aria-label="Excluir objetivo"
+                        >
+                          <Trash size={15} />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
               {index < draft.length - 1 && (
-                <FocusTextLoop className="focus-settings-text-loop" />
+                <span className="focus-settings-divider" aria-hidden="true" />
               )}
             </React.Fragment>
           ))}
         </div>
       )}
-      <button
-        className="primary start focus-settings-save"
-        onClick={() => {
-          onSave(draft);
-          onClose();
-        }}
-      >
-        salvar ajustes
-      </button>
     </>
   );
 }

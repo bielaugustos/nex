@@ -41,15 +41,17 @@ export default function FocusSettingsItem({ item, index, update, move, remove })
                 <button type="button" onClick={() => move(index, 1)} aria-label="Mover para baixo">
                   <ArrowDown size={15} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm(`Excluir o foco "${item.name}"?`)) remove();
-                  }}
-                  aria-label="Excluir foco"
-                >
-                  <Trash size={15} />
-                </button>
+                {!item.builtIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(`Excluir o foco "${item.name}"?`)) remove();
+                    }}
+                    aria-label="Excluir foco"
+                  >
+                    <Trash size={15} />
+                  </button>
+                )}
               </div>
             </div>
           </div>

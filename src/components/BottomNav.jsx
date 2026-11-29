@@ -91,11 +91,7 @@ function GlassJobsIcon() {
 export function GlassLinksIcon() {
   return (
     <span className="top-nav-glass-icon top-nav-glass-links-icon" aria-hidden="true">
-      <svg viewBox="0 0 100 100" focusable="false">
-        <circle cx="45" cy="42" r="23" stroke="#fff" strokeWidth="12" fill="none" />
-        <circle cx="45" cy="42" r="21" stroke="#c1d5e2" strokeWidth="3" fill="none" />
-        <path d="M63 61 L84 83" stroke="#eaf8fc" strokeWidth="13" strokeLinecap="round" />
-      </svg>
+      <LinkSimple size={22} weight="bold" aria-hidden="true" />
     </span>
   );
 }

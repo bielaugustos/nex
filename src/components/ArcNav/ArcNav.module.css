@@ -42,19 +42,29 @@
 
 .fab::before {
   position: absolute;
-  top: 3px;
-  left: 10px;
-  width: 28px;
-  height: 12px;
-  border-radius: 6px;
+  --p: 5px;
+  --span: 84%;
+  --d: 30%;
+  --far: calc(100% - var(--d) - var(--p));
+  top: var(--p);
+  left: var(--p);
+  width: var(--span);
+  height: var(--d);
+  border-radius: var(--r-xs, 6px);
   background: rgb(255 255 255 / 18%);
   content: '';
   pointer-events: none;
+  will-change: top, left, width, height;
+  animation: logoOrbit 6s linear infinite;
 }
 
 .fab:active {
   box-shadow: 0 0 0 #1e1e1e;
   transform: translate(-50%, 2px) scale(.96);
+}
+
+.fab:active::before {
+  animation-play-state: paused;
 }
 
 .backFab {
@@ -157,16 +167,18 @@
 
 .arcViewport {
   position: absolute;
-  top: -124px;
+  top: 66px;
   left: 50%;
-  width: min(100vw, 680px);
-  height: 420px;
+  width: min(calc(100vw - 32px), 680px);
+  height: auto;
   overflow: hidden;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%);
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   transition: visibility 180ms ease, opacity 180ms ease;
 }
 
@@ -180,23 +192,98 @@
   transition: none;
 }
 
+.menuHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px 14px;
+}
+
+.menuHint {
+  margin: 0;
+  color: rgb(255 255 255 / 62%);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.viewToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 0 auto;
+  width: 78px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 3px solid #4a4a4f;
+  border-radius: 10px;
+  background: #2c2c2e;
+  color: #f5f5f5;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.viewToggle:hover,
+.viewToggle:focus-visible {
+  outline: none;
+}
+
+.viewToggleIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  border-left: 1px solid #77777d;
+  color: #f5f5f5;
+  transition: background .12s ease, color .12s ease;
+}
+
+.viewToggleIcon:first-child {
+  border-left: 0;
+}
+
+.viewToggleIconActive {
+  background: #ff701f;
+  color: #121212;
+}
+
+.viewToggleIconActive::before {
+  position: absolute;
+  top: 3px;
+  right: 8%;
+  left: 8%;
+  height: 28%;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 18%);
+  content: '';
+  pointer-events: none;
+}
+
+.viewToggleIcon > svg {
+  position: relative;
+  z-index: 1;
+}
+
 .arcTrack {
   position: relative;
-  left: 50%;
-  width: 360px;
-  height: 350px;
-  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 12px;
+  width: 100%;
+  height: auto;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.listMode {
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .arcLine {
-  position: absolute;
-  top: 210px;
-  left: 50%;
-  width: 180px;
-  height: 40px;
-  overflow: visible;
-  transform: translateX(-50%);
-  pointer-events: none;
+  display: none;
 }
 
 .dashedArc {
@@ -212,24 +299,34 @@
 }
 
 .route {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  width: 74px;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-text, #fff);
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   opacity: var(--distance-opacity);
-  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.72);
-  animation: arcNavEnter 360ms var(--delay) cubic-bezier(.22, 1, .36, 1) forwards;
-  opacity: 0;
+  transform: none;
+  animation: arcNavMenuEnter 220ms var(--delay) cubic-bezier(.22, 1, .36, 1) both;
   transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.listMode .route {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+
+.listMode .routeLabel {
+  max-width: none;
 }
 
 .routeIcon {
@@ -308,6 +405,76 @@
   }
 }
 
+@keyframes arcNavMenuEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: var(--distance-opacity);
+    transform: translateY(0);
+  }
+}
+
+@keyframes logoOrbit {
+  0%, 100% {
+    left: var(--p);
+    top: var(--p);
+    width: var(--span);
+    height: var(--d);
+    border-radius: var(--r-xs, 6px);
+  }
+  12.5% {
+    left: var(--far);
+    top: var(--p);
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+  }
+  25% {
+    left: var(--far);
+    top: var(--p);
+    width: var(--d);
+    height: var(--span);
+    border-radius: var(--r-xs, 6px);
+  }
+  37.5% {
+    left: var(--far);
+    top: var(--far);
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+  }
+  50% {
+    left: var(--p);
+    top: var(--far);
+    width: var(--span);
+    height: var(--d);
+    border-radius: var(--r-xs, 6px);
+  }
+  62.5% {
+    left: var(--p);
+    top: var(--far);
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+  }
+  75% {
+    left: var(--p);
+    top: var(--p);
+    width: var(--d);
+    height: var(--span);
+    border-radius: var(--r-xs, 6px);
+  }
+  87.5% {
+    left: var(--p);
+    top: var(--p);
+    width: var(--d);
+    height: var(--d);
+    border-radius: 50%;
+  }
+}
+
 @keyframes arcNavSelected {
   0%, 100% {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #f59e0b) 22%, transparent);
@@ -330,6 +497,18 @@
 
   .route {
     opacity: var(--distance-opacity);
-    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+    transform: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .menuHeader {
+    margin-inline: 12px;
+  }
+
+  .arcTrack {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 10px;
+    padding: 12px;
   }
 }

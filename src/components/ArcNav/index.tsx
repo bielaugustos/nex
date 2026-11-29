@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CaretLeft } from '@phosphor-icons/react';
+import { CaretLeft, GridFour, ListBullets } from '@phosphor-icons/react';
 import styles from './ArcNav.module.css';
 import type { ArcRoute } from './types';
 import logoUrl from '../../assets/logo.svg';
@@ -15,7 +15,7 @@ const DEFAULT_ROUTES: ArcRoute[] = [
 ];
 
 const DOT_COLORS = ['#ff6b35', '#f7c948', '#7bdc58', '#55c7e8', '#9d7cff', '#ff75ad'];
-const ARC_ANGLES = [196, 224, 248, 272, 296, 344, 320];
+const ARC_ANGLES = [196, 224, 248, 272, 296, 320, 344];
 
 function getPoint(angle: number, radius: number) {
   const radians = (angle * Math.PI) / 180;
@@ -41,6 +41,7 @@ export default function ArcNav({
   backLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [arcOffset, setArcOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const startX = useRef(0);
@@ -129,7 +130,23 @@ export default function ArcNav({
           onPointerCancel={handlePointerUp}
           aria-label="Navegação circular"
         >
-          <div className={styles.arcTrack}>
+          <div className={styles.menuHeader}>
+            <p className={styles.menuHint}>toque em um item para navegar</p>
+            <button
+              type="button"
+              className={styles.viewToggle}
+              aria-label={viewMode === 'grid' ? 'mudar para lista' : 'mudar para grid'}
+              onClick={() => setViewMode((value) => value === 'grid' ? 'list' : 'grid')}
+            >
+              <span className={`${styles.viewToggleIcon}${viewMode === 'grid' ? ` ${styles.viewToggleIconActive}` : ''}`}>
+                <GridFour size={14} aria-hidden="true" />
+              </span>
+              <span className={`${styles.viewToggleIcon}${viewMode === 'list' ? ` ${styles.viewToggleIconActive}` : ''}`}>
+                <ListBullets size={14} aria-hidden="true" />
+              </span>
+            </button>
+          </div>
+          <div className={`${styles.arcTrack}${viewMode === 'list' ? ` ${styles.listMode}` : ''}`}>
             <svg className={styles.arcLine} viewBox="-100 0 200 40" aria-hidden="true">
               <path d="M -80 20 H 80" className={styles.dashedArc} />
               {ticks}

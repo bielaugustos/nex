@@ -50,18 +50,33 @@ self.addEventListener('push', (event) => {
   const title = notificationTitle(boundedText(payload.title, 120));
   const body = boundedText(payload.body, 170);
   if (!body) return;
+  const isFocusCompletion = payload.category === 'focus'
+    && /conclu|finaliz|finished|complete/i.test(
+      `${payload.type || ''} ${payload.event || ''} ${payload.title || ''}`,
+    );
+  const displayTitle = isFocusCompletion ? '▶ NEXO · Foco concluído' : title;
   event.waitUntil((async () => {
     if (payload.id && String(payload.id).startsWith('focus-')) {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       if (windows.some((client) => client.focused)) return;
     }
-    await self.registration.showNotification(title, {
+    await self.registration.showNotification(displayTitle, {
     body,
-    icon: '/logo.svg',
-    tag: pushTag(payload),
+    icon: '/logo-192.png',
+    ...(isFocusCompletion ? {
+      badge: '/logo-192.png',
+      actions: [
+        { action: 'proximo', title: '▶ próximo bloco' },
+        { action: 'pausa', title: '◼ pausar' },
+      ],
+    } : {}),
+    tag: isFocusCompletion ? 'foco-end' : pushTag(payload),
     renotify: true,
     silent: false,
-    data: { category: payload.category },
+    data: {
+      category: payload.category,
+      url: isFocusCompletion ? '/foco' : '/',
+    },
     });
     await trimPushNotices(payload.category);
   })());
@@ -100,8 +115,8 @@ self.addEventListener('notificationclick', (event) => {
   }
   const category = event.notification.data?.category;
   if (!allowed.includes(category)) return;
-  const target = new URL(self.registration.scope);
-  target.searchParams.set('nexoPushCategory', category);
+  const target = new URL(event.notification.data?.url || self.registration.scope, self.registration.scope);
+  if (!event.notification.data?.url) target.searchParams.set('nexoPushCategory', category);
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({

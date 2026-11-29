@@ -35,7 +35,7 @@ export default function RuleFormDialog({
           onClose();
         }}
       >
-        {isEditing ? 'salvar alterações' : 'criar aviso'}
+        <span>{isEditing ? 'salvar alterações' : 'criar aviso'}</span>
       </button>
       <label>
         Nome

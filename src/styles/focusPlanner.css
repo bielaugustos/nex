@@ -3201,7 +3201,7 @@
 }
 
 .overlay:has(.nexo-task-details-modal.is-box) {
-  padding-top: calc(max(var(--r-s), env(safe-area-inset-top)) + 74px);
+  padding-top: calc(32px + 52px + 20px);
 }
 
 .dialog.nexo-task-details-modal.is-box {
@@ -3217,11 +3217,14 @@ body:has(.nexo-task-details-modal.is-box) .top-nav-shell {
 
 @media (max-width: 600px) {
   .overlay:has(.nexo-task-details-modal.is-box) {
+    padding-top: calc(32px + 52px + 20px);
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 
   .dialog.nexo-task-details-modal.is-box {
-    max-height: calc(100dvh - max(var(--r-s), env(safe-area-inset-top)) - 74px - 72px - env(safe-area-inset-bottom) - 16px);
+    height: min(520px, calc(100dvh - 32px - max(72px, env(safe-area-inset-bottom, 0px))));
+    max-height: min(520px, calc(100dvh - 32px - max(72px, env(safe-area-inset-bottom, 0px))));
+    margin-bottom: max(72px, env(safe-area-inset-bottom, 0px));
   }
 }
 
