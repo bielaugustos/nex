@@ -354,7 +354,7 @@ export default function FlashcardStudy({
             <>
               <label>
                 frente
-                <input value={draft.front} onChange={(event) => patchDraft({ front: event.target.value })} autoFocus />
+                <input value={draft.front} placeholder="ex: casa" onChange={(event) => patchDraft({ front: event.target.value })} autoFocus />
               </label>
               <button type="button" className="fc-secondary" disabled={translating || !draft.front.trim()} onClick={translateDraft}>
                 <Translate size={16} aria-hidden="true" />
@@ -362,12 +362,12 @@ export default function FlashcardStudy({
               </button>
               <label>
                 verso
-                <input value={draft.back} onChange={(event) => patchDraft({ back: event.target.value, translateLater: false })} />
+                <input value={draft.back} placeholder="ex: house" onChange={(event) => patchDraft({ back: event.target.value, translateLater: false })} />
               </label>
               {draft.translateLater && <p className="fc-hint">marcado para traduzir depois</p>}
               <label>
                 exemplo (opcional)
-                <input value={draft.example} onChange={(event) => patchDraft({ example: event.target.value })} />
+                <input value={draft.example} placeholder="ex: minha casa é grande" onChange={(event) => patchDraft({ example: event.target.value })} />
               </label>
               <label>
                 etiquetas
@@ -661,7 +661,13 @@ export default function FlashcardStudy({
       <div className="flashcard-study-progress" aria-hidden="true">
         <span style={{ width: `${score.points % 100}%` }} />
       </div>
-      {settings && (
+      <Modal
+        open={settings}
+        onClose={() => setSettings(false)}
+        variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
+        closeIcon="caret"
+        className="focus-home-goal-modal fc-settings-modal"
+      >
         <div className="fc-settings">
           <label>
             meta diária (cartões)
@@ -681,10 +687,13 @@ export default function FlashcardStudy({
           </label>
           <label>
             novos por dia
-            <input type="number" min="0" max="100" value={score.newPerDay} onChange={(event) => setScore({ ...score, newPerDay: Math.min(100, Math.max(0, Number(event.target.value) || 0)) })} />
+            <span className="fc-new-per-day-control">
+              <input type="number" min="0" max="100" value={score.newPerDay} onChange={(event) => setScore({ ...score, newPerDay: Math.min(100, Math.max(0, Number(event.target.value) || 0)) })} />
+              <span>cartões</span>
+            </span>
           </label>
         </div>
-      )}
+      </Modal>
       <button type="button" className="fc-study-now" disabled={disabled || stats.due === 0} onClick={() => startStudy(null)}>
         <span className="start-icon"><Play size={11} aria-hidden="true" /></span>
         <span><strong>estudar agora ({stats.due})</strong></span>

@@ -1,0 +1,335 @@
+.root {
+  position: fixed;
+  top: 32px;
+  left: 50%;
+  z-index: 1400;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1390;
+  border: 0;
+  background: rgb(8 8 10 / 32%);
+  backdrop-filter: blur(6px);
+  cursor: default;
+}
+
+.fab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid #ffa76e;
+  border-radius: 10px;
+  background: #ff701f;
+  box-shadow: -2px 2px 0 #1e1e1e;
+  color: #121212;
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: hidden;
+  transform: translate(-50%, 0);
+  transition: box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
+}
+
+.fab::before {
+  position: absolute;
+  top: 3px;
+  left: 10px;
+  width: 28px;
+  height: 12px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 18%);
+  content: '';
+  pointer-events: none;
+}
+
+.fab:active {
+  box-shadow: 0 0 0 #1e1e1e;
+  transform: translate(-50%, 2px) scale(.96);
+}
+
+.backFab {
+  position: absolute;
+  top: 0;
+  left: -66px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid #4a4a4d;
+  border-radius: 10px;
+  background: #242426;
+  box-shadow: -2px 2px 0 #121212;
+  color: var(--color-text, #fff);
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 19px;
+  line-height: 1;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.backFab::before {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  left: 6px;
+  height: 12px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 18%);
+  content: '';
+  pointer-events: none;
+}
+
+.backFab > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.backFab:hover {
+  box-shadow: -1px 1px 0 #1e1e1e;
+  transform: translate(-1px, 1px);
+}
+
+.backFab:active {
+  box-shadow: 0 0 0 #1e1e1e;
+  transform: translate(-2px, 2px);
+}
+
+.isOpen .fab {
+  border-color: #ffa76e;
+  background: var(--surface-1, #1d1d1f);
+  box-shadow: none;
+}
+
+.isOpen .fab::before {
+  display: block;
+  background: rgb(255 255 255 / 12%);
+}
+
+.logoState,
+.dotsState {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.logoState img {
+  width: 32px;
+  height: 32px;
+}
+
+.hiddenState {
+  opacity: 0;
+  transform: scale(.62) rotate(-12deg);
+  pointer-events: none;
+}
+
+.dotsState {
+  grid-template-columns: repeat(3, 6px);
+  grid-template-rows: repeat(2, 6px);
+  align-content: center;
+  gap: 5px;
+  justify-content: center;
+}
+
+.dotsState span {
+  display: block;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  margin: 0;
+  border-radius: 50%;
+}
+
+.arcViewport {
+  position: absolute;
+  top: -124px;
+  left: 50%;
+  width: min(100vw, 680px);
+  height: 420px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  touch-action: pan-y;
+  transition: visibility 180ms ease, opacity 180ms ease;
+}
+
+.isOpen .arcViewport {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.isDragging .arcTrack {
+  transition: none;
+}
+
+.arcTrack {
+  position: relative;
+  left: 50%;
+  width: 360px;
+  height: 350px;
+  transform: translateX(-50%);
+}
+
+.arcLine {
+  position: absolute;
+  top: 210px;
+  left: 50%;
+  width: 180px;
+  height: 40px;
+  overflow: visible;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.dashedArc {
+  fill: none;
+  stroke: rgb(255 255 255 / 34%);
+  stroke-width: 1;
+  stroke-dasharray: 6 8;
+}
+
+.tick {
+  stroke: rgb(255 255 255 / 28%);
+  stroke-width: 1;
+}
+
+.route {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 74px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text, #fff);
+  cursor: pointer;
+  opacity: var(--distance-opacity);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.72);
+  animation: arcNavEnter 360ms var(--delay) cubic-bezier(.22, 1, .36, 1) forwards;
+  opacity: 0;
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.routeIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--bg-deep, #121212);
+  border-radius: 5px;
+  background: var(--surface-hover, #2a2a2c);
+  color: var(--color-text, #fff);
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: -2px 2px 0 var(--bg-deep, #121212);
+  transition: transform 160ms ease, border-color 160ms ease, color 160ms ease;
+  overflow: hidden;
+}
+
+.routeIcon::before {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 18px;
+  height: 7px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 12%);
+  content: '';
+  pointer-events: none;
+}
+
+.routeGlyph {
+  position: relative;
+  z-index: 1;
+}
+
+.route:hover .routeIcon,
+.route:focus-visible .routeIcon {
+  transform: translateY(-2px);
+  border-color: var(--accent, #f59e0b);
+}
+
+.route:active .routeIcon {
+  transform: translate(-1px, 1px) scale(.9);
+  box-shadow: 0 0 0 var(--bg-deep, #121212);
+}
+
+.active .routeIcon {
+  border-color: var(--accent, #f59e0b);
+  color: var(--accent, #f59e0b);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #f59e0b) 28%, transparent);
+  animation: arcNavSelected 1.8s ease-in-out infinite;
+}
+
+.route.active:active .routeIcon {
+  box-shadow: 0 0 0 var(--bg-deep, #121212);
+}
+
+.routeLabel {
+  max-width: 74px;
+  overflow: hidden;
+  color: rgb(255 255 255 / 78%);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: lowercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes arcNavEnter {
+  to {
+    opacity: var(--distance-opacity);
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+  }
+}
+
+@keyframes arcNavSelected {
+  0%, 100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #f59e0b) 22%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #f59e0b) 10%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab,
+  .logoState,
+  .dotsState,
+  .arcTrack,
+  .route,
+  .routeIcon {
+    transition: none;
+    animation: none;
+  }
+
+  .route {
+    opacity: var(--distance-opacity);
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1);
+  }
+}

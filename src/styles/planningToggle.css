@@ -17,8 +17,8 @@
 .rules-toggle-cards .focus-feature-card:last-child,
 .rules-toggle-cards .planning-toggle-card,
 .rules-toggle-cards .flashcard-toggle-card{width:120px}
-.rules-module-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin:0 0 20px;animation:rules-module-reveal .38s cubic-bezier(.22,1,.36,1) both}
-.rules-module-card{position:relative;min-width:0;height:78px;padding:13px 12px 11px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;border-radius:10px;background:#242426;color:#9b9b9f;text-align:left;cursor:pointer}
+.rules-module-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;margin:0 0 16px;animation:rules-module-reveal .38s cubic-bezier(.22,1,.36,1) both}
+.rules-module-card{position:relative;min-width:0;height:64px;padding:10px 11px 9px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;border-radius:10px;background:#242426;color:#9b9b9f;text-align:left;cursor:pointer}
 .rules-module-card{animation:rules-module-card-reveal .34s cubic-bezier(.22,1,.36,1) both}
 .rules-module-card:nth-child(2){animation-delay:.05s}
 .rules-module-card:nth-child(3){animation-delay:.1s}

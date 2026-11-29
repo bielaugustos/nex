@@ -1431,7 +1431,7 @@ export default function MarkdownEditor({
   const SelectedTitleIcon = selectedTitleIcon?.Icon;
 
   return (
-    <div className={`${s.page}${documentMode ? ` ${s.embedded}` : ''}`} ref={pageRef}>
+    <div className={`${s.page}${documentMode ? ` ${s.embedded}` : ''}${styleBarOpen ? ` ${s.toolbarOpen}` : ''}`} ref={pageRef} style={{ '--toolbar-color': headerColor }}>
       <header className={s.topBar} style={{ '--header-color': headerColor }}>
         <div className={s.topBarMain}>
           <div className={`${s.titleRow} ${s.topTitleRow}`}>

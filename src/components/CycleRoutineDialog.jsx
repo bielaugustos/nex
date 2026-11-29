@@ -30,6 +30,11 @@ export default function CycleRoutineDialog({
           onSave();
         }}
       >
+        <div className="cycle-routine-form-actions focus-start-row">
+          <button type="submit" className="primary start focus-settings-save">
+            salvar ciclo
+          </button>
+        </div>
         <label>
           nome
           <input
@@ -69,11 +74,6 @@ export default function CycleRoutineDialog({
           </label>
         ))}
         {error && <p className="cycle-routine-error" role="alert">{error}</p>}
-        <div className="cycle-routine-form-actions focus-start-row">
-          <button type="submit" className="primary start focus-settings-save">
-            salvar ciclo
-          </button>
-        </div>
         {!isEditing && (
           <section className="cycle-routine-preview" aria-label="pré-visualização da rotina">
             <div className="cycle-routine-preview-progress cycle-stepper-preview">
@@ -82,7 +82,7 @@ export default function CycleRoutineDialog({
                 <strong>
                   {previewCompleted} de {focusCount} ciclos
                 </strong>
-                <small>• sequência {previewCompleted}/{focusCount}</small>
+                <small>sequência {previewCompleted}/{focusCount}</small>
                 {routine.shortBreakMinutes > 0 && (
                   <span className="cycle-next-break-pill">
                     descanso em {routine.shortBreakMinutes}min

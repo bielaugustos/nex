@@ -97,7 +97,7 @@
 .links-filters .links-toggle button[aria-pressed="true"]:hover{background:#ff701f;color:#121212;box-shadow:-2px 2px 0 var(--color-bg)}
 .links-toggle button{width:50%;height:32px;padding:0;font-size:12px}
 .links-section-head .links-toggle button{width:50%;height:32px;padding:0}
-.links-fab{position:fixed;overflow:hidden;right:max(16px,calc((100vw - 430px) / 2 + 16px));bottom:24px;width:52px;height:52px;border:3px solid #ffa76e;border-radius:14px;background:#ff701f;color:#121212;box-shadow:-4px 4px 0 #1e1e1e;display:grid;place-items:center;transition:transform .12s ease,box-shadow .12s ease,background .2s ease}
+.links-fab{position:fixed;overflow:hidden;right:max(16px,calc((100vw - 430px) / 2 + 16px));bottom:max(24px,calc(24px + env(safe-area-inset-bottom,0px)));width:52px;height:52px;border:3px solid #ffa76e;border-radius:14px;background:#ff701f;color:#121212;box-shadow:-4px 4px 0 #1e1e1e;display:grid;place-items:center;transition:transform .12s ease,box-shadow .12s ease,background .2s ease}
 .links-fab::before{content:'';position:absolute;top:5px;right:9px;left:9px;height:14px;border-radius:8px;background:rgba(255,255,255,.24);pointer-events:none}
 .links-fab svg{position:relative;z-index:1;width:26px;height:26px}
 .links-fab:hover{background:#ff701f;box-shadow:-2px 2px 0 #1e1e1e;transform:translate(-1px,1px)}

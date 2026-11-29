@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1660" width="1024" height="1024">
+  <defs>
+    <mask id="shape" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2060" height="2060">
+      <polygon points="1000,115 105,1195 880,1520 1300,1405" fill="#fff" stroke="#fff" stroke-width="110" stroke-linejoin="round"/>
+    </mask>
+    <clipPath id="front">
+      <polygon points="1113,-100 490,1085 1500,1484 1700,-100"/>
+    </clipPath>
+    <clipPath id="left">
+      <polygon points="1113,-100 490,1085 -600,1396 -600,-100"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#shape)">
+    <rect x="-600" y="-200" width="2400" height="2400" fill="#B45309"/>
+    <rect x="-600" y="-200" width="2400" height="2400" fill="#F59E0B" clip-path="url(#left)"/>
+    <rect x="-600" y="-200" width="2400" height="2400" fill="#FBBF24" clip-path="url(#front)"/>
+    <g clip-path="url(#front)">
+      <line x1="1113" y1="-100" x2="490" y2="1085" stroke="#FCD34D" stroke-width="22" transform="translate(70,0)"/>
+    </g>
+    <g clip-path="url(#left)">
+      <line x1="-600" y1="1396" x2="700" y2="1026" stroke="#D97706" stroke-width="140"/>
+    </g>
+    <g clip-path="url(#front)">
+      <line x1="490" y1="1085" x2="1500" y2="1484" stroke="#92400E" stroke-width="140"/>
+    </g>
+  </g>
+</svg>

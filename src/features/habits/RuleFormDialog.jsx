@@ -25,6 +25,18 @@ export default function RuleFormDialog({
   return (
     <>
       <h2>{isEditing ? 'Editar aviso' : 'Novo aviso'}</h2>
+      <button
+        className="primary start focus-settings-save rule-form-save"
+        disabled={!name.trim()
+          || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
+          || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
+        onClick={() => {
+          onSave(name, description, category, trigger, action, afterMinutes, afterFocuses);
+          onClose();
+        }}
+      >
+        {isEditing ? 'salvar alterações' : 'criar aviso'}
+      </button>
       <label>
         Nome
         <input
@@ -125,18 +137,6 @@ export default function RuleFormDialog({
           </button>
         </div>
       </section>
-      <button
-        className="primary start focus-settings-save rule-form-save"
-        disabled={!name.trim()
-          || (trigger === 'focus_elapsed' && (!Number.isInteger(Number(afterMinutes)) || Number(afterMinutes) < 1 || Number(afterMinutes) > 480))
-          || (trigger === 'cycle_focus_count' && (!Number.isInteger(Number(afterFocuses)) || Number(afterFocuses) < 1 || Number(afterFocuses) > 12))}
-        onClick={() => {
-          onSave(name, description, category, trigger, action, afterMinutes, afterFocuses);
-          onClose();
-        }}
-      >
-        {isEditing ? 'salvar alterações' : 'criar aviso'}
-      </button>
     </>
   );
 }

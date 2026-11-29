@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNexo } from './store/NexoContext.jsx';
-import BottomNav from './components/BottomNav.jsx';
+import ArcNav from './components/ArcNav/index.tsx';
 const NexoNotifications = React.lazy(() => import('./components/NexoNotifications.jsx'));
 import StorageWarning from './components/StorageWarning.jsx';
 import Toast from './components/Toast.jsx';
-import Modal from './components/Modal.jsx';
 import { AmbientAudioProvider } from './components/AmbientAudioController.jsx';
 import { useStored } from './hooks/useStored.js';
 import { parseNoteRoute, closeNoteEditor } from './lib/noteRoute.js';
@@ -45,6 +44,7 @@ export function PageLoading() {
 
 export default function App() {
   const [tab, setTab] = useState('Foco');
+  const [arcNavOpen, setArcNavOpen] = useState(false);
   const [onboardingTabs, setOnboardingTabs] = useState({});
   const [openSessionRequest, setOpenSessionRequest] = useState(null);
   const [addRequest, setAddRequest] = useState(null);
@@ -59,7 +59,7 @@ export default function App() {
   const [linksInboxBackRequest, setLinksInboxBackRequest] = useState(0);
   const [linksCollectionOpen, setLinksCollectionOpen] = useState(false);
   const [linksCollectionBackRequest, setLinksCollectionBackRequest] = useState(0);
-  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [assistantReturnTab, setAssistantReturnTab] = useState('Foco');
   const handleOnboardingChange = useCallback((active) => {
     setOnboardingTabs((current) => (current[tab] === active ? current : { ...current, [tab]: active }));
   }, [tab]);
@@ -101,12 +101,6 @@ export default function App() {
       setStudyRequest((request) => ({ deckId: options.studyDeck, nonce: (request?.nonce || 0) + 1 }));
     }
   }, [pagesEditorRoute]);
-  const addFromNavigation = useCallback((target) => {
-    setAddRequest((request) => ({
-      target,
-      nonce: (request?.nonce || 0) + 1,
-    }));
-  }, []);
   const handleFlashcardDeckBack = useCallback(() => {
     setFlashcardDeckBackRequest((request) => ({ nonce: (request?.nonce || 0) + 1 }));
     setFlashcardDeckOpen(false);
@@ -179,6 +173,83 @@ export default function App() {
   const Page = pages[tab];
   const consumeStudyRequest = useCallback(() => setStudyRequest(null), []);
   const consumeShareDraft = useCallback(() => setShareDraft(''), []);
+  const navigateArc = useCallback((path) => {
+    const target = {
+      '/': 'Foco',
+      '/foco': 'Foco',
+      '/regras': 'Regras',
+      '/notas': 'Notas',
+      '/vagas': 'Vagas',
+      '/links': 'Links',
+      '/gems': 'gems',
+    }[path];
+    if (path === '/ajuda') {
+      setAssistantReturnTab(tab);
+      setTab('Ajuda');
+      return;
+    }
+    if (target) navigate(target);
+  }, [navigate, tab]);
+  const arcBackLabel = noteEditorId
+    ? 'Voltar para notas'
+    : pagesEditorRoute
+      ? `Voltar para ${pagesEditorRoute.sourceTab === 'Notas' ? 'notas' : 'foco'}`
+      : focusOrganizationView
+        ? 'Voltar para foco'
+        : flashcardDeckOpen
+          ? 'Voltar para decks'
+          : linksSettingsOpen || linksInboxOpen || linksCollectionOpen
+            ? 'Voltar para links'
+            : tab === 'Ajuda'
+              ? `Voltar para ${assistantReturnTab.toLowerCase()}`
+            : '';
+  const arcBackAction = useCallback(() => {
+    if (tab === 'Ajuda') {
+      navigate(assistantReturnTab);
+      return;
+    }
+    if (noteEditorId) {
+      closeNoteEditor();
+      setNoteEditorId(null);
+      return;
+    }
+    if (pagesEditorRoute) {
+      closePagesEditor();
+      setPagesEditorRoute(null);
+      return;
+    }
+    if (focusOrganizationView) {
+      setFocusOrganizationView('');
+      return;
+    }
+    if (flashcardDeckOpen) {
+      handleFlashcardDeckBack();
+      return;
+    }
+    if (linksSettingsOpen) {
+      setLinksSettingsBackRequest((value) => value + 1);
+      return;
+    }
+    if (linksInboxOpen) {
+      setLinksInboxBackRequest((value) => value + 1);
+      return;
+    }
+    if (linksCollectionOpen) {
+      setLinksCollectionBackRequest((value) => value + 1);
+    }
+  }, [
+    flashcardDeckOpen,
+    focusOrganizationView,
+    handleFlashcardDeckBack,
+    linksCollectionOpen,
+    linksInboxOpen,
+    linksSettingsOpen,
+    navigate,
+    noteEditorId,
+    pagesEditorRoute,
+    assistantReturnTab,
+    tab,
+  ]);
 
   useEffect(() => {
     if (!mountedRef.current) {
@@ -198,18 +269,22 @@ export default function App() {
 
   return (
     <AmbientAudioProvider>
-      {noteEditorId && (
-        <BottomNav
-          tab="Notas"
-          setTab={(next) => {
-            closeNoteEditor();
-            navigate(next);
-          }}
-          notesEditorOpen
-          onNotesEditorBack={closeNoteEditor}
-          onAssistantOpen={() => setAssistantOpen(true)}
-        />
-      )}
+      <ArcNav currentPath={{
+        Foco: '/',
+        Regras: '/regras',
+        Notas: '/notas',
+        Vagas: '/vagas',
+        Links: '/links',
+        gems: '/gems',
+        Gems: '/gems',
+        Games: '/gems',
+        Ajuda: '/ajuda',
+      }[tab] || '/'}
+        navigate={navigateArc}
+        onOpenChange={setArcNavOpen}
+        backAction={arcBackLabel ? arcBackAction : undefined}
+        backLabel={arcBackLabel}
+      />
       {noteEditorId && (
         <React.Suspense fallback={<PageLoading />}>
           <NoteEditor taskId={noteEditorId} onClose={closeNoteEditor} />
@@ -222,26 +297,6 @@ export default function App() {
         <React.Suspense fallback={null}>
           <NexoNotifications navigate={navigate} currentTab={tab} />
         </React.Suspense>
-        <BottomNav
-          tab={tab}
-          setTab={navigate}
-          onAdd={addFromNavigation}
-          onAssistantOpen={() => setAssistantOpen(true)}
-          assistantMuted={onboardingTabs[tab] === true}
-          focusOrganizationView={focusOrganizationView}
-          onFocusBack={() => setFocusOrganizationView('')}
-          flashcardDeckOpen={flashcardDeckOpen}
-          onFlashcardDeckBack={handleFlashcardDeckBack}
-          linksSettingsOpen={linksSettingsOpen}
-          onLinksSettingsBack={() => setLinksSettingsBackRequest((value) => value + 1)}
-          linksInboxOpen={linksInboxOpen}
-          onLinksInboxBack={() => setLinksInboxBackRequest((value) => value + 1)}
-          linksCollectionOpen={linksCollectionOpen}
-          onLinksCollectionBack={() => setLinksCollectionBackRequest((value) => value + 1)}
-          pagesEditorOpen={Boolean(pagesEditorRoute)}
-          pagesEditorSourceTab={pagesEditorRoute?.sourceTab}
-          onPagesEditorBack={() => closePagesEditor()}
-        />
         <main
           ref={contentRef}
           id="nexo-content"
@@ -249,52 +304,46 @@ export default function App() {
           tabIndex={-1}
           aria-label={`Conteúdo: ${tab}`}
         >
-          <React.Suspense fallback={<PageLoading />}>
-            <Page
-              onNotice={setNotice}
-              navigate={navigate}
-              planStartRequest={planStartRequest}
-              openSessionRequest={openSessionRequest}
-              addRequest={addRequest}
-              organizationView={tab === 'Foco' ? focusOrganizationView : ''}
-              onOrganizationViewChange={setFocusOrganizationView}
-              studyRequest={studyRequest}
-              onStudyConsumed={consumeStudyRequest}
-              flashcardDeckOpen={flashcardDeckOpen}
-              flashcardDeckBackRequest={flashcardDeckBackRequest}
-              onFlashcardDeckOpenChange={setFlashcardDeckOpen}
-              linksSettingsBackRequest={linksSettingsBackRequest}
-              onLinksSettingsChange={setLinksSettingsOpen}
-              linksInboxBackRequest={linksInboxBackRequest}
-              onLinksInboxChange={setLinksInboxOpen}
-              linksCollectionBackRequest={linksCollectionBackRequest}
-              onLinksCollectionChange={setLinksCollectionOpen}
-              shareDraft={shareDraft}
-              onShareConsumed={consumeShareDraft}
-              calendarView={diaryCalendarView}
-              onCalendarViewChange={setDiaryCalendarView}
-              onOnboardingChange={handleOnboardingChange}
-            />
-          </React.Suspense>
+          {tab === 'Ajuda' ? (
+            <React.Suspense fallback={<PageLoading />}>
+              <div className="assistant-route-page">
+                <NexAssistant />
+              </div>
+            </React.Suspense>
+          ) : (
+            <React.Suspense fallback={<PageLoading />}>
+              <Page
+                onNotice={setNotice}
+                navigate={navigate}
+                planStartRequest={planStartRequest}
+                openSessionRequest={openSessionRequest}
+                addRequest={addRequest}
+                organizationView={tab === 'Foco' ? focusOrganizationView : ''}
+                onOrganizationViewChange={setFocusOrganizationView}
+                studyRequest={studyRequest}
+                onStudyConsumed={consumeStudyRequest}
+                flashcardDeckOpen={flashcardDeckOpen}
+                flashcardDeckBackRequest={flashcardDeckBackRequest}
+                onFlashcardDeckOpenChange={setFlashcardDeckOpen}
+                linksSettingsBackRequest={linksSettingsBackRequest}
+                onLinksSettingsChange={setLinksSettingsOpen}
+                linksInboxBackRequest={linksInboxBackRequest}
+                onLinksInboxChange={setLinksInboxOpen}
+                linksCollectionBackRequest={linksCollectionBackRequest}
+                onLinksCollectionChange={setLinksCollectionOpen}
+                shareDraft={shareDraft}
+                onShareConsumed={consumeShareDraft}
+                calendarView={diaryCalendarView}
+                onCalendarViewChange={setDiaryCalendarView}
+                onOnboardingChange={handleOnboardingChange}
+              />
+            </React.Suspense>
+          )}
         </main>
         {pagesEditorRoute && (
           <React.Suspense fallback={<PageLoading />}>
             <Pages routeMode />
           </React.Suspense>
-        )}
-        {assistantOpen && (
-          <Modal
-            open
-            title="Ajuda do Nexo"
-            onClose={() => setAssistantOpen(false)}
-            closeIcon="caret"
-            showClose={false}
-            className="nex-assistant-modal"
-          >
-            <React.Suspense fallback={<PageLoading />}>
-              <NexAssistant onClose={() => setAssistantOpen(false)} />
-            </React.Suspense>
-          </Modal>
         )}
         <Toast
           notice={notice}
