@@ -16,4 +16,4 @@ Produto: prioriza uma entrega pequena. Arquitetura: protege dados e offline. Eng
 Código e testes atuais > decisões aceitas > roadmap > memória de conversas. README legado pode divergir da implementação. Separe fatos, hipóteses e solicitações. Não insira diários, backups pessoais ou segredos nesta memória.
 
 ## Estado da automação
-CI proposta executa verificações em pull requests destinados à main. Não há agente recorrente provisionado, API key, merge automático, deploy ou alteração de proteção da main. O proprietário autoriza o ambiente Codex, inicia tarefas e aprova cada PR. Veja RUNBOOK.md.
+CI executa verificações em pull requests destinados à main. Pushes na main também executam o build e o deploy de produção na Vercel pelo workflow `vercel-production.yml`. O deploy exige os secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` configurados no ambiente `production`; não há merge automático nem alteração de proteção da main. Veja RUNBOOK.md.
