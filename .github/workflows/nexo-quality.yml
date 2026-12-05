@@ -29,6 +29,28 @@ jobs:
       - name: Verify agent infrastructure
         run: node scripts/checks/verify-agent-infra.mjs
       - name: Install locked dependencies
+        id: install
         run: npm ci
-      - name: Existing beta validation, tests and build
-        run: npm run verify:beta -- --full
+      - name: Beta preflight and static checks
+        id: static
+        if: steps.install.outcome == 'success' && !cancelled()
+        run: npm run verify:beta
+      - name: Vitest regression suite
+        id: tests
+        if: steps.install.outcome == 'success' && !cancelled()
+        run: npm exec -- vitest run
+      - name: Build and validate output
+        id: build
+        if: steps.install.outcome == 'success' && !cancelled()
+        run: |
+          npm run build
+          node -e "if (!require('node:fs').existsSync('dist/index.html')) process.exit(1)"
+      - name: Quality summary
+        if: always()
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          STATIC: ${{ steps.static.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          printf '### NEXO quality results\n\n| Gate | Outcome |\n|---|---|\n| Install | %s |\n| Static | %s |\n| Vitest | %s |\n| Build | %s |\n' "$INSTALL" "$STATIC" "$TESTS" "$BUILD" >> "$GITHUB_STEP_SUMMARY"
