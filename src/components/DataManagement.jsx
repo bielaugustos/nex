@@ -1,13 +1,19 @@
 import React from 'react';
-import { buildBackup, clearNexoData, restoreBackup } from '../lib/backup.js';
+import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
+import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.js';
 
 export default function DataManagement() {
   const [message, setMessage] = React.useState('');
   const fileRef = React.useRef(null);
+  const mounted = React.useRef(true);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const exportData = () => {
     try {
-      const content = JSON.stringify(buildBackup(), null, 2);
+      const content = serializeBackup(buildBackup());
       const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
       const link = document.createElement('a');
       link.href = url;
@@ -25,14 +31,19 @@ export default function DataManagement() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    const scope = currentStorageScope();
+    const stillCurrent = () => mounted.current && currentStorageScope() === scope;
     try {
-      if (file.size > 5_000_000) throw new Error('Arquivo muito grande (limite: 5 MB).');
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('Arquivo muito grande (limite: 5 MB).');
       const backup = JSON.parse(await file.text());
+      if (!stillCurrent()) throw new Error('A conta mudou durante a importação. Selecione o arquivo novamente.');
+      validateBackup(backup);
       if (!window.confirm('Importar backup? Os dados presentes no arquivo substituirão os registros correspondentes neste dispositivo. Faça uma exportação antes de continuar.')) return;
-      restoreBackup(backup);
+      if (!stillCurrent()) throw new Error('A conta mudou durante a importação. Selecione o arquivo novamente.');
+      restoreBackup(backup, scopedStorage(localStorage, scope));
       window.location.reload();
     } catch (error) {
-      setMessage(`Falha ao importar: ${error.message}`);
+      if (mounted.current) setMessage(`Falha ao importar: ${error.message}`);
     } finally {
       event.target.value = '';
     }
