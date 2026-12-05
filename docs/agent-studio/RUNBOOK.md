@@ -16,6 +16,10 @@
 - Entregar: abrir PR, sem merge automático; incluir rollback (reverter PR após aprovação), resultado de checks, limitações e próximos passos.
 - Revisar: proprietário confere comportamento e aprova ou solicita correções. Só marcar verified com evidência.
 
+## Leitura dos checks
+A CI proposta separa pré-auditoria beta/checagem estática, Vitest e build, após instalação. Isso preserva os gates e evita perder o diagnóstico de build quando Vitest falha. Leia o resumo do job e QUALITY_BASELINE.md; nunca trate falha conhecida como autorização para ignorá-la. O comando local completo continua sendo npm run verify:beta -- --full.
+Antes de selecionar uma tarefa, confira PRs concorrentes. A Security Sprint 01 permanece no PR #4 e exige resolução específica de dependências; não abra outro PR para o mesmo escopo.
+
 ## Automação e segurança
-CI proposta executa apenas checks em pull_request para main; sem deploy e sem chave de IA. Não use pull_request_target para executar código de PR. Um futuro executor recorrente deve evitar concorrência, limitar tempo/custo, usar menor privilégio, registrar logs e parar ao detectar falhas persistentes ou PR em aberto. Nunca permitir merge ou publicação autônoma por padrão.
+A CI executa apenas checks em pull_request para main; sem deploy e sem chave de IA. Não use pull_request_target para executar código de PR. Um futuro executor recorrente deve evitar concorrência, limitar tempo/custo, usar menor privilégio, registrar logs e parar ao detectar falhas persistentes ou PR em aberto. Nunca permitir merge ou publicação autônoma por padrão.
 A proteção de branches e os gatilhos externos (ex.: Vercel) são configurações administrativas: devem ser conferidos pelo proprietário; este PR não altera essas configurações.
