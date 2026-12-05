@@ -1,0 +1,34 @@
+name: NEXO quality
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexo-quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Agent integrity, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify agent infrastructure
+        run: node scripts/checks/verify-agent-infra.mjs
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Existing beta validation, tests and build
+        run: npm run verify:beta -- --full
