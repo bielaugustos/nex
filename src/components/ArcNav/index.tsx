@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CaretLeft, GridFour, ListBullets } from '@phosphor-icons/react';
+import { CaretLeft, GridFour, LinkSimple, ListBullets } from '@phosphor-icons/react';
 import styles from './ArcNav.module.css';
 import type { ArcRoute } from './types';
 import logoUrl from '../../assets/logo.svg';
@@ -9,7 +9,7 @@ const DEFAULT_ROUTES: ArcRoute[] = [
   { id: 'rules', label: 'regras', icon: '✓', path: '/regras' },
   { id: 'notes', label: 'notas', icon: '✎', path: '/notas' },
   { id: 'jobs', label: 'vagas', icon: '▣', path: '/vagas' },
-  { id: 'links', label: 'links', icon: '↗', path: '/links' },
+  { id: 'links', label: 'links', icon: <LinkSimple size={22} weight="bold" aria-hidden="true" />, path: '/links' },
   { id: 'games', label: 'gems', icon: '✦', path: '/gems' },
   { id: 'assistant', label: 'ajuda', icon: '?', path: '/ajuda' },
 ];
