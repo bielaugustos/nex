@@ -7,7 +7,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
 const docs = [
   'README.md', 'AUDIT.md', 'ROADMAP.md', 'DECISIONS.md',
-  'DEVELOPMENT_LOG.md', 'RUNBOOK.md',
+  'DEVELOPMENT_LOG.md', 'RUNBOOK.md', 'QUALITY_BASELINE.md',
 ];
 for (const file of docs) {
   const path = 'docs/agent-studio/' + file;
