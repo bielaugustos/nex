@@ -16,8 +16,8 @@ Fila inicial proposta, ordenada por risco. Status: todo / in-progress / blocked 
 
 ## Evidência e bloqueios (2026-12-05)
 - NX-00: [PR #3](https://github.com/bielaugustos/nex/pull/3) incorporado; teste de integridade passou. Isto não significa que a aplicação esteja aprovada.
-- NX-01: [PR #7](https://github.com/bielaugustos/nex/pull/7) corrigiu as 13 falhas históricas de teste por alinhamento à interface/contratos vigentes; [CI de qualidade](https://github.com/bielaugustos/nex/actions/runs/47479956990) aprovou 632/632 testes, estática e build. Aguardar revisão humana e checks do head final; teste manual Safari/iOS/offline pendente. Ver [QUALITY_BASELINE.md](QUALITY_BASELINE.md).
-- Security Sprint 01: PR #4 e [PR #6](https://github.com/bielaugustos/nex/pull/6) mesclados pelo proprietário; patches no lockfile atual. PR #7 confirma 4 alertas moderados remanescentes na cadeia Workbox/PWA (zero altos/críticos). Não aplicar downgrade automático. NX-03 completo continua dependente de NX-01.
+- NX-01: PR #7 mesclado pelo proprietário; [CI final](https://github.com/bielaugustos/nex/actions/runs/47480222629) aprovou 632/632 e build. Validação manual Safari/iOS/offline pendente; não liberar automaticamente etapas dependentes sem revisar seus critérios. Ver [QUALITY_BASELINE.md](QUALITY_BASELINE.md).
+- Security Sprint 01: PR #4, #6 e #7 mesclados pelo proprietário; [PR #8](https://github.com/bielaugustos/nex/pull/8) corrige cadeia Workbox com override restrito. [Candidato validado](https://github.com/bielaugustos/nex/actions/runs/47482109275): 0 alertas npm, 632/632 testes, build e paridade PWA (92 URLs, 121 arquivos). Aguardar checks finais e revisão; validar Safari/iOS antes de release. NX-03 completo ainda exige revisão de auth/storage/push/RLS.
 - Os itens posteriores conservam os pré-requisitos e não estão liberados por esta atualização.
 
 Fora do escopo inicial: expansão de funcionalidades antes da estabilidade, troca de stack, publicação App Store, pagamentos, migrações destrutivas, acesso a dados de produção. O proprietário decide mudanças de escopo.
