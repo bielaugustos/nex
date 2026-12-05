@@ -25,8 +25,21 @@ Não presumir que falha significa bug no produto nem que teste está desatualiza
 
 ## Segurança (trilha separada)
 
-[PR #4](https://github.com/bielaugustos/nex/pull/4) permanece em rascunho; [execução 47476997659](https://github.com/bielaugustos/nex/actions/runs/47476997659) falhou ao resolver candidato de dependências (erro interno npm edgesOut). A auditoria anterior registrou 13 pacotes sinalizados na raiz e zero alertas nas auditorias de produção e servidor; não significa ausência de vulnerabilidades. Esta consolidação não atualiza dependências nem resolve o PR #4.
+[PR #4](https://github.com/bielaugustos/nex/pull/4) foi mesclado pelo proprietário sem patches; [PR #6](https://github.com/bielaugustos/nex/pull/6) incorporou patches resolvidos com npm 11. A [auditoria final do PR #6](https://github.com/bielaugustos/nex/actions/runs/47479540811) registrou 4 alertas moderados na cadeia PWA, 0 críticos/altos/baixos e 0 em produção/servidor. O PR #7 preserva o lockfile e esses resultados foram novamente confirmados. Não significa ausência de vulnerabilidades.
 
 ## Política de gates e revisão
 
 Após npm ci bem-sucedido, checagem estática, testes e build são etapas independentes. Todas precisam passar para CI verde; o resumo informa falhas e etapas puladas. A infraestrutura não deve ocultar falhas do baseline. Não marcar NX-01 verified até resolver ou classificar as falhas com evidência e executar gates completos. Validação manual Safari/iOS e dados sintéticos ainda necessária. Nunca fazer merge/deploy automático.
+
+## NX-01 — Resultado do PR #7 (05/12/2026)
+
+| Gate | Commit 0582212e7496e5c5df3a150569af23fd4d372b9c |
+|---|---|
+| Infraestrutura e npm ci | Aprovados |
+| Estática | Aprovada; 322 módulos |
+| Vitest | 632/632, 102/102 arquivos, 0 falhas |
+| Build | Aprovado; precache 92 entradas |
+| Auditoria de segurança | 4 moderados preexistentes; check vermelho |
+| Safari/iOS e offline manual | Não executados |
+
+Evidências: [qualidade 47479956990](https://github.com/bielaugustos/nex/actions/runs/47479956990) e [segurança 47479957066](https://github.com/bielaugustos/nex/actions/runs/47479957066). Três arquivos de testes alterados; três casos adicionais; comportamento atual da aplicação preservado. Os 13 testes antigos foram alinhados aos contratos atuais sem desativação. Resultado não substitui revisão do PR e validação manual. Gates de qualidade aprovados no commit de testes, confirmar execução final após atualização documental.

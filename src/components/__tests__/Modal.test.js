@@ -8,12 +8,12 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let host;
 let root;
 
-const renderModal = async () => {
+const renderModal = async (variant = 'default') => {
   await act(async () => {
     root.render(
       React.createElement(
         Modal,
-        { open: true, title: 'teste', onClose: () => {}, variant: 'drawer' },
+        { open: true, title: 'teste', onClose: () => {}, variant },
         React.createElement('p', null, 'conteúdo'),
       ),
     );
@@ -33,19 +33,33 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('Modal global presentation', () => {
-  it('uses the centered box by default, regardless of a requested drawer variant', async () => {
-    await renderModal();
+describe('Modal global presentation and explicit variants', () => {
+  const expectDrawer = (drawer) => {
+    expect(host.querySelector('.overlay').classList.contains('overlay-drawer')).toBe(drawer);
+    expect(host.querySelector('.dialog').classList.contains('dialog-drawer')).toBe(drawer);
+    expect(host.querySelector('[role="dialog"]').getAttribute('aria-modal')).toBe('true');
+  };
 
-    expect(host.querySelector('.overlay').classList.contains('overlay-drawer')).toBe(false);
-    expect(host.querySelector('.dialog').classList.contains('dialog-drawer')).toBe(false);
+  it('uses the centered box by default', async () => {
+    await renderModal();
+    expectDrawer(false);
   });
 
   it('uses the drawer when the global preference is set to drawer', async () => {
     localStorage.setItem('nexo_new-focus-presentation', JSON.stringify('drawer'));
     await renderModal();
+    expectDrawer(true);
+  });
 
-    expect(host.querySelector('.overlay').classList.contains('overlay-drawer')).toBe(true);
-    expect(host.querySelector('.dialog').classList.contains('dialog-drawer')).toBe(true);
+  it('honors an explicit drawer even with the default centered preference', async () => {
+    localStorage.setItem('nexo_new-focus-presentation', JSON.stringify('modal'));
+    await renderModal('drawer');
+    expectDrawer(true);
+  });
+
+  it('honors an explicit centered modal even with the drawer preference', async () => {
+    localStorage.setItem('nexo_new-focus-presentation', JSON.stringify('drawer'));
+    await renderModal('modal');
+    expectDrawer(false);
   });
 });

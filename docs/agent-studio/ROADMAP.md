@@ -16,8 +16,8 @@ Fila inicial proposta, ordenada por risco. Status: todo / in-progress / blocked 
 
 ## Evidência e bloqueios (2026-12-05)
 - NX-00: [PR #3](https://github.com/bielaugustos/nex/pull/3) incorporado; teste de integridade passou. Isto não significa que a aplicação esteja aprovada.
-- NX-01: baseline registrado em [QUALITY_BASELINE.md](QUALITY_BASELINE.md); 13 falhas funcionais ainda requerem diagnóstico e correção. A CI proposta registra build mesmo quando Vitest falha.
-- Security Sprint 01: [PR #4](https://github.com/bielaugustos/nex/pull/4) incorporado pelo proprietário sem patches. [PR #6](https://github.com/bielaugustos/nex/pull/6) resolve a árvore npm 11 e incorpora lockfile verificado; candidato reduziu alertas de 13 para 4 moderados, build passou, 13 falhas Vitest preexistentes permanecem. Aguardar checks do commit final e revisão; preservar PWA até resolver cadeia Workbox. NX-03 completo continua dependente de NX-01.
+- NX-01: [PR #7](https://github.com/bielaugustos/nex/pull/7) corrigiu as 13 falhas históricas de teste por alinhamento à interface/contratos vigentes; [CI de qualidade](https://github.com/bielaugustos/nex/actions/runs/47479956990) aprovou 632/632 testes, estática e build. Aguardar revisão humana e checks do head final; teste manual Safari/iOS/offline pendente. Ver [QUALITY_BASELINE.md](QUALITY_BASELINE.md).
+- Security Sprint 01: PR #4 e [PR #6](https://github.com/bielaugustos/nex/pull/6) mesclados pelo proprietário; patches no lockfile atual. PR #7 confirma 4 alertas moderados remanescentes na cadeia Workbox/PWA (zero altos/críticos). Não aplicar downgrade automático. NX-03 completo continua dependente de NX-01.
 - Os itens posteriores conservam os pré-requisitos e não estão liberados por esta atualização.
 
 Fora do escopo inicial: expansão de funcionalidades antes da estabilidade, troca de stack, publicação App Store, pagamentos, migrações destrutivas, acesso a dados de produção. O proprietário decide mudanças de escopo.
