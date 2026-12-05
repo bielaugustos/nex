@@ -16,6 +16,14 @@ async function renderEditor(props = {}) {
   });
 }
 
+// The current compact toolbar opens block formatting in the Aa submenu.
+async function openInlineFormatting() {
+  await act(async () => host.querySelector("button[aria-label^='Estilo:']").click());
+  const group = host.querySelector("[aria-label='Formatação do texto']");
+  expect(group).not.toBeNull();
+  return group;
+}
+
 function selectText(element, start, end) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const textNode = walker.nextNode();
@@ -56,6 +64,7 @@ describe("MarkdownEditor toolbar selection", () => {
       host.querySelector("button[aria-label=\"Abrir opções de estilo\"]").click();
     });
 
+    await openInlineFormatting();
     const bold = [...host.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === "Negrito");
     await act(async () => {
       bold.focus();
@@ -95,6 +104,7 @@ describe("MarkdownEditor toolbar selection", () => {
       document.dispatchEvent(new Event("selectionchange"));
     });
     await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+    await openInlineFormatting();
     const formatButton = [...host.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === label);
 
     await act(async () => {
@@ -175,6 +185,7 @@ describe("MarkdownEditor toolbar selection", () => {
       document.dispatchEvent(new Event("selectionchange"));
     });
     await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+    await openInlineFormatting();
     const bold = host.querySelector("button[aria-label='Negrito']");
     await act(async () => bold.dispatchEvent(new Event("pointerdown", { bubbles: true })));
     await act(async () => {
@@ -203,6 +214,7 @@ describe("MarkdownEditor toolbar selection", () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
       await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+      await openInlineFormatting();
       const bold = host.querySelector("button[aria-label='Negrito']");
       await act(async () => {
         bold.focus();
@@ -236,6 +248,7 @@ describe("MarkdownEditor toolbar selection", () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
       await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+      await openInlineFormatting();
       const italic = host.querySelector("button[aria-label='Itálico']");
       await act(async () => {
         italic.focus();
@@ -273,6 +286,7 @@ describe("MarkdownEditor toolbar selection", () => {
         document.dispatchEvent(new Event("selectionchange"));
       });
       await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+      await openInlineFormatting();
       await act(async () => host.querySelector("button[aria-label='Itálico']").click());
 
       expect(editable.querySelector("em").textContent).toBe("texto");
@@ -325,13 +339,29 @@ describe("MarkdownEditor toolbar selection", () => {
       opener.focus();
       opener.click();
     });
-    const bold = [...host.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === "Negrito");
+    await act(async () => host.querySelector("button[aria-label^='Estilo:']").click());
+    // Without an active block, the current menu deliberately has no inline actions.
+    expect(host.querySelector("[aria-label='Formatação do texto']")).toBeNull();
+    expect(editable.textContent).toBe("texto selecionado");
+    expect(editable.querySelector("strong")).toBeNull();
+
+    // Select a different range: formatting must not reuse the stale "texto" range.
+    await act(async () => {
+      editable.focus();
+      selectText(editable, 6, editable.textContent.length);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    if (!host.querySelector("[aria-label='Tipo e formatação do bloco']")) {
+      await openInlineFormatting();
+    }
+    const bold = host.querySelector("[aria-label='Formatação do texto'] button[aria-label='Negrito']");
+    expect(bold).not.toBeNull();
     await act(async () => {
       bold.focus();
       bold.click();
     });
     expect(editable.textContent).toBe("texto selecionado");
-    expect(editable.querySelector("strong")).toBeNull();
+    expect(editable.querySelector("strong")?.textContent).toBe("selecionado");
   });
 
   it("formats the whole block without inserting placeholder text at a collapsed caret", async () => {
@@ -343,6 +373,7 @@ describe("MarkdownEditor toolbar selection", () => {
       editable.dispatchEvent(new Event("keyup", { bubbles: true }));
     });
     await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
+    await openInlineFormatting();
     const bold = [...host.querySelectorAll("button")].find((button) => button.getAttribute("aria-label") === "Negrito");
 
     await act(async () => bold.click());
@@ -401,7 +432,7 @@ describe("MarkdownEditor toolbar selection", () => {
     expect(history.querySelector("button[aria-label='Refazer']")).not.toBeNull();
   });
 
-  it("removes duplicate inline formatting controls from the Aa menu", async () => {
+  it("hides inline controls until a block is focused and renders one set in the Aa menu", async () => {
     await renderEditor();
     await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
     await act(async () => host.querySelector("button[aria-label^='Estilo:']").click());
@@ -411,6 +442,18 @@ describe("MarkdownEditor toolbar selection", () => {
     expect(typeMenu.querySelector("button[aria-label='Itálico']")).toBeNull();
     expect(typeMenu.querySelector("button[aria-label='Sublinhado']")).toBeNull();
     expect(typeMenu.querySelector("button[aria-label='Tachado']")).toBeNull();
+
+    const editable = host.querySelector("[contenteditable='true'][data-block-id]");
+    await act(async () => editable.focus());
+    if (!host.querySelector("[aria-label='Tipo e formatação do bloco']")) {
+      await openInlineFormatting();
+    }
+    const group = host.querySelector("[aria-label='Formatação do texto']");
+    expect(group).not.toBeNull();
+    for (const label of ["Negrito", "Itálico", "Sublinhado", "Tachado"]) {
+      expect(group.querySelector(`button[aria-label='${label}']`)).not.toBeNull();
+      expect(host.querySelectorAll(`button[aria-label='${label}']`)).toHaveLength(1);
+    }
   });
 
   it("deselects the current block when focus moves outside it", async () => {
@@ -825,16 +868,17 @@ describe("MarkdownEditor block order", () => {
       .toEqual(['primeiro', 'selecionado', '', 'último']);
   });
 
-  it("moves a block with the toolbar buttons immediately after strikethrough", async () => {
+  it("moves a block with the adjacent toolbar movement buttons", async () => {
     await renderEditor({ initialNotes: 'primeiro\nselecionado\núltimo' });
     const editables = host.querySelectorAll("[contenteditable='true'][data-block-id]");
 
     await act(async () => editables[1].focus());
     await act(async () => host.querySelector("button[aria-label='Abrir opções de estilo']").click());
-    const strike = host.querySelector("button[aria-label='Tachado']");
     const moveUp = host.querySelector("button[aria-label='Mover bloco para cima']");
     const moveDown = host.querySelector("button[aria-label='Mover bloco para baixo']");
-    expect(strike.nextElementSibling).toBe(moveUp);
+    expect(moveUp).not.toBeNull();
+    expect(moveDown).not.toBeNull();
+    expect(moveUp.disabled).toBe(false);
     expect(moveUp.nextElementSibling).toBe(moveDown);
 
     await act(async () => moveDown.click());
