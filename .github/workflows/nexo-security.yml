@@ -47,8 +47,8 @@ jobs:
           path: ${{ runner.temp }}/nexo-audit/
           retention-days: 7
   candidate:
-    name: Resolve targeted security patches in disposable runner
-    if: github.head_ref == 'security/dependency-hardening-01' && github.event.pull_request.head.repo.full_name == github.repository
+    name: Resolve targeted security patches (npm 11)
+    if: github.head_ref == 'security/dependency-hardening-01-1' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -58,43 +58,62 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install isolated npm resolver
+        run: |
+          node --version
+          npm --version
+          npm install --prefix "$RUNNER_TEMP/nexo-npm" --ignore-scripts --no-audit --no-fund --save-exact npm@11.20.0
+          node "$RUNNER_TEMP/nexo-npm/node_modules/npm/bin/npm-cli.js" --version
       - name: Resolve exact patch versions using npm
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/nexo-candidate"
-          cp package-lock.json "$RUNNER_TEMP/nexo-candidate/original-lock.json"
-          git hash-object package-lock.json > "$RUNNER_TEMP/nexo-candidate/base-sha.txt"
-          # Set the manifest first rather than using Arborist's named update path.
-          npm pkg set 'devDependencies.vite=6.4.6' 'devDependencies.happy-dom=21.0.4' 'devDependencies.vitest=5.0.5' 'devDependencies.@vitest/ui=5.0.5'
-          # Try the existing lock first. If Arborist fails, resolve in an empty
-          # temporary project for review only; broad lock changes are not auto-committed.
-          if ! npm install --package-lock-only --ignore-scripts --no-audit; then
-            mkdir -p "$RUNNER_TEMP/nexo-clean-resolution"
-            cp package.json "$RUNNER_TEMP/nexo-clean-resolution/"
-            (cd "$RUNNER_TEMP/nexo-clean-resolution" && npm install --package-lock-only --ignore-scripts --no-audit)
-            cp "$RUNNER_TEMP/nexo-clean-resolution/package-lock.json" package-lock.json
-            echo "Clean resolution: review all changed packages before incorporating this candidate."
-          fi
-          cp package.json package-lock.json "$RUNNER_TEMP/nexo-candidate/"
+          set -euo pipefail
+          dir="$RUNNER_TEMP/nexo-candidate"
+          mkdir -p "$dir"
+          cp package-lock.json "$dir/original-lock.json"
+          git hash-object package-lock.json > "$dir/base-sha.txt"
+          resolver="$RUNNER_TEMP/nexo-npm/node_modules/npm/bin/npm-cli.js"
+          node "$resolver" pkg set 'devDependencies.vite=6.4.6' 'devDependencies.happy-dom=21.0.4' 'devDependencies.vitest=5.0.5' 'devDependencies.@vitest/ui=5.0.5'
+          node "$resolver" install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node "$resolver" update --package-lock-only --ignore-scripts --no-audit --no-fund cross-spawn ws fast-uri terser serialize-javascript
+          cp package.json package-lock.json "$dir/"
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
           const dir=process.env.RUNNER_TEMP+'/nexo-candidate/';
           const before=JSON.parse(readFileSync(dir+'original-lock.json','utf8'));
-          const after=JSON.parse(readFileSync('package-lock.json','utf8'));
+          const raw=readFileSync('package-lock.json','utf8');
+          const after=JSON.parse(raw);
           const manifest=JSON.parse(readFileSync('package.json','utf8'));
+          assert.deepEqual(after.packages[''].dependencies,before.packages[''].dependencies,'Runtime declarations changed');
+          for(const [key,value] of Object.entries(before.packages)) {
+            if(key && !value.dev) assert.deepEqual(after.packages[key],value,'Runtime lock entry changed: '+key);
+          }
+          for(const [key,value] of Object.entries(after.packages)) {
+            if(key && !value.dev) assert.deepEqual(before.packages[key],value,'New runtime lock entry: '+key);
+          }
+          for(const name of ['vite-plugin-pwa','workbox-build']) {
+            const key='node_modules/'+name;
+            assert.equal(after.packages[key].version,before.packages[key].version,'PWA tool version changed');
+          }
+          for(const [name,version] of Object.entries({'vite':'6.4.6','happy-dom':'21.0.4','vitest':'5.0.5','@vitest/ui':'5.0.5'})) {
+            assert.equal(after.packages['node_modules/'+name].version,version);
+          }
           console.log('NEXO_LOCK_BASE '+readFileSync(dir+'base-sha.txt','utf8').trim());
           console.log('NEXO_MANIFEST '+JSON.stringify(manifest));
-          for (const [key,value] of Object.entries(after.packages)) {
-            if (JSON.stringify(before.packages[key])!==JSON.stringify(value)) console.log('NEXO_LOCK_ENTRY '+JSON.stringify([key,value]));
+          for(const [key,value] of Object.entries(after.packages)) {
+            if(JSON.stringify(before.packages[key])!==JSON.stringify(value)) console.log('NEXO_LOCK_ENTRY '+JSON.stringify([key,value]));
           }
-          for (const key of Object.keys(before.packages)) {
-            if (!(key in after.packages)) console.log('NEXO_LOCK_REMOVE '+JSON.stringify(key));
+          for(const key of Object.keys(before.packages)) {
+            if(!(key in after.packages)) console.log('NEXO_LOCK_REMOVE '+JSON.stringify(key));
           }
           const {packages,...metadata}=after;
           console.log('NEXO_LOCK_META '+JSON.stringify(metadata));
+          console.log('NEXO_LOCK_CANONICAL_SHA256 '+createHash('sha256').update(JSON.stringify(after)).digest('hex'));
           console.log('NEXO_LOCK_END');
           NODE
-      - name: Preserve npm-generated candidate
+      - name: Preserve candidate
         uses: actions/upload-artifact@v4
         with:
           name: nexo-security-candidate
@@ -105,11 +124,15 @@ jobs:
       - name: Install candidate
         id: install_candidate
         run: npm ci
-      - name: Verify agent infrastructure
-        run: node scripts/checks/verify-agent-infra.mjs
-      - name: Run existing beta tests
-        run: npm run verify:beta -- --full
-      - name: Check build independently even if tests fail
+      - name: Check dependency graph
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
+        run: npm ls --all --json > "$RUNNER_TEMP/nexo-dependency-graph.json"
+      - name: Verify infrastructure and existing tests
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
+        run: |
+          node scripts/checks/verify-agent-infra.mjs
+          npm run verify:beta -- --full
+      - name: Build candidate independently
         if: steps.install_candidate.outcome == 'success' && !cancelled()
         run: npm run build
       - name: Audit candidate
