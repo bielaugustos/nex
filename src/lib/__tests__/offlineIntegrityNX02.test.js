@@ -24,6 +24,12 @@ const backup = (data) => ({ app: 'nexo', version: 1, data });
 const put = (store, key, value) => store.setItem('nexo_'+key, JSON.stringify(value));
 const get = (store, key) => JSON.parse(store.getItem('nexo_'+key));
 let root, host;
+const originalConfirm = Object.getOwnPropertyDescriptor(window, 'confirm');
+function mockConfirm(value) {
+  const mock = vi.fn(() => value);
+  Object.defineProperty(window, 'confirm', { configurable: true, writable: true, value: mock });
+  return mock;
+}
 async function mount(Component) {
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -44,6 +50,8 @@ beforeEach(() => {
 afterEach(async () => {
   await unmount();
   vi.restoreAllMocks();
+  if (originalConfirm) Object.defineProperty(window, 'confirm', originalConfirm);
+  else delete window.confirm;
   activateStorageScope('guest');
   localStorage.clear();
   clearStorageIssue();
@@ -203,7 +211,7 @@ describe('NX-02: entrada JSON na interface', () => {
     await act(async () => input.dispatchEvent(new Event('change',{bubbles:true})));
   };
   it('não confirma nem escreve JSON malformado', async () => {
-    const confirm = vi.spyOn(window,'confirm').mockReturnValue(true);
+    const confirm = mockConfirm(true);
     put(scopedStorage(),'plan-items',[plan]);
     await mount(DataManagement);
     await changeFile({ size:2, text:async () => '{x' });
@@ -221,7 +229,7 @@ describe('NX-02: entrada JSON na interface', () => {
   });
 
   it('não altera registros quando a confirmação é cancelada', async () => {
-    const confirm = vi.spyOn(window,'confirm').mockReturnValue(false);
+    const confirm = mockConfirm(false);
     put(scopedStorage(),'plan-items',[plan]);
     await mount(DataManagement);
     const text = JSON.stringify(backup({'plan-items':[]}));
@@ -231,7 +239,7 @@ describe('NX-02: entrada JSON na interface', () => {
   });
 
   it('aborta importação se a conta mudar enquanto o arquivo é lido', async () => {
-    const confirm = vi.spyOn(window,'confirm').mockReturnValue(true);
+    const confirm = mockConfirm(true);
     activateStorageScope(accountA);
     put(scopedStorage(),'plan-items',[{...plan,id:'a'}]);
     put(scopedStorage(localStorage,accountB),'plan-items',[{...plan,id:'b'}]);
