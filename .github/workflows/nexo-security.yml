@@ -1,0 +1,117 @@
+name: NEXO security review
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexo-security-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Dependency audit (root and push service)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture lockfile audits without installing or fixing packages
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/nexo-audit"
+          status=0
+          npm audit --package-lock-only --json > "$RUNNER_TEMP/nexo-audit/root.json" || status=1
+          npm audit --package-lock-only --omit=dev --json > "$RUNNER_TEMP/nexo-audit/runtime.json" || status=1
+          npm --prefix server audit --package-lock-only --json > "$RUNNER_TEMP/nexo-audit/server.json" || status=1
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          for (const scope of ['root','runtime','server']) {
+            const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/nexo-audit/' + scope + '.json', 'utf8'));
+            console.log(JSON.stringify({scope, summary: report.metadata?.vulnerabilities ?? null, error: report.error?.code ?? null, vulnerabilities: Object.entries(report.vulnerabilities ?? {}).map(([name,v])=>({name,severity:v.severity,range:v.range,nodes:v.nodes,via:v.via,fixAvailable:v.fixAvailable}))}));
+          }
+          NODE
+          exit "$status"
+      - name: Preserve audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexo-dependency-audit
+          path: ${{ runner.temp }}/nexo-audit/
+          retention-days: 7
+  candidate:
+    name: Resolve targeted security patches in disposable runner
+    if: github.head_ref == 'security/dependency-hardening-01' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve exact patch versions using npm
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/nexo-candidate"
+          cp package-lock.json "$RUNNER_TEMP/nexo-candidate/original-lock.json"
+          git hash-object package-lock.json > "$RUNNER_TEMP/nexo-candidate/base-sha.txt"
+          # Set the manifest first rather than using Arborist's named update path.
+          npm pkg set 'devDependencies.vite=6.4.6' 'devDependencies.happy-dom=21.0.4' 'devDependencies.vitest=5.0.5' 'devDependencies.@vitest/ui=5.0.5'
+          # Try the existing lock first. If Arborist fails, resolve in an empty
+          # temporary project for review only; broad lock changes are not auto-committed.
+          if ! npm install --package-lock-only --ignore-scripts --no-audit; then
+            mkdir -p "$RUNNER_TEMP/nexo-clean-resolution"
+            cp package.json "$RUNNER_TEMP/nexo-clean-resolution/"
+            (cd "$RUNNER_TEMP/nexo-clean-resolution" && npm install --package-lock-only --ignore-scripts --no-audit)
+            cp "$RUNNER_TEMP/nexo-clean-resolution/package-lock.json" package-lock.json
+            echo "Clean resolution: review all changed packages before incorporating this candidate."
+          fi
+          cp package.json package-lock.json "$RUNNER_TEMP/nexo-candidate/"
+          node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs';
+          const dir=process.env.RUNNER_TEMP+'/nexo-candidate/';
+          const before=JSON.parse(readFileSync(dir+'original-lock.json','utf8'));
+          const after=JSON.parse(readFileSync('package-lock.json','utf8'));
+          const manifest=JSON.parse(readFileSync('package.json','utf8'));
+          console.log('NEXO_LOCK_BASE '+readFileSync(dir+'base-sha.txt','utf8').trim());
+          console.log('NEXO_MANIFEST '+JSON.stringify(manifest));
+          for (const [key,value] of Object.entries(after.packages)) {
+            if (JSON.stringify(before.packages[key])!==JSON.stringify(value)) console.log('NEXO_LOCK_ENTRY '+JSON.stringify([key,value]));
+          }
+          for (const key of Object.keys(before.packages)) {
+            if (!(key in after.packages)) console.log('NEXO_LOCK_REMOVE '+JSON.stringify(key));
+          }
+          const {packages,...metadata}=after;
+          console.log('NEXO_LOCK_META '+JSON.stringify(metadata));
+          console.log('NEXO_LOCK_END');
+          NODE
+      - name: Preserve npm-generated candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexo-security-candidate
+          path: |
+            ${{ runner.temp }}/nexo-candidate/package.json
+            ${{ runner.temp }}/nexo-candidate/package-lock.json
+          retention-days: 7
+      - name: Install candidate
+        id: install_candidate
+        run: npm ci
+      - name: Verify agent infrastructure
+        run: node scripts/checks/verify-agent-infra.mjs
+      - name: Run existing beta tests
+        run: npm run verify:beta -- --full
+      - name: Check build independently even if tests fail
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
+        run: npm run build
+      - name: Audit candidate
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
+        run: npm audit --package-lock-only --json
