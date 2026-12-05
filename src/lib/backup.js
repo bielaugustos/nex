@@ -1,3 +1,5 @@
+export const MAX_BACKUP_BYTES = 5_000_000;
+
 export const BACKUP_KEYS = [
   'local-reminder-settings',
   'notifications',
@@ -79,13 +81,9 @@ export function buildBackup(store = scopedStorage()) {
       }
     }
   }
-  validateBackup({ app: 'nexo', version: 1, data });
-  return {
-    app: 'nexo',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    data,
-  };
+  const backup = { app: 'nexo', version: 1, exportedAt: new Date().toISOString(), data };
+  validateBackup(backup);
+  return backup;
 }
 
 export function validateBackup(backup) {
@@ -100,7 +98,7 @@ export function validateBackup(backup) {
     throw new Error('Arquivo de backup NEXO inválido ou incompatível.');
   }
 
-  if (JSON.stringify(backup).length > 5_000_000) {
+  if (new TextEncoder().encode(JSON.stringify(backup)).length > MAX_BACKUP_BYTES) {
     throw new Error('Backup muito grande (limite: 5 MB de texto JSON).');
   }
 
@@ -110,6 +108,7 @@ export function validateBackup(backup) {
       throw new Error(`Formato inválido para ${key}`);
     }
     if (key === 'pages-v1') validateTextPages(value);
+    if (key === 'plan-items') validatePlanIdentifiers(value);
     if (['sound', 'focus-timer', 'focus-cycle', 'focus-environment', 'professional-profile', 'job-preferences', 'job-interests', 'job-hidden', 'job-reactions', 'job-community-tracking-34_99', 'links-settings', 'flashcard-score', 'native-notification-settings', 'haptics-settings', 'local-reminder-settings', 'notification-preferences', 'focus-last-selection', 'career-plan-card', 'career-guide', 'nexo-focus-onboarding-v1', 'rules-onboarding-v1', 'gems-achiev-stats-v1', 'gems-missions-v1', 'gems-highscore-v1'].includes(key) && (!value || typeof value !== 'object' || Array.isArray(value))) {
       throw new Error(`Formato inválido para ${key}`);
     }
@@ -167,6 +166,29 @@ export function validateBackup(backup) {
   }
 
   return backup.data;
+}
+
+// Preserve legacy sparse records and optional fields; reject records that cannot
+// be safely identified by consumers. Do not normalize or regenerate IDs on restore.
+function validatePlanIdentifiers(items) {
+  const ids = new Set();
+  for (const item of items) {
+    const id = item?.id;
+    if (!item || typeof item !== 'object' || Array.isArray(item)
+      || !((typeof id === 'string' && id.trim()) || (typeof id === 'number' && Number.isSafeInteger(id)))) {
+      throw new Error('Atividade planejada inválida: identificador ausente ou inválido.');
+    }
+    const key = String(id);
+    if (ids.has(key)) throw new Error('Atividades planejadas com identificadores repetidos.');
+    ids.add(key);
+  }
+}
+
+// Compact JSON avoids generating an export that exceeds the file import limit
+// merely because of indentation or multibyte Portuguese/emoji content.
+export function serializeBackup(backup) {
+  validateBackup(backup);
+  return JSON.stringify(backup);
 }
 
 export function restoreBackup(backup, store = scopedStorage()) {
