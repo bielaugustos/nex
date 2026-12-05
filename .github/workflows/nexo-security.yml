@@ -64,12 +64,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nexo-candidate"
           cp package-lock.json "$RUNNER_TEMP/nexo-candidate/original-lock.json"
           git hash-object package-lock.json > "$RUNNER_TEMP/nexo-candidate/base-sha.txt"
-          # npm's Arborist can fail when resolving a lock-only update with missing optional peers.
-          # Seed the installed tree from the existing lock, then resolve without lifecycle scripts.
-          npm ci --ignore-scripts --no-audit
-          npm install --save-dev --save-exact --ignore-scripts --no-audit vite@6.4.6 happy-dom@21.0.4 vitest@5.0.5 @vitest/ui@5.0.5
-          # Update only the reported compatible transitive packages; keep Workbox/PWA versions.
-          npm update --ignore-scripts --no-audit cross-spawn fast-uri ws serialize-javascript terser
+          # Set the manifest first rather than using Arborist's named update path.
+          npm pkg set 'devDependencies.vite=6.4.6' 'devDependencies.happy-dom=21.0.4' 'devDependencies.vitest=5.0.5' 'devDependencies.@vitest/ui=5.0.5'
+          # Try the existing lock first. If Arborist fails, resolve in an empty
+          # temporary project for review only; broad lock changes are not auto-committed.
+          if ! npm install --package-lock-only --ignore-scripts --no-audit; then
+            mkdir -p "$RUNNER_TEMP/nexo-clean-resolution"
+            cp package.json "$RUNNER_TEMP/nexo-clean-resolution/"
+            (cd "$RUNNER_TEMP/nexo-clean-resolution" && npm install --package-lock-only --ignore-scripts --no-audit)
+            cp "$RUNNER_TEMP/nexo-clean-resolution/package-lock.json" package-lock.json
+            echo "Clean resolution: review all changed packages before incorporating this candidate."
+          fi
           cp package.json package-lock.json "$RUNNER_TEMP/nexo-candidate/"
           node --input-type=module <<'NODE'
           import {readFileSync} from 'node:fs';
@@ -98,14 +103,15 @@ jobs:
             ${{ runner.temp }}/nexo-candidate/package-lock.json
           retention-days: 7
       - name: Install candidate
+        id: install_candidate
         run: npm ci
       - name: Verify agent infrastructure
         run: node scripts/checks/verify-agent-infra.mjs
       - name: Run existing beta tests
         run: npm run verify:beta -- --full
       - name: Check build independently even if tests fail
-        if: always()
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
         run: npm run build
       - name: Audit candidate
-        if: always()
+        if: steps.install_candidate.outcome == 'success' && !cancelled()
         run: npm audit --package-lock-only --json
