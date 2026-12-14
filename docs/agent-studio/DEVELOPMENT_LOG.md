@@ -82,3 +82,5 @@ Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem cont
 
 ## Ajuste visual — links ArcNav
 Ícone SVG artesanal de 17px, creme e lilás inspirados em GlassNotesIcon. Mantém área de toque, navegação e estados existentes. Sem alterações de dados. CI e inspeção visual iOS pendentes.
+
+Revisão solicitada pelo proprietário: substituídas as cores creme/lilás por currentColor monocromático, mantendo 17px e traços arredondados artesanais. Validação visual pendente.
