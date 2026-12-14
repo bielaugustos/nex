@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   BookOpen, DotsSixVertical, Flame, Gear, Info, LinkSimple, ListChecks, SlidersHorizontal, Target, Timer, Trash,
 } from '@phosphor-icons/react';
+import { personalAnalytics } from '../lib/personalAnalytics.js';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
 import { currentStreak, dailyBars, dailyBarActivity, hoursToday } from '../lib/analytics.js';
@@ -79,6 +80,9 @@ export default function FocusHomeMetrics({
   sessions = [], planItems = [], setPlanItems, selectedPlanIds = [],
   setSelectedPlanIds, presentation = 'modal', onQuickstartContinue, quickstartRequired = false,
 }) {
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [analyticsDays, setAnalyticsDays] = useState(7);
+  const report = analyticsOpen ? personalAnalytics(sessions, planItems, localDate(), analyticsDays) : null;
   const [storedGoal, setStoredGoal] = useStored('focus-daily-goal', DEFAULT_DAILY_GOAL_MINUTES);
   const [goalConfirmed, setGoalConfirmed] = useStored('focus-daily-goal-confirmed', false);
   const [goalTouched, setGoalTouched] = useState(false);
@@ -445,6 +449,22 @@ export default function FocusHomeMetrics({
           </button>
         </article>
       </div>
+      <button type="button" className="primary start nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => setAnalyticsOpen(true)}>análise pessoal</button>
+      <Modal open={analyticsOpen} title="análise pessoal" onClose={() => setAnalyticsOpen(false)} className="focus-home-goal-modal" closeIcon="caret">
+        {report && <div className="focus-home-goal-editor">
+          <div className="session-actions">{[7,30].map(days => <button key={days} type="button" aria-pressed={analyticsDays===days} className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => setAnalyticsDays(days)}>{days} dias{analyticsDays===days?' ✓':''}</button>)}</div>
+          <p>{report.daily[0].date} — {report.daily.at(-1).date}</p>
+          <p><strong>{formatDedicatedTime(report.seconds)}</strong> · {report.count} sessões · {report.activeDays} dias ativos</p>
+          <p>tarefas com data no período: {report.completed}/{report.planned} concluídas · {report.completion===null?'sem tarefas':report.completion+'%'}</p>
+          <p>estado atual das tarefas, não histórico de conclusão.</p>
+          <h4>tempo por dia</h4>
+          {report.daily.map(day => <div key={day.date}><small>{day.date.slice(5)} · {formatDedicatedTime(day.seconds)}</small><progress style={{width:'100%',accentColor:'#ff7015'}} aria-label={'Tempo em '+day.date} value={day.seconds} max={Math.max(1,...report.daily.map(d=>d.seconds))}/></div>)}
+          <h4>tempo por categoria registrada</h4>
+          {report.categories.map(category => <div key={category.name}><small>{category.name} · {formatDedicatedTime(category.seconds)}</small><progress style={{width:'100%',accentColor:'#ff7015'}} aria-label={category.name} value={category.seconds} max={Math.max(1,report.seconds)}/></div>)}
+          {!report.count && <p>nenhuma sessão válida no período.</p>}
+          {report.ignoredSessions>0 && <p>registros de sessão inválidos ignorados no conjunto: {report.ignoredSessions}</p>}
+        </div>}
+      </Modal>
       <Modal
         open={editing}
         title={goalRequired ? 'defina sua meta de hoje' : 'meta diária'}
