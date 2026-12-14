@@ -171,11 +171,11 @@ export default function ArcNav({
                   onClick={() => handleRoute(route)}
                 >
                   <span className={styles.routeIcon}><span className={styles.routeGlyph}>{route.id === 'links' ? <svg width="17" height="17" viewBox="0 0 32 32" aria-hidden="true" focusable="false" style={{ display: 'block' }}>
-                    <path d="M13 18 L9 22 Q5 26 3 22 Q1 19 5 15 L11 9 Q15 5 19 9" fill="none" stroke="#c79564" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M13 17 L9 21 Q5 25 3 21 Q1 18 5 14 L11 8 Q15 4 19 8" fill="none" stroke="#fff0c7" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M19 14 L23 10 Q27 6 29 10 Q31 13 27 17 L21 23 Q17 27 13 23" fill="none" stroke="#7956b3" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M19 13 L23 9 Q27 5 29 9 Q31 12 27 16 L21 22 Q17 26 13 22" fill="none" stroke="#b583ff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M12 20 L20 12" stroke="#fff0c7" strokeWidth="3.5" strokeLinecap="round" />
+                    <g fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M13 19 L10 22 Q6 26 3.8 21.5 Q2 18 6 14 L10 10 Q14 6 18 10" />
+                      <path d="M19 13 L22 10 Q26 6 28.2 10.5 Q30 14 26 18 L22 22 Q18 26 14 22" />
+                      <path d="M11 21 L21 11" strokeWidth="3" />
+                    </g>
                   </svg> : route.icon}</span></span>
                   <span className={styles.routeLabel}>{route.label}</span>
                 </button>
