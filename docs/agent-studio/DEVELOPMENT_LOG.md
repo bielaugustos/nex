@@ -79,3 +79,6 @@ Reconciliação monotônica de páginas por ID de livro, sem correspondência po
 
 ## DE-06 — histórico local
 Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem conteúdo pessoal dos arquivos. Fora do backup v1; recuperação via backup existente, sem undo automático. Registro best effort após gravação, falha explicitada. Dois testes escritos; CI/iOS pendentes.
+
+## Ajuste UX — análise pessoal na ajuda
+Painel de análise movido de Foco para Ajuda/Ajustes/privacidade e controle. Reutiliza dimensões nxa-panel, botões diary-data-button e retorno ArcNav contextual. Pipeline e exportação preservados, sem gravação. CI e inspeção iOS pendentes.
