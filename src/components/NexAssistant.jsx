@@ -42,6 +42,7 @@ import {
 } from '../lib/helpKnowledge.js';
 import '../styles/nexAssistant.css';
 
+const PersonalAnalyticsPanel = React.lazy(() => import('./PersonalAnalyticsPanel.jsx'));
 const DataManagement = React.lazy(() => import('./DataManagement.jsx'));
 const NexoAccount = React.lazy(() => import('./NexoAccount.jsx'));
 const NexoNativeSettings = React.lazy(() => import('./NexoNativeSettings.jsx'));
@@ -488,7 +489,7 @@ function getAccountName(user) {
   return fullName || name || user?.email?.split('@')[0] || 'visitante';
 }
 
-function TabAjustes() {
+function TabAjustes({ onOpenAnalytics }) {
   const [profileUser, setProfileUser] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileEditing, setProfileEditing] = useState(false);
@@ -672,7 +673,7 @@ function TabAjustes() {
           <React.Suspense fallback={<p className="nxa-settings-loading" role="status">carregando ajustes...</p>}>
             <NexoAccount />
             <NexoNativeSettings />
-            <DataManagement />
+            <DataManagement onOpenAnalytics={onOpenAnalytics} />
           </React.Suspense>
         </div>
         <AboutSection />
@@ -683,7 +684,7 @@ function TabAjustes() {
 
 // ─── NexAssistant (main) ──────────────────────────────────────────────────────
 
-export function NexAssistant({ onClose }) {
+export function NexAssistant({ onClose, analyticsOpen = false, onAnalyticsChange }) {
   const [activeTab, setActiveTab] = useState('ajuda');
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [activeCategory, setActiveCategory] = useState(null);
@@ -718,6 +719,7 @@ export function NexAssistant({ onClose }) {
   }
 
   function handleTabChange(id) {
+    onAnalyticsChange?.(false);
     setActiveTab(id);
     setSelectedDoc(null);
     setActiveCategory(null);
@@ -764,7 +766,9 @@ export function NexAssistant({ onClose }) {
         role="tabpanel"
         aria-labelledby={`nxa-tab-${activeTab}`}
       >
-        {selectedDoc ? (
+        {analyticsOpen ? (
+          <React.Suspense fallback={<p role="status">carregando análise...</p>}><PersonalAnalyticsPanel /></React.Suspense>
+        ) : selectedDoc ? (
           <>
             <header className="nxa-screen-header">
               <button type="button" className="nxa-icon-btn" onClick={handleBack} aria-label="Voltar">
@@ -793,7 +797,7 @@ export function NexAssistant({ onClose }) {
             </div>
           </>
         ) : activeTab === 'ajustes' ? (
-          <TabAjustes />
+          <TabAjustes onOpenAnalytics={() => onAnalyticsChange?.(true)} />
         ) : (
           <HelpHome
             onSelect={handleSelectDoc}

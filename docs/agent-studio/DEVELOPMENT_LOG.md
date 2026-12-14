@@ -87,3 +87,6 @@ Revisão solicitada pelo proprietário: substituídas as cores creme/lilás por 
 
 ## Revisão UX — notas e links
 Aplicado ExpandableTextarea aos campos de reflexão de sessão, feedback 360, referências de leitura e revisão de período. Glifo links 14px, traço fino currentColor. Título do editor Markdown e corpo contenteditable preservados. CI e inspeção visual pendentes.
+
+## Correção — análise pessoal em Ajuda
+PR #20 fechado sem merge; main ainda continha modal antigo. Reaplicado sobre main atual, prioridade do retorno Ajuda, foco no título e cache invalidado por dados/período. Teste de contrato escrito, CI e Safari pendentes.

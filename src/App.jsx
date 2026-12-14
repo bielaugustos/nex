@@ -59,6 +59,8 @@ export default function App() {
   const [linksInboxBackRequest, setLinksInboxBackRequest] = useState(0);
   const [linksCollectionOpen, setLinksCollectionOpen] = useState(false);
   const [linksCollectionBackRequest, setLinksCollectionBackRequest] = useState(0);
+  const [assistantAnalyticsOpen, setAssistantAnalyticsOpen] = useState(false);
+  useEffect(() => { if (tab !== 'Ajuda') setAssistantAnalyticsOpen(false); }, [tab]);
   const [assistantReturnTab, setAssistantReturnTab] = useState('Foco');
   const handleOnboardingChange = useCallback((active) => {
     setOnboardingTabs((current) => (current[tab] === active ? current : { ...current, [tab]: active }));
@@ -190,7 +192,7 @@ export default function App() {
     }
     if (target) navigate(target);
   }, [navigate, tab]);
-  const arcBackLabel = noteEditorId
+  const arcBackLabel = tab === 'Ajuda' ? (assistantAnalyticsOpen ? 'Voltar para dados e privacidade' : `Voltar para ${assistantReturnTab.toLowerCase()}`) : noteEditorId
     ? 'Voltar para notas'
     : pagesEditorRoute
       ? `Voltar para ${pagesEditorRoute.sourceTab === 'Notas' ? 'notas' : 'foco'}`
@@ -200,11 +202,10 @@ export default function App() {
           ? 'Voltar para decks'
           : linksSettingsOpen || linksInboxOpen || linksCollectionOpen
             ? 'Voltar para links'
-            : tab === 'Ajuda'
-              ? `Voltar para ${assistantReturnTab.toLowerCase()}`
             : '';
   const arcBackAction = useCallback(() => {
     if (tab === 'Ajuda') {
+      if (assistantAnalyticsOpen) { setAssistantAnalyticsOpen(false); return; }
       navigate(assistantReturnTab);
       return;
     }
@@ -248,6 +249,7 @@ export default function App() {
     noteEditorId,
     pagesEditorRoute,
     assistantReturnTab,
+    assistantAnalyticsOpen,
     tab,
   ]);
 
@@ -307,7 +309,7 @@ export default function App() {
           {tab === 'Ajuda' ? (
             <React.Suspense fallback={<PageLoading />}>
               <div className="assistant-route-page">
-                <NexAssistant />
+                <NexAssistant analyticsOpen={assistantAnalyticsOpen} onAnalyticsChange={setAssistantAnalyticsOpen} />
               </div>
             </React.Suspense>
           ) : (
