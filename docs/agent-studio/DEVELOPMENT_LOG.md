@@ -79,3 +79,8 @@ Reconciliação monotônica de páginas por ID de livro, sem correspondência po
 
 ## DE-06 — histórico local
 Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem conteúdo pessoal dos arquivos. Fora do backup v1; recuperação via backup existente, sem undo automático. Registro best effort após gravação, falha explicitada. Dois testes escritos; CI/iOS pendentes.
+
+## Ajuste visual — links ArcNav
+Ícone SVG artesanal de 17px, creme e lilás inspirados em GlassNotesIcon. Mantém área de toque, navegação e estados existentes. Sem alterações de dados. CI e inspeção visual iOS pendentes.
+
+Revisão solicitada pelo proprietário: substituídas as cores creme/lilás por currentColor monocromático, mantendo 17px e traços arredondados artesanais. Validação visual pendente.
