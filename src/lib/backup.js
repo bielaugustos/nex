@@ -233,7 +233,7 @@ export function previewPlanImport(backup, store = scopedStorage()) {
   if (!Array.isArray(local)) throw new Error('Planejamento local inválido.');
   validatePlanIdentifiers(local);
   const byId = new Map(local.map(item => [String(item.id), item]));
-  const additions = [], conflicts = [];
+  const additions = [], conflicts = [], reschedules = [];
   let unchanged = 0;
   for (const item of data['plan-items']) {
     const existing = byId.get(String(item.id));
@@ -243,19 +243,36 @@ export function previewPlanImport(backup, store = scopedStorage()) {
       }
       additions.push(item);
     } else if (JSON.stringify(existing) === JSON.stringify(item)) unchanged++;
-    else conflicts.push(item.id);
+    else {
+      conflicts.push(item.id);
+      // Only dates of explicitly pending, non-recurring tasks can be changed.
+      if (existing.completed === false && item.completed === false && !existing.repeat
+        && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+        && Number.isFinite(Date.parse(item.date))
+        && new Date(item.date).toISOString().slice(0, 10) === item.date
+        && existing.date !== item.date) {
+        reschedules.push({ id: String(existing.id), title: existing.title, from: existing.date || '', to: item.date });
+      }
+    }
   }
-  return { raw, additions, conflicts, unchanged };
+  return { raw, additions, conflicts, unchanged, reschedules };
 }
 
-export function importPlanItems(backup, preview, store = scopedStorage()) {
+export function importPlanItems(backup, preview, store = scopedStorage(), selectedIds = []) {
   const current = previewPlanImport(backup, store);
   if (current.raw !== preview.raw || JSON.stringify(current.additions) !== JSON.stringify(preview.additions)
-    || JSON.stringify(current.conflicts) !== JSON.stringify(preview.conflicts)) {
+    || JSON.stringify(current.conflicts) !== JSON.stringify(preview.conflicts)
+    || JSON.stringify(current.reschedules) !== JSON.stringify(preview.reschedules)) {
     throw new Error('Planejamento mudou. Revise a importação novamente.');
   }
-  if (!current.additions.length) return current;
-  const local = current.raw === null ? [] : JSON.parse(current.raw);
+  const eligible = new Map(current.reschedules.map(change => [change.id, change.to]));
+  if (!Array.isArray(selectedIds) || selectedIds.some(id => !eligible.has(id))) {
+    throw new Error('Seleção de replanejamento inválida.');
+  }
+  const selected = new Set(selectedIds);
+  if (!current.additions.length && !selected.size) return current;
+  const local = (current.raw === null ? [] : JSON.parse(current.raw)).map(item =>
+    selected.has(String(item.id)) ? { ...item, date: eligible.get(String(item.id)) } : item);
   restoreBackup({ app: 'nexo', version: 1, data: { 'plan-items': [...local, ...current.additions] } }, store);
   return current;
 }
