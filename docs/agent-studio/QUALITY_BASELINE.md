@@ -43,3 +43,6 @@ Após npm ci bem-sucedido, checagem estática, testes e build são etapas indepe
 | Safari/iOS e offline manual | Não executados |
 
 Evidências: [qualidade 47479956990](https://github.com/bielaugustos/nex/actions/runs/47479956990) e [segurança 47479957066](https://github.com/bielaugustos/nex/actions/runs/47479957066). Três arquivos de testes alterados; três casos adicionais; comportamento atual da aplicação preservado. Os 13 testes antigos foram alinhados aos contratos atuais sem desativação. Resultado não substitui revisão do PR e validação manual. Gates de qualidade aprovados no commit de testes, confirmar execução final após atualização documental.
+
+## 2026-12-14 — baseline observada no PR #22
+Head b905a437d84d29e471b20821372bff31a82a689c. [CI qualidade](https://github.com/bielaugustos/nex/actions/runs/49416826711): infraestrutura e npm ci aprovados; estática falhou em verify-27-7.mjs; Vitest 676/677, 111/112 arquivos; build aprovado. Falha offlineIntegrityNX02.test.js: cancelamento de confirmação, mock esperado uma chamada recebeu zero. Causa ainda não classificada. [Segurança](https://github.com/bielaugustos/nex/actions/runs/49416826700) aprovada. ST-02 deve investigar sem relaxar contratos. Não representa execução nova na main.
