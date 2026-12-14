@@ -1,3 +1,4 @@
+import ExpandableTextarea from '../../components/ExpandableTextarea.jsx';
 import { useEffect, useState } from 'react';
 import { BookOpen, CaretDown, X } from '@phosphor-icons/react';
 import { focusColors } from '../../components/focusColors.js';
@@ -201,7 +202,7 @@ function ExpandedBookCard({ task, book, palette, onCollapse, onToggleDone, onUpd
               </label>
               <label>
                 referências
-                <textarea
+                <ExpandableTextarea
                   value={draftReference}
                   onChange={(event) => setDraftReference(event.target.value)}
                   maxLength={2000}

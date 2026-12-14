@@ -1,3 +1,4 @@
+import ExpandableTextarea from '../../components/ExpandableTextarea.jsx';
 import React from 'react';
 import PeekRating from '../../components/PeekRating';
 
@@ -38,7 +39,7 @@ export default function EditSessionDialog({
       </label>
       <label>
         reflexão
-        <textarea
+        <ExpandableTextarea
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
           placeholder="como foi sua concentração?"

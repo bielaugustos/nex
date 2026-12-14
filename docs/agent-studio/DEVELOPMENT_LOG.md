@@ -84,3 +84,6 @@ Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem cont
 Ícone SVG artesanal de 17px, creme e lilás inspirados em GlassNotesIcon. Mantém área de toque, navegação e estados existentes. Sem alterações de dados. CI e inspeção visual iOS pendentes.
 
 Revisão solicitada pelo proprietário: substituídas as cores creme/lilás por currentColor monocromático, mantendo 17px e traços arredondados artesanais. Validação visual pendente.
+
+## Revisão UX — notas e links
+Aplicado ExpandableTextarea aos campos de reflexão de sessão, feedback 360, referências de leitura e revisão de período. Glifo links 14px, traço fino currentColor. Título do editor Markdown e corpo contenteditable preservados. CI e inspeção visual pendentes.

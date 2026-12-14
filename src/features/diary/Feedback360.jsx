@@ -1,3 +1,4 @@
+import ExpandableTextarea from '../../components/ExpandableTextarea.jsx';
 import React from 'react';
 import { FloppyDisk, Star } from '@phosphor-icons/react';
 import { useStored } from '../../hooks/useStored';
@@ -119,7 +120,7 @@ export default function Feedback360({ sessions = [] }) {
 
         <label className="feedback360-text-field">
           <span>o que seus registros revelam sobre você?</span>
-          <textarea
+          <ExpandableTextarea
             rows={4}
             maxLength={2000}
             value={draft.highlights}
@@ -129,7 +130,7 @@ export default function Feedback360({ sessions = [] }) {
         </label>
         <label className="feedback360-text-field">
           <span>qual será seu próximo ajuste?</span>
-          <textarea
+          <ExpandableTextarea
             rows={3}
             maxLength={1000}
             value={draft.nextStep}

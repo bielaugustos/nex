@@ -1,3 +1,4 @@
+import ExpandableTextarea from './ExpandableTextarea.jsx';
 import React from 'react';
 import { FloppyDisk, PencilSimple, Trash, X } from '@phosphor-icons/react';
 import { useStored } from '../hooks/useStored';
@@ -200,7 +201,7 @@ export default function PeriodReviews({ sessions }) {
           {fields.map(([key, label, placeholder]) => (
             <label key={key}>
               {label}
-              <textarea
+              <ExpandableTextarea
                 rows={3}
                 maxLength={4000}
                 value={draft[key]}
