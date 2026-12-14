@@ -22,3 +22,36 @@ Fila inicial proposta, ordenada por risco. Status: todo / in-progress / blocked 
 - Os itens posteriores conservam os pré-requisitos e não estão liberados por esta atualização.
 
 Fora do escopo inicial: expansão de funcionalidades antes da estabilidade, troca de stack, publicação App Store, pagamentos, migrações destrutivas, acesso a dados de produção. O proprietário decide mudanças de escopo.
+
+
+## Reconciliação — 2026-12-14 (ST-01)
+
+Estado de integração confirmado via GitHub; merge não equivale a aceite técnico.
+| Entrega | PR | Estado |
+|---|---|---|
+| NX-02 — backup | [#9](https://github.com/bielaugustos/nex/pull/9) | integrado; aceite técnico não inferido |
+| DE-01 — importação incremental | [#10](https://github.com/bielaugustos/nex/pull/10) | integrado; aceite técnico não inferido |
+| DE-02 — replanejamento | [#11](https://github.com/bielaugustos/nex/pull/11) | integrado; aceite técnico não inferido |
+| FIX — leitura e interface | [#12](https://github.com/bielaugustos/nex/pull/12) | integrado; aceite técnico não inferido |
+| DE-03 — qualidade | [#13](https://github.com/bielaugustos/nex/pull/13) | integrado; aceite técnico não inferido |
+| DE-04 — leitura | [#14](https://github.com/bielaugustos/nex/pull/14) | integrado; aceite técnico não inferido |
+| DE-05 — análise | [#15](https://github.com/bielaugustos/nex/pull/15) | integrado; aceite técnico não inferido |
+| DE-06 — histórico | [#16](https://github.com/bielaugustos/nex/pull/16) | integrado; aceite técnico não inferido |
+| DE-07 — pipeline | [#17](https://github.com/bielaugustos/nex/pull/17) | integrado; aceite técnico não inferido |
+| UX — links | [#18](https://github.com/bielaugustos/nex/pull/18) | integrado; aceite técnico não inferido |
+| UX — campos expansíveis | [#19](https://github.com/bielaugustos/nex/pull/19) | integrado; aceite técnico não inferido |
+| UX — análise na ajuda | [#20](https://github.com/bielaugustos/nex/pull/20) | fechado sem merge; substituído pelo #22 |
+| UX — revisão de campos e links | [#21](https://github.com/bielaugustos/nex/pull/21) | integrado; aceite técnico não inferido |
+| UX — análise na ajuda (reaplicação) | [#22](https://github.com/bielaugustos/nex/pull/22) | integrado; aceite técnico não inferido |
+
+PR #22: proprietário confirmou conclusão manual; painel presente na main. CI de qualidade do head falhou (676/677 testes, estática falhou, build aprovado); segurança aprovada. Ver [qualidade](https://github.com/bielaugustos/nex/actions/runs/49416826711) e [segurança](https://github.com/bielaugustos/nex/actions/runs/49416826700). Não liberar expansão antes de classificar e corrigir regressões.
+
+| ID | Prioridade | Entrega | Dependência | Status |
+|---|---|---|---|---|
+| ST-01 | P0 | Reconciliar documentação e PRs | — | in-progress (revisão do PR) |
+| ST-02 | P0 | Restabelecer baseline de qualidade e classificar falhas | ST-01 | todo |
+| ST-03 | P1 | Inventário de duplicações e componentes | ST-02 | blocked |
+| ST-04 | P1 | Padronização incremental de componentes | ST-03 | blocked |
+| ST-05 | P1 | Critérios de regressão e aceite mobile | ST-04 | blocked |
+
+Fases posteriores propostas: segurança/privacidade, design system mobile, DE-08 a DE-15, assistente local, integrações e distribuição. Escopo e dependências detalhados somente após baseline estável.
