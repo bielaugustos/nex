@@ -1,10 +1,11 @@
 import React from 'react';
-import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
+import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, importPlanItems, previewPlanImport, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
 import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.js';
 
 export default function DataManagement() {
   const [message, setMessage] = React.useState('');
   const fileRef = React.useRef(null);
+  const planFileRef = React.useRef(null);
   const mounted = React.useRef(true);
   React.useEffect(() => {
     mounted.current = true;
@@ -27,7 +28,7 @@ export default function DataManagement() {
     }
   };
 
-  const importData = async (event) => {
+  const importData = async (event, incremental = false) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -38,6 +39,16 @@ export default function DataManagement() {
       const backup = JSON.parse(await file.text());
       if (!stillCurrent()) throw new Error('A conta mudou durante a importação. Selecione o arquivo novamente.');
       validateBackup(backup);
+      if (incremental) {
+        const store = scopedStorage(localStorage, scope);
+        const preview = previewPlanImport(backup, store);
+        if (!window.confirm(`Importar planejamento? Novas: ${preview.additions.length}; iguais: ${preview.unchanged}; conflitos preservados localmente: ${preview.conflicts.length}. IDs em conflito: ${preview.conflicts.slice(0, 10).join(', ')}. Nenhuma tarefa existente será alterada.`)) return;
+        if (!stillCurrent()) throw new Error('A conta mudou durante a importação.');
+        importPlanItems(backup, preview, store);
+        if (preview.additions.length) window.location.reload();
+        else setMessage('Nenhuma tarefa nova. Registros locais preservados.');
+        return;
+      }
       if (!window.confirm('Importar backup? Os dados presentes no arquivo substituirão os registros correspondentes neste dispositivo. Faça uma exportação antes de continuar.')) return;
       if (!stillCurrent()) throw new Error('A conta mudou durante a importação. Selecione o arquivo novamente.');
       restoreBackup(backup, scopedStorage(localStorage, scope));
@@ -66,7 +77,7 @@ export default function DataManagement() {
       <p className="diary-data-description">tudo fica salvo neste navegador, faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
       <div className="session-actions">
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => fileRef.current?.click()}>
-          importar json
+          restaurar backup json
         </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={exportData}>
           exportar json
@@ -74,7 +85,11 @@ export default function DataManagement() {
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-delete" onClick={deleteAllData}>
           excluir dados pessoais
         </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importData} aria-label="Selecionar backup JSON" />
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => planFileRef.current?.click()}>
+          adicionar tarefas json
+        </button>
+        <input ref={planFileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event, true)} aria-label="Selecionar planejamento JSON" />
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event)} aria-label="Selecionar backup JSON" />
       </div>
       {message && <p className="diary-data-status" role="status">{message}</p>}
     </section>
