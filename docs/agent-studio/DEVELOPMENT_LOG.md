@@ -64,3 +64,6 @@ Data / issue / branch / PR / mudança / resultado dos testes (comandos e links) 
 
 ## 2026-12-14 — DE-01 / NX-06 (parcial)
 Importação incremental separada do restore v1: somente plan-items, prévia de novos/iguais/conflitos, IDs existentes preservados integralmente, confirmação e escopo fixo. Cinco testes sintéticos adicionados. Atualização de IDs existentes não implementada; revisão futura necessária para replanejamento. CI e Safari/iOS/offline pendentes; NX-02 mesclado, aceite manual ainda pendente. Sem merge ou deploy de produção. Rollback pré-merge: fechar PR.
+
+## 2026-12-14 — DE-02
+PR #10 mesclado pelo proprietário; CI de qualidade e segurança concluídas com sucesso; proprietário relata funcionamento. DE-02 permite selecionar mudanças de data em tarefas pendentes não recorrentes, preservando todos os demais campos. Quatro testes sintéticos escritos, execução pendente. Sem merge/deploy. Validação manual específica DE-02 pendente.

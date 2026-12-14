@@ -4,6 +4,8 @@ import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.
 
 export default function DataManagement() {
   const [message, setMessage] = React.useState('');
+  const [pending, setPending] = React.useState(null);
+  const [selected, setSelected] = React.useState([]);
   const fileRef = React.useRef(null);
   const planFileRef = React.useRef(null);
   const mounted = React.useRef(true);
@@ -32,6 +34,8 @@ export default function DataManagement() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    setPending(null);
+    setSelected([]);
     const scope = currentStorageScope();
     const stillCurrent = () => mounted.current && currentStorageScope() === scope;
     try {
@@ -42,11 +46,8 @@ export default function DataManagement() {
       if (incremental) {
         const store = scopedStorage(localStorage, scope);
         const preview = previewPlanImport(backup, store);
-        if (!window.confirm(`Importar planejamento? Novas: ${preview.additions.length}; iguais: ${preview.unchanged}; conflitos preservados localmente: ${preview.conflicts.length}. IDs em conflito: ${preview.conflicts.slice(0, 10).join(', ')}. Nenhuma tarefa existente será alterada.`)) return;
-        if (!stillCurrent()) throw new Error('A conta mudou durante a importação.');
-        importPlanItems(backup, preview, store);
-        if (preview.additions.length) window.location.reload();
-        else setMessage('Nenhuma tarefa nova. Registros locais preservados.');
+        setSelected([]);
+        setPending({ backup, preview, scope });
         return;
       }
       if (!window.confirm('Importar backup? Os dados presentes no arquivo substituirão os registros correspondentes neste dispositivo. Faça uma exportação antes de continuar.')) return;
@@ -57,6 +58,22 @@ export default function DataManagement() {
       if (mounted.current) setMessage(`Falha ao importar: ${error.message}`);
     } finally {
       event.target.value = '';
+    }
+  };
+
+  const applyPlanning = () => {
+    if (!pending) return;
+    try {
+      if (!mounted.current || currentStorageScope() !== pending.scope) throw new Error('A conta mudou. Selecione o arquivo novamente.');
+      if (!window.confirm('Confirmar novas tarefas e as mudanças de data selecionadas? Exporte um backup antes de continuar.')) return;
+      if (!mounted.current || currentStorageScope() !== pending.scope) throw new Error('A conta mudou.');
+      importPlanItems(pending.backup, pending.preview, scopedStorage(localStorage, pending.scope), selected);
+      setPending(null);
+      if (pending.preview.additions.length || selected.length) window.location.reload();
+      else setMessage('Nenhuma alteração. Registros locais preservados.');
+    } catch (error) {
+      setPending(null);
+      setMessage(`Falha ao importar: ${error.message}`);
     }
   };
 
@@ -91,6 +108,21 @@ export default function DataManagement() {
         <input ref={planFileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event, true)} aria-label="Selecionar planejamento JSON" />
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event)} aria-label="Selecionar backup JSON" />
       </div>
+      {pending && currentStorageScope() === pending.scope && (
+        <section aria-label="Prévia de planejamento">
+          <h4>revisar planejamento</h4>
+          <p>Novas: {pending.preview.additions.length} · iguais: {pending.preview.unchanged} · conflitos: {pending.preview.conflicts.length}</p>
+          <p>Selecione somente as datas que deseja alterar. Os demais campos e tarefas concluídas serão preservados.</p>
+          {pending.preview.reschedules.map(change => (
+            <label key={change.id} style={{ display: 'block', padding: '8px 0', overflowWrap: 'anywhere' }}>
+              <input type="checkbox" checked={selected.includes(change.id)} onChange={event => setSelected(previous => event.target.checked ? [...previous, change.id] : previous.filter(id => id !== change.id))} />
+              {' '}{change.title || change.id}: {change.from || 'sem data'} → {change.to}
+            </label>
+          ))}
+          <button type="button" onClick={applyPlanning}>confirmar importação</button>
+          <button type="button" onClick={() => { setPending(null); setSelected([]); }}>cancelar</button>
+        </section>
+      )}
       {message && <p className="diary-data-status" role="status">{message}</p>}
     </section>
   );
