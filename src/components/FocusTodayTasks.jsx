@@ -63,7 +63,8 @@ export default function FocusTodayTasks({
   const visibleItems = isTodayView
     ? (Array.isArray(planItems) ? planItems : []).filter((item) => item?.date === today)
     : [];
-  const linkedBookItem = visibleItems.find((item) => item.book) || null;
+  const linkedBookItem = isTodayView ? (visibleItems.find((item) => item.book) ||
+    (Array.isArray(planItems) ? [...planItems].reverse().find((item) => item?.book) : null) || null) : null;
   const bookCardItem = linkedBookItem || visibleItems[0] || null;
 
   React.useEffect(() => {
@@ -110,7 +111,7 @@ export default function FocusTodayTasks({
   ]);
 
   const openBookLink = () => {
-    if (bookCardItem) {
+    if (bookCardItem && bookCardItem.date === today) {
       setLinkTaskId(bookCardItem.id);
       return;
     }
