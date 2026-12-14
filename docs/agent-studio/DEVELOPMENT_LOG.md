@@ -70,3 +70,6 @@ PR #10 mesclado pelo proprietário; CI de qualidade e segurança concluídas com
 
 ## 2026-12-14 — Correções de interface e leitura
 PR #11 mesclado. Feedback do proprietário: botões sem estilo, ícone de links divergente, livro desaparece da tela Hoje. Reuso de classes da tab, LinkSimple no ArcNav e fallback para tarefa de leitura pendente persistida de dia anterior. Dois testes sintéticos escritos; CI e iOS pendentes. Não comprova correção de perda de armazenamento no mesmo dia; investigar se persistir. Sem merge/deploy.
+
+## 2026-12-14 — DE-03
+PR #12 validado pelo proprietário; alterações presentes na main. Auditoria local somente leitura de plan-items, sessions e books-library, com diagnóstico sob demanda na tab de dados. Sessões sem vínculo e atrasos são informativos, não corrupção. Divergência de leitura por título é heurística. Quatro testes sintéticos escritos; CI e iOS pendentes. Sem merge/deploy.
