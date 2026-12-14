@@ -76,3 +76,6 @@ PR #12 validado pelo proprietário; alterações presentes na main. Auditoria lo
 
 ## 2026-12-14 — DE-04
 Reconciliação monotônica de páginas por ID de livro, sem correspondência por título. Biblioteca exibe avanço derivado das tarefas; sessão de foco atualiza biblioteca; botão manual confirma recuperação histórica. Sem alterações em sessões históricas. Três testes escritos, CI/iOS pendentes. Não resolve divergências sem ID ou redução intencional de páginas. Sem merge/deploy.
+
+## DE-06 — histórico local
+Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem conteúdo pessoal dos arquivos. Fora do backup v1; recuperação via backup existente, sem undo automático. Registro best effort após gravação, falha explicitada. Dois testes escritos; CI/iOS pendentes.
