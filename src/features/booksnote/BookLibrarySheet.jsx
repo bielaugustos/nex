@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, CaretDown, NotePencil, PencilSimple, Star, Trash, X } from '@phosphor-icons/react';
+import { reconcileReadingLibrary } from '../../lib/readingReconcile.js';
 import Modal from '../../components/Modal.jsx';
 import { focusColors } from '../../components/focusColors.js';
 import { useStored } from '../../hooks/useStored.js';
@@ -184,9 +185,10 @@ function ReadingNotesPanel({ book, minimized, presentation }) {
 export default function BookLibrarySheet({ open, onClose }) {
   const [customBooks, setCustomBooks] = useStored('books-library', []);
   const [newFocusPresentation] = useStored('new-focus-presentation', 'modal');
-  const [, setPlanItems] = useStored('plan-items', []);
+  const [planItems, setPlanItems] = useStored('plan-items', []);
   const [, setFocusGoals] = useStored('focus-goals', []);
-  const library = Array.isArray(customBooks) ? customBooks : [];
+  const library = reconcileReadingLibrary(Array.isArray(customBooks) ? customBooks : [], planItems);
+  
   const [notesBook, setNotesBook] = useState(null);
   const [notesMinimized, setNotesMinimized] = useState(false);
   const [addBookOpen, setAddBookOpen] = useState(false);

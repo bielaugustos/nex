@@ -21,6 +21,7 @@ import WaveDivider from '../components/WaveDivider.jsx';
 import { useStored } from '../hooks/useStored';
 import { createSession } from '../models/session.js';
 import { localDate } from '../models/plan.js';
+import { reconcileReadingLibrary } from '../lib/readingReconcile.js';
 import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
 import { hasPendingFocusCompletion } from '../lib/focusClock.js';
 import {
@@ -124,6 +125,7 @@ export default function Focus({
   });
   const [goal, setGoal] = useState(() => lastFocusSelection?.goal || 'Fundação');
   const [planItems, setPlanItems] = useStored('plan-items', []);
+  const [, setReadingLibrary] = useStored('books-library', []);
   const [selectedPlanIds, setSelectedPlanIds] = useState([]);
   const [askCompleteId, setAskCompleteId] = useState(null);
   const [pendingPlanStart, setPendingPlanStart] = useState(null);
@@ -620,6 +622,7 @@ export default function Focus({
     });
     saveSession(onboardingActive && welcomeSelection ? { ...session, onboarding: true } : session);
     if (linkedPlanItem?.book && (readingProgress.chapter || readingProgress.pageEnd != null)) {
+      setReadingLibrary(previous => reconcileReadingLibrary(previous, [{book: applyReadingProgress(linkedPlanItem.book, readingProgress)}]));
       setPlanItems((previous) => (Array.isArray(previous) ? previous : []).map((item) => {
         if (item.id !== linkedPlanItem.id || !item.book) return item;
         const nextBook = applyReadingProgress(item.book, readingProgress);

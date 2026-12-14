@@ -73,3 +73,6 @@ PR #11 mesclado. Feedback do proprietário: botões sem estilo, ícone de links 
 
 ## 2026-12-14 — DE-03
 PR #12 validado pelo proprietário; alterações presentes na main. Auditoria local somente leitura de plan-items, sessions e books-library, com diagnóstico sob demanda na tab de dados. Sessões sem vínculo e atrasos são informativos, não corrupção. Divergência de leitura por título é heurística. Quatro testes sintéticos escritos; CI e iOS pendentes. Sem merge/deploy.
+
+## 2026-12-14 — DE-04
+Reconciliação monotônica de páginas por ID de livro, sem correspondência por título. Biblioteca exibe avanço derivado das tarefas; sessão de foco atualiza biblioteca; botão manual confirma recuperação histórica. Sem alterações em sessões históricas. Três testes escritos, CI/iOS pendentes. Não resolve divergências sem ID ou redução intencional de páginas. Sem merge/deploy.
