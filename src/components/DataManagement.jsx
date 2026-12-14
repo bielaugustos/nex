@@ -6,7 +6,7 @@ const auditLabels = { unreadable: 'coleção ilegível', 'invalid-record': 'regi
 import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, importPlanItems, previewPlanImport, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
 import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.js';
 
-export default function DataManagement() {
+export default function DataManagement({ onOpenAnalytics } = {}) {
   const [history, setHistory] = React.useState(null);
   const [audit, setAudit] = React.useState(null);
   const [message, setMessage] = React.useState('');
@@ -119,6 +119,7 @@ export default function DataManagement() {
       <h3>privacidade e controle</h3>
       <p className="diary-data-description">tudo fica salvo neste navegador, faça um backup antes de trocar de dispositivo ou limpar os dados.</p>
       <div className="session-actions">
+        {onOpenAnalytics && <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={onOpenAnalytics}>análise pessoal</button>}
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => fileRef.current?.click()}>
           restaurar backup json
         </button>
