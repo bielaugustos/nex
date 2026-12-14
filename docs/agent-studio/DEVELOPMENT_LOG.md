@@ -90,3 +90,6 @@ Aplicado ExpandableTextarea aos campos de reflexão de sessão, feedback 360, re
 
 ## Correção — análise pessoal em Ajuda
 PR #20 fechado sem merge; main ainda continha modal antigo. Reaplicado sobre main atual, prioridade do retorno Ajuda, foco no título e cache invalidado por dados/período. Teste de contrato escrito, CI e Safari pendentes.
+
+## 2026-12-14 — ST-01
+Confirmados merges #9–19, #21–22; #20 fechado sem merge. Nenhum PR aberto na consulta. Painel analítico, pipeline e componente expansível presentes na main. Roadmap reconciliado e baseline #22 registrada: 676/677, estática falhou, build e segurança aprovados. ST-02 é próximo passo; sem alteração funcional, execução local, merge ou deploy.
