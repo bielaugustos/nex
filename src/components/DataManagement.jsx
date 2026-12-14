@@ -1,4 +1,5 @@
 import React from 'react';
+import { reconcileReadingLibrary } from '../lib/readingReconcile.js';
 import { auditData } from '../lib/dataQuality.js';
 const auditLabels = { unreadable: 'coleção ilegível', 'invalid-record': 'registro inválido', 'invalid-id': 'ID ausente ou duplicado', 'incomplete-task': 'tarefa incompleta', 'invalid-date': 'data inválida', overdue: 'tarefas atrasadas', 'reading-range': 'páginas fora do intervalo', 'reading-divergence': 'divergências de leitura', 'orphan-session': 'sessões com vínculo ausente', 'unlinked-session': 'sessões sem vínculo (opcional)' };
 import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, importPlanItems, previewPlanImport, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
@@ -80,6 +81,22 @@ export default function DataManagement() {
     }
   };
 
+  const reconcileReading = () => {
+    const scope = currentStorageScope();
+    try {
+      const store = scopedStorage(localStorage, scope);
+      const books = JSON.parse(store.getItem('nexo_books-library') ?? '[]');
+      const tasks = JSON.parse(store.getItem('nexo_plan-items') ?? '[]');
+      const next = reconcileReadingLibrary(books, tasks);
+      if (next === books) { setMessage('Nenhum avanço elegível por ID.'); return; }
+      const count = next.filter((book,index) => book !== books[index]).length;
+      if (!window.confirm(`Atualizar progresso de ${count} livro(s) sem reduzir páginas? Exporte um backup antes.`)) return;
+      if (currentStorageScope() !== scope || JSON.stringify(JSON.parse(store.getItem('nexo_books-library') ?? '[]')) !== JSON.stringify(books) || JSON.stringify(JSON.parse(store.getItem('nexo_plan-items') ?? '[]')) !== JSON.stringify(tasks)) throw Error('Dados alterados. Tente novamente.');
+      restoreBackup({app:'nexo',version:1,data:{'books-library':next}},store);
+      window.location.reload();
+    } catch (error) { setMessage(`Falha ao reconciliar leitura: ${error.message}`); }
+  };
+
   const deleteAllData = () => {
     if (!window.confirm('Excluir todos os dados pessoais do NEXO? Vagas da comunidade compartilhadas pelo banco local serão preservadas. Esta ação não pode ser desfeita. Faça um backup antes de continuar.')) return;
 
@@ -109,6 +126,7 @@ export default function DataManagement() {
           adicionar tarefas json
         </button>
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => { const scope = currentStorageScope(); setAudit({scope, report: auditData(scopedStorage(localStorage, scope))}); }}>auditar qualidade dos dados</button>
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={reconcileReading}>sincronizar progresso de leitura</button>
         <input ref={planFileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event, true)} aria-label="Selecionar planejamento JSON" />
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event)} aria-label="Selecionar backup JSON" />
       </div>
