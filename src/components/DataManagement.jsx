@@ -109,7 +109,7 @@ export default function DataManagement() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event)} aria-label="Selecionar backup JSON" />
       </div>
       {pending && currentStorageScope() === pending.scope && (
-        <section aria-label="Prévia de planejamento">
+        <section aria-label="Prévia de planejamento" className="diary-data-management">
           <h4>revisar planejamento</h4>
           <p>Novas: {pending.preview.additions.length} · iguais: {pending.preview.unchanged} · conflitos: {pending.preview.conflicts.length}</p>
           <p>Selecione somente as datas que deseja alterar. Os demais campos e tarefas concluídas serão preservados.</p>
@@ -119,8 +119,10 @@ export default function DataManagement() {
               {' '}{change.title || change.id}: {change.from || 'sem data'} → {change.to}
             </label>
           ))}
-          <button type="button" onClick={applyPlanning}>confirmar importação</button>
-          <button type="button" onClick={() => { setPending(null); setSelected([]); }}>cancelar</button>
+          <div className="session-actions">
+          <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={applyPlanning}>confirmar importação</button>
+          <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={() => { setPending(null); setSelected([]); }}>cancelar</button>
+          </div>
         </section>
       )}
       {message && <p className="diary-data-status" role="status">{message}</p>}

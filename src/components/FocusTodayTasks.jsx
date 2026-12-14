@@ -6,6 +6,7 @@ import VincularLivroSheet from '../features/booksnote/VincularLivroSheet.jsx';
 import BookLibrarySheet from '../features/booksnote/BookLibrarySheet.jsx';
 import { useStored } from '../hooks/useStored.js';
 import { createPlanItem, localDate } from '../models/plan.js';
+import { selectReadingTask } from '../lib/selectReadingTask.js';
 import { applyReadingProgress, extractReadingProgress } from '../lib/readingProgress.js';
 
 const BOOK_SUGGESTION_PLACEHOLDERS = [
@@ -63,7 +64,7 @@ export default function FocusTodayTasks({
   const visibleItems = isTodayView
     ? (Array.isArray(planItems) ? planItems : []).filter((item) => item?.date === today)
     : [];
-  const linkedBookItem = visibleItems.find((item) => item.book) || null;
+  const linkedBookItem = isTodayView ? selectReadingTask(planItems, today) : null;
   const bookCardItem = linkedBookItem || visibleItems[0] || null;
 
   React.useEffect(() => {
@@ -110,7 +111,7 @@ export default function FocusTodayTasks({
   ]);
 
   const openBookLink = () => {
-    if (bookCardItem) {
+    if (bookCardItem && bookCardItem.date === today) {
       setLinkTaskId(bookCardItem.id);
       return;
     }

@@ -67,3 +67,6 @@ Importação incremental separada do restore v1: somente plan-items, prévia de 
 
 ## 2026-12-14 — DE-02
 PR #10 mesclado pelo proprietário; CI de qualidade e segurança concluídas com sucesso; proprietário relata funcionamento. DE-02 permite selecionar mudanças de data em tarefas pendentes não recorrentes, preservando todos os demais campos. Quatro testes sintéticos escritos, execução pendente. Sem merge/deploy. Validação manual específica DE-02 pendente.
+
+## 2026-12-14 — Correções de interface e leitura
+PR #11 mesclado. Feedback do proprietário: botões sem estilo, ícone de links divergente, livro desaparece da tela Hoje. Reuso de classes da tab, LinkSimple no ArcNav e fallback para tarefa de leitura pendente persistida de dia anterior. Dois testes sintéticos escritos; CI e iOS pendentes. Não comprova correção de perda de armazenamento no mesmo dia; investigar se persistir. Sem merge/deploy.
