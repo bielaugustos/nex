@@ -16,7 +16,8 @@ for (const file of source) {
   const content = readFileSync(file, 'utf8');
   for (const match of content.matchAll(/(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"](\.[^'"]+)['"]/g)) {
     const specifier = match[1];
-    const base = join(file, '..', specifier);
+    // Vite raw imports resolve to the underlying source file.
+    const base = join(file, '..', specifier.replace(/\?raw$/, ''));
     const candidates = [
       base,
       `${base}.js`,
