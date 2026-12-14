@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Nexo · preview mobile</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101114;
+        color: #f5f5f5;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        background:
+          linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+          #101114;
+        background-size: 24px 24px;
+      }
+
+      .preview {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .preview-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 20px;
+        max-width: 1180px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 12px 14px;
+        border: 1px solid #30333a;
+        border-radius: 12px;
+        background: rgba(20, 22, 27, .88);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+        backdrop-filter: blur(12px);
+      }
+
+      .preview-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: .02em;
+      }
+
+      .preview-title span {
+        color: #8d929c;
+        font-size: 11px;
+        font-weight: 400;
+      }
+
+      .preview-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .preview-control,
+      .preview-reload {
+        min-height: 32px;
+        border: 1px solid #454951;
+        border-radius: 7px;
+        background: #25282e;
+        color: #f5f5f5;
+        font: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .preview-control { padding: 0 9px; }
+      .preview-reload { padding: 0 11px; }
+
+      .preview-control:hover,
+      .preview-reload:hover {
+        border-color: #ff701f;
+        background: #30343b;
+      }
+
+      .preview-size {
+        min-width: 84px;
+        color: #ffad7d;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .preview-stage {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        padding: 24px 0 12px;
+      }
+
+      .phone {
+        --viewport-width: 390px;
+        --viewport-height: 844px;
+        --phone-radius: 54px;
+        position: relative;
+        width: calc(var(--viewport-width) + 24px);
+        height: calc(var(--viewport-height) + 24px);
+        border: 1px solid #555963;
+        border-radius: calc(var(--phone-radius) + 4px);
+        background: linear-gradient(145deg, #454951 0%, #17191d 28%, #090a0d 72%, #383c44 100%);
+        box-shadow:
+          0 28px 60px rgba(0, 0, 0, .48),
+          inset 0 0 0 2px #0b0c0f,
+          inset 0 0 0 3px rgba(255,255,255,.08);
+        transform: scale(var(--phone-scale, 1));
+        transform-origin: center center;
+      }
+
+      .phone::before {
+        position: absolute;
+        inset: 9px;
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: calc(var(--phone-radius) - 2px);
+        content: "";
+        pointer-events: none;
+      }
+
+      .phone-viewport {
+        position: absolute;
+        inset: 12px;
+        overflow: hidden;
+        border-radius: var(--phone-radius);
+        background: #121212;
+        isolation: isolate;
+      }
+
+      .phone-viewport iframe {
+        display: block;
+        width: var(--viewport-width);
+        height: var(--viewport-height);
+        border: 0;
+        background: #121212;
+      }
+
+      .dynamic-island {
+        position: absolute;
+        z-index: 3;
+        top: 21px;
+        left: 50%;
+        width: 124px;
+        height: 36px;
+        border-radius: 999px;
+        background: #050608;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 1px 3px rgba(0,0,0,.4);
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .home-indicator {
+        position: absolute;
+        z-index: 3;
+        bottom: 20px;
+        left: 50%;
+        width: 136px;
+        height: 5px;
+        border-radius: 999px;
+        background: #f5f5f5;
+        opacity: .9;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .phone.is-landscape {
+        --phone-radius: 54px;
+      }
+
+      .phone.is-landscape .dynamic-island {
+        top: 50%;
+        left: 21px;
+        transform: translateY(-50%);
+      }
+
+      .phone.is-landscape .home-indicator {
+        top: 50%;
+        right: 20px;
+        bottom: auto;
+        left: auto;
+        width: 5px;
+        height: 136px;
+        transform: translateY(-50%);
+      }
+
+      @media (max-width: 700px) {
+        .preview { padding: 12px; }
+        .preview-toolbar { align-items: flex-start; }
+        .preview-stage { padding-top: 16px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <header class="preview-toolbar">
+        <h1 class="preview-title">Nexo <span>preview mobile local</span></h1>
+        <div class="preview-controls" aria-label="Controles do preview">
+          <label>
+            <span class="preview-size" id="preview-size">390 × 844 px</span>
+            <select class="preview-control" id="preview-model" aria-label="Modelo do iPhone">
+              <option value="390x844">iPhone 15 Pro</option>
+              <option value="430x932">iPhone 15 Pro Max</option>
+            </select>
+          </label>
+          <button class="preview-control" id="preview-orientation" type="button">girar</button>
+          <button class="preview-reload" id="preview-reload" type="button">recarregar frame</button>
+        </div>
+      </header>
+
+      <section class="preview-stage" aria-label="Aplicação em mockup de iPhone">
+        <div class="phone" id="phone">
+          <div class="phone-viewport">
+            <iframe id="app-frame" title="Nexo em preview mobile" src="/?previewMobile=1"></iframe>
+          </div>
+          <div class="dynamic-island" aria-hidden="true"></div>
+          <div class="home-indicator" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const phone = document.querySelector('#phone');
+        const frame = document.querySelector('#app-frame');
+        const model = document.querySelector('#preview-model');
+        const size = document.querySelector('#preview-size');
+        const orientationButton = document.querySelector('#preview-orientation');
+        const reloadButton = document.querySelector('#preview-reload');
+        let landscape = false;
+
+        function viewport() {
+          const [width, height] = model.value.split('x').map(Number);
+          return landscape ? { width: height, height: width } : { width, height };
+        }
+
+        function updateScale() {
+          const { width, height } = viewport();
+          const availableWidth = Math.max(280, window.innerWidth - 48);
+          const availableHeight = Math.max(280, window.innerHeight - 132);
+          const scale = Math.min(1, availableWidth / (width + 24), availableHeight / (height + 24));
+          phone.style.setProperty('--viewport-width', `${width}px`);
+          phone.style.setProperty('--viewport-height', `${height}px`);
+          phone.style.setProperty('--phone-scale', scale.toFixed(4));
+          phone.classList.toggle('is-landscape', landscape);
+          size.textContent = `${width} × ${height} px`;
+          orientationButton.textContent = landscape ? 'retrato' : 'paisagem';
+        }
+
+        model.addEventListener('change', updateScale);
+        orientationButton.addEventListener('click', () => {
+          landscape = !landscape;
+          updateScale();
+        });
+        reloadButton.addEventListener('click', () => {
+          frame.contentWindow.location.reload();
+        });
+        window.addEventListener('resize', updateScale);
+        updateScale();
+      })();
+    </script>
+  </body>
+</html>

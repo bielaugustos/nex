@@ -1,0 +1,1 @@
+import{K as a}from"./index-D1HhAVkv.js";const n="haptics-settings";function s(){var e;try{const t=a().getItem(`nexo_${n}`);return t===null?!0:((e=JSON.parse(t))==null?void 0:e.enabled)!==!1}catch{return!0}}function i(e){var t,r;return s()?((r=(t=globalThis.navigator)==null?void 0:t.vibrate)==null?void 0:r.call(t,e))??!1:!1}export{n as H,i as v};
