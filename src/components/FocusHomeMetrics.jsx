@@ -3,6 +3,8 @@ import {
   BookOpen, DotsSixVertical, Flame, Gear, Info, LinkSimple, ListChecks, SlidersHorizontal, Target, Timer, Trash,
 } from '@phosphor-icons/react';
 import { personalAnalytics } from '../lib/personalAnalytics.js';
+import { runLocalPipeline } from '../lib/localPipeline.js';
+import { scopedStorage } from '../lib/accountStorage32_3_3.js';
 import Modal from './Modal.jsx';
 import { useStored } from '../hooks/useStored';
 import { currentStreak, dailyBars, dailyBarActivity, hoursToday } from '../lib/analytics.js';
@@ -457,6 +459,13 @@ export default function FocusHomeMetrics({
           <p><strong>{formatDedicatedTime(report.seconds)}</strong> · {report.count} sessões · {report.activeDays} dias ativos</p>
           <p>tarefas com data no período: {report.completed}/{report.planned} concluídas · {report.completion===null?'sem tarefas':report.completion+'%'}</p>
           <p>estado atual das tarefas, não histórico de conclusão.</p>
+          <button type="button" className="primary nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => {
+            try {
+              const result=runLocalPipeline(scopedStorage(),localDate(),analyticsDays);
+              const url=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'}));
+              const link=document.createElement('a');link.href=url;link.download='nexo-analytics-'+result.today+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+            } catch { window.alert('Não foi possível gerar o relatório local.'); }
+          }}>exportar relatório analítico json</button>
           <h4>tempo por dia</h4>
           {report.daily.map(day => <div key={day.date}><small>{day.date.slice(5)} · {formatDedicatedTime(day.seconds)}</small><progress style={{width:'100%',accentColor:'#ff7015'}} aria-label={'Tempo em '+day.date} value={day.seconds} max={Math.max(1,...report.daily.map(d=>d.seconds))}/></div>)}
           <h4>tempo por categoria registrada</h4>
