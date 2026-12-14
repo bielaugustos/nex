@@ -82,3 +82,8 @@ Recibos de importações bem-sucedidas, até 50, por conta/dispositivo, sem cont
 
 ## Ajuste UX — análise pessoal na ajuda
 Painel de análise movido de Foco para Ajuda/Ajustes/privacidade e controle. Reutiliza dimensões nxa-panel, botões diary-data-button e retorno ArcNav contextual. Pipeline e exportação preservados, sem gravação. CI e inspeção iOS pendentes.
+
+## Ajuste visual — links ArcNav
+Ícone SVG artesanal de 17px, creme e lilás inspirados em GlassNotesIcon. Mantém área de toque, navegação e estados existentes. Sem alterações de dados. CI e inspeção visual iOS pendentes.
+
+Revisão solicitada pelo proprietário: substituídas as cores creme/lilás por currentColor monocromático, mantendo 17px e traços arredondados artesanais. Validação visual pendente.

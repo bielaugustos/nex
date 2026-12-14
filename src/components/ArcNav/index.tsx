@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CaretLeft, GridFour, ListBullets, LinkSimple } from '@phosphor-icons/react';
+import { CaretLeft, GridFour, ListBullets } from '@phosphor-icons/react';
 import styles from './ArcNav.module.css';
 import type { ArcRoute } from './types';
 import logoUrl from '../../assets/logo.svg';
@@ -170,7 +170,13 @@ export default function ArcNav({
                   aria-label={route.label}
                   onClick={() => handleRoute(route)}
                 >
-                  <span className={styles.routeIcon}><span className={styles.routeGlyph}>{route.id === 'links' ? <LinkSimple size={22} weight="bold" aria-hidden="true" /> : route.icon}</span></span>
+                  <span className={styles.routeIcon}><span className={styles.routeGlyph}>{route.id === 'links' ? <svg width="17" height="17" viewBox="0 0 32 32" aria-hidden="true" focusable="false" style={{ display: 'block' }}>
+                    <g fill="none" stroke="currentColor" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M13 19 L10 22 Q6 26 3.8 21.5 Q2 18 6 14 L10 10 Q14 6 18 10" />
+                      <path d="M19 13 L22 10 Q26 6 28.2 10.5 Q30 14 26 18 L22 22 Q18 26 14 22" />
+                      <path d="M11 21 L21 11" strokeWidth="3" />
+                    </g>
+                  </svg> : route.icon}</span></span>
                   <span className={styles.routeLabel}>{route.label}</span>
                 </button>
               );
