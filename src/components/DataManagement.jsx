@@ -1,8 +1,11 @@
 import React from 'react';
+import { auditData } from '../lib/dataQuality.js';
+const auditLabels = { unreadable: 'coleção ilegível', 'invalid-record': 'registro inválido', 'invalid-id': 'ID ausente ou duplicado', 'incomplete-task': 'tarefa incompleta', 'invalid-date': 'data inválida', overdue: 'tarefas atrasadas', 'reading-range': 'páginas fora do intervalo', 'reading-divergence': 'divergências de leitura', 'orphan-session': 'sessões com vínculo ausente', 'unlinked-session': 'sessões sem vínculo (opcional)' };
 import { buildBackup, clearNexoData, MAX_BACKUP_BYTES, importPlanItems, previewPlanImport, restoreBackup, serializeBackup, validateBackup } from '../lib/backup.js';
 import { currentStorageScope, scopedStorage } from '../lib/accountStorage32_3_3.js';
 
 export default function DataManagement() {
+  const [audit, setAudit] = React.useState(null);
   const [message, setMessage] = React.useState('');
   const [pending, setPending] = React.useState(null);
   const [selected, setSelected] = React.useState([]);
@@ -105,9 +108,23 @@ export default function DataManagement() {
         <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => planFileRef.current?.click()}>
           adicionar tarefas json
         </button>
+        <button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button" onClick={() => { const scope = currentStorageScope(); setAudit({scope, report: auditData(scopedStorage(localStorage, scope))}); }}>auditar qualidade dos dados</button>
         <input ref={planFileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event, true)} aria-label="Selecionar planejamento JSON" />
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event)} aria-label="Selecionar backup JSON" />
       </div>
+      {audit && audit.scope === currentStorageScope() && (
+        <section aria-label="Qualidade dos dados">
+          <h4>qualidade dos dados</h4>
+          <p>Diagnóstico local de {audit.report.today}. Nenhum registro foi alterado.</p>
+          {Object.entries(audit.report.counts).map(([key,count]) => <p key={key}>{key}: {count ?? 'ilegível'}</p>)}
+          {Object.entries(auditLabels).map(([code,label]) => {
+            const matches = audit.report.issues.filter(issue => issue.code === code);
+            return matches.length ? <details key={code}><summary>{label}: {matches.length} · {matches[0].severity === 'error' ? 'erro' : matches[0].severity === 'warning' ? 'atenção' : 'informativo'}</summary><p>{matches.slice(0,50).map(issue => issue.collection + (issue.index == null ? '' : ' #' + (issue.index+1))).join(', ')}{matches.length > 50 ? '…' : ''}</p></details> : null;
+          })}
+          {!audit.report.issues.length && <p>Nenhuma ocorrência nas regras verificadas.</p>}
+          <div className="session-actions"><button type="button" className="primary diary-data-button nexo-welcome-start-button nexo-welcome-neobrutalist-button diary-data-export" onClick={() => setAudit(null)}>fechar diagnóstico</button></div>
+        </section>
+      )}
       {pending && currentStorageScope() === pending.scope && (
         <section aria-label="Prévia de planejamento" className="diary-data-management">
           <h4>revisar planejamento</h4>
