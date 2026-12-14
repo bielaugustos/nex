@@ -11,7 +11,11 @@ export default function PersonalAnalyticsPanel(){
  const heading=useRef(null);
  useEffect(()=>{heading.current?.focus();},[]);
  const today=localDate();
- const result=useMemo(()=>{try{return runLocalPipeline(scopedStorage(),today,days);}catch{return null;}},[today,days]);
+ const store=scopedStorage();
+ const keys=['nexo_plan-items','nexo_sessions','nexo_books-library'];
+ let raw; try {raw=keys.map(k=>store.getItem(k));} catch {raw=[undefined,undefined,undefined];}
+ const [tasks,sessions,books]=raw;
+ const result=useMemo(()=>{try{if(tasks===undefined)return null;const snapshot=new Map([['nexo_plan-items',tasks],['nexo_sessions',sessions],['nexo_books-library',books]]);return runLocalPipeline({getItem:k=>snapshot.get(k)??null},today,days);}catch{return null;}},[today,days,tasks,sessions,books]);
  const report=result?.analytics;
  function exportReport(){
   if(!result)return;
