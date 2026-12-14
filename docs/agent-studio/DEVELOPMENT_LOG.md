@@ -93,3 +93,6 @@ PR #20 fechado sem merge; main ainda continha modal antigo. Reaplicado sobre mai
 
 ## 2026-12-14 — ST-01
 Confirmados merges #9–19, #21–22; #20 fechado sem merge. Nenhum PR aberto na consulta. Painel analítico, pipeline e componente expansível presentes na main. Roadmap reconciliado e baseline #22 registrada: 676/677, estática falhou, build e segurança aprovados. ST-02 é próximo passo; sem alteração funcional, execução local, merge ou deploy.
+
+## 2026-12-14 — ST-02
+Logs do PR #22: estática não resolve quatro imports Vite ?raw; teste de cancelamento seleciona primeiro input de arquivo, agora planejamento incremental em vez de restore. Correção restrita ao resolvedor ?raw e seletor explícito de backup no teste, sem alterar aplicação ou relaxar asserções. CI e execução local pendentes; não liberar dependentes até aceite. PR #24 documental separado.
