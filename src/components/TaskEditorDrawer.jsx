@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   ArrowCounterClockwise, ArrowDown, CalendarBlank, CaretDown, X,
 } from '@phosphor-icons/react';
+import ExpandableTextarea from './ExpandableTextarea.jsx';
 import DurationStepper from './DurationStepper.jsx';
 import { useStored } from '../hooks/useStored.js';
 
@@ -295,7 +296,9 @@ export default function TaskEditorDrawer({
           <label>
             Notas
             <div className="nexo-task-notes-editor">
-              <textarea
+              <ExpandableTextarea
+                key={editingId ?? 'new-task'}
+                aria-label="Notas da tarefa"
                 value={editorValues.notes}
                 onChange={(event) => onFieldChange('notes', event.target.value)}
                 maxLength="20000"

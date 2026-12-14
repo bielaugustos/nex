@@ -1,4 +1,5 @@
 import React from 'react';
+import ExpandableTextarea from '../../components/ExpandableTextarea.jsx';
 import CloudRecordReview from './CloudRecordReview32_3_9.jsx';
 import { canReviewInCloud, noteReviewDraft } from '../../lib/cloudReviewEligibility32_3_10.js';
 import { scopedStorage } from '../../lib/accountStorage32_3_3.js';
@@ -474,7 +475,8 @@ export default function DiaryNotes({
             placeholder="O que você quer registrar?"
           />
           <label htmlFor="diary-note-body">Anotação</label>
-          <textarea
+          <ExpandableTextarea
+            key={editingId ?? "new-note"}
             id="diary-note-body"
             className="nexo-welcome-neobrutalist-input"
             value={body}
