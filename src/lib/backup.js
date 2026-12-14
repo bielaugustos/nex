@@ -221,6 +221,46 @@ export function restoreBackup(backup, store = scopedStorage()) {
   }
 }
 
+
+ // Incremental planning is deliberately separate from full backup restoration.
+export function previewPlanImport(backup, store = scopedStorage()) {
+  const data = validateBackup(backup);
+  if (Object.keys(data).length !== 1 || !Array.isArray(data['plan-items'])) {
+    throw new Error('Selecione um JSON contendo somente plan-items.');
+  }
+  const raw = store.getItem('nexo_plan-items');
+  const local = raw === null ? [] : JSON.parse(raw);
+  if (!Array.isArray(local)) throw new Error('Planejamento local inválido.');
+  validatePlanIdentifiers(local);
+  const byId = new Map(local.map(item => [String(item.id), item]));
+  const additions = [], conflicts = [];
+  let unchanged = 0;
+  for (const item of data['plan-items']) {
+    const existing = byId.get(String(item.id));
+    if (!existing) {
+      if (typeof item.title !== 'string' || !item.title.trim() || typeof item.completed !== 'boolean') {
+        throw new Error('Nova tarefa inválida: título ou conclusão ausente.');
+      }
+      additions.push(item);
+    } else if (JSON.stringify(existing) === JSON.stringify(item)) unchanged++;
+    else conflicts.push(item.id);
+  }
+  return { raw, additions, conflicts, unchanged };
+}
+
+export function importPlanItems(backup, preview, store = scopedStorage()) {
+  const current = previewPlanImport(backup, store);
+  if (current.raw !== preview.raw || JSON.stringify(current.additions) !== JSON.stringify(preview.additions)
+    || JSON.stringify(current.conflicts) !== JSON.stringify(preview.conflicts)) {
+    throw new Error('Planejamento mudou. Revise a importação novamente.');
+  }
+  if (!current.additions.length) return current;
+  const local = current.raw === null ? [] : JSON.parse(current.raw);
+  restoreBackup({ app: 'nexo', version: 1, data: { 'plan-items': [...local, ...current.additions] } }, store);
+  return current;
+}
+
+
 export function clearNexoData(store = scopedStorage()) {
   const keys = [];
   const jobsKey = 'nexo_jobs';
