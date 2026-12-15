@@ -141,3 +141,6 @@ Main confirmada, sem vercel.json ou workflow de deploy. Runbook e política prop
 
 ## NX-02.1 — integridade de leitura
 Cinco testes sintéticos de round-trip, idempotência, isolamento, rollback e rejeição de coleção inválida. Sem alteração de runtime ou backup v1. CI pendente; Safari/iOS e Vercel não verificados. Gates mantidos.
+
+## NX-03.1 — isolamento de consumidor local
+useStored vincula escopo à montagem e ignora eventos/escritas quando conta ativa diverge. Dois testes sintéticos de troca A→B e A→guest. Não altera auth, RLS, push ou backup. CI e validação manual pendentes; NX-03 geral e KI bloqueados. Limite: não cobre troca A→B→A sem remontagem nem operações fora do hook.
