@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassLinksIcon } from './GlassLinksIcon.jsx';
 import {
   CaretLeft, CaretRight, Target, SlidersHorizontal, NotePencil, Briefcase, LinkSimple,
 } from '@phosphor-icons/react';
@@ -88,13 +89,7 @@ function GlassJobsIcon() {
   );
 }
 
-export function GlassLinksIcon() {
-  return (
-    <span className="top-nav-glass-icon top-nav-glass-links-icon" aria-hidden="true">
-      <LinkSimple size={22} weight="bold" aria-hidden="true" />
-    </span>
-  );
-}
+export { GlassLinksIcon };
 
 // 2. Adiciona no array tabs (linha 82)
 export const tabs = [
