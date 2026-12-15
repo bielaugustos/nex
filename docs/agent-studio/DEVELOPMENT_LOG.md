@@ -105,3 +105,6 @@ PR #26 integrado; Quality #40 e Security #38 aprovados (677/677, 112 arquivos, e
 
 ## ST-03 — complemento de contratos
 PR #27 integrado, Quality #41 e Security #39 verdes. Contratos de diálogos, campos, ícones, editor e links detalhados no inventário; extração de GlassLinksIcon proposta como primeiro candidato ST-04. Cobertura integral e aceite manual pendentes; nenhuma alteração funcional.
+
+## ST-03 — contrato executável de GlassLinksIcon
+PR #30 integrado; Quality #44 e Security #42 aprovados. Árvore Git recursiva retornou 920 entradas sem truncamento; busca localizou BottomNav, Diary, consumidores de outros ícones em NexAssistant e testes de navegação/acessibilidade. CSS compartilhado permanece intacto. Dois testes .test.js protegem markup e botão Links antes da extração. Busca indexada não comprova ausência de referências; inventário integral e aceite manual pendentes. ST-04 permanece bloqueado. CI pendente; sem execução local, alteração funcional, merge ou deploy solicitado.
