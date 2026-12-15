@@ -86,3 +86,6 @@ Auditoria, proposta de contrato e fixtures sintéticas em [KI-00](KI-00-BOOKS-FO
 
 ### DE-08 — dicionário de dados (escopo livros/KI)
 Status in-progress: [dicionário](DE-08-DATA-DICTIONARY.md) para revisão. DE-09 formalizará schemas após revisão; nenhum gate liberado.
+
+### DE-09 — contratos JSON
+In-progress: [contrato](DE-09-CONTRACTS.md), schema e fixtures documentais. Revisão e validação pendentes; nenhum gate liberado.
