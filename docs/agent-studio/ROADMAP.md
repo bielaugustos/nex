@@ -98,3 +98,6 @@ Checklist e evidências em [ST-01/02](ST-01-02-ACCEPTANCE.md). ST-01 em revisão
 
 ### ST-05 — protocolo de aceite mobile
 [Protocolo](ST-05-MOBILE-ACCEPTANCE.md) com dez casos manuais pendentes. Preparação documental; status blocked preservado.
+
+### OPS-01 — governança de deployment (P0 operacional)
+In-progress: [runbook](OPS-01-DEPLOYMENT-GOVERNANCE.md). Diagnóstico Vercel e política de triggers pendentes; gates existentes preservados.
