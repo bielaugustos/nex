@@ -83,3 +83,6 @@ Objetivo: transformar notas de leitura em conhecimento revisável, sem substitui
 
 ### KI-00 — preparação documental autorizada
 Auditoria, proposta de contrato e fixtures sintéticas em [KI-00](KI-00-BOOKS-FOUNDATION.md). Status in-progress (revisão documental). Não libera KI-01 nem altera gates.
+
+### DE-08 — dicionário de dados (escopo livros/KI)
+Status in-progress: [dicionário](DE-08-DATA-DICTIONARY.md) para revisão. DE-09 formalizará schemas após revisão; nenhum gate liberado.
