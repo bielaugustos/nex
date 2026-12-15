@@ -80,4 +80,3 @@ Objetivo: transformar notas de leitura em conhecimento revisável, sem substitui
 - Nenhuma ação automática sobre notas, tarefas ou flashcards; sugestões são rascunhos até confirmação. Não usar notas reais, backups pessoais ou segredos em fixtures, logs ou documentação.
 - Antes de persistência, aprovar limites, retenção e estratégia de recuperação; enquanto KI-07 não estiver disponível, não prometer portabilidade dos derivados. Preservar contrato backup v1 (allowlist e limite de 5 MB). Não adicionar dependências, serviços, custos ou permissões sem aprovação.
 - Cada sprint requer PR isolado, testes sintéticos, gates existentes verdes, validação manual aplicável e registro de evidências. Não confundir análise lexical offline com interpretação por LLM; rotular capacidades e limitações. Nenhuma data de release prometida.
-

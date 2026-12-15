@@ -206,7 +206,8 @@ describe('NX-02: persistência, escopo e backup v1', () => {
 
 describe('NX-02: entrada JSON na interface', () => {
   const changeFile = async (file) => {
-    const input = host.querySelector('input[type=file]');
+    const input = host.querySelector('input[aria-label="Selecionar backup JSON"]');
+    expect(input).not.toBeNull();
     Object.defineProperty(input,'files',{ configurable:true, value:[file] });
     await act(async () => input.dispatchEvent(new Event('change',{bubbles:true})));
   };
