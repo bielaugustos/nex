@@ -117,3 +117,6 @@ PR #32 integrado; Quality #46 (680/680, 113 arquivos) e Security #44 aprovados. 
 
 ## ST-04.2.1 — correção de regressão de teste
 PR #33 integrado com Quality #47: 683/684 testes, build e static aprovados, Security #45 aprovado. Happy DOM retornou rows como string; verifica-se agora o atributo HTML rows igual a '5', preservando o critério. Nenhum teste removido, código funcional ou configuração alterados. CI nova e Safari/iOS pendentes. Demais gates bloqueados; sem merge ou deploy.
+
+## KI-00 — Books Intelligence Foundation
+Auditoria seletiva, contrato proposto e fixtures sintéticas documentados. DE-08/09 sem contratos específicos encontrados; revisão pendente. Nenhum código funcional ou persistência alterado. CI pendente; sem execução local, merge ou deploy. Gates preservados.

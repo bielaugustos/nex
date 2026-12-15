@@ -1,0 +1,95 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "exact",
+      "sessions": [
+        {
+          "id": 1,
+          "note": "  Dados 😀 e ética.\n"
+        }
+      ],
+      "expected": {
+        "unchanged": true,
+        "evidence": {
+          "start": 2,
+          "end": 7,
+          "term": "Dados"
+        }
+      }
+    },
+    {
+      "id": "ambiguous",
+      "books": [
+        {
+          "id": "a",
+          "title": "Livro fictício"
+        },
+        {
+          "id": "b",
+          "title": "Livro fictício"
+        }
+      ],
+      "sessions": [
+        {
+          "id": 2,
+          "bookTitle": "Livro fictício",
+          "note": "Exemplo"
+        }
+      ],
+      "expected": {
+        "bookLink": "ambiguous"
+      }
+    },
+    {
+      "id": "edited",
+      "before": "Dados",
+      "after": "dados",
+      "expected": {
+        "stale": true
+      }
+    },
+    {
+      "id": "empty",
+      "note": "",
+      "expected": {
+        "analysis": false
+      }
+    },
+    {
+      "id": "duplicate",
+      "sessions": [
+        {
+          "id": 3,
+          "note": "A"
+        },
+        {
+          "id": 3,
+          "note": "B"
+        }
+      ],
+      "expected": {
+        "reject": true
+      }
+    },
+    {
+      "id": "account-switch",
+      "expected": {
+        "access": false
+      }
+    },
+    {
+      "id": "deleted",
+      "expected": {
+        "orphan": true,
+        "access": false
+      }
+    },
+    {
+      "id": "quota",
+      "expected": {
+        "originalUnchanged": true
+      }
+    }
+  ]
+}
