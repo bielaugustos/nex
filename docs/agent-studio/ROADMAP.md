@@ -89,3 +89,6 @@ Status in-progress: [dicionário](DE-08-DATA-DICTIONARY.md) para revisão. DE-09
 
 ### DE-09 — contratos JSON
 In-progress: [contrato](DE-09-CONTRACTS.md), schema e fixtures documentais. Revisão e validação pendentes; nenhum gate liberado.
+
+### ST-01/02 — reconciliação atual
+Checklist e evidências em [ST-01/02](ST-01-02-ACCEPTANCE.md). ST-01 em revisão; ST-02 in-progress, CI verde, aceite pendente. Demais gates preservados; este registro não libera KI.
