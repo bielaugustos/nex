@@ -1,8 +1,10 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowsOutSimple, ArrowsInSimple } from '@phosphor-icons/react';
 import './ExpandableTextarea.css';
 
-export default function ExpandableTextarea({ value, ...props }) {
+export default function ExpandableTextarea({ value, id, ...props }) {
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
   const ref = useRef(null);
   const [expanded, setExpanded] = useState(false);
   useLayoutEffect(() => {
@@ -16,8 +18,8 @@ export default function ExpandableTextarea({ value, ...props }) {
     el.style.overflowY = el.scrollHeight > el.clientHeight ? 'auto' : 'hidden';
   }, [value, expanded]);
   return <div className="nexo-expandable-textarea">
-    <textarea {...props} ref={ref} value={value} />
-    <button type="button" className="nexo-expandable-textarea-toggle" aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>
+    <textarea {...props} id={fieldId} ref={ref} value={value} />
+    <button type="button" className="nexo-expandable-textarea-toggle" aria-expanded={expanded} aria-controls={fieldId} onClick={() => setExpanded(v => !v)}>
       {expanded ? <ArrowsInSimple size={15} aria-hidden="true" /> : <ArrowsOutSimple size={15} aria-hidden="true" />}
       {expanded ? 'recolher campo' : 'expandir campo'}
     </button>
