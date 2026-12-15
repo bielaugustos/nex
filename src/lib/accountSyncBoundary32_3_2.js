@@ -58,8 +58,11 @@ export async function withVerifiedAccount(boundary, supabase, operation) {
   if (!supabase?.auth?.getUser || typeof operation !== 'function') {
     throw new Error('Dependencias invalidas.');
   }
-  boundary.invalidate();
+  const verificationEpoch = boundary.invalidate();
   const { data, error } = await supabase.auth.getUser();
+  if (boundary.status().epoch !== verificationEpoch) {
+    throw new Error('Operacao cancelada: sessao alterada durante verificacao.');
+  }
   if (error || !data?.user) throw new Error('Sessao Supabase ausente ou invalida.');
   const ticket = boundary.activateVerified(data.user);
   const result = await operation(ticket, () => boundary.assertActive(ticket));
