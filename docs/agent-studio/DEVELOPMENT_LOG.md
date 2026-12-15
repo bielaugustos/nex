@@ -138,3 +138,6 @@ PR #39 integrado e CI verde. Dez casos manuais documentados, nenhum executado; s
 
 ## OPS-01 — governança de deployment
 Main confirmada, sem vercel.json ou workflow de deploy. Runbook e política proposta; painel, quota, SHA publicado e recuperação pendentes. Nenhum deploy ou configuração externa alterada.
+
+## NX-02.1 — integridade de leitura
+Cinco testes sintéticos de round-trip, idempotência, isolamento, rollback e rejeição de coleção inválida. Sem alteração de runtime ou backup v1. CI pendente; Safari/iOS e Vercel não verificados. Gates mantidos.
