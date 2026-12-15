@@ -126,3 +126,6 @@ PR #35 integrado; leitura seletiva da main e documentação de campos existentes
 
 ## DE-09 — contratos JSON
 Schema v1 e seis fixtures sintéticas documentais; validação semântica especificada, não implementada. Sem alteração runtime, persistência ou dados reais. CI pendente; gates mantidos.
+
+## ST-01/02 — reconciliação
+PR #37 integrado; Quality #51 e Security #49 aprovados. Checklist documental criado, sem alterar workflows ou runtime. Revisão humana, CI deste PR e validação manual pendentes.
