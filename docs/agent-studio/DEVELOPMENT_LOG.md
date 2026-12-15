@@ -135,3 +135,6 @@ PRs #32–34 integrados; CI #38 verde. Checklist documental de componentes e pen
 
 ## ST-05 — protocolo mobile
 PR #39 integrado e CI verde. Dez casos manuais documentados, nenhum executado; sem mudanças runtime ou gates.
+
+## OPS-01 — governança de deployment
+Main confirmada, sem vercel.json ou workflow de deploy. Runbook e política proposta; painel, quota, SHA publicado e recuperação pendentes. Nenhum deploy ou configuração externa alterada.
