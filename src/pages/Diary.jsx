@@ -5,7 +5,7 @@ import { canReviewInCloud, sessionReviewDraft } from '../lib/cloudReviewEligibil
 import {
   ArrowSquareOut, CaretDown, Copy, DotsThreeVertical, Gear, Trash, XCircle,
 } from '@phosphor-icons/react';
-import { GlassLinksIcon } from '../components/BottomNav.jsx';
+import { GlassLinksIcon } from '../components/GlassLinksIcon.jsx';
 import WeeklyStats from '../features/diary/WeeklyStats';
 import ProductivityReport from '../features/diary/ProductivityReport.jsx';
 import '../styles/diaryWorkspace.css';
