@@ -123,3 +123,6 @@ Auditoria seletiva, contrato proposto e fixtures sintéticas documentados. DE-08
 
 ## DE-08 — Dicionário de dados
 PR #35 integrado; leitura seletiva da main e documentação de campos existentes/propostos, tipos, unidades, identidade, lacunas e aceite. Sem código, dados reais ou persistência. CI e revisão pendentes. DE-09 e KI-01–08 não liberados.
+
+## DE-09 — contratos JSON
+Schema v1 e seis fixtures sintéticas documentais; validação semântica especificada, não implementada. Sem alteração runtime, persistência ou dados reais. CI pendente; gates mantidos.
