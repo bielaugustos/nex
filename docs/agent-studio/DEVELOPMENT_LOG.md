@@ -99,3 +99,6 @@ Logs do PR #22: estática não resolve quatro imports Vite ?raw; teste de cancel
 
 ## 2026-12-14 — Planejamento Knowledge Intelligence (KI-01–08)
 PR #23 confirmado mesclado; nenhum PR aberto na consulta. Leitura seletiva de backup.js, localPipeline.js, BookLibrarySheet.jsx e EditSessionDialog.jsx confirma pontos de integração e contrato de backup v1; não comprova comportamento. Trilha registrada com critérios de aceite, dependências ST/NX/DE, preservação da fonte e privacidade. Todas as etapas bloqueadas até seus gates; ST-02 permanece prioridade. Somente documentação, sem dados pessoais, código, testes novos, migração, merge ou deploy. CI e execução local não verificadas nesta sessão. Rollback pré-merge: fechar PR.
+
+## 2026-12-14 — ST-02.1 / ST-03 inicial
+PR #26 integrado; Quality #40 e Security #38 aprovados (677/677, 112 arquivos, estática e build aprovados, zero alertas nas três auditorias). Causa das falhas anteriores não confirmada. Inventário seletivo em ST-03-COMPONENT-INVENTORY.md; cobertura incompleta e validação manual pendente. Não liberar ST-04 ou KI. Sem mudança funcional, merge ou deploy solicitado.
