@@ -2,9 +2,14 @@ import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LinkSimple } from '@phosphor-icons/react';
-import BottomNav, { GlassLinksIcon } from '../BottomNav.jsx';
+import BottomNav, { GlassLinksIcon as LegacyGlassLinksIcon } from '../BottomNav.jsx';
+import { GlassLinksIcon } from '../GlassLinksIcon.jsx';
 
 describe('ST-03 — contrato GlassLinksIcon', () => {
+  it('preserva o export legado como a mesma função', () => {
+    expect(LegacyGlassLinksIcon).toBe(GlassLinksIcon);
+  });
+
   it('preserva classes, tamanho, peso e semântica decorativa', () => {
     const expected = renderToStaticMarkup(React.createElement('span', {
       className: 'top-nav-glass-icon top-nav-glass-links-icon',
