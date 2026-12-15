@@ -1,4 +1,5 @@
 import React from 'react';
+import ExpandableTextarea from './ExpandableTextarea.jsx';
 import PeekRating from './PeekRating';
 
 export default function FinishSessionDialog({
@@ -119,7 +120,7 @@ export default function FinishSessionDialog({
         {showNotes ? 'ocultar reflexão ou referência (opcional)' : 'adicionar reflexão ou referência (opcional)'}
       </button>
       {showNotes && (
-        <textarea
+        <ExpandableTextarea
           className="nexo-welcome-neobrutalist-input finish-session-notes-input"
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
