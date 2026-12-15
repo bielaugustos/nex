@@ -132,3 +132,6 @@ PR #37 integrado; Quality #51 e Security #49 aprovados. Checklist documental cri
 
 ## ST-03/04 — reconciliação
 PRs #32–34 integrados; CI #38 verde. Checklist documental de componentes e pendências; sem refatoração, execução local ou aceite manual. Gates mantidos.
+
+## ST-05 — protocolo mobile
+PR #39 integrado e CI verde. Dez casos manuais documentados, nenhum executado; sem mudanças runtime ou gates.

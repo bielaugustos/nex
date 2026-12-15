@@ -95,3 +95,6 @@ Checklist e evidências em [ST-01/02](ST-01-02-ACCEPTANCE.md). ST-01 em revisão
 
 ### ST-03/04 — reconciliação
 [Checklist](ST-03-04-RECONCILIATION.md): exceções ST-04.1/2/2.1 integradas; aceite manual e inventário restante pendentes. Gates gerais inalterados.
+
+### ST-05 — protocolo de aceite mobile
+[Protocolo](ST-05-MOBILE-ACCEPTANCE.md) com dez casos manuais pendentes. Preparação documental; status blocked preservado.
