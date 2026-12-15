@@ -120,3 +120,6 @@ PR #33 integrado com Quality #47: 683/684 testes, build e static aprovados, Secu
 
 ## KI-00 — Books Intelligence Foundation
 Auditoria seletiva, contrato proposto e fixtures sintéticas documentados. DE-08/09 sem contratos específicos encontrados; revisão pendente. Nenhum código funcional ou persistência alterado. CI pendente; sem execução local, merge ou deploy. Gates preservados.
+
+## DE-08 — Dicionário de dados
+PR #35 integrado; leitura seletiva da main e documentação de campos existentes/propostos, tipos, unidades, identidade, lacunas e aceite. Sem código, dados reais ou persistência. CI e revisão pendentes. DE-09 e KI-01–08 não liberados.
