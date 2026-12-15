@@ -58,3 +58,31 @@ describe('32.3.2 account boundary', () => {
     })).rejects.toThrow();
   });
 });
+
+describe('NX-03.2: concurrent identity verification', () => {
+  it('does not reactivate identity after logout during getUser', async () => {
+    const boundary = createAccountSyncBoundary();
+    let resolve;
+    const pending = new Promise(r => { resolve = r; });
+    let called = false;
+    const operation = withVerifiedAccount(boundary, {auth:{getUser:()=>pending}}, async()=>{called=true;});
+    boundary.invalidate();
+    resolve({data:{user:{id:A}}});
+    await expect(operation).rejects.toThrow(/sessao alterada/);
+    expect(called).toBe(false);
+    expect(boundary.status().authorized).toBe(false);
+  });
+
+  it('does not replace newer verified identity with older response', async () => {
+    const boundary = createAccountSyncBoundary();
+    let resolve;
+    const pending = new Promise(r => { resolve = r; });
+    let called = false;
+    const older = withVerifiedAccount(boundary,{auth:{getUser:()=>pending}},async()=>{called=true;});
+    await expect(withVerifiedAccount(boundary,{auth:{getUser:async()=>({data:{user:{id:B}}})}},async(_,verify)=>verify())).resolves.toBe(B);
+    resolve({data:{user:{id:A}}});
+    await expect(older).rejects.toThrow(/sessao alterada/);
+    expect(called).toBe(false);
+    expect(boundary.status().activeUserId).toBe(B);
+  });
+});
