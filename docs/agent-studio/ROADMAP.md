@@ -55,3 +55,29 @@ PR #22: proprietário confirmou conclusão manual; painel presente na main. CI d
 | ST-05 | P1 | Critérios de regressão e aceite mobile | ST-04 | blocked |
 
 Fases posteriores propostas: segurança/privacidade, design system mobile, DE-08 a DE-15, assistente local, integrações e distribuição. Escopo e dependências detalhados somente após baseline estável.
+
+
+## Knowledge Intelligence (KI) — trilha autorizada para planejamento
+
+Objetivo: transformar notas de leitura em conhecimento revisável, sem substituir a escrita do usuário. Fonte inicial: sessions.note, vinculada à biblioteca quando a identidade do livro for inequívoca. Reutilizar pipeline local e componentes existentes; nenhuma migração obrigatória. Todas as etapas abaixo permanecem blocked até aceite de ST-01 a ST-05, baseline verde e revisão de integridade offline (NX-02); revisar dicionário/schema DE-08/09 antes de persistir derivados. NX-03 é gate adicional para persistência privada e qualquer integração externa. Merge do PR #23 confirmado; não implica aprovação dos gates.
+
+| ID | Prioridade | Entrega | Aceite / evidência | Dependência | Status |
+|---|---|---|---|---|---|
+| KI-01 | P1 | Modelo e rastreabilidade | Contrato versionado separado, referência estável à sessão/campo, hash do texto exato, método e data; testes de identidade, duplicatas, edição, exclusão e isolamento; sem alteração da fonte | ST-01–05, NX-02, NX-03, DE-08/09 | blocked |
+| KI-02 | P1 | Interface individual em Notas/biblioteca | Abas original/análise/estudar, expansão, estados vazio/erro/desatualizado, navegação e acessibilidade; Safari/iOS, tema claro/escuro e offline com dados sintéticos; sem análise simulada apresentada como real | KI-01 | blocked |
+| KI-03 | P1 | Processamento textual offline | Extração determinística de termos em pt-BR, evidências com offsets verificáveis, normalização somente em cópia, tratamento de acentos/emoji, notas vazias e limites de tamanho; nenhuma rede | KI-01, KI-02 | blocked |
+| KI-04 | P1 | Revisão de conceitos e glossário | Distinguir ocorrência textual de interpretação; evidências e fontes de definições; aceitar/rejeitar/complementar sugestões separadamente; sem pontuação cognitiva ou afirmações sem suporte | KI-03 | blocked |
+| KI-05 | P2 | Flashcards e tarefas sugeridos | Prévia editável, confirmação explícita, cancelamento sem escrita, vínculo à análise, deduplicação e isolamento; testar criação e reexecução | KI-04 | blocked |
+| KI-06 | P2 | Grafo de conhecimento | Relações com evidências, tipo e método; distinguir coincidência lexical de relação semântica; navegar à fonte, tratar vínculos órfãos e livros ambíguos; medir desempenho mobile | KI-04, KI-05 | blocked |
+| KI-07 | P2 | Histórico e exportação | Histórico de análises por versão, sinalização de desatualização, exclusão de derivados, exportação separada versionada e validação de round-trip sintético; backup v1 intacto salvo aprovação explícita de novo contrato | KI-01–06, NX-02 | blocked |
+| KI-08 | P3 | Inteligência semântica opcional | Avaliar embeddings/modelos locais com limites de memória e bateria; externo somente após consentimento por operação, prévia dos dados e destino, cancelamento, minimização e revisão de segurança; fallback offline e proveniência de modelo | KI-07, NX-03 | blocked |
+
+### Regras transversais de aceite
+
+- Original preservado byte a byte por operações de análise; edição/exclusão explícita pelo usuário continua disponível. Hash detecta mudança, não recupera texto anterior; snapshots de versões somente mediante política de retenção aprovada. Análises antigas não são apresentadas como atuais.
+- Separar fonte, evidência literal e inferência. Guardar ID da análise, versão de schema, referência à sessão, hash, versão do algoritmo/modelo, data e estado de revisão. Não inventar página, autor, citação ou vínculo de livro. Vínculo ambíguo requer confirmação.
+- Dados derivados são privados, isolados por conta, excluíveis e não sincronizados nem enviados externamente por padrão. Exclusão da fonte deve permitir remoção dos derivados, sem retenção oculta. Falha de quota, cancelamento, troca de conta ou processamento interrompido não altera originais.
+- Nenhuma ação automática sobre notas, tarefas ou flashcards; sugestões são rascunhos até confirmação. Não usar notas reais, backups pessoais ou segredos em fixtures, logs ou documentação.
+- Antes de persistência, aprovar limites, retenção e estratégia de recuperação; enquanto KI-07 não estiver disponível, não prometer portabilidade dos derivados. Preservar contrato backup v1 (allowlist e limite de 5 MB). Não adicionar dependências, serviços, custos ou permissões sem aprovação.
+- Cada sprint requer PR isolado, testes sintéticos, gates existentes verdes, validação manual aplicável e registro de evidências. Não confundir análise lexical offline com interpretação por LLM; rotular capacidades e limitações. Nenhuma data de release prometida.
+

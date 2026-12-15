@@ -14,3 +14,7 @@ Status: proposta. Agentes podem analisar, propor, implementar e abrir PR em bran
 
 ## D005 — Memória técnica
 Status: proposta. AGENTS.md e docs/agent-studio registram políticas, evidências e decisões; código/testes prevalecem. Atualizações são revisadas no mesmo PR da mudança. Não armazenar informação pessoal desnecessária.
+
+
+## D006 — Knowledge Intelligence: fonte e derivados separados
+Status: proposta para revisão documental, trilha solicitada pelo proprietário em 2026-12-14. A nota em sessions.note permanece fonte de verdade; análises são registros derivados, versionados, rastreáveis, revisáveis e excluíveis. Não sobrescrever originais, não inferir vínculos ambíguos, não reter versões textuais ocultamente. Processamento local primeiro; modelos externos opcionais exigem consentimento explícito por operação e revisão de segurança. Nenhuma mudança de schema, backup, dependências ou permissões autorizada por esta decisão documental. Critérios e gates em ROADMAP.md.

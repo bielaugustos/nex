@@ -93,3 +93,7 @@ PR #20 fechado sem merge; main ainda continha modal antigo. Reaplicado sobre mai
 
 ## 2026-12-14 — ST-01
 Confirmados merges #9–19, #21–22; #20 fechado sem merge. Nenhum PR aberto na consulta. Painel analítico, pipeline e componente expansível presentes na main. Roadmap reconciliado e baseline #22 registrada: 676/677, estática falhou, build e segurança aprovados. ST-02 é próximo passo; sem alteração funcional, execução local, merge ou deploy.
+
+
+## 2026-12-14 — Planejamento Knowledge Intelligence (KI-01–08)
+PR #23 confirmado mesclado; nenhum PR aberto na consulta. Leitura seletiva de backup.js, localPipeline.js, BookLibrarySheet.jsx e EditSessionDialog.jsx confirma pontos de integração e contrato de backup v1; não comprova comportamento. Trilha registrada com critérios de aceite, dependências ST/NX/DE, preservação da fonte e privacidade. Todas as etapas bloqueadas até seus gates; ST-02 permanece prioridade. Somente documentação, sem dados pessoais, código, testes novos, migração, merge ou deploy. CI e execução local não verificadas nesta sessão. Rollback pré-merge: fechar PR.
