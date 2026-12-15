@@ -61,7 +61,7 @@ describe('ST-04.2 — campos expansíveis', () => {
     expect(field.id).toBe('note-body');
     expect(field.required).toBe(true);
     expect(field.maxLength).toBe(100);
-    expect(field.rows).toBe(5);
+    expect(field.getAttribute('rows')).toBe('5');
     expect(field.classList.contains('custom')).toBe(true);
     field.value = 'edição sintética';
     await act(async () => Simulate.change(field));
