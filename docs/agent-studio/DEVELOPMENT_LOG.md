@@ -102,6 +102,3 @@ PR #23 confirmado mesclado; nenhum PR aberto na consulta. Leitura seletiva de ba
 
 ## 2026-12-14 — ST-02.1 / ST-03 inicial
 PR #26 integrado; Quality #40 e Security #38 aprovados (677/677, 112 arquivos, estática e build aprovados, zero alertas nas três auditorias). Causa das falhas anteriores não confirmada. Inventário seletivo em ST-03-COMPONENT-INVENTORY.md; cobertura incompleta e validação manual pendente. Não liberar ST-04 ou KI. Sem mudança funcional, merge ou deploy solicitado.
-
-## ST-03 — complemento de contratos
-PR #27 integrado, Quality #41 e Security #39 verdes. Contratos de diálogos, campos, ícones, editor e links detalhados no inventário; extração de GlassLinksIcon proposta como primeiro candidato ST-04. Cobertura integral e aceite manual pendentes; nenhuma alteração funcional.

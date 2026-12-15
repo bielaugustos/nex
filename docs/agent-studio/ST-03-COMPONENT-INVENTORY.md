@@ -26,26 +26,3 @@ PR #26 integrado. Quality #40 (49435069839, job 152169762643): infraestrutura, i
 
 ## Limites e aceite
 Não foi possível enumerar toda a árvore ou confirmar duplicações de CSS/tokens; nenhum teste local ou manual executado. Inventário inicial não encerra ST-03; ST-04 e KI continuam bloqueados até inventário completo e aceites aplicáveis. Nenhuma mudança funcional, dependência, schema ou workflow. Rollback: fechar PR antes do merge.
-
-
-## Complemento — contratos observados após PR #27
-Base ba8e7f81bd9c231622bfbab2fc91c6561c9431a2; Quality #41 e Security #39 concluídos com sucesso (https://github.com/bielaugustos/nex/actions/runs/49436273752 e https://github.com/bielaugustos/nex/actions/runs/49436273991). Totais dos logs desta execução não recontados.
-
-| Contrato | Evidência e requisito de preservação |
-|---|---|
-| Modal.jsx | Escape no elemento, scroll lock body/html, restauração de foco, animação opcional, dismissible, preferência persistida new-focus-presentation; não mudar API ou classes |
-| NewFocusModal.jsx | Escape no document, foco inicial no input, fechamento por mousedown externo, onSave seguido de onClose; não substituir por Modal sem testes de equivalência |
-| LinkSaveSheet.jsx | Já usa Modal, classe links-save-drawer, closeIcon caret e alerta de duplicidade; manter modelo de links e comportamento |
-| ExpandableTextarea.jsx | value controlado, props encaminhadas, altura 116–240px recolhido e 300px–65% viewport expandido, aria-expanded; preservar valor e seleção; CSS usa --accent no foco |
-| BottomNav.jsx / Diary.jsx | GlassLinksIcon exportado e reutilizado; diaryWorkspace.css depende de .top-nav-glass-links-icon; manter classe e SVG exatamente, inclusive reexport legado |
-| ArcNav | CSS module, coordenadas e animação por custom properties; não alterar layout nesta primeira extração |
-| Pages.jsx / NoteEditor.jsx | Ambos importam MarkdownEditor e blocksToMarkdown; preservar contrato de serialização |
-| Links.jsx / FocusLinks.jsx | Compartilham links.css e modelo link; FocusLinks usa useStored; não tocar persistência |
-| NewFocusDialog.jsx | Reutiliza DurationStepper, focusColors e focusIconOptions; não duplicar esses recursos |
-| diaryWorkspace.css | Mistura tokens --color-* e cores fixas; não substituir globalmente sem comparação claro/escuro e contraste |
-
-### Primeiro candidato ST-04
-Extração estritamente mecânica de GlassLinksIcon para módulo próprio, com reexport em BottomNav e import direto em Diary. Preservar markup, classes, CSS, acessibilidade e API. Antes de editar, localizar consumidores/testes e confirmar ausência de dependência de código-fonte estático. Aceite: equivalência de renderização, testes existentes e novos de contrato quando aplicáveis, CI verde, validação visual iOS e temas. Rollback: reverter apenas PR da extração.
-
-### Pendências
-A árvore integral e consumidores indiretos não foram enumerados pela integração; inventário de sheets/drawers e tokens globais permanece incompleto. Não declarar ST-03 verified nem liberar ST-04/KI integralmente. Nenhuma refatoração nesta entrega. Validação manual não executada.
