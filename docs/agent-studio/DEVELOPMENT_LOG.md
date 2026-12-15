@@ -144,3 +144,6 @@ Cinco testes sintéticos de round-trip, idempotência, isolamento, rollback e re
 
 ## NX-03.1 — isolamento de consumidor local
 useStored vincula escopo à montagem e ignora eventos/escritas quando conta ativa diverge. Dois testes sintéticos de troca A→B e A→guest. Não altera auth, RLS, push ou backup. CI e validação manual pendentes; NX-03 geral e KI bloqueados. Limite: não cobre troca A→B→A sem remontagem nem operações fora do hook.
+
+## NX-03.2 — verificação concorrente de identidade
+Preserva epoch da invalidação antes de getUser e rejeita resposta obsoleta antes de ativar identidade. Dois testes sintéticos: logout durante verificação e resposta antiga após nova identidade. PR #43 integrado com CI verde. Escopo restrito ao helper; não comprova cobertura dos consumidores, RLS ou push. CI/manual pendentes; gates preservados.
