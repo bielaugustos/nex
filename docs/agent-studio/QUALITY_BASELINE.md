@@ -46,3 +46,6 @@ Evidências: [qualidade 47479956990](https://github.com/bielaugustos/nex/actions
 
 ## 2026-12-14 — baseline observada no PR #22
 Head b905a437d84d29e471b20821372bff31a82a689c. [CI qualidade](https://github.com/bielaugustos/nex/actions/runs/49416826711): infraestrutura e npm ci aprovados; estática falhou em verify-27-7.mjs; Vitest 676/677, 111/112 arquivos; build aprovado. Falha offlineIntegrityNX02.test.js: cancelamento de confirmação, mock esperado uma chamada recebeu zero. Causa ainda não classificada. [Segurança](https://github.com/bielaugustos/nex/actions/runs/49416826700) aprovada. ST-02 deve investigar sem relaxar contratos. Não representa execução nova na main.
+
+## 2026-12-15 — PR #37
+Quality #51 e Security #49 aprovados no head do PR. Infraestrutura, instalação, estática, Vitest e build aprovados no job 152214533488. Evidências e pendências em [ST-01/02](ST-01-02-ACCEPTANCE.md). Sem execução local ou manual.
