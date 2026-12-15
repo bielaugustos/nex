@@ -96,3 +96,6 @@ Confirmados merges #9–19, #21–22; #20 fechado sem merge. Nenhum PR aberto na
 
 ## 2026-12-14 — ST-02
 Logs do PR #22: estática não resolve quatro imports Vite ?raw; teste de cancelamento seleciona primeiro input de arquivo, agora planejamento incremental em vez de restore. Correção restrita ao resolvedor ?raw e seletor explícito de backup no teste, sem alterar aplicação ou relaxar asserções. CI e execução local pendentes; não liberar dependentes até aceite. PR #24 documental separado.
+
+## 2026-12-14 — Planejamento Knowledge Intelligence (KI-01–08)
+PR #23 confirmado mesclado; nenhum PR aberto na consulta. Leitura seletiva de backup.js, localPipeline.js, BookLibrarySheet.jsx e EditSessionDialog.jsx confirma pontos de integração e contrato de backup v1; não comprova comportamento. Trilha registrada com critérios de aceite, dependências ST/NX/DE, preservação da fonte e privacidade. Todas as etapas bloqueadas até seus gates; ST-02 permanece prioridade. Somente documentação, sem dados pessoais, código, testes novos, migração, merge ou deploy. CI e execução local não verificadas nesta sessão. Rollback pré-merge: fechar PR.
