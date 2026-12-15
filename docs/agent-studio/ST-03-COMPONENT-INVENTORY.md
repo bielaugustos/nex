@@ -49,3 +49,6 @@ Extração estritamente mecânica de GlassLinksIcon para módulo próprio, com r
 
 ### Pendências
 A árvore integral e consumidores indiretos não foram enumerados pela integração; inventário de sheets/drawers e tokens globais permanece incompleto. Não declarar ST-03 verified nem liberar ST-04/KI integralmente. Nenhuma refatoração nesta entrega. Validação manual não executada.
+
+## Reconciliação posterior
+Ver [ST-03/04](ST-03-04-RECONCILIATION.md) para entregas integradas e pendências; inventário seletivo permanece incompleto.

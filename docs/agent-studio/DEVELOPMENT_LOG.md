@@ -129,3 +129,6 @@ Schema v1 e seis fixtures sintéticas documentais; validação semântica especi
 
 ## ST-01/02 — reconciliação
 PR #37 integrado; Quality #51 e Security #49 aprovados. Checklist documental criado, sem alterar workflows ou runtime. Revisão humana, CI deste PR e validação manual pendentes.
+
+## ST-03/04 — reconciliação
+PRs #32–34 integrados; CI #38 verde. Checklist documental de componentes e pendências; sem refatoração, execução local ou aceite manual. Gates mantidos.
