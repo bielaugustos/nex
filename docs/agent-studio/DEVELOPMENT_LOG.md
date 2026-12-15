@@ -108,3 +108,6 @@ PR #27 integrado, Quality #41 e Security #39 verdes. Contratos de diálogos, cam
 
 ## ST-03 — contrato executável de GlassLinksIcon
 PR #30 integrado; Quality #44 e Security #42 aprovados. Árvore Git recursiva retornou 920 entradas sem truncamento; busca localizou BottomNav, Diary, consumidores de outros ícones em NexAssistant e testes de navegação/acessibilidade. CSS compartilhado permanece intacto. Dois testes .test.js protegem markup e botão Links antes da extração. Busca indexada não comprova ausência de referências; inventário integral e aceite manual pendentes. ST-04 permanece bloqueado. CI pendente; sem execução local, alteração funcional, merge ou deploy solicitado.
+
+## ST-04.1 — exceção restrita autorizada pelo proprietário
+PR #31 integrado; Quality #45 e Security #43 aprovados. Extração mecânica de GlassLinksIcon para módulo próprio, função preservada literalmente, reexport legado em BottomNav e import direto em Diary. LinkSimple permanece em BottomNav para tabs. Teste adicional de identidade do export legado; contratos existentes mantidos. Nenhum CSS, dado, dependência ou workflow alterado. Exceção somente ST-04.1; ST-03, ST-04 geral, ST-05 e KI continuam bloqueados. CI e Safari/iOS pendentes; sem execução local, merge ou deploy solicitado.
