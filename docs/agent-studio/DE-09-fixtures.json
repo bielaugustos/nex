@@ -1,0 +1,254 @@
+{
+  "cases": [
+    {
+      "name": "valid",
+      "note": "abc",
+      "analysis": {
+        "schemaVersion": 1,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "unlinked",
+          "bookId": null
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              0
+            ]
+          }
+        ]
+      },
+      "expected": "valid"
+    },
+    {
+      "name": "version",
+      "analysis": {
+        "schemaVersion": 2,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "unlinked",
+          "bookId": null
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              0
+            ]
+          }
+        ]
+      },
+      "expected": "structural-error"
+    },
+    {
+      "name": "ambiguous-id",
+      "analysis": {
+        "schemaVersion": 1,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "ambiguous",
+          "bookId": 1
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              0
+            ]
+          }
+        ]
+      },
+      "expected": "structural-error"
+    },
+    {
+      "name": "offset",
+      "note": "abc",
+      "analysis": {
+        "schemaVersion": 1,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "unlinked",
+          "bookId": null
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 1,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              0
+            ]
+          }
+        ]
+      },
+      "expected": "semantic-error"
+    },
+    {
+      "name": "index",
+      "note": "abc",
+      "analysis": {
+        "schemaVersion": 1,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "unlinked",
+          "bookId": null
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              1
+            ]
+          }
+        ]
+      },
+      "expected": "semantic-error"
+    },
+    {
+      "name": "edited",
+      "note": "abcd",
+      "analysis": {
+        "schemaVersion": 1,
+        "analysisId": "synthetic-1",
+        "source": {
+          "collection": "sessions",
+          "sessionId": 1,
+          "field": "note",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "bookLink": {
+          "status": "unlinked",
+          "bookId": null
+        },
+        "method": {
+          "kind": "lexical",
+          "version": "0.1"
+        },
+        "createdAt": "2026-12-14T00:00:00Z",
+        "reviewStatus": "draft",
+        "evidence": [
+          {
+            "start": 0,
+            "end": 3,
+            "term": "abc"
+          }
+        ],
+        "suggestions": [
+          {
+            "id": "s1",
+            "kind": "study",
+            "text": "Revisar abc",
+            "evidenceIndexes": [
+              0
+            ]
+          }
+        ]
+      },
+      "expected": "stale"
+    }
+  ]
+}
