@@ -503,6 +503,12 @@
   overflow: visible;
 }
 
+@media (max-height: 650px) {
+  .notesPanel {
+    max-height: 55dvh;
+  }
+}
+
 .notesPanelModal {
   background: var(--surface-1);
 }
