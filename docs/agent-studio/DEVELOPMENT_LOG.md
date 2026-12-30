@@ -1,5 +1,14 @@
 # Histórico de desenvolvimento
 
+## 2026-12-30 — Correção isolada: rolagem das notas de leitura no iOS (pré-NX-01)
+- Captura enviada pelo proprietário mostra o painel “notas da leitura” sendo cortado/encoberto pela interface inferior em uma tela Hoje no iPhone.
+- Diagnóstico de código: `Modal.jsx` bloqueia scroll da página; `focusHome.css` usa `overflow:hidden` no drawer e rolagem em filhos; `BookLibrarySheet.module.css` antes não limitava a altura do histórico nem criava um contêiner rolável específico.
+- Correção proposta em `BookLibrarySheet.module.css`: limita altura do painel em unidades `dvh`, mantém cabeçalho e histórico em flex column, aplica `overflow-y:auto`, `min-height:0`, `touch-action:pan-y`, overscroll contido e inércia WebKit na lista de notas. Mantém estado minimizado sem área de scroll.
+- Escopo: somente CSS de apresentação; `sessions.note`, persistência, backup v1 e contratos de dados não modificados; branch independente do PR #46 (Vercel).
+- Aceite pendente: executar `npm ci`, `npm run verify:beta -- --full` e `node scripts/checks/verify-agent-infra.mjs`; testar no Safari e PWA iOS com dados sintéticos e muitas notas: gesto vertical dentro da lista, alcance integral da última nota, cabeçalho/fechar acessíveis, sem rolagem de fundo, sem sobreposição da navegação, estados minimizado/expandido e orientação/viewport curto. Registrar evidência antes de declarar corrigido.
+- Nenhum merge, deploy, alteração em `main`, dados pessoais ou permissões. NX-01 permanece pendente.
+
+
 ## 2026-12-05 — NX-00
 - Proprietário indicou bielaugustos/nex como repositório oficial e autorizou branch separada e pull request, sem alteração na main ou deploy em produção.
 - Leitura remota seletiva confirmou versão 0.2.0-beta.1, comandos de verificação, configuração PWA, contrato inicial de backup e divergência potencial no README.

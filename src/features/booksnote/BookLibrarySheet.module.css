@@ -459,9 +459,54 @@
 }
 
 .notesPanel {
+  /* Limit long reading histories to the available viewport; the page behind
+     the dialog is intentionally scroll-locked by Modal. */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(70dvh, 600px);
+  overflow: hidden;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--surface-3);
   background: var(--surface-1);
+}
+
+.notesPanel > .notesDrawer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.notesPanel .notesHeader {
+  flex: 0 0 auto;
+}
+
+.notesPanel .notesList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+.notesPanelMinimized {
+  max-height: none;
+  overflow: visible;
+}
+
+.notesPanelMinimized > .notesDrawer {
+  overflow: visible;
+}
+
+@media (max-height: 650px) {
+  .notesPanel {
+    max-height: 55dvh;
+  }
 }
 
 .notesPanelModal {
