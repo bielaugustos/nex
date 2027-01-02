@@ -246,6 +246,8 @@
 .focus-home-book-product.is-placeholder .focus-home-book-product-footer{gap:4px;margin-top:3px}
 .focus-home-book-product.is-placeholder .focus-home-book-product-footer b{font-size:8px;color:#77777d}
 .focus-home-book-product.is-placeholder .focus-home-book-product-footer button{padding:2px 5px;border:0;background:transparent;color:#77777d;font-size:8px}
+/* A biblioteca é modal: seus controles devem ficar acima da navegação ArcNav (1400). */
+.overlay:has(> .book-library-modal){z-index:1410}
 .vincular-livro-drawer.dialog-drawer{
   display:flex;
   flex-direction:column;

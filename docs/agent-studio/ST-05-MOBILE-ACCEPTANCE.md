@@ -20,3 +20,27 @@ Usar perfil de teste isolado, exclusivamente dados sintéticos, Safari iOS e PWA
 
 ## Aceite
 Registrar pass/fail/not-run por caso; falhas de perda de dados, isolamento ou navegação impeditiva bloqueiam aceite. Não declarar conformidade WCAG por este checklist. ST-03/04 e ST-01/02 ainda requerem revisão; NX-02/03 e KI permanecem bloqueados conforme roadmap. Nenhuma execução manual ou alteração funcional neste PR. CI pendente. Rollback: fechar ou reverter PR.
+
+## Smoke de regressão de Leituras (pré-aceite, 2027-01-02)
+
+O script opcional `scripts/checks/verify-reading-offline-browser.mjs` serve exclusivamente a build local em loopback, usa um contexto descartável de Chromium com 25 notas sintéticas, e verifica o fluxo Hoje → Leituras → Notas nos modos modal (390×844) e drawer (375×620). O teste usa gesto touch via CDP, confirma que a última nota é alcançável e que o documento não rola, testa minimizar/expandir e fechar/reabrir, verifica recarga offline com SW e precache, e compara as notas antes/depois. Não usa dados reais, produção nem permissões adicionais.
+
+Ele revelou que o botão Fechar Leituras podia ficar encoberto pelo ArcNav (camada 1400). A correção restringe a elevação da camada ao modal da biblioteca, sem alterar a navegação fora dele ou a camada dos demais modais. O teste não força clicks nem ignora interceptação.
+
+### Execução local
+
+Use Node 22.12+ da série 22, sem variáveis de ambiente/credenciais de produção. A ferramenta de teste pode ser instalada fora do repositório; não modifica package.json/lockfile do NEXO.
+
+```sh
+npm ci
+npm run build
+TOOLS="$(mktemp -d)"
+npm install --prefix "$TOOLS" --no-save playwright-core@1.66.1
+"$TOOLS/node_modules/.bin/playwright-core" install chromium
+NEXO_PLAYWRIGHT_MODULE="$TOOLS/node_modules/playwright-core/index.mjs" \
+  node scripts/checks/verify-reading-offline-browser.mjs
+```
+
+Se o ambiente já fornece Chromium, defina `NEXO_CHROMIUM_EXECUTABLE` com o caminho absoluto do executável. Não use a sessão ou perfil de navegador do proprietário; o script cria contextos limpos. O teste de navegador foi executado com Playwright Core 1.66.1 e Chromium headless (binário de @sparticuz/chromium 158.0.1 provisionado externamente). Os testes no Vitest cobrem ordenação, seleção, notas de outros livros, minimizar/expandir e preservação da fonte.
+
+O smoke não equivale a teste físico de Safari/WebKit ou instalação/atualização da PWA no iPhone. O teste manual previsto neste protocolo continua obrigatório; não liberar ST-05, NX-04 ou KI apenas com essa evidência.

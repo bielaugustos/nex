@@ -232,7 +232,7 @@ export default function BookLibrarySheet({ open, onClose }) {
       onClose={onClose}
       variant={newFocusPresentation === 'drawer' ? 'drawer' : 'default'}
       closeIcon="caret"
-      className="vincular-livro-drawer"
+      className="vincular-livro-drawer book-library-modal"
     >
       {notesBook && (
         <ReadingNotesPanel
