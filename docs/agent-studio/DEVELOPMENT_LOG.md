@@ -156,3 +156,10 @@ useStored vincula escopo à montagem e ignora eventos/escritas quando conta ativ
 
 ## NX-03.2 — verificação concorrente de identidade
 Preserva epoch da invalidação antes de getUser e rejeita resposta obsoleta antes de ativar identidade. Dois testes sintéticos: logout durante verificação e resposta antiga após nova identidade. PR #43 integrado com CI verde. Escopo restrito ao helper; não comprova cobertura dos consumidores, RLS ou push. CI/manual pendentes; gates preservados.
+
+## 2027-01-02 — NX-01/ST-05: regressão de fechamento das notas em Leituras
+- Base main `fe1b4fd`; independente do PR #48 (não altera dependências, arquivos de build versionados ou dados).
+- Smoke real do fluxo Hoje → Leituras → Notas revelou interceptação de toque/clique: o botão Fechar Leituras no modal era encoberto pelo ArcNav (z-index 1400). A biblioteca agora possui classe própria, elevando somente seu overlay acima da navegação; demais modais e navegação permanecem inalterados.
+- Dois testes sintéticos Vitest (modal e drawer) e smoke Chromium opcional com 25 notas; nenhum pacote novo para o app. O smoke foi reproduzido antes da correção (timeout por interceptação) e após a correção passou em 390×844 e 375×620, incluindo toque, alcance integral da última nota, minimizar/expandir, fechar/reabrir e persistência após recarga offline; nenhum erro JavaScript. Ver ST-05-MOBILE-ACCEPTANCE.md para executar.
+- Verificação local após a correção: Node 22.24.0/npm 11.21.3, npm ci, verify-agent-infra e verify:beta -- --full aprovados: 346 módulos, 695/695 testes em 117 arquivos, build PWA com 96 entradas. Safari/iOS real e instalação/atualização da PWA continuam pendentes; não inferir gates verificados nem alterar o roadmap. Revisar/mesclar PR #48 antes deste PR para que a auditoria de dependências também fique verde.
+- Rollback: reverter o escopo CSS/componente/testes/documentação. Sem merge nem deploy manual.
